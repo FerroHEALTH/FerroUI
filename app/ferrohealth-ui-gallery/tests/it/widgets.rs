@@ -473,12 +473,7 @@ async fn the_tree_walks_by_the_keyboard_and_reads_children_on_opening() -> Resul
             .await?
             .send_keys(Key::Down)
             .await?;
-        browser
-            .driver()
-            .active_element()
-            .await?
-            .send_keys(Key::Enter)
-            .await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroehr/layouts?concept=SYN-110"))
             .await?;
@@ -502,7 +497,7 @@ async fn the_search_box_submits_and_the_preferences_density_posts_on_change()
         crate::journeys::hydrated_tabs(browser).await?;
         let search = browser.element(By::Id("gallery-search")).await?;
         search.send_keys("synthetic-007").await?;
-        search.send_keys(Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroterm/find?q=synthetic-007"))
             .await?;

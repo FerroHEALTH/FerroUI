@@ -375,7 +375,7 @@ async fn the_listbox_opens_on_its_choice_and_a_choice_follows_its_link()
         .await?;
         press(browser, Key::Down).await?;
         assert_eq!("1.0.0", focused_words(browser).await?);
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroehr/overlays?version=1.0.0"))
             .await?;
@@ -500,7 +500,7 @@ async fn a_row_menus_remove_asks_why_and_removes_the_row_by_keyboard() -> Result
             .await?;
         press(browser, Key::Tab).await?;
         press(browser, Key::Tab).await?;
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferrofed/overlays?removed=node-b"))
             .await?;
@@ -673,7 +673,7 @@ async fn the_results_export_menu_submits_the_query_form_to_its_format() -> Resul
         press(browser, Key::Down).await?;
         assert_eq!("JSON", focused_words(browser).await?);
         press(browser, Key::Up).await?;
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         let csv = gallery.url("/export/csv?");
         until("CSV submits the query's form to its address", async || {
             Ok(browser
