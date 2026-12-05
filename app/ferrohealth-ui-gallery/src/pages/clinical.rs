@@ -50,7 +50,7 @@ use crate::clinical_data::{
 };
 use crate::locale::Msg;
 use crate::page::Page;
-use crate::request::reveal_request;
+use crate::reveal::reveal_request;
 use crate::visit::Visit;
 
 /// The key the subject's reveal request names it by.

@@ -22,6 +22,7 @@ pub mod page;
 pub mod pages;
 pub mod records_data;
 pub mod request;
+pub mod reveal;
 pub mod routes;
 pub mod search;
 pub mod server;

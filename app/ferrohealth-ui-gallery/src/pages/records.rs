@@ -40,7 +40,7 @@ use crate::records_data::{
     FAMILY_CHANGE, IDENTIFIERS, LEADING, OTHERS, POSTAL_ADDED, SourceRecord, Synthetic, pair_names,
     pair_wait,
 };
-use crate::request::reveal_request;
+use crate::reveal::reveal_request;
 use crate::visit::Visit;
 
 /// The seconds a revealed identifier shows.

@@ -34,7 +34,7 @@ use tower_http::set_header::SetResponseHeaderLayer;
 use crate::request::{
     COOKIE_PREFIX, DRAFT_ROUTE, EXPORT_ROUTE, LAUNCH_ROUTE, LAUNCHED_APP, OWN_PREFERENCES,
     PAGED_LISTINGS, PAGING_COOKIE, PAGING_ROUTE, PREFERENCE_ROUTE, PROBE_ROUTE, REMOVE_ROUTE,
-    RESET_ROUTE, REVEAL_ROUTE, SIDEBAR_COOKIE, SIDEBAR_ROUTE, SIGN_OUT_ROUTE,
+    RESET_ROUTE, SIDEBAR_COOKIE, SIDEBAR_ROUTE, SIGN_OUT_ROUTE,
 };
 use crate::visit::Visit;
 
@@ -57,7 +57,10 @@ pub fn router() -> axum::Router {
         .route(&format!("{EXPORT_ROUTE}/{{format}}"), get(export))
         .route(SIDEBAR_ROUTE, post(choose_sidebar))
         .route(&format!("{SIGN_OUT_ROUTE}/{{brand}}"), post(sign_out))
-        .route(&format!("{REVEAL_ROUTE}/{{brand}}/{{key}}"), get(reveal))
+        .route(
+            &format!("{}/{{brand}}/{{key}}", crate::reveal::REVEAL_ROUTE),
+            get(crate::reveal::answer),
+        )
         .route(
             crate::session::SESSION_ROUTE,
             get(session_left).post(session_extended),
@@ -399,32 +402,6 @@ async fn suggest(
     }
 }
 
-/// Answers the reveal request of the identifier `key` with the page that
-/// draws it revealed, as a console's reveal page answers with the record
-/// again, and a key the gallery has no identifier for with `404`.
-async fn reveal(Path((brand, key)): Path<(String, String)>) -> Response {
-    let Some(brand) = Brand::parse(&brand) else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    match revealed_at(brand.key(), &key) {
-        Some(page) => Redirect::to(&page).into_response(),
-        None => StatusCode::NOT_FOUND.into_response(),
-    }
-}
-
-/// The page that draws the identifier `key` of `brand` revealed, at the
-/// fragment of its section, when the gallery has that identifier.
-#[must_use]
-pub fn revealed_at(brand: &str, key: &str) -> Option<String> {
-    if key == crate::pages::clinical::SUBJECT_KEY {
-        Some(format!("/{brand}/clinical?reveal={key}#subject"))
-    } else if crate::pages::records::reveals(key) {
-        Some(format!("/{brand}/forms?reveal={key}#identifiers"))
-    } else {
-        None
-    }
-}
-
 async fn sign_out(Path(brand): Path<String>) -> Response {
     let Some(brand) = Brand::parse(&brand) else {
         return StatusCode::NOT_FOUND.into_response();
@@ -689,24 +666,7 @@ pub async fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{POLICY, preference_return, preference_value, return_path, revealed_at};
-
-    #[test]
-    fn a_reveal_request_answers_with_the_page_that_draws_the_identifier() {
-        assert_eq!(
-            Some(String::from("/ferropix/forms?reveal=ssn#identifiers")),
-            revealed_at("ferropix", "ssn")
-        );
-        assert_eq!(
-            Some(String::from("/ferroehr/clinical?reveal=subject#subject")),
-            revealed_at("ferroehr", "subject")
-        );
-        assert_eq!(
-            None,
-            revealed_at("ferropix", "nothing"),
-            "an unknown key is no page"
-        );
-    }
+    use super::{POLICY, preference_return, preference_value, return_path};
 
     #[test]
     fn the_policy_allows_scripts_and_styles_from_the_gallery_alone() {
