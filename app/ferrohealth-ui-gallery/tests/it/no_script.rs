@@ -1039,7 +1039,7 @@ async fn forms_post_and_submit_with_the_modules_refused() -> Result<(), Box<dyn 
         browser.goto(&gallery.url("/ferrofed/tables")).await?;
         let search = browser.element(By::Id("gallery-search")).await?;
         search.send_keys("synthetic-007").await?;
-        search.send_keys(Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferrofed/find?q=synthetic-007"))
             .await?;
@@ -1291,7 +1291,7 @@ async fn a_listing_filters_sorts_and_pages_with_the_modules_refused() -> Result<
         browser.goto(&gallery.url("/ferropix/tables")).await?;
         let find = browser.element(By::Id("gallery-find")).await?;
         find.send_keys("synthetic-01").await?;
-        find.send_keys(Key::Enter).await?;
+        browser.enter_and_load().await?;
         until("the filter is in the URL", async || {
             Ok(browser
                 .driver()

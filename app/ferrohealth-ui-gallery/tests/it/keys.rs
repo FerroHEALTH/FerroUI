@@ -168,7 +168,7 @@ async fn enter_submits_to_the_find_page_and_on_an_active_hit_follows_it()
         browser.goto(&gallery.url("/ferroterm/forms")).await?;
         let panel = typed(browser, "synthetic-00").await?;
         assert!(panel.is_displayed().await?, "the panel opens as you type");
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroterm/find?q=synthetic-00"))
             .await?;
@@ -180,7 +180,7 @@ async fn enter_submits_to_the_find_page_and_on_an_active_hit_follows_it()
             Some(String::from("gallery-search-hit-1")),
             search.attr("aria-activedescendant").await?
         );
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroterm/tables?q=synthetic-001.model.yml"))
             .await?;
@@ -223,7 +223,7 @@ async fn the_search_box_leaves_its_busy_state_once_the_router_draws_its_page()
             .await?;
             search.clear().await?;
             typed(browser, words).await?;
-            press(browser, Key::Enter).await?;
+            browser.enter_and_load().await?;
             browser.at(&gallery.url(address)).await?;
             until("the search box leaves its busy state", async || {
                 Ok(!search_busy(browser).await?)

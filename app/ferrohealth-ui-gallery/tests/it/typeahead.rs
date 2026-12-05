@@ -253,7 +253,7 @@ async fn the_arrows_walk_every_kind_with_the_focus_kept_in_the_field() -> Result
             focused(browser).await?,
             "the focus never leaves the field"
         );
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroehr/find?q=synthetic"))
             .await?;
@@ -430,7 +430,8 @@ async fn a_submit_before_the_words_rest_leaves_the_panel_closed_over_the_page()
             .element(By::Css("#gallery-search[role='combobox']"))
             .await?;
         search.click().await?;
-        press(browser, "synthetic-00" + Key::Enter).await?;
+        press(browser, "synthetic-00").await?;
+        browser.enter_and_load().await?;
         browser
             .at(&gallery.url("/ferroterm/find?q=synthetic-00"))
             .await?;

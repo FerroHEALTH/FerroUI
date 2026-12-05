@@ -82,9 +82,9 @@ async fn a_typed_preference_posts_on_change_and_keeps_its_field_focused()
         assert!(!save.is_displayed().await?, "the module hides Save");
         assert!(form.is_displayed().await?);
         // Enter changes the field and submits its form: one post, its page.
-        let size = retype(browser, "size", "50").await?;
+        retype(browser, "size", "50").await?;
         let old = browser.loader().await?;
-        size.send_keys(Key::Enter).await?;
+        browser.enter_and_load().await?;
         until("the post keeps the size", async || {
             Ok(browser.loader().await? != old
                 && browser.driver().current_url().await?.as_str()
