@@ -180,7 +180,7 @@ async fn the_work_list_moves_its_focused_row_by_the_keys_and_opens_it() -> Resul
             .await?;
         assert_eq!(20, selected.len(), "the select-all selects every row");
         focus_first_row(browser).await?;
-        press(browser, Key::Enter).await?;
+        browser.enter_and_load().await?;
         browser.at(&gallery.url("/ferropix/layouts")).await?;
         Ok(())
     })
@@ -451,12 +451,7 @@ async fn the_focus_follows_reveal_hide_and_a_refusal_to_the_face_that_shows()
                 vec![reveal.to_json()?],
             )
             .await?;
-        let old = browser.loader().await?;
-        press(browser, Key::Enter).await?;
-        until("the reveal page loads", async || {
-            Ok(browser.loader().await? != old)
-        })
-        .await?;
+        browser.enter_and_load().await?;
         browser.hydrated().await?;
         identifiers_ready(browser).await?;
         until("the focus moves to Hide once the value shows", async || {
@@ -478,12 +473,7 @@ async fn the_focus_follows_reveal_hide_and_a_refusal_to_the_face_that_shows()
                 vec![refused.to_json()?],
             )
             .await?;
-        let old = browser.loader().await?;
-        press(browser, Key::Enter).await?;
-        until("the refusal's page loads", async || {
-            Ok(browser.loader().await? != old)
-        })
-        .await?;
+        browser.enter_and_load().await?;
         browser.hydrated().await?;
         identifiers_ready(browser).await?;
         browser
