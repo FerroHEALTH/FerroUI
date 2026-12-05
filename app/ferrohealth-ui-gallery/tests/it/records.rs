@@ -489,6 +489,44 @@ async fn the_focus_follows_reveal_hide_and_a_refusal_to_the_face_that_shows()
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_second_reveal_after_a_refusal_asks_again_and_keeps_the_focus()
+-> Result<(), Box<dyn Error>> {
+    if !journeys_enabled() {
+        return Ok(());
+    }
+    let gallery = Gallery::start().await?;
+    with_browser(async |browser| {
+        window(browser, 1440, 900).await?;
+        open_identifiers(browser, &gallery, "ferropix").await?;
+        for press in ["the first", "a second"] {
+            browser.step(&format!(
+                "{press} Reveal of a refused identifier asks again"
+            ));
+            let reveal = browser.element(reveal_link("ssn")).await?;
+            browser
+                .driver()
+                .execute(
+                    "arguments[0].scrollIntoView({block: 'center'}); arguments[0].focus();",
+                    vec![reveal.to_json()?],
+                )
+                .await?;
+            browser.enter_and_load().await?;
+            browser.hydrated().await?;
+            identifiers_ready(browser).await?;
+            browser
+                .text("span", "Not revealed: the hourly limit is reached")
+                .await?;
+            until("the focus stays on Reveal after the refusal", async || {
+                focus_is(browser, "#identifier-ssn a.fui-identifier-reveal").await
+            })
+            .await?;
+        }
+        Ok(())
+    })
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn the_stacked_compare_reads_the_record_chosen_and_an_event_opens()
 -> Result<(), Box<dyn Error>> {
     if !journeys_enabled() {
@@ -537,7 +575,10 @@ pub(crate) async fn identifiers_floor(browser: &Browser) -> Result<(), Box<dyn E
         "the reveal link stands in for the button"
     );
     let href = link.attr("href").await?.unwrap_or_default();
-    assert!(href.contains("?reveal=bsn"), "{href}");
+    assert!(
+        href.contains("/reveal/") && href.ends_with("/bsn"),
+        "{href}"
+    );
     let table = browser.element(By::Id("identifiers")).await?.text().await?;
     assert!(!table.contains("999 000 124"), "no value reaches the page");
     Ok(())

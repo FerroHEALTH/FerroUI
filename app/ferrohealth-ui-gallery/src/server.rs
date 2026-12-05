@@ -58,6 +58,10 @@ pub fn router() -> axum::Router {
         .route(SIDEBAR_ROUTE, post(choose_sidebar))
         .route(&format!("{SIGN_OUT_ROUTE}/{{brand}}"), post(sign_out))
         .route(
+            &format!("{}/{{brand}}/{{key}}", crate::reveal::REVEAL_ROUTE),
+            get(crate::reveal::answer),
+        )
+        .route(
             crate::session::SESSION_ROUTE,
             get(session_left).post(session_extended),
         )

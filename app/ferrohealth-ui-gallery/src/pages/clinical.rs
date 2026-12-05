@@ -50,7 +50,11 @@ use crate::clinical_data::{
 };
 use crate::locale::Msg;
 use crate::page::Page;
+use crate::reveal::reveal_request;
 use crate::visit::Visit;
+
+/// The key the subject's reveal request names it by.
+pub const SUBJECT_KEY: &str = "subject";
 
 /// The seconds a revealed subject shows.
 const REVEAL_SECONDS: u32 = 30;
@@ -60,9 +64,9 @@ fn masked_subject() -> Masked {
     Masked::new(Domain::new(SUBJECT_NAMESPACE), SUBJECT_VALUE, KEEP)
 }
 
-/// The interactive subject identifier: Reveal leads to the page with the
-/// subject's `reveal`, which draws the value as the console's audited round
-/// trip would.
+/// The interactive subject identifier: Reveal leads to the subject's
+/// reveal request, which answers with the page with the subject's `reveal`,
+/// drawing the value as the console's audited round trip would.
 fn subject_identifier(v: &Visit, brand: &str, revealed: bool) -> Html {
     let state = if revealed {
         Reveal::Shown(Revealed::new(SUBJECT_VALUE.to_owned(), REVEAL_SECONDS))
@@ -74,7 +78,7 @@ fn subject_identifier(v: &Visit, brand: &str, revealed: bool) -> Html {
         masked: masked_subject(),
         show_domain: true,
         state,
-        fallback: format!("/{brand}/clinical?reveal=subject#subject"),
+        fallback: reveal_request(brand, SUBJECT_KEY),
         words: IdentifierWords::of(&v.locale),
     })
 }
@@ -88,7 +92,7 @@ fn subjects(v: &Visit, brand: &str) -> Html {
             subject: Subject::External(subject_identifier(
                 v,
                 brand,
-                v.param("reveal") == Some("subject"),
+                v.param("reveal") == Some(SUBJECT_KEY),
             )),
             queryable: true,
             modifiable: true,
