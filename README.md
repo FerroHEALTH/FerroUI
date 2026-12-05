@@ -58,17 +58,18 @@ checked on every change.
 
 ## Part of FerroHEALTH
 
-FerroHEALTH is five servers, each its own product, that reach each other
+FerroHEALTH is six servers, each its own product, that reach each other
 only over published standards: FerroEHR stores the record, FerroBRIDGE
 translates it to FHIR and the OMOP research model, FerroFED connects records
-across organisations and borders, FerroPIX matches patient identities, and
-FerroTERM serves the code systems (the shared lists of medical terms).
-FerroSMART, the SMART authorization server being built, issues the access
-tokens, and every server checks its callers with FerroSMART's
+across organisations and borders, FerroPIX matches patient identities,
+FerroTERM serves the code systems (the shared lists of medical terms), and
+FerroSMART, the released SMART authorization server, issues the access
+tokens. Every server checks its callers with FerroSMART's
 `ferrohealth-smart`. Work that every server needs lives in shared libraries:
 FerroAUDIT for the audit trail, FerroUI for the web consoles and FerroSYS
-for the system plumbing. The consoles of FerroBRIDGE, FerroFED, FerroEHR, FerroTERM
-and FerroPIX are all built from FerroUI.
+for the system plumbing. The consoles of FerroBRIDGE, FerroFED, FerroEHR,
+FerroTERM and FerroPIX, and FerroSMART's sign-in, consent and wallet pages,
+are all built from FerroUI.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
