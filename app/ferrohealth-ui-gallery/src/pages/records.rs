@@ -40,6 +40,7 @@ use crate::records_data::{
     FAMILY_CHANGE, IDENTIFIERS, LEADING, OTHERS, POSTAL_ADDED, SourceRecord, Synthetic, pair_names,
     pair_wait,
 };
+use crate::request::reveal_request;
 use crate::visit::Visit;
 
 /// The seconds a revealed identifier shows.
@@ -48,6 +49,12 @@ const REVEAL_SECONDS: u32 = 30;
 /// The synthetic identifier `key`.
 fn synthetic(key: &str) -> Option<&'static Synthetic> {
     IDENTIFIERS.iter().find(|each| each.key == key)
+}
+
+/// Whether the identifiers table has a row `key` that a reveal names.
+#[must_use]
+pub fn reveals(key: &str) -> bool {
+    synthetic(key).is_some()
 }
 
 /// The masked form of the synthetic identifier `key`, as a console's
@@ -530,7 +537,7 @@ fn identifiers_table(v: &Visit, revealed: &[&str]) -> Html {
             let domain = each.masked.domain.label.clone();
             let widget = identifier(Identifier {
                 id: format!("identifier-{}", each.key),
-                fallback: format!("/{brand}/forms?reveal={}#identifiers", each.key),
+                fallback: reveal_request(brand, &each.key),
                 masked: each.masked,
                 show_domain: false,
                 state,

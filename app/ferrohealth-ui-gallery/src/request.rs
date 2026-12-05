@@ -87,6 +87,22 @@ pub const SIDEBAR_COOKIE: &str = "gallery-sidebar";
 /// The path under which a brand's Sign out posts.
 pub const SIGN_OUT_ROUTE: &str = "/sign-out";
 
+/// The path of the gallery's pretend reveal request, which each Reveal
+/// leads to as `/reveal/<brand>/<key>` ([`reveal_request`]) and which
+/// answers with the page that draws `key` revealed.
+pub const REVEAL_ROUTE: &str = "/reveal";
+
+/// The address of the reveal request of the identifier `key` on `brand`'s
+/// pages.
+///
+/// It is a request of its own, so a second Reveal on the page a reveal
+/// drew asks again; a link to that page itself would only move to its
+/// fragment.
+#[must_use]
+pub fn reveal_request(brand: &str, key: &str) -> String {
+    format!("{REVEAL_ROUTE}/{brand}/{key}")
+}
+
 /// The brand a request path names: the first segment that is a brand's key,
 /// FerroBRIDGE for a path that names none.
 #[must_use]
