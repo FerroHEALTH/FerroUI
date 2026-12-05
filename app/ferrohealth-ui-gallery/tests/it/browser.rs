@@ -718,6 +718,43 @@ impl Browser {
         let old = self.loader().await?;
         self.record(String::from("click a control that loads a new document"));
         control.click().await?;
+        self.replaced(&old).await
+    }
+
+    /// Presses Enter on whatever holds the focus, a link or a form control
+    /// that loads a new document, and waits until that document has replaced
+    /// the old one and has loaded.
+    ///
+    /// The key goes to the browser as `Input.dispatchKeyEvent` (Chrome
+    /// DevTools Protocol), because chromedriver runs a `WebDriver` command
+    /// again when it sees a navigation start while the command runs
+    /// (`ExecuteWindowCommand` in chromedriver's `window_commands.cc`). A key
+    /// action names no element that could go stale, so the replay presses
+    /// Enter a second time on the new document, on whatever the page has
+    /// focused by then (FerroUI #703).
+    pub(crate) async fn enter_and_load(&self) -> Result<(), Box<dyn Error>> {
+        let old = self.loader().await?;
+        self.record(String::from("press Enter, which loads a new document"));
+        let enter = json!({
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+        });
+        let mut down = enter.clone();
+        down["type"] = json!("keyDown");
+        down["text"] = json!("\r");
+        down["unmodifiedText"] = json!("\r");
+        let mut up = enter;
+        up["type"] = json!("keyUp");
+        let cdp = self.driver.cdp();
+        cdp.send_raw("Input.dispatchKeyEvent", down).await?;
+        cdp.send_raw("Input.dispatchKeyEvent", up).await?;
+        self.replaced(&old).await
+    }
+
+    /// Waits until a document other than the one whose loader is `old` is
+    /// shown and has loaded.
+    async fn replaced(&self, old: &str) -> Result<(), Box<dyn Error>> {
         until("a new document replaces the old", async || {
             Ok(self.loader().await? != old)
         })
