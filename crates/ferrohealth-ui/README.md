@@ -87,8 +87,8 @@ A theme file sets seven properties. Five (`--accent`, `--accent-hover`,
 `:root`, `:root[data-theme="dark"]`, and
 `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"], [data-theme="dark"]) }`.
 Two (`--preview-accent-light`, `--preview-accent-dark`) are written once, in
-a closing `:root` block: the accents the theme previews in Your preferences
-draw, whatever theme the page itself is in.
+the `:root` block, as the stylesheet writes its own: the accents the theme
+previews in Your preferences draw, whatever theme the page itself is in.
 A brand whose accent cannot be a fill on a light ground also sets
 `--accent-fill`, `--accent-fill-hover` and `--accent-fill-ink` in the three
 blocks, which the primary action, the split button and the chosen day

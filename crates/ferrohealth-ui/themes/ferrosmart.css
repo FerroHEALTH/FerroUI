@@ -20,6 +20,10 @@
   --accent-fill: #fbbf24;
   --accent-fill-hover: #f59e0b;
   --accent-fill-ink: #0f172a;
+  /* The accents the theme previews in Your preferences draw, one per
+     theme, whatever theme the page itself is in. */
+  --preview-accent-light: #78350f;
+  --preview-accent-dark: #fbbf24;
 }
 
 :root[data-theme="dark"] {
@@ -44,11 +48,4 @@
     --accent-fill-hover: #fcd34d;
     --accent-fill-ink: #0f172a;
   }
-}
-
-/* The accents the theme previews in Your preferences draw, one per theme,
-   whatever theme the page itself is in. */
-:root {
-  --preview-accent-light: #78350f;
-  --preview-accent-dark: #fbbf24;
 }

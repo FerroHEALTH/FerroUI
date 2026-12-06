@@ -91,7 +91,7 @@ export function leavesHere(event) {
   const form = event.target;
   const by = event.submitter;
   const read = (element, name) => (Element.prototype.getAttribute.call(element, name) ?? "").toLowerCase();
-  const chosen = (name) => (by && by.hasAttribute("form" + name) ? read(by, "form" + name) : read(form, name));
+  const chosen = (name) => (by?.hasAttribute("form" + name) ? read(by, "form" + name) : read(form, name));
   return chosen("method") !== "dialog" && ["", "_self", "_parent", "_top"].includes(chosen("target"));
 }
 

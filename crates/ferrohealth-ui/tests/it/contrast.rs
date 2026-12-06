@@ -247,7 +247,8 @@ const FILLS: [(&str, &str); 3] = [
 ];
 
 /// The accents a brand file declares for the theme previews in Your
-/// preferences, outside its three theme blocks: the light one and the dark one.
+/// preferences, in its `:root` block beside the light roles: the light one
+/// and the dark one.
 const PREVIEW: [&str; 2] = ["preview-accent-light", "preview-accent-dark"];
 
 /// The three themes of `brand`: the stylesheet's roles with the brand laid
