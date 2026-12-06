@@ -9,6 +9,10 @@
   --accent-ink: #ffffff;
   --accent-tint: rgb(79 70 229 / 0.1);
   --focus: #4f46e5;
+  /* The accents the theme previews in Your preferences draw, one per
+     theme, whatever theme the page itself is in. */
+  --preview-accent-light: #4f46e5;
+  --preview-accent-dark: #a5b4fc;
 }
 
 :root[data-theme="dark"] {
@@ -27,11 +31,4 @@
     --accent-tint: rgb(129 140 248 / 0.12);
     --focus: #a5b4fc;
   }
-}
-
-/* The accents the theme previews in Your preferences draw, one per theme,
-   whatever theme the page itself is in. */
-:root {
-  --preview-accent-light: #4f46e5;
-  --preview-accent-dark: #a5b4fc;
 }
