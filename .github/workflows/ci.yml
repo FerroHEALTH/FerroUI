@@ -164,6 +164,13 @@ jobs:
           bash scripts/checks/affected.sh --self-test
           bash scripts/fast.sh --self-test
           bash scripts/chrome-lock.sh --self-test
+      # Every README badge shows a logo and a label (owner 2026-12-09). No
+      # specification governs the badges: our own design.
+      - name: Every README badge carries a logo and a label
+        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
+        run: |
+          bash scripts/checks/readme-badges.sh --self-test
+          bash scripts/checks/readme-badges.sh
       - name: Comment style
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
         run: bash scripts/checks/comment-style.sh --all
