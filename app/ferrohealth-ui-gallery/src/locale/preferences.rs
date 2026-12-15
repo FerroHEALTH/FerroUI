@@ -9,6 +9,8 @@ use super::Msg;
 messages! {
     /// `Azure`
     AccentAzure = "accent-azure",
+    /// `Emerald`
+    AccentEmerald = "accent-emerald",
     /// `Indigo`
     AccentIndigo = "accent-indigo",
     /// `Plum`

@@ -100,6 +100,7 @@ const fn federation_entry(brand: Brand) -> &'static str {
         Brand::Term => "/ferroterm/federation",
         Brand::Pix => "/ferropix/federation",
         Brand::Smart => "/ferrosmart/federation",
+        Brand::Task => "/ferrotask/federation",
     }
 }
 
@@ -242,6 +243,7 @@ fn brand_links(visit: &Visit, back: &str) -> Vec<(Brand, String, String)> {
                 Brand::Term => Msg::Term,
                 Brand::Pix => Msg::Pix,
                 Brand::Smart => Msg::Smart,
+                Brand::Task => Msg::Task,
             });
             (each, format!("/{}{page}", each.key()), words)
         })

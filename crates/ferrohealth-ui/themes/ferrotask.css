@@ -1,0 +1,40 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+/* The FerroTASK brand, "Emerald & Iron": the accent of each theme over the
+   roles of ferrohealth-ui.css (FerroHEALTH/FerroTASK
+   assets/brand/tokens.css). Light takes emerald (--ferrotask-emerald,
+   #065F46) with emerald 900 as its hover; dark takes emerald-light
+   (--ferrotask-emerald-light, #34D399) with the ink of the tile as the
+   text on it, and a translucent tint. Loaded after ferrohealth-ui.css;
+   every pairing holds WCAG 2.2 AA (emerald on the light surface 7.3:1,
+   emerald-light on the dark raised surface 9.3:1), which
+   tests/it/contrast.rs checks. */
+:root {
+  --accent: #065f46;
+  --accent-hover: #064e3b;
+  --accent-ink: #ffffff;
+  --accent-tint: rgb(6 95 70 / 0.1);
+  --focus: #065f46;
+  /* The accents the theme previews in Your preferences draw, one per
+     theme, whatever theme the page itself is in. */
+  --preview-accent-light: #065f46;
+  --preview-accent-dark: #34d399;
+}
+
+:root[data-theme="dark"] {
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-ink: #0f172a;
+  --accent-tint: rgb(52 211 153 / 0.1);
+  --focus: #34d399;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"], [data-theme="dark"]) {
+    --accent: #34d399;
+    --accent-hover: #6ee7b7;
+    --accent-ink: #0f172a;
+    --accent-tint: rgb(52 211 153 / 0.1);
+    --focus: #34d399;
+  }
+}

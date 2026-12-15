@@ -141,6 +141,7 @@ pub const fn brand_glyph(brand: Brand) -> Glyph {
         Brand::Term => Glyph::LIST_CHECKS,
         Brand::Pix => Glyph::LINK,
         Brand::Smart => Glyph::SHIELD,
+        Brand::Task => Glyph::ROUTE,
     }
 }
 

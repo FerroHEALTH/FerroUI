@@ -5,6 +5,7 @@
 # `src/locale/preferences.rs`, in the order of their ids.
 
 accent-azure = Azure
+accent-emerald = Emerald
 accent-indigo = Indigo
 accent-plum = Plum
 accent-teal = Teal
