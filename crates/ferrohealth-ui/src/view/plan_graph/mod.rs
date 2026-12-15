@@ -391,7 +391,7 @@ pub fn rule_dialog(locale: &Locale, rule: PlanRule) -> Html {
                  meaning,
              }| {
                 Html::raw(format!(
-                    "<li>{}<span>: {}</span></li>",
+                    "<li><span>{}: {}</span></li>",
                     state(mark, word, None),
                     Html::text(meaning)
                 ))

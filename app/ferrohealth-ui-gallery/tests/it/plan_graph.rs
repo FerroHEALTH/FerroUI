@@ -36,7 +36,12 @@ async fn drawing(browser: &Browser) -> Result<(), Box<dyn Error>> {
     assert_eq!(1, image.len(), "{image:?}");
     let image = image.first().ok_or("no image")?;
     assert_eq!("image", image.role, "{image:?}");
-    assert_eq!("The admission work plan", image.name, "{image:?}");
+    assert_eq!(
+        "The admission work plan Start fluid resuscitation in Admission runs Fluid \
+         resuscitation. Hand off to the ward in Admission hands off to Ward care.",
+        image.name,
+        "the image is named by its title and its description: {image:?}"
+    );
     let nodes = read(browser, ".fui-plangraph-node > :is(a, g)").await?;
     assert!(nodes.len() >= 15, "every node is drawn: {nodes:?}");
     for node in &nodes {
