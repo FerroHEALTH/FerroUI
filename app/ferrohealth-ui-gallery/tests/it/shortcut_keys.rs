@@ -14,7 +14,7 @@ use std::error::Error;
 use serde_json::json;
 use thirtyfour::prelude::*;
 
-use crate::browser::{Browser, until, with_browser};
+use crate::browser::{Browser, Keystroke, until, with_browser};
 use crate::journeys::window;
 use crate::journeys_enabled;
 use crate::stack::Gallery;
@@ -44,6 +44,15 @@ async fn chord(browser: &Browser, key: impl Into<TypingData>) -> Result<(), Box<
         .perform()
         .await?;
     Ok(())
+}
+
+/// How many entries the window's session history holds, which grows by one
+/// for each document a press loads.
+async fn history(browser: &Browser) -> Result<i64, Box<dyn Error>> {
+    run(browser, "return history.length;", vec![])
+        .await?
+        .as_i64()
+        .ok_or_else(|| "history.length is not a number".into())
 }
 
 /// Runs `script` in the page with `args` and returns what it answers.
@@ -175,16 +184,20 @@ async fn ctrl_s_saves_through_the_dock_and_r_moves_to_its_reason() -> Result<(),
             "in the field r is text: {typed}"
         );
         browser.step("Ctrl S from inside the reason saves");
-        chord(browser, "s").await?;
-        until("Ctrl S from inside the reason saves", async || {
-            Ok(browser
+        let before = history(browser).await?;
+        browser
+            .press_and_load(&Keystroke::letter('s').with_control())
+            .await?;
+        assert!(
+            browser
                 .driver()
                 .current_url()
                 .await?
                 .as_str()
-                .contains("decision=save"))
-        })
-        .await?;
+                .contains("decision=save"),
+            "Ctrl S from inside the reason saves"
+        );
+        assert_eq!(before + 1, history(browser).await?, "Ctrl S saves once");
         // A single key presses its decision outside a field.
         browser.step("d outside a field presses Discard");
         browser
@@ -192,16 +205,18 @@ async fn ctrl_s_saves_through_the_dock_and_r_moves_to_its_reason() -> Result<(),
             .await?;
         ready(browser, "#gallery-dock button[value='discard']").await?;
         blur(browser).await?;
-        press(browser, "d").await?;
-        until("d presses Discard", async || {
-            Ok(browser
+        let before = history(browser).await?;
+        browser.press_and_load(&Keystroke::letter('d')).await?;
+        assert!(
+            browser
                 .driver()
                 .current_url()
                 .await?
                 .as_str()
-                .contains("decision=discard"))
-        })
-        .await?;
+                .contains("decision=discard"),
+            "d presses Discard"
+        );
+        assert_eq!(before + 1, history(browser).await?, "d discards once");
         // A phone has no keyboard: r and d are no shortcuts there (family rule 6).
         browser.step("r and d are no shortcuts below 40 rem");
         window(browser, 390, 844).await?;
@@ -340,7 +355,8 @@ async fn a_go_to_pair_of_the_legend_follows_its_link_outside_a_field() -> Result
                 .ends_with("/overlays")
         );
         blur(browser).await?;
-        press(browser, "gt").await?;
+        press(browser, "g").await?;
+        browser.press_and_load(&Keystroke::letter('t')).await?;
         browser.at(&gallery.url("/ferrofed/tables")).await?;
         browser.console_clean("a go-to pair").await
     })

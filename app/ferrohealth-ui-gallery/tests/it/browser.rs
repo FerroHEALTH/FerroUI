@@ -405,6 +405,56 @@ impl Error for Failure {
     }
 }
 
+/// A key [`Browser::press_and_load`] sends over the DevTools protocol, as
+/// `Input.dispatchKeyEvent` names it.
+#[derive(Debug, Clone)]
+pub(crate) struct Keystroke {
+    /// The key's value (UI Events `key`).
+    key: String,
+    /// The physical key (UI Events `code`).
+    code: String,
+    /// The Windows virtual key code Chrome derives `keyCode` from.
+    key_code: u32,
+    /// The text the key types, none with Control held.
+    text: Option<String>,
+    /// Whether Control is held.
+    control: bool,
+}
+
+impl Keystroke {
+    /// Enter, which types a carriage return.
+    pub(crate) fn enter() -> Self {
+        Self {
+            key: String::from("Enter"),
+            code: String::from("Enter"),
+            key_code: 13,
+            text: Some(String::from("\r")),
+            control: false,
+        }
+    }
+
+    /// The Latin letter `letter`, typed as itself.
+    pub(crate) fn letter(letter: char) -> Self {
+        let upper = letter.to_ascii_uppercase();
+        Self {
+            key: letter.to_string(),
+            code: format!("Key{upper}"),
+            key_code: u32::from(upper),
+            text: Some(letter.to_string()),
+            control: false,
+        }
+    }
+
+    /// The same key with Control held, a chord that types no text.
+    pub(crate) fn with_control(self) -> Self {
+        Self {
+            text: None,
+            control: true,
+            ..self
+        }
+    }
+}
+
 /// A browser session a journey drives.
 #[derive(Debug)]
 pub(crate) struct Browser {
@@ -721,30 +771,35 @@ impl Browser {
         self.replaced(&old).await
     }
 
-    /// Presses Enter on whatever holds the focus, a link or a form control
-    /// that loads a new document, and waits until that document has replaced
-    /// the old one and has loaded.
+    /// Presses `stroke` on whatever holds the focus, where the page answers
+    /// it by loading a new document (a link or a form control that Enter
+    /// follows, a key a module binds to a control), and waits until that
+    /// document has replaced the old one and has loaded.
     ///
     /// The key goes to the browser as `Input.dispatchKeyEvent` (Chrome
     /// DevTools Protocol), because chromedriver runs a `WebDriver` command
     /// again when it sees a navigation start while the command runs
     /// (`ExecuteWindowCommand` in chromedriver's `window_commands.cc`). A key
     /// action names no element that could go stale, so the replay presses
-    /// Enter a second time on the new document, on whatever the page has
-    /// focused by then (FerroUI #703).
-    pub(crate) async fn enter_and_load(&self) -> Result<(), Box<dyn Error>> {
+    /// the key a second or third time on each new document, on whatever the
+    /// page has focused by then, and a key bound to a control presses that
+    /// control again (FerroUI #703, #649).
+    pub(crate) async fn press_and_load(&self, stroke: &Keystroke) -> Result<(), Box<dyn Error>> {
         let old = self.loader().await?;
-        self.record(String::from("press Enter, which loads a new document"));
-        let enter = json!({
-            "key": "Enter",
-            "code": "Enter",
-            "windowsVirtualKeyCode": 13,
+        self.record(format!("press {}, which loads a new document", stroke.key));
+        let key = json!({
+            "key": stroke.key,
+            "code": stroke.code,
+            "windowsVirtualKeyCode": stroke.key_code,
+            "modifiers": if stroke.control { 2 } else { 0 },
         });
-        let mut down = enter.clone();
+        let mut down = key.clone();
         down["type"] = json!("keyDown");
-        down["text"] = json!("\r");
-        down["unmodifiedText"] = json!("\r");
-        let mut up = enter;
+        if let Some(text) = &stroke.text {
+            down["text"] = json!(text);
+            down["unmodifiedText"] = json!(text);
+        }
+        let mut up = key;
         up["type"] = json!("keyUp");
         let cdp = self.driver.cdp();
         cdp.send_raw("Input.dispatchKeyEvent", down).await?;
