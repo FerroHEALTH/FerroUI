@@ -194,6 +194,8 @@ messages! {
     Status = "status",
     /// `Tables and paging`
     TablesPaging = "tables-paging",
+    /// `TASK`
+    Task = "task",
     /// `Page templates`
     Templates = "templates",
     /// `TERM`

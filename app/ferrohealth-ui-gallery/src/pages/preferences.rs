@@ -35,6 +35,7 @@ fn accent(v: &Visit, brand: Brand) -> String {
         Brand::Ehr | Brand::Term => Msg::AccentTeal,
         Brand::Pix => Msg::AccentPlum,
         Brand::Smart => Msg::AccentYellow,
+        Brand::Task => Msg::AccentEmerald,
     })
 }
 

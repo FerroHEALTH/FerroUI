@@ -32,17 +32,21 @@ pub enum Brand {
     /// FerroSMART, its yellow with bronze for text on a light ground
     /// (FerroHEALTH/FerroSMART `assets/brand/tokens.css`).
     Smart,
+    /// FerroTASK, Emerald and Iron
+    /// (FerroHEALTH/FerroTASK `assets/brand/tokens.css`).
+    Task,
 }
 
 impl Brand {
     /// Every brand, in the order the gallery shows them.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Bridge,
         Self::Fed,
         Self::Ehr,
         Self::Term,
         Self::Pix,
         Self::Smart,
+        Self::Task,
     ];
 
     /// The brand's key, as a URL path segment or a file name carries it.
@@ -55,6 +59,7 @@ impl Brand {
             Self::Term => "ferroterm",
             Self::Pix => "ferropix",
             Self::Smart => "ferrosmart",
+            Self::Task => "ferrotask",
         }
     }
 
@@ -68,6 +73,7 @@ impl Brand {
             Self::Term => "FerroTERM",
             Self::Pix => "FerroPIX",
             Self::Smart => "FerroSMART",
+            Self::Task => "FerroTASK",
         }
     }
 
@@ -82,6 +88,7 @@ impl Brand {
             Self::Term => include_str!("../themes/ferroterm.css"),
             Self::Pix => include_str!("../themes/ferropix.css"),
             Self::Smart => include_str!("../themes/ferrosmart.css"),
+            Self::Task => include_str!("../themes/ferrotask.css"),
         }
     }
 

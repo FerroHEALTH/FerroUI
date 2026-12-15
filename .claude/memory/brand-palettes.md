@@ -1,6 +1,6 @@
 ---
 name: brand-palettes
-description: "Each product keeps its own accent: BRIDGE indigo, FED azure, EHR its viewer teal, TERM teal, PIX plum, SMART its yellow with bronze for text on light; a shade moves only when it fails WCAG 2.2 AA, and the change says so"
+description: "Each product keeps its own accent: BRIDGE indigo, FED azure, EHR its viewer teal, TERM teal, PIX plum, SMART its yellow with bronze for text on light, TASK emerald; a shade moves only when it fails WCAG 2.2 AA, and the change says so"
 metadata:
   type: project
 ---
@@ -15,8 +15,11 @@ teal. FerroPIX, the fifth console, takes the plum of its own brand tokens
 bronze `#78350F` for text, links and the focus on a light ground, where
 the yellow (1.6:1) is only a fill carrying ink (`themes/ferrosmart.css`,
 FerroHEALTH/FerroSMART `assets/brand/tokens.css`, FerroUI #686,
-2026-11-17). The default theme with no brand is the FerroHEALTH
-steel.
+2026-11-17). FerroTASK takes the emerald of its "Emerald & Iron",
+`#065F46` on light and emerald-light `#34D399` on dark, both unmoved
+(`themes/ferrotask.css`, FerroHEALTH/FerroTASK `assets/brand/tokens.css`,
+FerroUI #726, 2026-12-15). The default theme with no brand is the
+FerroHEALTH steel.
 
 Two shades moved to pass the contrast test, and the theme files say why:
 FerroEHR's light accent is teal 700 (`#0f766e`) because the viewer's teal 600

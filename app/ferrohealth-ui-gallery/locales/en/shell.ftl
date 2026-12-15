@@ -102,6 +102,7 @@ staged-changes = Staged changes
 staged-configuration-against-running-one = The staged configuration against the running one
 status = Status
 tables-paging = Tables and paging
+task = TASK
 templates = Page templates
 term = TERM
 terminology = Terminology
