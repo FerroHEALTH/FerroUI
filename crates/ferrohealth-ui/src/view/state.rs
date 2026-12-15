@@ -91,3 +91,40 @@ pub fn state(mark: Mark, word: impl Into<Word>, detail: Option<String>) -> Html 
     }
     .html()
 }
+
+/// The shape of `mark` in an SVG drawing, centred on `(x, y)`: a filled
+/// circle, a diamond, a cross drawn as two strokes, or a hollow ring for a
+/// state not known or switched off.
+///
+/// It is hidden from a reader by the drawing it sits in, which names the
+/// state in words beside it.
+pub(crate) fn drawn_mark(mark: Mark, x: f64, y: f64) -> Html {
+    Html::raw(match mark {
+        Mark::Ok => {
+            format!(
+                "<circle cx=\"{x}\" cy=\"{y}\" r=\"4\" class=\"fui-tdot fui-tone-ok\"></circle>"
+            )
+        }
+        Mark::Warn => format!(
+            "<rect x=\"{}\" y=\"{}\" width=\"7\" height=\"7\" transform=\"rotate(45 {x} {y})\" class=\"fui-tdot fui-tone-warn\"></rect>",
+            x - 3.5,
+            y - 3.5
+        ),
+        Mark::Bad => format!(
+            "<path d=\"M{:.1} {:.1} L{:.1} {:.1} M{:.1} {:.1} L{:.1} {:.1}\" class=\"fui-tdot fui-tdot-cross fui-tone-bad\"></path>",
+            x - 3.5,
+            y - 3.5,
+            x + 3.5,
+            y + 3.5,
+            x + 3.5,
+            y - 3.5,
+            x - 3.5,
+            y + 3.5
+        ),
+        Mark::Neutral | Mark::Off => {
+            format!(
+                "<circle cx=\"{x}\" cy=\"{y}\" r=\"3.5\" class=\"fui-tdot fui-tdot-ring\"></circle>"
+            )
+        }
+    })
+}

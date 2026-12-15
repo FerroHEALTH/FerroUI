@@ -136,6 +136,84 @@ messages! {
     Oct18 = "oct-18",
     /// `Oct 8`
     Oct8 = "oct-8",
+    /// `Admission`
+    PlanAdmission = "plan-admission",
+    /// `Admission steps`
+    PlanAdmissionSteps = "plan-admission-steps",
+    /// `Ask about allergies`
+    PlanAllergies = "plan-allergies",
+    /// `Recheck blood pressure`
+    PlanBloodPressure = "plan-blood-pressure",
+    /// `Draw blood cultures`
+    PlanCultures = "plan-cultures",
+    /// `when the patient is discharged`
+    PlanDischarge = "plan-discharge",
+    /// `Done`
+    PlanDone = "plan-done",
+    /// `every 4 h`
+    PlanEvery4H = "plan-every-4-h",
+    /// `Failed`
+    PlanFailed = "plan-failed",
+    /// `Fluid steps`
+    PlanFluidSteps = "plan-fluid-steps",
+    /// `Fluid resuscitation`
+    PlanFluids = "plan-fluids",
+    /// `Give 30 ml/kg crystalloid`
+    PlanGiveFluids = "plan-give-fluids",
+    /// `The admission work plan`
+    PlanGraphLabel = "plan-graph-label",
+    /// `The admission work plan, plan by plan`
+    PlanGraphList = "plan-graph-list",
+    /// `Plan graph`
+    PlanGraphTitle = "plan-graph-title",
+    /// `Hand off to the ward`
+    PlanHandOff = "plan-hand-off",
+    /// `Initial checks`
+    PlanInitialChecks = "plan-initial-checks",
+    /// `Measure lactate`
+    PlanLactate = "plan-lactate",
+    /// `lactate ≥ 4 mmol/L`
+    PlanLactateHigh = "plan-lactate-high",
+    /// `lactate < 4 mmol/L`
+    PlanLactateLow = "plan-lactate-low",
+    /// `Lactate result`
+    PlanLactateResult = "plan-lactate-result",
+    /// `Not chosen`
+    PlanNotChosen = "plan-not-chosen",
+    /// `Observation round`
+    PlanObservation = "plan-observation",
+    /// `Overdue`
+    PlanOverdue = "plan-overdue",
+    /// `Reassess the patient`
+    PlanReassess = "plan-reassess",
+    /// `every 3 h, at most 4 times`
+    PlanReassessRepeat = "plan-reassess-repeat",
+    /// `it is done`
+    PlanRuleDone = "plan-rule-done",
+    /// `it stopped with an error`
+    PlanRuleFailed = "plan-rule-failed",
+    /// `nobody chose it, so it does not run`
+    PlanRuleNotChosen = "plan-rule-not-chosen",
+    /// `A task opens its definition, and a sub-plan or a hand-off opens the plan it names.`
+    PlanRuleNote = "plan-rule-note",
+    /// `its time passed and it is not done`
+    PlanRuleOverdue = "plan-rule-overdue",
+    /// `it waits for the step before it`
+    PlanRuleWaiting = "plan-rule-waiting",
+    /// `when the patient is stable`
+    PlanStable = "plan-stable",
+    /// `Start fluid resuscitation`
+    PlanStartFluids = "plan-start-fluids",
+    /// `Vital signs`
+    PlanVitalSigns = "plan-vital-signs",
+    /// `Record vital signs`
+    PlanVitals = "plan-vitals",
+    /// `Waiting`
+    PlanWaiting = "plan-waiting",
+    /// `Ward care`
+    PlanWard = "plan-ward",
+    /// `Ward steps`
+    PlanWardSteps = "plan-ward-steps",
     /// `Reads`
     Reads = "reads",
     /// `Refusals`

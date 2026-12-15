@@ -250,6 +250,12 @@ Measured on the FerroPIX identifier domains table at 1440 px. Every console's ta
 | Planned and proposed mark (`fui-proposed`) | A dashed, muted line with a badge ("Planned #612" or "Proposed") and one sentence on what will be there. It appears only on screens in the P group, which no live page links to, and never beside invented figures. |
 | Scroll cue (`fui-scroll-cue`) | Every pane that clips long code (B1, B2, B5, B8, and About's self-description card) takes the one class: a thin scrollbar and a soft shadow on the clipped edge, which goes once you reach the end. |
 
+### From FerroTASK (K1), for every console
+
+| | Spec |
+|---|---|
+| K1 Plan graph (`fui-plangraph`) | Plans side by side, each a box (`fui-plangraph-plan`) with its name as a link in its head and its tree inside. A group or a branch is a frame (`fui-plangraph-group`) whose head says its kind in the micro step, its name, its state and its quiet lines; an item is a card (`fui-plangraph-box`) with the same lines and, in a state, its tone bar. A sequential group stacks its items on one column joined by arrows; a parallel group sets them side by side between two thick bars; a choice sets its branches side by side between two thin bars with a diamond on the first, each branch titled by its condition. A discretionary item has a dashed frame and a dashed edge in, and says "Discretionary". Repeat and exit are quiet lines under the item, each broken between words over at most three lines; a name takes at most two. A sub-plan or a hand-off naming another plan draws an accent arrow (`fui-plangraph-ref`, dashed for a hand-off) level from the item to its plan's edge and on across the gap to the target plan's head; the drawing's description names each one. A node is a link to its definition, or to the box of the plan it names, and its name opens with its kind's word. The drawing scrolls sideways inside its canvas, a named scroll box the keyboard reaches. On a phone it opens as its list twin (`fui-plangraph-list`): one entry per plan, its tree as nested lists, numbered where items run in order, each node's kind as a micro word, its state as F12, and each reference a link to the plan's entry. "How it is drawn" opens "How the plan is drawn": one line per join and edge with its sample, then the console's states as F12, then one closing paragraph. |
+
 ### From FerroTERM (M1 to M6), for every console
 
 | | Spec |

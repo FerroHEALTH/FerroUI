@@ -57,6 +57,7 @@ pub mod notice;
 pub mod path;
 pub mod pick_or_type;
 pub mod picker;
+pub mod plan_graph;
 pub mod popover;
 pub mod preferences;
 pub mod reading;

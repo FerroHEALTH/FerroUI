@@ -39,6 +39,7 @@ mod locale;
 mod markup;
 mod new_window;
 mod operations;
+mod plan_graph;
 mod preferences;
 mod records;
 mod render;

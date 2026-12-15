@@ -709,6 +709,7 @@ async fn page_content(browser: &Browser, page: &str) -> Result<(), Box<dyn Error
         "/charts" => {
             colour_key(browser).await?;
             crate::widgets::busy_flow_unfolds(browser, false).await?;
+            crate::plan_graph::floor(browser).await?;
         }
         "/layouts" => {
             let items = browser
