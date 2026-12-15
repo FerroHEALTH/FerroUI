@@ -11,7 +11,7 @@ use std::error::Error;
 
 use thirtyfour::prelude::*;
 
-use crate::browser::{Browser, until, with_browser};
+use crate::browser::{Browser, Keystroke, until, with_browser};
 use crate::journeys::window;
 use crate::journeys_enabled;
 use crate::no_script::{leave, withhold_the_modules};
@@ -84,7 +84,7 @@ async fn a_typed_preference_posts_on_change_and_keeps_its_field_focused()
         // Enter changes the field and submits its form: one post, its page.
         retype(browser, "size", "50").await?;
         let old = browser.loader().await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         until("the post keeps the size", async || {
             Ok(browser.loader().await? != old
                 && browser.driver().current_url().await?.as_str()

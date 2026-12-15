@@ -12,7 +12,7 @@ use std::error::Error;
 
 use thirtyfour::prelude::*;
 
-use crate::browser::{Browser, until, with_browser};
+use crate::browser::{Browser, Keystroke, until, with_browser};
 use crate::journeys::window;
 use crate::journeys_enabled;
 use crate::keys::typed;
@@ -253,7 +253,7 @@ async fn the_arrows_walk_every_kind_with_the_focus_kept_in_the_field() -> Result
             focused(browser).await?,
             "the focus never leaves the field"
         );
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser
             .at(&gallery.url("/ferroehr/find?q=synthetic"))
             .await?;
@@ -431,7 +431,7 @@ async fn a_submit_before_the_words_rest_leaves_the_panel_closed_over_the_page()
             .await?;
         search.click().await?;
         press(browser, "synthetic-00").await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser
             .at(&gallery.url("/ferroterm/find?q=synthetic-00"))
             .await?;

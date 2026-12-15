@@ -12,7 +12,7 @@ use std::error::Error;
 use ferrohealth_ui::script;
 use thirtyfour::prelude::*;
 
-use crate::browser::{Browser, until, with_browser};
+use crate::browser::{Browser, Keystroke, until, with_browser};
 use crate::journeys::window;
 use crate::journeys_enabled;
 use crate::stack::Gallery;
@@ -180,7 +180,7 @@ async fn the_work_list_moves_its_focused_row_by_the_keys_and_opens_it() -> Resul
             .await?;
         assert_eq!(20, selected.len(), "the select-all selects every row");
         focus_first_row(browser).await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser.at(&gallery.url("/ferropix/layouts")).await?;
         Ok(())
     })
@@ -451,7 +451,7 @@ async fn the_focus_follows_reveal_hide_and_a_refusal_to_the_face_that_shows()
                 vec![reveal.to_json()?],
             )
             .await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser.hydrated().await?;
         identifiers_ready(browser).await?;
         until("the focus moves to Hide once the value shows", async || {
@@ -473,7 +473,7 @@ async fn the_focus_follows_reveal_hide_and_a_refusal_to_the_face_that_shows()
                 vec![refused.to_json()?],
             )
             .await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser.hydrated().await?;
         identifiers_ready(browser).await?;
         browser
@@ -510,7 +510,7 @@ async fn a_second_reveal_after_a_refusal_asks_again_and_keeps_the_focus()
                     vec![reveal.to_json()?],
                 )
                 .await?;
-            browser.enter_and_load().await?;
+            browser.press_and_load(&Keystroke::enter()).await?;
             browser.hydrated().await?;
             identifiers_ready(browser).await?;
             browser

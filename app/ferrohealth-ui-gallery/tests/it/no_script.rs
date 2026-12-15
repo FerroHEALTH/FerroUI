@@ -18,7 +18,7 @@ use ferrohealth_ui::style::Brand;
 use serde_json::json;
 use thirtyfour::prelude::*;
 
-use crate::browser::{Browser, until, with_browser};
+use crate::browser::{Browser, Keystroke, until, with_browser};
 use crate::journeys::{PAGES, SIGN_INS, window};
 use crate::journeys_enabled;
 use crate::stack::Gallery;
@@ -1040,7 +1040,7 @@ async fn forms_post_and_submit_with_the_modules_refused() -> Result<(), Box<dyn 
         browser.goto(&gallery.url("/ferrofed/tables")).await?;
         let search = browser.element(By::Id("gallery-search")).await?;
         search.send_keys("synthetic-007").await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         browser
             .at(&gallery.url("/ferrofed/find?q=synthetic-007"))
             .await?;
@@ -1292,7 +1292,7 @@ async fn a_listing_filters_sorts_and_pages_with_the_modules_refused() -> Result<
         browser.goto(&gallery.url("/ferropix/tables")).await?;
         let find = browser.element(By::Id("gallery-find")).await?;
         find.send_keys("synthetic-01").await?;
-        browser.enter_and_load().await?;
+        browser.press_and_load(&Keystroke::enter()).await?;
         until("the filter is in the URL", async || {
             Ok(browser
                 .driver()
