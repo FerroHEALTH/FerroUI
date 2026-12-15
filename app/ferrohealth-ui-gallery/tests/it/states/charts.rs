@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 //! The charts page's figures: a flow's card hovered and focused, which
-//! shows its path, the flow's "How the flow is drawn" open, the busy bridge folded and unfolded, and the run report,
-//! the flows' lists and the score breakdown on a phone; the eight series
+//! shows its path, the flow's "How the flow is drawn" open, the busy
+//! bridge folded and unfolded, a plan graph's node focused and its "How
+//! the plan is drawn" open, and the run report, the flows' lists, the plan
+//! graph's list and the score breakdown on a phone; the eight series
 //! chart and the score among close thresholds on a phone, and the charts
 //! and the forms under forced colours.
 
@@ -27,6 +29,9 @@ pub(super) const STATES: &[&str] = &[
     "flow-focus",
     "flow-rule",
     "flow-list-390",
+    "plan-graph-focus",
+    "plan-graph-rule",
+    "plan-graph-390",
     "run-report-390",
     "score-390",
     "many-series-390",
@@ -108,6 +113,7 @@ pub(super) async fn charts(
     away(browser).await?;
     shot_of_view(browser, brand, theme, "flow-rule").await?;
     escape(browser).await?;
+    plan_graph(browser, brand, theme).await?;
     for (query, state) in [
         ("", "flow-busy"),
         ("?open=callers,upstreams", "flow-busy-open"),
@@ -122,6 +128,7 @@ pub(super) async fn charts(
     shot_of(browser, brand, theme, "flow-busy-390", &busy).await?;
     for (title, state) in [
         ("Flow with problem edges", "flow-list-390"),
+        ("Plan graph", "plan-graph-390"),
         ("Run report", "run-report-390"),
         ("Score breakdown", "score-390"),
         ("Line chart with eight series", "many-series-390"),
@@ -143,4 +150,36 @@ pub(super) async fn charts(
     let query = browser.element(card("A federated query")).await?;
     shot_of(browser, brand, theme, "forced-colours-forms", &query).await?;
     forced_colours(browser, theme, false).await
+}
+
+/// The plan graph at a desktop's width: its sub-plan's node focused, then
+/// its "How the plan is drawn" open.
+async fn plan_graph(browser: &Browser, brand: Brand, theme: &str) -> Result<(), Box<dyn Error>> {
+    let plan = browser.element(card("Plan graph")).await?;
+    let fluids = plan
+        .find(By::Css(
+            "a.fui-plangraph-link[href='#work-plan-fluids-box']",
+        ))
+        .await?;
+    browser
+        .driver()
+        .execute(super::CENTRE, vec![plan.to_json()?])
+        .await?;
+    focus(browser, &fluids).await?;
+    shot_of(browser, brand, theme, "plan-graph-focus", &plan).await?;
+    let how = browser
+        .element(By::Css("button[commandfor='plan-rule']"))
+        .await?;
+    let rule = browser.element(By::Id("plan-rule")).await?;
+    until("the plan rule opens", async || {
+        if !rule.is_displayed().await? {
+            press(browser, &how).await?;
+        }
+        Ok(rule.is_displayed().await?)
+    })
+    .await?;
+    away(browser).await?;
+    shot_of_view(browser, brand, theme, "plan-graph-rule").await?;
+    escape(browser).await?;
+    Ok(())
 }

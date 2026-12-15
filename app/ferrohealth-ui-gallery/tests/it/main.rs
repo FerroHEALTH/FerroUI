@@ -43,6 +43,7 @@ mod parity_dates;
 mod parity_keys;
 mod parity_words;
 mod pinned;
+mod plan_graph;
 mod records;
 mod roles;
 mod screenshots;

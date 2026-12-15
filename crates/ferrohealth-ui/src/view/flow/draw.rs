@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::html::Html;
 use crate::i18n::{Arg, Locale, Text, tr, tr_with};
 use crate::icon::{Glyph, icon};
+use crate::view::state::drawn_mark;
 
 use super::layout::{LANE, Place, curve, ends, fit, units};
 use super::plan::{Drawn, Folded, LINE, LINE_MOST, NAME_MOST, Plan};
@@ -115,38 +116,6 @@ pub(super) fn crowded<'p>(plan: &'p Plan<'_>) -> BTreeSet<&'p str> {
         .collect()
 }
 
-/// The shape of a card's dot in `state`, centred on `(x, y)`.
-pub(crate) fn dot(state: FlowState, x: f64, y: f64) -> Html {
-    Html::raw(match state {
-        FlowState::Up => {
-            format!(
-                "<circle cx=\"{x}\" cy=\"{y}\" r=\"4\" class=\"fui-tdot fui-tone-ok\"></circle>"
-            )
-        }
-        FlowState::Degraded => format!(
-            "<rect x=\"{}\" y=\"{}\" width=\"7\" height=\"7\" transform=\"rotate(45 {x} {y})\" class=\"fui-tdot fui-tone-warn\"></rect>",
-            x - 3.5,
-            y - 3.5
-        ),
-        FlowState::Unreachable => format!(
-            "<path d=\"M{:.1} {:.1} L{:.1} {:.1} M{:.1} {:.1} L{:.1} {:.1}\" class=\"fui-tdot fui-tdot-cross fui-tone-bad\"></path>",
-            x - 3.5,
-            y - 3.5,
-            x + 3.5,
-            y + 3.5,
-            x + 3.5,
-            y - 3.5,
-            x - 3.5,
-            y + 3.5
-        ),
-        FlowState::NotChecked | FlowState::Off => {
-            format!(
-                "<circle cx=\"{x}\" cy=\"{y}\" r=\"3.5\" class=\"fui-tdot fui-tdot-ring\"></circle>"
-            )
-        }
-    })
-}
-
 /// The accessible name of a card of a flow or a topology, titled `name`
 /// over the note `line`: a hub's without its state `state`.
 pub(crate) fn card_label(
@@ -233,7 +202,7 @@ pub(crate) fn card_drawing(card: CardDrawing) -> Html {
     let shown_dot = if hub {
         Html::empty()
     } else {
-        dot(state, 47.0, base / 2.0 + 10.0)
+        drawn_mark(state.into(), 47.0, base / 2.0 + 10.0)
     };
     let line_x = if hub { 42.0 } else { 56.0 };
     let more: Html = more

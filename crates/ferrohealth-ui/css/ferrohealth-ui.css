@@ -12544,6 +12544,261 @@
     opacity: 0.3;
   }
 
+  /* ---- K1 Plan graph: plans as boxed trees, the references between them and an execution's states (FerroTASK, for every console) ---- */
+
+  /* In a grid or a flex row the graph keeps to its track, and its canvas
+     scrolls sideways. */
+  .fui-plangraph {
+    min-width: 0;
+  }
+
+  .fui-plangraph-canvas {
+    overflow-x: auto;
+    padding: 1rem;
+    background: var(--surface);
+  }
+
+  .fui-plangraph-canvas:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .fui-plangraph-svg {
+    display: block;
+    max-width: none;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+
+  .fui-plangraph-plan {
+    fill: var(--surface-sunken);
+    stroke: var(--edge);
+  }
+
+  .fui-plangraph-rule {
+    stroke: var(--edge);
+  }
+
+  .fui-plangraph-group {
+    fill: var(--surface);
+    stroke: var(--edge-strong);
+  }
+
+  .fui-plangraph-box {
+    fill: var(--surface-raised);
+    stroke: var(--edge-strong);
+  }
+
+  /* A discretionary item has a dashed edge and frame (family rule 12: the
+     dash and the word carry it, never the colour). */
+  :is(.fui-plangraph-group, .fui-plangraph-box).is-discretionary {
+    stroke-dasharray: 5 4;
+  }
+
+  .fui-plangraph-step {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .fui-plangraph-step.is-discretionary {
+    stroke-dasharray: 4 3;
+  }
+
+  .fui-plangraph-head,
+  .fui-plangraph-decision {
+    fill: var(--muted);
+    stroke: none;
+  }
+
+  .fui-plangraph-bar {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .fui-plangraph-bar.is-parallel {
+    stroke-width: 4;
+  }
+
+  .fui-plangraph-ref {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .fui-plangraph-ref.is-hand-off {
+    stroke-dasharray: 8 4;
+  }
+
+  .fui-plangraph-ref-head {
+    fill: var(--accent);
+    stroke: none;
+  }
+
+  .fui-plangraph-hit {
+    fill: transparent;
+    stroke: none;
+  }
+
+  text.fui-plangraph-plan-name {
+    fill: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: 600;
+  }
+
+  text.fui-plangraph-kind {
+    fill: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  text.fui-plangraph-name {
+    fill: var(--ink);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: 600;
+  }
+
+  .fui-plangraph-state {
+    fill: var(--ink);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+    font-weight: 500;
+  }
+
+  .fui-plangraph-state.is-muted,
+  .fui-plangraph-quiet {
+    fill: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+  }
+
+  .fui-plangraph-node .fui-tnode-bar {
+    fill: var(--tone);
+  }
+
+  .fui-plangraph-link {
+    cursor: pointer;
+  }
+
+  .fui-plangraph-link:focus-visible {
+    outline: none;
+  }
+
+  .fui-plangraph-link:hover :is(.fui-plangraph-box, .fui-plangraph-hit) {
+    stroke: var(--ink);
+  }
+
+  .fui-plangraph-link:focus-visible :is(.fui-plangraph-box, .fui-plangraph-hit) {
+    stroke: var(--focus);
+    stroke-width: 2.5;
+  }
+
+  /* The list twin: each plan's tree as nested lists, numbered where its
+     items run in order. */
+  .fui-plangraph-list {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fui-plangraph-entry {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--edge);
+  }
+
+  p.fui-plangraph-plan-name {
+    margin: 0 0 var(--space-default);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .fui-plangraph-items {
+    margin: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--edge);
+    list-style: none;
+  }
+
+  ol.fui-plangraph-items {
+    padding-inline-start: 2rem;
+    list-style: decimal;
+  }
+
+  ol.fui-plangraph-items > li::marker {
+    color: var(--muted);
+  }
+
+  .fui-plangraph-entry > .fui-plangraph-items {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .fui-plangraph-item {
+    padding-block: var(--space-tight);
+  }
+
+  .fui-plangraph-item.is-discretionary > .fui-plangraph-row {
+    padding-inline-start: var(--space-default);
+    border-inline-start: 2px dashed var(--edge-strong);
+  }
+
+  .fui-plangraph-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-default);
+  }
+
+  .fui-plangraph-row > .fui-plangraph-kind {
+    color: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .fui-plangraph-row > .fui-plangraph-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .fui-plangraph-tag {
+    padding: 0 0.375rem;
+    border: 1px dashed var(--edge-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+  }
+
+  .fui-plangraph-line {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    overflow-wrap: anywhere;
+  }
+
+  /* On a phone the plan graph opens as its list twin, as B9 does. */
+  @media (width < 40rem) {
+    .fui-plangraph-canvas {
+      display: none;
+    }
+
+    .fui-plangraph-list {
+      display: block;
+    }
+  }
+
   /* ---- B10 Panel section: a tab panel's parts, a heading and a hairline, never a card in a card (FerroBRIDGE, for every console) ---- */
 
   .fui-panel-section {

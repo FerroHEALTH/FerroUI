@@ -127,10 +127,19 @@ impl FlowState {
     }
 }
 
+/// A short sample of a drawing, `drawing` in a box 26 wide and 10 tall,
+/// for a legend or a rule; it is hidden from a reader, who reads the words
+/// beside it.
+pub(crate) fn sample(drawing: &str) -> Html {
+    Html::raw(format!(
+        "<svg width=\"26\" height=\"10\" aria-hidden=\"true\" class=\"fui-line-sample\">{drawing}</svg>"
+    ))
+}
+
 /// A short sample of an edge's line in `state`, for a legend or a rule.
 pub(crate) fn line_sample(state: FlowState) -> Html {
-    Html::raw(format!(
-        "<svg width=\"26\" height=\"10\" aria-hidden=\"true\" class=\"fui-line-sample\"><path d=\"M1 5 H25\" class=\"{}\"></path></svg>",
+    sample(&format!(
+        "<path d=\"M1 5 H25\" class=\"{}\"></path>",
         state.edge()
     ))
 }

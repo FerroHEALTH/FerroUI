@@ -8,12 +8,14 @@
 //! days; the activity line of a dashboard, the ETL run report with
 //! refusals, with none and with a tiny part, the flow at rest and with
 //! problem edges, a busy bridge of thirty callers and thirty upstreams as
-//! a flow whose lanes fold, and the score breakdown, among close
-//! thresholds too, and its compact cell. The query's `open` names the busy
-//! flow's lanes unfolded (`callers`, `upstreams`).
+//! a flow whose lanes fold, a work plan of three plans as a plan graph,
+//! and the score breakdown, among close thresholds too, and its compact
+//! cell. The query's `open` names the busy flow's lanes unfolded
+//! (`callers`, `upstreams`).
 
 mod flows;
 mod lines;
+mod plans;
 mod reports;
 mod scores;
 
@@ -28,6 +30,7 @@ use crate::visit::Visit;
 
 use flows::{bridge_flow, busy_flow};
 use lines::{lines, many_lines};
+use plans::plan_graph_panel;
 use reports::{activity, run_report, tiny_report};
 use scores::{breakdown, close_breakdown, score_cells};
 
@@ -59,6 +62,7 @@ pub fn page(v: &Visit) -> Page {
             bridge_flow(v, false),
             bridge_flow(v, true),
             busy_flow(v, &open),
+            plan_graph_panel(v),
             breakdown(v, false),
             breakdown(v, true),
             close_breakdown(v),
