@@ -625,6 +625,16 @@ async fn overview_floor(browser: &Browser) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// Checks the tree form page or the template form page at `page` with
+/// the modules refused.
+async fn tree_forms_floor(browser: &Browser, page: &str) -> Result<(), Box<dyn Error>> {
+    if page == "/forms/template" {
+        crate::template_form::floor(browser).await
+    } else {
+        crate::tree_form::floor(browser).await
+    }
+}
+
 /// Checks what a brand's page at `page` must show with no script,
 /// beyond its heading and its navigation.
 async fn page_content(browser: &Browser, page: &str) -> Result<(), Box<dyn Error>> {
@@ -719,7 +729,7 @@ async fn page_content(browser: &Browser, page: &str) -> Result<(), Box<dyn Error
             assert!(!items.is_empty(), "the tree shows its items");
             crate::widgets::help_switch_journey(browser).await?;
         }
-        "/forms/tree" => crate::tree_form::floor(browser).await?,
+        "/forms/template" | "/forms/tree" => tree_forms_floor(browser, page).await?,
         "/trees" => trees_content(browser).await?,
         "/preferences" | "/preferences/language" | "/preferences/keyboard" => {
             preferences_content(browser, page).await?;

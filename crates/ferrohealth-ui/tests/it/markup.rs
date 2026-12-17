@@ -63,6 +63,72 @@ pub(crate) fn has(html: &str, tag: &str, wanted: &[(&str, &str)]) -> bool {
     })
 }
 
+/// The start tag of the `tag` whose `name` attribute is `name`.
+pub(crate) fn named(html: &str, tag: &str, name: &str) -> Attributes {
+    tags(html, tag)
+        .into_iter()
+        .find(|attributes| attributes.get("name").map(String::as_str) == Some(name))
+        .unwrap_or_else(|| panic!("no <{tag} name={name:?}> in {html}"))
+}
+
+/// The text inside the element whose start tag carries `marker`, up to
+/// the first `</` after it.
+pub(crate) fn inside<'a>(html: &'a str, marker: &str) -> &'a str {
+    let start = html.find(marker).expect("the marker is drawn");
+    let after = &html[start..];
+    let open = after.find('>').expect("the start tag ends") + 1;
+    let close = after[open..].find("</").expect("the element closes");
+    &after[open..open + close]
+}
+
+/// The body a browser posts for the form drawn in `html` when no button
+/// is pressed (`application/x-www-form-urlencoded`, the HTML Living
+/// Standard's form submission): every input with a value but a clear
+/// checkbox, each select's chosen option and each text area's text.
+pub(crate) fn form_body(html: &str) -> String {
+    let decode = |value: &str| {
+        value
+            .replace("&#34;", "\"")
+            .replace("&#39;", "'")
+            .replace("&#60;", "<")
+            .replace("&#62;", ">")
+            .replace("&#38;", "&")
+    };
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for input in tags(html, "input") {
+        let (Some(name), Some(value)) = (input.get("name"), input.get("value")) else {
+            continue;
+        };
+        if input.get("type").map(String::as_str) == Some("checkbox")
+            && !input.contains_key("checked")
+        {
+            continue;
+        }
+        pairs.push((decode(name), decode(value)));
+    }
+    for select in tags(html, "select") {
+        let name = select.get("name").expect("a select's name");
+        let start = html
+            .find(&format!("name=\"{name}\""))
+            .expect("the select is drawn");
+        let drawn = html[start..].split("</select>").next().unwrap_or_default();
+        let chosen = drawn
+            .split("<option ")
+            .find(|option| option.contains(" selected"))
+            .and_then(|option| option.split('"').nth(1))
+            .expect("one option is chosen");
+        pairs.push((decode(name), decode(chosen)));
+    }
+    for textarea in tags(html, "textarea") {
+        let name = textarea.get("name").expect("a text area's name");
+        let text = inside(html, &format!("<textarea id=\"{}\"", textarea["id"]));
+        pairs.push((decode(name), decode(text.trim_start_matches('\n'))));
+    }
+    form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(pairs)
+        .finish()
+}
+
 #[test]
 fn a_start_tag_reads_its_attributes_by_name_whatever_their_order() {
     let html = r#"<p><th class="a b" scope="col" hidden>x</th><thead></thead><th aria-sort="none" scope="col"></th></p>"#;

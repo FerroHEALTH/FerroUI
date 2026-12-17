@@ -55,6 +55,7 @@ mod stack;
 mod states;
 mod sticky;
 mod tabs_and_toasts;
+mod template_form;
 mod terminology;
 mod tree_form;
 mod trees;

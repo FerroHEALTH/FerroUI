@@ -15,6 +15,7 @@ mod editors;
 mod inputs;
 mod pickers;
 mod repeat;
+pub mod template;
 pub mod tree;
 
 use ferrohealth_ui::html::Html;
@@ -63,6 +64,7 @@ pub fn page(v: &Visit, posted: Option<&str>) -> Page {
             dated,
             endpoints(v),
             tree::lead(v),
+            template::lead(v),
             editor_headers(v),
             inline(v),
             per_row(v),

@@ -17,6 +17,8 @@ texts! {
     TreeFormFindings = "tree-form-findings",
     /// A node's name: `$kind` its kind, `$title` its own name.
     TreeFormNode = "tree-form-node",
+    /// The option of a choice that sets no value.
+    TreeFormNone = "tree-form-none",
     /// The name of a node's Remove: `$label` the node's name.
     TreeFormRemove = "tree-form-remove",
     /// The name of a node's Move up: `$label` the node's name.
