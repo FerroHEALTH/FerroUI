@@ -4,10 +4,10 @@
 //! The charts page's figures: a flow's card hovered and focused, which
 //! shows its path, the flow's "How the flow is drawn" open, the busy
 //! bridge folded and unfolded, a plan graph's node focused and its "How
-//! the plan is drawn" open, and the run report, the flows' lists, the plan
-//! graph's list and the score breakdown on a phone; the eight series
-//! chart and the score among close thresholds on a phone, and the charts
-//! and the forms under forced colours.
+//! the plan is drawn" open, the running plan graph, and the run report,
+//! the flows' lists, both plan graphs' lists and the score breakdown on
+//! a phone; the eight series chart and the score among close thresholds
+//! on a phone, and the charts and the forms under forced colours.
 
 use std::error::Error;
 
@@ -32,6 +32,8 @@ pub(super) const STATES: &[&str] = &[
     "plan-graph-focus",
     "plan-graph-rule",
     "plan-graph-390",
+    "plan-run",
+    "plan-run-390",
     "run-report-390",
     "score-390",
     "many-series-390",
@@ -129,6 +131,7 @@ pub(super) async fn charts(
     for (title, state) in [
         ("Flow with problem edges", "flow-list-390"),
         ("Plan graph", "plan-graph-390"),
+        ("Plan graph, running", "plan-run-390"),
         ("Run report", "run-report-390"),
         ("Score breakdown", "score-390"),
         ("Line chart with eight series", "many-series-390"),
@@ -152,8 +155,8 @@ pub(super) async fn charts(
     forced_colours(browser, theme, false).await
 }
 
-/// The plan graph at a desktop's width: its sub-plan's node focused, then
-/// its "How the plan is drawn" open.
+/// The plan graphs at a desktop's width: the definition's sub-plan node
+/// focused, the running graph, then "How the plan is drawn" open.
 async fn plan_graph(browser: &Browser, brand: Brand, theme: &str) -> Result<(), Box<dyn Error>> {
     let plan = browser.element(card("Plan graph")).await?;
     let fluids = plan
@@ -167,6 +170,12 @@ async fn plan_graph(browser: &Browser, brand: Brand, theme: &str) -> Result<(), 
         .await?;
     focus(browser, &fluids).await?;
     shot_of(browser, brand, theme, "plan-graph-focus", &plan).await?;
+    let running = browser.element(card("Plan graph, running")).await?;
+    browser
+        .driver()
+        .execute(super::CENTRE, vec![running.to_json()?])
+        .await?;
+    shot_of(browser, brand, theme, "plan-run", &running).await?;
     let how = browser
         .element(By::Css("button[commandfor='plan-rule']"))
         .await?;

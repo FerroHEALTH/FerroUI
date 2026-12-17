@@ -23,19 +23,19 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 dir="$root/crates/ferrohealth-ui/vendor/lucide"
 
 ICONS=(
-  activity arrow-down arrow-left arrow-left-right arrow-right arrow-up arrow-up-down ban bell
-  book-a book-open book-x building-complex calendar chart-line check chevron-down chevron-left chevron-right
-  chevron-up
-  chevrons-left chevrons-right circle-alert circle-check circle-user
-  circle-x clipboard-copy clock code compass copy corner-down-right database download ellipsis equal-not external-link eye eye-off
-  file-clock file-code file-plus file-text files flame flask-conical folder
-  folder-open folder-plus folder-search folder-x funnel gauge git-branch git-commit-horizontal git-compare heart-pulse
-  inbox info key-round keyboard layers layout-dashboard link list-checks list-filter list-tree lock log-in
-  log-out menu message-square minus monitor moon network panel-left-close panel-left-open
-  panel-right pencil play plug plus
-  radio-tower refresh-cw rotate-ccw rotate-ccw-clock route save scroll-text search search-code search-x
-  send server server-crash settings shield shield-check shield-off sliders-horizontal
-  square-terminal sun table-2 tags trash triangle-alert undo upload user-plus user-round-search users x
+  activity alarm-clock arrow-down arrow-left arrow-left-right arrow-right arrow-up arrow-up-down ban
+  bell book-a book-open book-x building-complex calendar chart-line check chevron-down chevron-left
+  chevron-right chevron-up chevrons-left chevrons-right circle circle-alert circle-check circle-user
+  circle-x clipboard-copy clock code cog compass contrast copy corner-down-right database delete
+  download ellipsis equal-not external-link eye eye-off file-clock file-code file-plus file-text
+  files flag flame flask-conical folder folder-open folder-plus folder-search folder-x funnel gauge
+  git-branch git-commit-horizontal git-compare hand heart-pulse hourglass inbox info key-round
+  keyboard layers layout-dashboard link list-checks list-filter list-tree lock log-in log-out mail
+  menu message-square milestone minus monitor moon network panel-left-close panel-left-open
+  panel-right pause pencil play plug plus radio-tower refresh-cw rotate-ccw rotate-ccw-clock route
+  save scroll-text search search-code search-x send server server-crash settings shield shield-check
+  shield-off sliders-horizontal square-check square-plus square-terminal sun table-2 tags timer-off
+  trash triangle-alert undo upload user user-plus user-round-search users workflow x zap
 )
 
 die() {
