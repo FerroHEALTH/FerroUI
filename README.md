@@ -100,7 +100,7 @@ as every FerroHEALTH console does: a console moves its pin after looking at
 its own screens.
 
 ```sh
-cargo add ferrohealth-ui@=0.6.12
+cargo add ferrohealth-ui@=0.6.13
 ```
 
 ## Usage
