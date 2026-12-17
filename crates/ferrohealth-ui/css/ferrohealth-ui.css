@@ -13131,6 +13131,11 @@
     min-height: 2.75rem;
   }
 
+  /* A button taller than its words keeps them in the middle. */
+  .fui-dtable-form .fui-button {
+    align-items: center;
+  }
+
   /* On a phone the fixed first column gives up width, so the entries keep
      most of the screen at 320 px. */
   @media (width < 40rem) {
