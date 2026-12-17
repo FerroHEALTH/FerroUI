@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.14] - 2026-12-17
+
+### Added
+
+- A shaped member of the tree form (`view::tree_form::shape`): a member whose JSON value a description the console supplies constrains, such as an openEHR RM entry or composition drawn against its operational template, with no information model in the library. A `ChildShape` holds one node or a list of nodes, each one of its alternative `Shape`s: the members its template fixes, its scalar `FieldShape`s (text, number, integer, boolean, or a `Leaf::Choice` of whole JSON values such as coded terms) and its own child members. `ChildShape::posted` turns the stored JSON into the form's state and refuses a value the shape does not describe, `ChildShape::child` draws it as tree form nodes with every field at its JSON Pointer in the object, and `ChildShape::read` reads a post back into the JSON with its fixed members, returning each number the reader typed that does not read as an `Unread` place to draw as a finding. A choice offers "Not set" unless it is required and holds a value. The gallery shows an entry and a composition on its own page, `/:brand/forms/template` (#738).
+
+### Fixed
+
+- The diagnostics list gives its severity column one width for the whole list, so the code of an Error row starts at the same x as the code of a Warning row, on the tree form's findings and across the files of a list (#737).
+
 ## [0.6.13] - 2026-12-17
 
 ### Added
@@ -3229,7 +3239,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...HEAD
+[0.6.14]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...v0.6.14
 [0.6.13]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.12...v0.6.13
 [0.6.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.11...v0.6.12
 [0.6.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.10...v0.6.11
