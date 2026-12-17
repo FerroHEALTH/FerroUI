@@ -27,6 +27,7 @@ mod browser;
 mod clinical;
 mod configuration;
 mod dates;
+mod decision_table;
 mod federation;
 mod filter;
 mod form_edges;

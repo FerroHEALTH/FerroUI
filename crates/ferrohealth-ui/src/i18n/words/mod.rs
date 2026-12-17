@@ -34,6 +34,7 @@ mod clinical;
 mod config;
 mod controls;
 mod date;
+mod decision_table;
 mod diagnostics;
 mod documents;
 mod editor;
@@ -64,6 +65,7 @@ const AREAS: &[(&str, &[crate::i18n::Text])] = &[
     ("config", config::ALL),
     ("controls", controls::ALL),
     ("date", date::ALL),
+    ("decision_table", decision_table::ALL),
     ("diagnostics", diagnostics::ALL),
     ("documents", documents::ALL),
     ("editor", editor::ALL),
@@ -137,6 +139,7 @@ mod tests {
         "plan",
         "query",
         "range",
+        "row",
         "rule",
         "shown",
         "size",

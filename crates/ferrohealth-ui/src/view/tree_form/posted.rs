@@ -260,6 +260,34 @@ impl Read {
     }
 }
 
+/// A checkbox of a post that holds a value other than `true`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NotTrue;
+
+/// Settles the checkboxes whose markers name `checks` among the posted
+/// `values`, each its order and its text: a box whose marker posted no
+/// value reads as `false`, since the HTML Living Standard's form
+/// submission leaves a clear checkbox out.
+///
+/// # Errors
+///
+/// [`NotTrue`] for a box that posted a value other than `true`.
+pub(crate) fn settle_checks<K: Ord + Clone>(
+    checks: &[K],
+    values: &mut BTreeMap<K, (usize, String)>,
+) -> Result<(), NotTrue> {
+    for check in checks {
+        match values.get(check) {
+            Some((_, value)) if value == "true" => {}
+            Some(_) => return Err(NotTrue),
+            None => {
+                values.insert(check.clone(), (usize::MAX, String::from("false")));
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Submitted {
     /// The tree form post `body` (`application/x-www-form-urlencoded`,
     /// the HTML Living Standard's form submission), read back.
@@ -287,16 +315,7 @@ impl Submitted {
         {
             read.take(order, name, value)?;
         }
-        for check in read.checks.clone() {
-            match read.values.get(&check) {
-                Some((_, value)) if value == "true" => {}
-                Some(_) => return Err(SubmitError::CheckValue),
-                None => {
-                    read.values
-                        .insert(check, (usize::MAX, String::from("false")));
-                }
-            }
-        }
+        settle_checks(&read.checks, &mut read.values).map_err(|NotTrue| SubmitError::CheckValue)?;
         if let Some(orphan) = read.orphan() {
             return Err(SubmitError::Orphan(orphan));
         }

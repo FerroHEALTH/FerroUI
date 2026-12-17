@@ -13265,6 +13265,158 @@
     }
   }
 
+  /* ---- K3 Decision table: inputs and outputs as columns, rows as rows, edited as one plain form (FerroTASK, for every console) ---- */
+
+  .fui-dtable-form {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-default);
+  }
+
+  /* The table's own fields, such as its hit policy and aggregation, in one
+     wrapping row above the grid. */
+  .fui-dtable-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-default) var(--space-loose);
+  }
+
+  .fui-dtable-fields > .fui-field {
+    flex: 1 1 12rem;
+    max-width: 20rem;
+  }
+
+  /* The grid scrolls sideways inside its own box at every width, never the
+     page (WCAG 2.2 SC 1.4.10), and the keyboard reaches the box. */
+  .fui-dtable-box {
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+    scrollbar-width: thin;
+  }
+
+  .fui-dtable-box:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .fui-dtable {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  .fui-dtable :is(th, td) {
+    border-bottom: 1px solid var(--edge);
+    background: var(--surface-raised);
+    padding: 0.5rem 0.75rem;
+    font-weight: 400;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .fui-dtable thead :is(th, td) {
+    background: var(--surface-sunken);
+  }
+
+  .fui-dtable tbody tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+
+  /* A strong line parts the inputs from the outputs in every row. */
+  .fui-dtable .is-input + .is-output {
+    border-inline-start: 2px solid var(--edge-control);
+  }
+
+  /* The first column, the rows' names, stays in view while the grid
+     scrolls sideways. */
+  .fui-dtable :is(.fui-dtable-corner, .fui-dtable-row-head) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: 12rem;
+    min-width: 10rem;
+    border-inline-end: 1px solid var(--edge);
+  }
+
+  .fui-dtable-side-head,
+  .fui-dtable-column-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-tight);
+  }
+
+  .fui-dtable-side > .fui-treeform-findings,
+  .fui-dtable-corner > .fui-treeform-findings,
+  .fui-dtable :is(th, td) > .fui-field,
+  .fui-dtable :is(th, td) > .fui-treeform-findings {
+    margin-top: 0.5rem;
+  }
+
+  .fui-dtable-group-name,
+  .fui-dtable-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .fui-dtable-column {
+    min-width: 14rem;
+  }
+
+  .fui-dtable-cell {
+    min-width: 8rem;
+  }
+
+  /* An entry is a cell of the cell grammar or an expression: the code face,
+     with no spelling check. */
+  .fui-dtable-entry {
+    width: 100%;
+    font-family: var(--font-mono);
+  }
+
+  .fui-dtable-none,
+  .fui-dtable-empty {
+    color: var(--muted);
+  }
+
+  .fui-dtable-tools,
+  .fui-dtable-tools-head {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  /* Every control of the editor is a 44 px target, the touch size the
+     console's grids keep (WCAG 2.2 SC 2.5.5). */
+  .fui-dtable-form .fui-icon-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .fui-dtable-form :is(.fui-input, .fui-select, .fui-button) {
+    min-height: 2.75rem;
+  }
+
+  /* A button taller than its words keeps them in the middle. */
+  .fui-dtable-form .fui-button {
+    align-items: center;
+  }
+
+  /* On a phone the fixed first column gives up width, so the entries keep
+     most of the screen at 320 px. */
+  @media (width < 40rem) {
+    .fui-dtable :is(.fui-dtable-corner, .fui-dtable-row-head) {
+      width: 8rem;
+      min-width: 7rem;
+      max-width: 8rem;
+    }
+  }
+
   /* ---- B10 Panel section: a tab panel's parts, a heading and a hairline, never a card in a card (FerroBRIDGE, for every console) ---- */
 
   .fui-panel-section {

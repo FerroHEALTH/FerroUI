@@ -92,7 +92,7 @@ fn decode(text: &str) -> String {
 /// `text` percent-encoded as a form body's name or value (HTML Living
 /// Standard, `application/x-www-form-urlencoded`), every byte but a letter
 /// or a digit written as `%` and two hexadecimal digits.
-fn encoded(text: &str) -> String {
+pub(crate) fn encoded(text: &str) -> String {
     text.bytes()
         .map(|byte| {
             if byte.is_ascii_alphanumeric() {

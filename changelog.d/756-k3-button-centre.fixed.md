@@ -1,0 +1,1 @@
+- The decision table editor (K3) centres the words of its buttons in their 44 px height, where they sat at the top.
