@@ -1,40 +1,50 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-//! The plan graph's layout: each node's size from its lines and children,
-//! its place inside its plan's box, the joins between nodes, and the
-//! plans side by side.
-
-use crate::view::flow::layout::{Place, fit, units};
+//! The plan graph's layout: each node's size from its rows, its repeat's
+//! stacked edges and its children, its place inside its plan's box, the
+//! joins between nodes, and the plans side by side.
 
 use crate::i18n::Locale;
+use crate::icon::Glyph;
+use crate::view::flow::layout::{Place, fit, units};
 
-use super::{PlanBox, PlanGraph, PlanNode};
+use super::notation::{Emphasis, notes, tags};
+use super::{
+    PlanBox, PlanGraph, PlanNode, RepeatKind, RunState, definition_line, reference_line,
+    target_name,
+};
 
 /// A leaf card's width.
-pub(super) const CARD: f64 = 216.0;
+pub(super) const CARD: f64 = 232.0;
 /// The padding inside a group's frame.
-const PAD: f64 = 12.0;
-/// The gap between two stacked nodes, which the arrow joining them spans.
-const STEP: f64 = 28.0;
+const PAD: f64 = 14.0;
+/// The gap between two stacked nodes, which the arrow joining them spans
+/// and the badges on their edges reach into.
+const STEP: f64 = 34.0;
 /// The gap between two nodes side by side.
-const SIDE: f64 = 20.0;
+const SIDE: f64 = 24.0;
 /// The room a bar takes above and below the nodes it joins.
-const FORK: f64 = 20.0;
+const FORK: f64 = 30.0;
 /// The height of a plan's head, which holds its name.
 pub(super) const PLAN_HEAD: f64 = 40.0;
 /// The padding inside a plan's box.
-const PLAN_PAD: f64 = 16.0;
+const PLAN_PAD: f64 = 20.0;
 /// The gap between two plans, which their references cross.
 const PLAN_GAP: f64 = 120.0;
 /// The baseline of a node's kind line.
-pub(super) const KIND_Y: f64 = 18.0;
+pub(super) const KIND_Y: f64 = 24.0;
 /// The baseline of a node's name.
-pub(super) const NAME_Y: f64 = 36.0;
-/// The height of each line under the name.
+pub(super) const NAME_Y: f64 = 42.0;
+/// The height of each row under the name.
 pub(super) const LINE: f64 = 17.0;
-/// The room under a node's last line.
-const FOOT: f64 = 12.0;
+/// The room under a node's last row.
+const FOOT: f64 = 14.0;
+/// How far each stacked edge of a repeated node sits from the one in
+/// front of it.
+pub(super) const STACK: f64 = 5.0;
+/// How far a row with an icon is set in.
+pub(super) const INDENT: f64 = 18.0;
 
 /// One node of the drawing in its place.
 #[derive(Debug)]
@@ -43,7 +53,7 @@ pub(super) struct Placed<'g> {
     pub(super) node: &'g PlanNode,
     /// The plan it belongs to.
     pub(super) plan: &'g PlanBox,
-    /// Where it sits.
+    /// Where its box sits, its stacked edges left out.
     pub(super) place: Place,
     /// The height of its head, its rows; a leaf's whole height.
     pub(super) head: f64,
@@ -51,13 +61,17 @@ pub(super) struct Placed<'g> {
     pub(super) face: Face,
     /// Whether it is drawn as a group.
     pub(super) group: bool,
+    /// The state it is drawn in.
+    pub(super) state: Option<RunState>,
+    /// The offset of its last stacked edge: none, one or two edges.
+    pub(super) stack: f64,
 }
 
 /// A join between nodes, drawn in the image.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Join {
     /// An arrow down from one stacked node to the next, dashed into a
-    /// discretionary node.
+    /// discretionary node and muted into a node not reached.
     Step {
         /// The arrow's column.
         x: f64,
@@ -67,6 +81,8 @@ pub(super) enum Join {
         to: f64,
         /// Whether the node below is discretionary.
         discretionary: bool,
+        /// Whether the node below is not reached.
+        muted: bool,
     },
     /// A line down between a bar and a node side by side.
     Stub {
@@ -78,8 +94,10 @@ pub(super) enum Join {
         to: f64,
         /// Whether the node it reaches is discretionary.
         discretionary: bool,
+        /// Whether the node it reaches is not reached.
+        muted: bool,
     },
-    /// A bar across the nodes side by side, thick for a parallel group.
+    /// A bar across the nodes side by side, doubled for a parallel group.
     Bar {
         /// The bar's height.
         y: f64,
@@ -126,17 +144,19 @@ pub(super) struct Laid<'g> {
 /// A node with its size, and its children's.
 struct Sized<'g> {
     node: &'g PlanNode,
+    state: Option<RunState>,
     width: f64,
     height: f64,
+    stack: f64,
     face: Face,
     children: Vec<Self>,
 }
 
-/// The width a character of a node's name takes, and of its quiet lines,
+/// The width a character of a node's name takes, and of its other rows,
 /// in the drawing's units.
 pub(super) const NAME_CHAR: f64 = 7.2;
 const LINE_CHAR: f64 = 6.4;
-/// The most rows a node's name takes, and each of its quiet lines.
+/// The most rows a node's name takes, and each of its lines.
 const NAME_ROWS: usize = 2;
 const LINE_ROWS: usize = 3;
 
@@ -175,6 +195,20 @@ fn wrap(text: &str, most: usize, rows: usize) -> Vec<String> {
     wrapped.into_iter().map(|row| fit(&row, most)).collect()
 }
 
+/// One row of a node's lines: its icon on its first row, its text and how
+/// it is drawn.
+#[derive(Debug)]
+pub(super) struct Row {
+    /// The icon before it, on a line's first row.
+    pub(super) glyph: Option<Glyph>,
+    /// Whether it is set in, as every row of a line with an icon is.
+    pub(super) indented: bool,
+    /// Its text.
+    pub(super) text: String,
+    /// How it is drawn.
+    pub(super) emphasis: Emphasis,
+}
+
 /// What a node's head says, row by row, broken to its width.
 #[derive(Debug)]
 pub(super) struct Face {
@@ -182,52 +216,119 @@ pub(super) struct Face {
     pub(super) kind: String,
     /// Its name's rows.
     pub(super) name: Vec<String>,
+    /// The rows of its tags, joined by a middle dot.
+    pub(super) tags: Vec<String>,
     /// Its state's word.
     pub(super) state: Option<String>,
-    /// The rows of its quiet lines, one after the other.
-    pub(super) lines: Vec<String>,
+    /// The rows of its lines, one line after the other.
+    pub(super) rows: Vec<Row>,
 }
 
 impl Face {
-    /// The face of `node` of `graph` in a head `width` wide.
-    fn of(locale: &Locale, graph: &PlanGraph, node: &PlanNode, width: f64) -> Self {
+    /// The face of `node` of `graph` drawn in `state`, in a head `width`
+    /// wide.
+    fn of(
+        locale: &Locale,
+        graph: &PlanGraph,
+        node: &PlanNode,
+        state: Option<RunState>,
+        width: f64,
+    ) -> Self {
         let (name_most, line_most) = (most(width, NAME_CHAR), most(width, LINE_CHAR));
+        let set_in = most(width - INDENT, LINE_CHAR);
+        let kind_room = if node.kind.glyph().is_some() {
+            set_in
+        } else {
+            line_most
+        };
+        let joined = tags(locale, node)
+            .iter()
+            .map(|tag| tag.text().to_owned())
+            .collect::<Vec<_>>()
+            .join(" \u{b7} ");
+        let mut rows = Vec::new();
+        for note in notes(locale, node) {
+            push_rows(&mut rows, note.glyph, &note.text, note.emphasis, set_in);
+        }
+        let target = target_name(graph, node);
+        for line in definition_line(locale, node)
+            .into_iter()
+            .chain(reference_line(locale, node, target))
+        {
+            push_rows(&mut rows, None, &line, Emphasis::Quiet, line_most);
+        }
         Self {
-            kind: fit(node.kind.word(locale).text(), line_most),
+            kind: fit(node.kind.word(locale).text(), kind_room),
             name: wrap(&node.name, name_most, NAME_ROWS),
-            state: node
-                .state
-                .as_ref()
-                .map(|shown| fit(shown.word.text(), line_most.saturating_sub(2))),
-            lines: super::lines(locale, node, super::target_name(graph, node))
-                .iter()
-                .flat_map(|line| wrap(line, line_most, LINE_ROWS))
-                .collect(),
+            tags: wrap(&joined, line_most, LINE_ROWS),
+            state: state.map(|state| fit(state.word(locale).text(), set_in)),
+            rows,
         }
     }
 
     /// The height of the head that holds it.
     pub(super) fn height(&self) -> f64 {
         let rows = self.name.len().saturating_sub(1)
+            + self.tags.len()
             + usize::from(self.state.is_some())
-            + self.lines.len();
+            + self.rows.len();
         NAME_Y + LINE * units(rows) + FOOT
     }
 }
 
-/// The size of `node` and of every node under it.
-fn size<'g>(locale: &Locale, graph: &PlanGraph, node: &'g PlanNode) -> Sized<'g> {
+/// Pushes the rows of the line `text` to `rows`, broken at `most`
+/// characters, its icon `glyph` on its first row.
+fn push_rows(
+    rows: &mut Vec<Row>,
+    glyph: Option<Glyph>,
+    text: &str,
+    emphasis: Emphasis,
+    most: usize,
+) {
+    let indented = glyph.is_some();
+    for (index, text) in wrap(text, most, LINE_ROWS).into_iter().enumerate() {
+        rows.push(Row {
+            glyph: glyph.filter(|_| index == 0),
+            indented,
+            text,
+            emphasis,
+        });
+    }
+}
+
+/// The offset of the last stacked edge of `node`: one edge for a repeat
+/// in passes, two for instances at once.
+fn stack(node: &PlanNode) -> f64 {
+    match node.repeat.as_ref().map(|repeat| repeat.kind) {
+        Some(RepeatKind::Iterations) => STACK,
+        Some(RepeatKind::Instances) => 2.0 * STACK,
+        None => 0.0,
+    }
+}
+
+/// The size of `node` under a parent drawn in `parent`, and of every node
+/// under it.
+fn size<'g>(
+    locale: &Locale,
+    graph: &PlanGraph,
+    node: &'g PlanNode,
+    parent: Option<RunState>,
+) -> Sized<'g> {
+    let state = node.drawn_state(parent);
     let children: Vec<Sized<'g>> = node
         .children
         .iter()
-        .map(|child| size(locale, graph, child))
+        .map(|child| size(locale, graph, child, state))
         .collect();
+    let stack = stack(node);
     if !node.is_group() {
-        let face = Face::of(locale, graph, node, CARD);
+        let face = Face::of(locale, graph, node, state, CARD);
         return Sized {
             node,
-            width: CARD,
-            height: face.height(),
+            state,
+            width: CARD + stack,
+            height: face.height() + stack,
+            stack,
             face,
             children,
         };
@@ -246,17 +347,22 @@ fn size<'g>(locale: &Locale, graph: &PlanGraph, node: &'g PlanNode) -> Sized<'g>
         )
     } else {
         (
-            children.iter().map(|child| child.width).fold(0.0, f64::max),
+            children
+                .iter()
+                .map(|child| child.width + child.stack)
+                .fold(0.0, f64::max),
             children.iter().map(|child| child.height).sum::<f64>() + (count - 1.0) * STEP,
         )
     };
     let below = if children.is_empty() { 0.0 } else { PAD };
     let width = CARD.max(inner_width + 2.0 * PAD);
-    let face = Face::of(locale, graph, node, width);
+    let face = Face::of(locale, graph, node, state, width);
     Sized {
         node,
-        width,
-        height: face.height() + inner_height + below,
+        state,
+        width: width + stack,
+        height: face.height() + inner_height + below + stack,
+        stack,
         face,
         children,
     }
@@ -274,30 +380,35 @@ struct Placing<'l, 'g> {
 fn place<'g>(sized: Sized<'g>, x: f64, y: f64, out: &mut Placing<'_, 'g>) {
     let Sized {
         node,
+        state,
         width,
         height,
+        stack,
         face,
         children,
     } = sized;
     let head = face.height();
     let group = node.is_group();
+    let card = Place {
+        x,
+        y,
+        width: width - stack,
+        height: height - stack,
+    };
     out.nodes.push(Placed {
         node,
         plan: out.plan,
-        place: Place {
-            x,
-            y,
-            width,
-            height,
-        },
+        place: card,
         head,
         face,
         group,
+        state,
+        stack,
     });
     if !group || children.is_empty() {
         return;
     }
-    let middle = x + width / 2.0;
+    let middle = x + card.width / 2.0;
     let top = y + head;
     if node.kind.side_by_side() {
         place_side_by_side(node, children, (middle, top), out);
@@ -310,9 +421,10 @@ fn place<'g>(sized: Sized<'g>, x: f64, y: f64, out: &mut Placing<'_, 'g>) {
                     from: at - STEP,
                     to: at,
                     discretionary: child.node.discretionary,
+                    muted: child.state == Some(RunState::NotReached),
                 });
             }
-            let (left, tall) = (middle - child.width / 2.0, child.height);
+            let (left, tall) = (middle - (child.width - child.stack) / 2.0, child.height);
             place(child, left, at, out);
             at += tall + STEP;
         }
@@ -338,20 +450,23 @@ fn place_side_by_side<'g>(
     let mut left = middle - total / 2.0;
     let mut centres = Vec::with_capacity(children.len());
     for child in children {
-        let (wide, tall) = (child.width, child.height);
-        let centre = left + wide / 2.0;
+        let (wide, tall) = (child.width, child.height - child.stack);
+        let centre = left + (wide - child.stack) / 2.0;
         let discretionary = child.node.discretionary;
+        let muted = child.state == Some(RunState::NotReached);
         out.joins.push(Join::Stub {
             x: centre,
             from: fork,
             to: top + FORK,
             discretionary,
+            muted,
         });
         out.joins.push(Join::Stub {
             x: centre,
             from: top + FORK + tall,
             to: join,
             discretionary,
+            muted,
         });
         place(child, left, top + FORK, out);
         centres.push(centre);
@@ -362,6 +477,7 @@ fn place_side_by_side<'g>(
         from: top,
         to: fork,
         discretionary: false,
+        muted: false,
     });
     let parallel = node.kind == super::NodeKind::Parallel;
     if let (Some(first), Some(last)) = (centres.first(), centres.last()) {
@@ -388,13 +504,13 @@ pub(super) fn layout<'g>(locale: &Locale, graph: &'g PlanGraph) -> Laid<'g> {
     let mut left = 0.0;
     let mut height: f64 = PLAN_HEAD;
     for plan in &graph.plans {
-        let sized = size(locale, graph, &plan.root);
+        let sized = size(locale, graph, &plan.root, None);
         let width = sized.width + 2.0 * PLAN_PAD;
-        let tall = PLAN_HEAD + sized.height + PLAN_PAD;
+        let tall = PLAN_HEAD + PLAN_PAD + sized.height + PLAN_PAD;
         place(
             sized,
             left + PLAN_PAD,
-            PLAN_HEAD,
+            PLAN_HEAD + PLAN_PAD,
             &mut Placing {
                 plan,
                 nodes: &mut nodes,
@@ -425,9 +541,11 @@ pub(super) fn layout<'g>(locale: &Locale, graph: &'g PlanGraph) -> Laid<'g> {
 
 #[cfg(test)]
 mod tests {
-    use super::{CARD, Join, layout};
+    use super::{CARD, Join, STACK, layout};
     use crate::i18n::Locale;
-    use crate::view::plan_graph::{NodeKind, PlanBox, PlanGraph, PlanNode};
+    use crate::view::plan_graph::{
+        NodeKind, PlanBox, PlanGraph, PlanNode, Repeat, RepeatKind, RunState,
+    };
 
     fn graph(root: PlanNode) -> PlanGraph {
         PlanGraph {
@@ -466,7 +584,7 @@ mod tests {
     }
 
     #[test]
-    fn a_parallel_group_sets_its_items_side_by_side_between_two_thick_bars() {
+    fn a_parallel_group_sets_its_items_side_by_side_between_two_double_bars() {
         let mut root = PlanNode::new("p", NodeKind::Parallel, "Together");
         root.children = vec![task("one"), task("two")];
         let shown = graph(root);
@@ -528,6 +646,78 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(places(&laid), places(&again), "a layout is deterministic");
+    }
+
+    #[test]
+    fn a_repeated_item_keeps_its_box_on_the_column_and_its_stacked_edges_behind() {
+        let mut instances = task("many");
+        instances.repeat = Some(Repeat {
+            kind: RepeatKind::Instances,
+            rule: String::from("one per specimen"),
+            count: None,
+        });
+        let mut passes = task("again");
+        passes.repeat = Some(Repeat {
+            kind: RepeatKind::Iterations,
+            rule: String::from("every 4 h"),
+            count: Some(2),
+        });
+        let mut root = PlanNode::new("s", NodeKind::Sequential, "Steps");
+        root.children = vec![task("one"), instances, passes];
+        let shown = graph(root);
+        let laid = layout(&Locale::default(), &shown);
+        let centres: Vec<f64> = laid
+            .nodes
+            .iter()
+            .skip(1)
+            .map(|n| n.place.x + n.place.width / 2.0)
+            .collect();
+        assert_eq!(vec![centres[0]; 3], centres, "the boxes share a column");
+        let stacks: Vec<f64> = laid.nodes.iter().skip(1).map(|n| n.stack).collect();
+        assert_eq!(vec![0.0, 2.0 * STACK, STACK], stacks);
+        let group = &laid.nodes[0].place;
+        assert!(
+            laid.nodes
+                .iter()
+                .skip(1)
+                .all(|n| n.place.x + n.place.width + n.stack <= group.x + group.width),
+            "the stacked edges stay inside the group"
+        );
+    }
+
+    #[test]
+    fn a_node_with_no_state_under_a_branch_not_reached_is_not_reached() {
+        let mut taken = PlanNode::new("b1", NodeKind::Branch, "x > 1");
+        taken.children = vec![task("done")];
+        taken.children[0].state = Some(RunState::Completed);
+        let mut skipped = PlanNode::new("b2", NodeKind::Branch, "x <= 1");
+        skipped.state = Some(RunState::NotReached);
+        skipped.children = vec![task("never")];
+        let mut root = PlanNode::new("c", NodeKind::Choice, "Which");
+        root.children = vec![taken, skipped];
+        let shown = graph(root);
+        let laid = layout(&Locale::default(), &shown);
+        let states: Vec<(&str, Option<RunState>)> = laid
+            .nodes
+            .iter()
+            .map(|n| (n.node.key.as_str(), n.state))
+            .collect();
+        assert_eq!(
+            vec![
+                ("c", None),
+                ("b1", None),
+                ("done", Some(RunState::Completed)),
+                ("b2", Some(RunState::NotReached)),
+                ("never", Some(RunState::NotReached)),
+            ],
+            states
+        );
+        let muted = laid
+            .joins
+            .iter()
+            .filter(|join| matches!(join, Join::Stub { muted: true, .. }))
+            .count();
+        assert_eq!(2, muted, "the lines into the branch not reached are muted");
     }
 
     #[test]

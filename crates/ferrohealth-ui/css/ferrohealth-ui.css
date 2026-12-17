@@ -12562,7 +12562,7 @@
     opacity: 0.3;
   }
 
-  /* ---- K1 Plan graph: plans as boxed trees, the references between them and an execution's states (FerroTASK, for every console) ---- */
+  /* ---- K1 Plan graph: work plans in a Task Planning notation, the references between them and an execution's states (FerroTASK, for every console) ---- */
 
   /* In a grid or a flex row the graph keeps to its track, and its canvas
      scrolls sideways. */
@@ -12601,14 +12601,26 @@
     stroke: var(--edge-strong);
   }
 
-  .fui-plangraph-box {
+  .fui-plangraph-box,
+  .fui-plangraph-stack {
     fill: var(--surface-raised);
     stroke: var(--edge-strong);
   }
 
-  /* A discretionary item has a dashed edge and frame (family rule 12: the
-     dash and the word carry it, never the colour). */
-  :is(.fui-plangraph-group, .fui-plangraph-box).is-discretionary {
+  /* A repeated step's stacked edges sit behind its box: one for passes,
+     two for instances at once. */
+  .fui-plangraph-stack {
+    stroke-width: 1.25;
+  }
+
+  /* A sub-plan has a thick edge; a discretionary item a dashed edge and
+     frame (family rule 12: the edge, the icon and the word carry each,
+     never the colour). */
+  .fui-plangraph-node.is-sub-plan .fui-plangraph-box {
+    stroke-width: 3;
+  }
+
+  :is(.fui-plangraph-node.is-discretionary .fui-plangraph-box, .fui-plangraph-group.is-discretionary) {
     stroke-dasharray: 5 4;
   }
 
@@ -12628,14 +12640,25 @@
     stroke: none;
   }
 
+  /* A line into a branch the choice did not take is grey and dotted. */
+  .fui-plangraph-step.is-muted {
+    stroke: var(--edge-strong);
+    stroke-dasharray: 2 4;
+  }
+
+  .fui-plangraph-head.is-muted {
+    fill: var(--edge-strong);
+  }
+
   .fui-plangraph-bar {
     fill: none;
     stroke: var(--muted);
     stroke-width: 1.5;
   }
 
+  /* A parallel group runs between double bars. */
   .fui-plangraph-bar.is-parallel {
-    stroke-width: 4;
+    stroke-width: 2;
   }
 
   .fui-plangraph-ref {
@@ -12681,18 +12704,164 @@
     font-weight: 600;
   }
 
+  /* Entered in error: the name is struck through and counts as no
+     outcome. */
+  text.fui-plangraph-name.is-struck {
+    text-decoration: line-through;
+  }
+
+  text.fui-plangraph-tags {
+    fill: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+    font-weight: 600;
+  }
+
   .fui-plangraph-state {
     fill: var(--ink);
     font-size: var(--text-micro);
     line-height: var(--leading-micro);
-    font-weight: 500;
+    font-weight: 600;
   }
 
-  .fui-plangraph-state.is-muted,
   .fui-plangraph-quiet {
     fill: var(--muted);
     font-size: var(--text-micro);
     line-height: var(--leading-micro);
+  }
+
+  .fui-plangraph-quiet.is-pending {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+
+  .fui-plangraph-quiet.is-overdue {
+    fill: var(--bad);
+    font-weight: 600;
+  }
+
+  /* An icon in a node takes the colour of its role: the kind in ink, the
+     state in its tone, the rest muted. */
+  .fui-plangraph-glyph {
+    color: var(--muted);
+  }
+
+  .fui-plangraph-glyph.is-kind {
+    color: var(--ink);
+  }
+
+  .fui-plangraph-glyph.is-state {
+    color: var(--tone, var(--muted));
+  }
+
+  /* A badge on a box's edge: where it sits says its role, its icon the
+     event it waits for, and the line inside the box says it in words. */
+  :is(.fui-plangraph-badge circle, circle.fui-plangraph-badge) {
+    fill: var(--surface-raised);
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .fui-plangraph-badge .fui-plangraph-glyph {
+    color: var(--ink);
+  }
+
+  :is(.fui-plangraph-badge.is-confirm circle, circle.fui-plangraph-badge.is-confirm) {
+    stroke: var(--accent);
+  }
+
+  :is(.fui-plangraph-badge.is-exit circle, circle.fui-plangraph-badge.is-exit) {
+    stroke: var(--bad);
+    stroke-dasharray: 3 2;
+  }
+
+  :is(.fui-plangraph-badge.is-exit.is-interrupting circle, circle.fui-plangraph-badge.is-exit.is-interrupting) {
+    stroke-dasharray: none;
+    stroke-width: 2;
+  }
+
+  .fui-plangraph-badge:is(.is-exit, .is-overdue) .fui-plangraph-glyph {
+    color: var(--bad);
+  }
+
+  :is(.fui-plangraph-badge.is-overdue circle, circle.fui-plangraph-badge.is-overdue) {
+    fill: var(--bad-ground);
+    stroke: var(--bad);
+    stroke-width: 2;
+  }
+
+  .fui-plangraph-sample-box {
+    fill: var(--surface-raised);
+    stroke: var(--edge-strong);
+  }
+
+  /* The nine states: each its own edge and icon, the tone repeating
+     them (family rule 12, WCAG 2.2 SC 1.4.1). */
+  :is(.fui-plangraph-node[class*="fui-tone-"] .fui-plangraph-box, .fui-plangraph-group[class*="fui-tone-"]) {
+    stroke: var(--tone, var(--edge-strong));
+    stroke-width: 2;
+  }
+
+  :is(.fui-plangraph-node.is-planned .fui-plangraph-box, .fui-plangraph-group.is-planned) {
+    stroke-dasharray: 2 3;
+  }
+
+  :is(.fui-plangraph-node.is-underway .fui-plangraph-box, .fui-plangraph-group.is-underway) {
+    fill: var(--tone-ground);
+    stroke-width: 3.5;
+  }
+
+  :is(.fui-plangraph-node.is-suspended .fui-plangraph-box, .fui-plangraph-group.is-suspended) {
+    stroke-dasharray: 7 4;
+  }
+
+  :is(.fui-plangraph-node:is(.is-completed, .is-abandoned, .is-failed) .fui-plangraph-box, .fui-plangraph-group:is(.is-completed, .is-abandoned, .is-failed)) {
+    fill: var(--tone-ground);
+  }
+
+  :is(.fui-plangraph-node.is-cancelled .fui-plangraph-box, .fui-plangraph-group.is-cancelled) {
+    stroke: var(--edge-strong);
+    stroke-dasharray: 7 4;
+  }
+
+  /* A failed step has a double edge. */
+  .fui-plangraph-inner {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 1.5;
+  }
+
+  :is(.fui-plangraph-node.is-entered-in-error .fui-plangraph-box, .fui-plangraph-group.is-entered-in-error) {
+    fill: var(--surface-sunken);
+  }
+
+  /* Not reached: grey, with no state icon. */
+  :is(.fui-plangraph-node.is-not-reached .fui-plangraph-box, .fui-plangraph-group.is-not-reached) {
+    fill: var(--surface-sunken);
+    stroke: var(--edge);
+    stroke-width: 1.5;
+  }
+
+  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) :is(text.fui-plangraph-name, text.fui-plangraph-kind, .fui-plangraph-state, .fui-plangraph-glyph) {
+    fill: var(--muted);
+    color: var(--muted);
+  }
+
+  /* A proposal is dashed and says it waits for confirmation; a hold is
+     striped and says until when. */
+  :is(.fui-plangraph-node.is-proposed .fui-plangraph-box, .fui-plangraph-group.is-proposed) {
+    stroke: var(--accent);
+    stroke-dasharray: 6 3;
+    stroke-width: 2;
+  }
+
+  .fui-plangraph-held {
+    stroke: none;
+    opacity: 0.4;
+  }
+
+  .fui-plangraph-stripe {
+    fill: var(--warn);
   }
 
   .fui-plangraph-node .fui-tnode-bar {
@@ -12716,8 +12885,34 @@
     stroke-width: 2.5;
   }
 
-  /* The list twin: each plan's tree as nested lists, numbered where its
-     items run in order. */
+  /* The rule: one heading per part of the notation. */
+  .fui-plangraph-rule-head {
+    margin: var(--space-default) 0 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: 600;
+  }
+
+  .fui-plangraph-rule-head:first-child {
+    margin-top: 0;
+  }
+
+  .fui-plangraph-run {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--tone, var(--ink));
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: 600;
+  }
+
+  .fui-plangraph-run.is-not-reached {
+    color: var(--muted);
+  }
+
+  /* The list twin: each plan's tree as nested lists in plan order,
+     numbered where its items run in order, with the drawing's marks. */
   .fui-plangraph-list {
     display: none;
     margin: 0;
@@ -12763,16 +12958,16 @@
     padding-block: var(--space-tight);
   }
 
-  .fui-plangraph-item.is-discretionary > .fui-plangraph-row {
-    padding-inline-start: var(--space-default);
-    border-inline-start: 2px dashed var(--edge-strong);
-  }
-
   .fui-plangraph-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-default);
+    align-items: center;
+    gap: 0.125rem var(--space-default);
+  }
+
+  .fui-plangraph-row > .fui-icon {
+    flex: none;
+    color: var(--ink);
   }
 
   .fui-plangraph-row > .fui-plangraph-kind {
@@ -12789,9 +12984,57 @@
     overflow-wrap: anywhere;
   }
 
+  /* A step's edge in the twin follows the drawing: dashed when
+     discretionary, thick for a sub-plan, and its state's edge. */
+  .fui-plangraph-item:is(.is-discretionary, .is-sub-plan, [class*="fui-tone-"]) > .fui-plangraph-row {
+    padding-inline-start: var(--space-default);
+    border-inline-start: 2px solid var(--edge-strong);
+  }
+
+  .fui-plangraph-item[class*="fui-tone-"] > .fui-plangraph-row {
+    border-inline-start-color: var(--tone);
+  }
+
+  .fui-plangraph-item.is-discretionary > .fui-plangraph-row {
+    border-inline-start-style: dashed;
+  }
+
+  .fui-plangraph-item.is-sub-plan > .fui-plangraph-row {
+    border-inline-start-width: 4px;
+  }
+
+  .fui-plangraph-item.is-planned > .fui-plangraph-row {
+    border-inline-start-style: dotted;
+  }
+
+  .fui-plangraph-item.is-underway > .fui-plangraph-row {
+    border-inline-start-width: 4px;
+  }
+
+  .fui-plangraph-item:is(.is-suspended, .is-cancelled, .is-proposed) > .fui-plangraph-row {
+    border-inline-start-style: dashed;
+  }
+
+  .fui-plangraph-item.is-failed > .fui-plangraph-row {
+    border-inline-start: 5px double var(--tone);
+  }
+
+  .fui-plangraph-item.is-entered-in-error > .fui-plangraph-row > .fui-plangraph-name {
+    text-decoration: line-through;
+  }
+
+  .fui-plangraph-item:is(.is-not-reached, .is-cancelled) > .fui-plangraph-row {
+    border-inline-start-color: var(--edge-strong);
+    color: var(--muted);
+  }
+
+  .fui-plangraph-item.is-held > .fui-plangraph-row {
+    background: repeating-linear-gradient(135deg, transparent 0 8px, var(--warn-ground) 8px 11px);
+  }
+
   .fui-plangraph-tag {
     padding: 0 0.375rem;
-    border: 1px dashed var(--edge-strong);
+    border: 1px solid var(--edge-strong);
     border-radius: 999px;
     color: var(--muted);
     font-size: var(--text-micro);
@@ -12799,11 +13042,29 @@
   }
 
   .fui-plangraph-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
     margin: 0;
     color: var(--muted);
     font-size: var(--text-small);
     line-height: var(--leading-small);
     overflow-wrap: anywhere;
+  }
+
+  .fui-plangraph-line > .fui-icon {
+    flex: none;
+    align-self: center;
+  }
+
+  .fui-plangraph-line.is-pending {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .fui-plangraph-line.is-overdue {
+    color: var(--bad);
+    font-weight: 600;
   }
 
   /* On a phone the plan graph opens as its list twin, as B9 does. */
@@ -12814,6 +13075,15 @@
 
     .fui-plangraph-list {
       display: block;
+    }
+  }
+
+  /* Under forced colours a hold's stripes and a state's ground are gone,
+     so the held row keeps a dashed edge of its own (family rule 14); the
+     words say both. */
+  @media (forced-colors: active) {
+    .fui-plangraph-item.is-held > .fui-plangraph-row {
+      border-block: 2px dashed CanvasText;
     }
   }
 

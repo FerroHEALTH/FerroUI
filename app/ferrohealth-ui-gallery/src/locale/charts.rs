@@ -136,24 +136,58 @@ messages! {
     Oct18 = "oct-18",
     /// `Oct 8`
     Oct8 = "oct-8",
+    /// `10:15`
+    Plan1015 = "plan-10-15",
+    /// `abandoned`
+    PlanAbandoned = "plan-abandoned",
     /// `Admission`
     PlanAdmission = "plan-admission",
     /// `Admission steps`
     PlanAdmissionSteps = "plan-admission-steps",
+    /// `after 30 min`
+    PlanAfter30 = "plan-after-30",
+    /// `30 min after the fluids end`
+    PlanAfterFluids = "plan-after-fluids",
     /// `Ask about allergies`
     PlanAllergies = "plan-allergies",
+    /// `Give antibiotics`
+    PlanAntibiotics = "plan-antibiotics",
+    /// `the patient arrives on the ward`
+    PlanArrives = "plan-arrives",
+    /// `Place an arterial line`
+    PlanArterial = "plan-arterial",
+    /// `08:00 each day`
+    PlanAt0800 = "plan-at-0800",
+    /// `the bed request fails`
+    PlanBedRefused = "plan-bed-refused",
+    /// `the bed round`
+    PlanBedRound = "plan-bed-round",
     /// `Recheck blood pressure`
     PlanBloodPressure = "plan-blood-pressure",
+    /// `Ward round bloods`
+    PlanBloods = "plan-bloods",
+    /// `Fluid bolus`
+    PlanBolus = "plan-bolus",
+    /// `Book a bed`
+    PlanBookBed = "plan-book-bed",
+    /// `First-hour bundle`
+    PlanBundle = "plan-bundle",
+    /// `cancelled`
+    PlanCancelled = "plan-cancelled",
+    /// `Urine catheter`
+    PlanCatheter = "plan-catheter",
+    /// `completed`
+    PlanCompleted = "plan-completed",
     /// `Draw blood cultures`
     PlanCultures = "plan-cultures",
-    /// `when the patient is discharged`
-    PlanDischarge = "plan-discharge",
-    /// `Done`
-    PlanDone = "plan-done",
+    /// `day 3 at 08:00`
+    PlanDay3 = "plan-day-3",
+    /// `Escalate to intensive care`
+    PlanEscalate = "plan-escalate",
+    /// `every 15 min, 4 times`
+    PlanEvery15 = "plan-every-15",
     /// `every 4 h`
     PlanEvery4H = "plan-every-4-h",
-    /// `Failed`
-    PlanFailed = "plan-failed",
     /// `Fluid steps`
     PlanFluidSteps = "plan-fluid-steps",
     /// `Fluid resuscitation`
@@ -170,6 +204,8 @@ messages! {
     PlanHandOff = "plan-hand-off",
     /// `Initial checks`
     PlanInitialChecks = "plan-initial-checks",
+    /// `Label the specimens`
+    PlanLabels = "plan-labels",
     /// `Measure lactate`
     PlanLactate = "plan-lactate",
     /// `lactate ≥ 4 mmol/L`
@@ -178,42 +214,84 @@ messages! {
     PlanLactateLow = "plan-lactate-low",
     /// `Lactate result`
     PlanLactateResult = "plan-lactate-result",
-    /// `Not chosen`
-    PlanNotChosen = "plan-not-chosen",
+    /// `sepsis is likely`
+    PlanLikely = "plan-likely",
+    /// `notify the owner`
+    PlanNotify = "plan-notify",
+    /// `Nursing care`
+    PlanNursing = "plan-nursing",
     /// `Observation round`
     PlanObservation = "plan-observation",
-    /// `Overdue`
-    PlanOverdue = "plan-overdue",
+    /// `otherwise`
+    PlanOtherwise = "plan-otherwise",
+    /// `Urine output chart`
+    PlanOutput = "plan-output",
+    /// `Sepsis pathway`
+    PlanPathway = "plan-pathway",
+    /// `Pathway steps`
+    PlanPathwaySteps = "plan-pathway-steps",
+    /// `one per tube`
+    PlanPerTube = "plan-per-tube",
     /// `Reassess the patient`
     PlanReassess = "plan-reassess",
     /// `every 3 h, at most 4 times`
     PlanReassessRepeat = "plan-reassess-repeat",
-    /// `it is done`
-    PlanRuleDone = "plan-rule-done",
-    /// `it stopped with an error`
+    /// `Repeat lactate`
+    PlanRepeatLactate = "plan-repeat-lactate",
+    /// `Screen again in 1 h`
+    PlanRescreen = "plan-rescreen",
+    /// `a performer could not do it, or a timeout gave up`
+    PlanRuleAbandoned = "plan-rule-abandoned",
+    /// `it is offered to performers`
+    PlanRuleAvailable = "plan-rule-available",
+    /// `it was not needed`
+    PlanRuleCancelled = "plan-rule-cancelled",
+    /// `the work was done`
+    PlanRuleCompleted = "plan-rule-completed",
+    /// `it was recorded in error and counts as no outcome`
+    PlanRuleEnteredInError = "plan-rule-entered-in-error",
+    /// `a failure stopped it`
     PlanRuleFailed = "plan-rule-failed",
-    /// `nobody chose it, so it does not run`
-    PlanRuleNotChosen = "plan-rule-not-chosen",
-    /// `A task opens its definition, and a sub-plan or a hand-off opens the plan it names.`
+    /// `the choice took another branch, so it has no execution`
+    PlanRuleNotReached = "plan-rule-not-reached",
+    /// `A task opens its definition, and a sub-plan or a hand-off opens the plan it name...`
     PlanRuleNote = "plan-rule-note",
-    /// `its time passed and it is not done`
-    PlanRuleOverdue = "plan-rule-overdue",
-    /// `it waits for the step before it`
-    PlanRuleWaiting = "plan-rule-waiting",
-    /// `when the patient is stable`
+    /// `its start conditions do not hold yet`
+    PlanRulePlanned = "plan-rule-planned",
+    /// `started work is paused`
+    PlanRuleSuspended = "plan-rule-suspended",
+    /// `the work has started`
+    PlanRuleUnderway = "plan-rule-underway",
+    /// `The sepsis pathway, running`
+    PlanRunLabel = "plan-run-label",
+    /// `The sepsis pathway, running, step by step`
+    PlanRunList = "plan-run-list",
+    /// `Plan graph, running`
+    PlanRunTitle = "plan-run-title",
+    /// `Sepsis screen`
+    PlanScreen = "plan-screen",
+    /// `Sepsis likely?`
+    PlanSepsisLikely = "plan-sepsis-likely",
+    /// `the patient is stable`
     PlanStable = "plan-stable",
     /// `Start fluid resuscitation`
     PlanStartFluids = "plan-start-fluids",
+    /// `the start`
+    PlanTheStart = "plan-the-start",
     /// `Vital signs`
     PlanVitalSigns = "plan-vital-signs",
     /// `Record vital signs`
     PlanVitals = "plan-vitals",
-    /// `Waiting`
-    PlanWaiting = "plan-waiting",
     /// `Ward care`
     PlanWard = "plan-ward",
     /// `Ward steps`
     PlanWardSteps = "plan-ward-steps",
+    /// `1 h after it is reached`
+    PlanWithin1H = "plan-within-1-h",
+    /// `15 min after it is reached`
+    PlanWithin15 = "plan-within-15",
+    /// `Chest X-ray`
+    PlanXray = "plan-xray",
     /// `Reads`
     Reads = "reads",
     /// `Refusals`

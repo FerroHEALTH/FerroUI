@@ -28,6 +28,10 @@ impl Glyph {
     pub const ACTIVITY: Self = Self(
         r#"<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />"#,
     );
+    /// Lucide `alarm-clock`.
+    pub const ALARM_CLOCK: Self = Self(
+        r#"<circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3 2 6" /><path d="m22 6-3-3" /><path d="M6.38 18.7 4 21" /><path d="M17.64 18.67 20 21" />"#,
+    );
     /// Lucide `arrow-down`.
     pub const ARROW_DOWN: Self = Self(r#"<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />"#);
     /// Lucide `arrow-left`.
@@ -90,6 +94,8 @@ impl Glyph {
     /// Lucide `chevrons-right`.
     pub const CHEVRONS_RIGHT: Self =
         Self(r#"<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />"#);
+    /// Lucide `circle`.
+    pub const CIRCLE: Self = Self(r#"<circle cx="12" cy="12" r="10" />"#);
     /// Lucide `circle-alert`.
     pub const CIRCLE_ALERT: Self = Self(
         r#"<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />"#,
@@ -112,10 +118,17 @@ impl Glyph {
     pub const CLOCK: Self = Self(r#"<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />"#);
     /// Lucide `code`.
     pub const CODE: Self = Self(r#"<path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" />"#);
+    /// Lucide `cog`.
+    pub const COG: Self = Self(
+        r#"<path d="M11 10.27 7 3.34" /><path d="m11 13.73-4 6.93" /><path d="M12 22v-2" /><path d="M12 2v2" /><path d="M14 12h8" /><path d="m17 20.66-1-1.73" /><path d="m17 3.34-1 1.73" /><path d="M2 12h2" /><path d="m20.66 17-1.73-1" /><path d="m20.66 7-1.73 1" /><path d="m3.34 17 1.73-1" /><path d="m3.34 7 1.73 1" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="12" r="8" />"#,
+    );
     /// Lucide `compass`.
     pub const COMPASS: Self = Self(
         r#"<circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" />"#,
     );
+    /// Lucide `contrast`.
+    pub const CONTRAST: Self =
+        Self(r#"<circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12v12z" />"#);
     /// Lucide `copy`.
     pub const COPY: Self = Self(
         r#"<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />"#,
@@ -126,6 +139,10 @@ impl Glyph {
     /// Lucide `database`.
     pub const DATABASE: Self = Self(
         r#"<ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" />"#,
+    );
+    /// Lucide `delete`.
+    pub const DELETE: Self = Self(
+        r#"<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /><path d="m12 9 6 6" /><path d="m18 9-6 6" />"#,
     );
     /// Lucide `download`.
     pub const DOWNLOAD: Self = Self(
@@ -170,6 +187,10 @@ impl Glyph {
     /// Lucide `files`.
     pub const FILES: Self = Self(
         r#"<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" /><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" /><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />"#,
+    );
+    /// Lucide `flag`.
+    pub const FLAG: Self = Self(
+        r#"<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />"#,
     );
     /// Lucide `flame`.
     pub const FLAME: Self = Self(
@@ -218,9 +239,17 @@ impl Glyph {
     pub const GIT_COMPARE: Self = Self(
         r#"<circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7" /><path d="M11 18H8a2 2 0 0 1-2-2V9" />"#,
     );
+    /// Lucide `hand`.
+    pub const HAND: Self = Self(
+        r#"<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />"#,
+    );
     /// Lucide `heart-pulse`.
     pub const HEART_PULSE: Self = Self(
         r#"<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />"#,
+    );
+    /// Lucide `hourglass`.
+    pub const HOURGLASS: Self = Self(
+        r#"<path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />"#,
     );
     /// Lucide `inbox`.
     pub const INBOX: Self = Self(
@@ -272,12 +301,20 @@ impl Glyph {
     pub const LOG_OUT: Self = Self(
         r#"<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />"#,
     );
+    /// Lucide `mail`.
+    pub const MAIL: Self = Self(
+        r#"<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" />"#,
+    );
     /// Lucide `menu`.
     pub const MENU: Self =
         Self(r#"<path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" />"#);
     /// Lucide `message-square`.
     pub const MESSAGE_SQUARE: Self = Self(
         r#"<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />"#,
+    );
+    /// Lucide `milestone`.
+    pub const MILESTONE: Self = Self(
+        r#"<path d="M12 13v8" /><path d="M12 3v3" /><path d="M18.172 6a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" />"#,
     );
     /// Lucide `minus`.
     pub const MINUS: Self = Self(r#"<path d="M5 12h14" />"#);
@@ -304,6 +341,10 @@ impl Glyph {
     /// Lucide `panel-right`.
     pub const PANEL_RIGHT: Self =
         Self(r#"<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M15 3v18" />"#);
+    /// Lucide `pause`.
+    pub const PAUSE: Self = Self(
+        r#"<rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" />"#,
+    );
     /// Lucide `pencil`.
     pub const PENCIL: Self = Self(
         r#"<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />"#,
@@ -389,6 +430,14 @@ impl Glyph {
     pub const SLIDERS_HORIZONTAL: Self = Self(
         r#"<path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" />"#,
     );
+    /// Lucide `square-check`.
+    pub const SQUARE_CHECK: Self = Self(
+        r#"<rect width="18" height="18" x="3" y="3" rx="2" /><path d="m16 9-5.5 5.5L8 12" />"#,
+    );
+    /// Lucide `square-plus`.
+    pub const SQUARE_PLUS: Self = Self(
+        r#"<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M8 12h8" /><path d="M12 8v8" />"#,
+    );
     /// Lucide `square-terminal`.
     pub const SQUARE_TERMINAL: Self = Self(
         r#"<path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />"#,
@@ -405,6 +454,10 @@ impl Glyph {
     pub const TAGS: Self = Self(
         r#"<path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /><circle cx="10.5" cy="6.5" r=".5" fill="currentColor" />"#,
     );
+    /// Lucide `timer-off`.
+    pub const TIMER_OFF: Self = Self(
+        r#"<path d="M10 2h4" /><path d="M4.6 11a8 8 0 0 0 1.7 8.7 8 8 0 0 0 8.7 1.7" /><path d="M7.4 7.4a8 8 0 0 1 10.3 1 8 8 0 0 1 .9 10.2" /><path d="m2 2 20 20" /><path d="M12 12v-2" />"#,
+    );
     /// Lucide `trash`.
     pub const TRASH: Self = Self(
         r#"<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />"#,
@@ -420,6 +473,10 @@ impl Glyph {
     pub const UPLOAD: Self = Self(
         r#"<path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />"#,
     );
+    /// Lucide `user`.
+    pub const USER: Self = Self(
+        r#"<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />"#,
+    );
     /// Lucide `user-plus`.
     pub const USER_PLUS: Self = Self(
         r#"<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" />"#,
@@ -432,12 +489,21 @@ impl Glyph {
     pub const USERS: Self = Self(
         r#"<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" />"#,
     );
+    /// Lucide `workflow`.
+    pub const WORKFLOW: Self = Self(
+        r#"<rect width="8" height="8" x="3" y="3" rx="2" /><path d="M7 11v4a2 2 0 0 0 2 2h4" /><rect width="8" height="8" x="13" y="13" rx="2" />"#,
+    );
     /// Lucide `x`.
     pub const X: Self = Self(r#"<path d="M18 6 6 18" /><path d="m6 6 12 12" />"#);
+    /// Lucide `zap`.
+    pub const ZAP: Self = Self(
+        r#"<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" />"#,
+    );
 
     /// Every glyph, with the Lucide name of its vendored file.
-    pub const ALL: [(&str, Self); 113] = [
+    pub const ALL: [(&str, Self); 130] = [
         ("activity", Self::ACTIVITY),
+        ("alarm-clock", Self::ALARM_CLOCK),
         ("arrow-down", Self::ARROW_DOWN),
         ("arrow-left", Self::ARROW_LEFT),
         ("arrow-left-right", Self::ARROW_LEFT_RIGHT),
@@ -459,6 +525,7 @@ impl Glyph {
         ("chevron-up", Self::CHEVRON_UP),
         ("chevrons-left", Self::CHEVRONS_LEFT),
         ("chevrons-right", Self::CHEVRONS_RIGHT),
+        ("circle", Self::CIRCLE),
         ("circle-alert", Self::CIRCLE_ALERT),
         ("circle-check", Self::CIRCLE_CHECK),
         ("circle-user", Self::CIRCLE_USER),
@@ -466,10 +533,13 @@ impl Glyph {
         ("clipboard-copy", Self::CLIPBOARD_COPY),
         ("clock", Self::CLOCK),
         ("code", Self::CODE),
+        ("cog", Self::COG),
         ("compass", Self::COMPASS),
+        ("contrast", Self::CONTRAST),
         ("copy", Self::COPY),
         ("corner-down-right", Self::CORNER_DOWN_RIGHT),
         ("database", Self::DATABASE),
+        ("delete", Self::DELETE),
         ("download", Self::DOWNLOAD),
         ("ellipsis", Self::ELLIPSIS),
         ("equal-not", Self::EQUAL_NOT),
@@ -481,6 +551,7 @@ impl Glyph {
         ("file-plus", Self::FILE_PLUS),
         ("file-text", Self::FILE_TEXT),
         ("files", Self::FILES),
+        ("flag", Self::FLAG),
         ("flame", Self::FLAME),
         ("flask-conical", Self::FLASK_CONICAL),
         ("folder-open", Self::FOLDER_OPEN),
@@ -493,7 +564,9 @@ impl Glyph {
         ("git-branch", Self::GIT_BRANCH),
         ("git-commit-horizontal", Self::GIT_COMMIT),
         ("git-compare", Self::GIT_COMPARE),
+        ("hand", Self::HAND),
         ("heart-pulse", Self::HEART_PULSE),
+        ("hourglass", Self::HOURGLASS),
         ("inbox", Self::INBOX),
         ("info", Self::INFO),
         ("key-round", Self::KEY_ROUND),
@@ -507,8 +580,10 @@ impl Glyph {
         ("lock", Self::LOCK),
         ("log-in", Self::LOG_IN),
         ("log-out", Self::LOG_OUT),
+        ("mail", Self::MAIL),
         ("menu", Self::MENU),
         ("message-square", Self::MESSAGE_SQUARE),
+        ("milestone", Self::MILESTONE),
         ("minus", Self::MINUS),
         ("monitor", Self::MONITOR),
         ("moon", Self::MOON),
@@ -516,6 +591,7 @@ impl Glyph {
         ("panel-left-close", Self::PANEL_LEFT_CLOSE),
         ("panel-left-open", Self::PANEL_LEFT_OPEN),
         ("panel-right", Self::PANEL_RIGHT),
+        ("pause", Self::PAUSE),
         ("pencil", Self::PENCIL),
         ("play", Self::PLAY),
         ("plug", Self::PLUG),
@@ -538,18 +614,24 @@ impl Glyph {
         ("shield-check", Self::SHIELD_CHECK),
         ("shield-off", Self::SHIELD_OFF),
         ("sliders-horizontal", Self::SLIDERS_HORIZONTAL),
+        ("square-check", Self::SQUARE_CHECK),
+        ("square-plus", Self::SQUARE_PLUS),
         ("square-terminal", Self::SQUARE_TERMINAL),
         ("sun", Self::SUN),
         ("table-2", Self::TABLE_2),
         ("tags", Self::TAGS),
+        ("timer-off", Self::TIMER_OFF),
         ("trash", Self::TRASH),
         ("triangle-alert", Self::TRIANGLE_ALERT),
         ("undo", Self::UNDO),
         ("upload", Self::UPLOAD),
+        ("user", Self::USER),
         ("user-plus", Self::USER_PLUS),
         ("user-round-search", Self::USER_ROUND_SEARCH),
         ("users", Self::USERS),
+        ("workflow", Self::WORKFLOW),
         ("x", Self::X),
+        ("zap", Self::ZAP),
     ];
 }
 
@@ -607,13 +689,33 @@ pub fn icon(glyph: Glyph, size: &'static str) -> Html {
 /// library's own.
 #[must_use]
 pub fn icon_classed(glyph: Glyph, size: &'static str, class: &'static str) -> Html {
+    outline(glyph, &format!("width=\"{size}\" height=\"{size}\""), class)
+}
+
+/// Returns `glyph` drawn inside an SVG drawing at `(x, y)`, `size` units
+/// square.
+///
+/// It is hidden from assistive technology, takes the classes `class`
+/// beside the library's own, and takes the `color` of its parent.
+#[must_use]
+pub fn icon_at(glyph: Glyph, (x, y): (f64, f64), size: f64, class: &str) -> Html {
+    outline(
+        glyph,
+        &format!("x=\"{x:.1}\" y=\"{y:.1}\" width=\"{size:.1}\" height=\"{size:.1}\""),
+        class,
+    )
+}
+
+/// The outline of `glyph` in an `svg` element with the attributes `place`
+/// and the classes `class` beside the library's own.
+fn outline(glyph: Glyph, place: &str, class: &str) -> Html {
     let class = if class.is_empty() {
         String::from("fui-icon")
     } else {
         format!("fui-icon {class}")
     };
     Html::raw(format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{size}\" height=\"{size}\" \
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" {place} \
          viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" \
          stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" \
          focusable=\"false\" class=\"{class}\">{}</svg>",
