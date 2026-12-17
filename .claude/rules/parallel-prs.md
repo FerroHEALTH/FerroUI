@@ -82,6 +82,9 @@ different components off each other's lines. Each one has a check.
 
 ## On a conflict anyway
 
-Rebase onto `origin/main`, keep both sides, run the gates, and push with
-`--force-with-lease` to your own branch. A conflict in one of the files
-above means a rule was broken; say so in the pull request.
+Run `git fetch` and a signed `git merge origin/main`, keep both sides, run
+the gates, and push your branch with a plain `git push`. Never rebase a
+pushed branch and never force push, `--force-with-lease` included: the
+merge queue squashes, so the merge commit never reaches `main`. A conflict
+in one of the files above means a rule was broken; say so in the pull
+request.
