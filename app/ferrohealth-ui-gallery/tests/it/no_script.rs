@@ -719,6 +719,7 @@ async fn page_content(browser: &Browser, page: &str) -> Result<(), Box<dyn Error
             assert!(!items.is_empty(), "the tree shows its items");
             crate::widgets::help_switch_journey(browser).await?;
         }
+        "/forms/tree" => crate::tree_form::floor(browser).await?,
         "/trees" => trees_content(browser).await?,
         "/preferences" | "/preferences/language" | "/preferences/keyboard" => {
             preferences_content(browser, page).await?;

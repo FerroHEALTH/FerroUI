@@ -52,4 +52,5 @@ mod stylesheet;
 mod table;
 mod templates;
 mod terminology;
+mod tree_form;
 mod trees;

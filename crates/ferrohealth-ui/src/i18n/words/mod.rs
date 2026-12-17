@@ -52,6 +52,7 @@ mod tables;
 mod templates;
 mod terminology;
 mod theme;
+mod tree_form;
 mod trees;
 
 /// Every area by the name of its catalog file, with its messages, which the
@@ -81,6 +82,7 @@ const AREAS: &[(&str, &[crate::i18n::Text])] = &[
     ("templates", templates::ALL),
     ("terminology", terminology::ALL),
     ("theme", theme::ALL),
+    ("tree_form", tree_form::ALL),
     ("trees", trees::ALL),
 ];
 
