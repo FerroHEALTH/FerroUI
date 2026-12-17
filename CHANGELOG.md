@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.13] - 2026-12-17
+
+### Added
+
+- The tree form (K2, `view::tree_form`): a nested, repeating document, such as a work plan with its groups and tasks, edited as one plain post form drawn from the console's description of each node (`Node` with its `TreeField`s and its `ChildList` and `ChildSlot` sections). Every field posts under its JSON Pointer (RFC 6901, `pointer::Pointer`) and every node and list posts a marker, so `posted::Submitted::read` rebuilds the whole tree from the post and refuses anything the form never draws; Add, Remove, Move up and Move down are submit buttons that work with no script, applied by `PostedNode::apply`, and `Action::focus_after` names the control the redrawn form focuses. A finding keyed by pointer is drawn on its field, else on its nearest node or section, else at the top, with its gravity word and code; the list at the top links each placed finding to its place and takes the focus. The gallery shows it on its own page, `/:brand/forms/tree` (#732).
+
 ## [0.6.12] - 2026-12-15
 
 ### Added
@@ -3223,7 +3229,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.12...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...HEAD
+[0.6.13]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.12...v0.6.13
 [0.6.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.11...v0.6.12
 [0.6.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.10...v0.6.11
 [0.6.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.9...v0.6.10
