@@ -12620,7 +12620,8 @@
     stroke-width: 3;
   }
 
-  :is(.fui-plangraph-node.is-discretionary .fui-plangraph-box, .fui-plangraph-group.is-discretionary) {
+  .fui-plangraph-node.is-discretionary .fui-plangraph-box,
+  .fui-plangraph-group.is-discretionary {
     stroke-dasharray: 5 4;
   }
 
@@ -12756,7 +12757,8 @@
 
   /* A badge on a box's edge: where it sits says its role, its icon the
      event it waits for, and the line inside the box says it in words. */
-  :is(.fui-plangraph-badge circle, circle.fui-plangraph-badge) {
+  .fui-plangraph-badge circle,
+  circle.fui-plangraph-badge {
     fill: var(--surface-raised);
     stroke: var(--muted);
     stroke-width: 1.5;
@@ -12766,16 +12768,19 @@
     color: var(--ink);
   }
 
-  :is(.fui-plangraph-badge.is-confirm circle, circle.fui-plangraph-badge.is-confirm) {
+  .fui-plangraph-badge.is-confirm circle,
+  circle.fui-plangraph-badge.is-confirm {
     stroke: var(--accent);
   }
 
-  :is(.fui-plangraph-badge.is-exit circle, circle.fui-plangraph-badge.is-exit) {
+  .fui-plangraph-badge.is-exit circle,
+  circle.fui-plangraph-badge.is-exit {
     stroke: var(--bad);
     stroke-dasharray: 3 2;
   }
 
-  :is(.fui-plangraph-badge.is-exit.is-interrupting circle, circle.fui-plangraph-badge.is-exit.is-interrupting) {
+  .fui-plangraph-badge.is-exit.is-interrupting circle,
+  circle.fui-plangraph-badge.is-exit.is-interrupting {
     stroke-dasharray: none;
     stroke-width: 2;
   }
@@ -12784,7 +12789,8 @@
     color: var(--bad);
   }
 
-  :is(.fui-plangraph-badge.is-overdue circle, circle.fui-plangraph-badge.is-overdue) {
+  .fui-plangraph-badge.is-overdue circle,
+  circle.fui-plangraph-badge.is-overdue {
     fill: var(--bad-ground);
     stroke: var(--bad);
     stroke-width: 2;
@@ -12797,16 +12803,19 @@
 
   /* The nine states: each its own edge and icon, the tone repeating
      them (family rule 12, WCAG 2.2 SC 1.4.1). */
-  :is(.fui-plangraph-node[class*="fui-tone-"] .fui-plangraph-box, .fui-plangraph-group[class*="fui-tone-"]) {
+  .fui-plangraph-node[class*="fui-tone-"] .fui-plangraph-box,
+  .fui-plangraph-group[class*="fui-tone-"] {
     stroke: var(--tone, var(--edge-strong));
     stroke-width: 2;
   }
 
-  :is(.fui-plangraph-node.is-planned .fui-plangraph-box, .fui-plangraph-group.is-planned) {
+  .fui-plangraph-node.is-planned .fui-plangraph-box,
+  .fui-plangraph-group.is-planned {
     stroke-dasharray: 2 3;
   }
 
-  :is(.fui-plangraph-node.is-underway .fui-plangraph-box, .fui-plangraph-group.is-underway) {
+  .fui-plangraph-node.is-underway .fui-plangraph-box,
+  .fui-plangraph-group.is-underway {
     stroke-width: 3.5;
   }
 
@@ -12816,11 +12825,13 @@
     fill: var(--tone-ground);
   }
 
-  :is(.fui-plangraph-node.is-suspended .fui-plangraph-box, .fui-plangraph-group.is-suspended) {
+  .fui-plangraph-node.is-suspended .fui-plangraph-box,
+  .fui-plangraph-group.is-suspended {
     stroke-dasharray: 7 4;
   }
 
-  :is(.fui-plangraph-node.is-cancelled .fui-plangraph-box, .fui-plangraph-group.is-cancelled) {
+  .fui-plangraph-node.is-cancelled .fui-plangraph-box,
+  .fui-plangraph-group.is-cancelled {
     stroke: var(--edge-strong);
     stroke-dasharray: 7 4;
   }
@@ -12832,25 +12843,35 @@
     stroke-width: 1.5;
   }
 
-  :is(.fui-plangraph-node.is-entered-in-error .fui-plangraph-box, .fui-plangraph-group.is-entered-in-error) {
+  .fui-plangraph-node.is-entered-in-error .fui-plangraph-box,
+  .fui-plangraph-group.is-entered-in-error {
     fill: var(--surface-sunken);
   }
 
   /* Not reached: grey, with no state icon. */
-  :is(.fui-plangraph-node.is-not-reached .fui-plangraph-box, .fui-plangraph-group.is-not-reached) {
+  .fui-plangraph-node.is-not-reached .fui-plangraph-box,
+  .fui-plangraph-group.is-not-reached {
     fill: var(--surface-sunken);
     stroke: var(--edge);
     stroke-width: 1.5;
   }
 
-  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) :is(text.fui-plangraph-name, text.fui-plangraph-kind, .fui-plangraph-state, .fui-plangraph-glyph) {
+  .fui-plangraph-node.is-not-reached text.fui-plangraph-name,
+  .fui-plangraph-node.is-not-reached text.fui-plangraph-kind,
+  .fui-plangraph-node.is-not-reached .fui-plangraph-state,
+  .fui-plangraph-node.is-not-reached .fui-plangraph-glyph,
+  .fui-plangraph-node.is-cancelled text.fui-plangraph-name,
+  .fui-plangraph-node.is-cancelled text.fui-plangraph-kind,
+  .fui-plangraph-node.is-cancelled .fui-plangraph-state,
+  .fui-plangraph-node.is-cancelled .fui-plangraph-glyph {
     fill: var(--muted);
     color: var(--muted);
   }
 
   /* A proposal is dashed and says it waits for confirmation; a hold is
      striped and says until when. */
-  :is(.fui-plangraph-node.is-proposed .fui-plangraph-box, .fui-plangraph-group.is-proposed) {
+  .fui-plangraph-node.is-proposed .fui-plangraph-box,
+  .fui-plangraph-group.is-proposed {
     stroke: var(--accent);
     stroke-dasharray: 6 3;
     stroke-width: 2;
@@ -12877,11 +12898,13 @@
     outline: none;
   }
 
-  .fui-plangraph-link:hover :is(.fui-plangraph-box, .fui-plangraph-hit) {
+  .fui-plangraph-link:hover .fui-plangraph-box,
+  .fui-plangraph-link:hover .fui-plangraph-hit {
     stroke: var(--ink);
   }
 
-  .fui-plangraph-link:focus-visible :is(.fui-plangraph-box, .fui-plangraph-hit) {
+  .fui-plangraph-link:focus-visible .fui-plangraph-box,
+  .fui-plangraph-link:focus-visible .fui-plangraph-hit {
     stroke: var(--focus);
     stroke-width: 2.5;
   }
