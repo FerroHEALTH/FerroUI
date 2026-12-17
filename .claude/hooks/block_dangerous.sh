@@ -6,7 +6,7 @@
 # Claude Code PreToolUse hook (matcher: Bash). Blocks destructive commands:
 #   - a recursive forced delete (delete specific files, use git rm, or work
 #     under /tmp)
-#   - force-pushes touching main or master, and bare force-pushes
+#   - every force push
 #   - deletion of LICENSE or CLAUDE.md (the licence and the working discipline)
 #
 # Reads the tool-call JSON on stdin. Exit 2 blocks; exit 0 allows.
@@ -32,20 +32,11 @@ if {
   exit 2
 fi
 
-# Force pushes: never to main or master; a bare force-push is refused too.
-# The protected names match only as WHOLE REF WORDS (delimiter-bounded, so
-# `refs/heads/main`, `origin main`, and `HEAD:main` all hit) and never as raw
-# substrings of the command line, which would falsely block a feature branch
-# whose name merely CONTAINS a protected name.
-if printf '%s' "$cmd" | grep -qE 'git[[:space:]]+push[^;|&]*(--force([^-]|$)|--force-with-lease|[[:space:]]-f([[:space:]]|$)|[[:space:]]\+[[:alnum:]])'; then
-  if printf '%s' "$cmd" | grep -qE '(^|[[:space:]:/+])(main|master)([[:space:]]|$|["'"'"';&|])'; then
-    echo "BLOCKED: force-push touching main or master is forbidden (CLAUDE.md hard rule)." >&2
-    exit 2
-  fi
-  if ! printf '%s' "$cmd" | grep -qE '(feat|fix|chore|docs|refactor|perf|test|ci|build|release)/'; then
-    echo "BLOCKED: bare force-push refused. Force-push (prefer --force-with-lease) only an explicit conventional-type branch (feat/, fix/, chore/, docs/, refactor/, perf/, test/, ci/, build/, release/)." >&2
-    exit 2
-  fi
+# Force pushes: never, to any branch. A conflicting branch takes a signed
+# local merge of origin/main and a plain push (.claude/rules/parallel-prs.md).
+if printf '%s' "$cmd" | grep -qE 'git[[:space:]]+push[^;|&]*(--force([^-]|$)|--force-with-lease|--force-if-includes|[[:space:]]-f([[:space:]]|$)|[[:space:]]\+[[:alnum:]])'; then
+  echo "BLOCKED: force push refused (block_dangerous hook). Bring the branch up to date with git fetch, a signed git merge origin/main and a plain git push." >&2
+  exit 2
 fi
 
 # Never delete the licence or the working discipline.
