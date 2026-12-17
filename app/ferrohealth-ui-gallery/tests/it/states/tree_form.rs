@@ -9,7 +9,7 @@ use std::error::Error;
 use ferrohealth_ui::style::Brand;
 use thirtyfour::prelude::*;
 
-use super::{escape, focus, press, shot_of};
+use super::{CENTRE, escape, focus, hover, press, shot_of, shot_of_view};
 use crate::browser::{Browser, until};
 use crate::stack::Gallery;
 
@@ -43,9 +43,14 @@ pub(super) async fn tree_form(
         Ok(menu.is_displayed().await?)
     })
     .await?;
-    let section = browser
-        .element(By::Id("tree-form-c.plans.0.body.members"))
+    // The section runs taller than the viewport, so the shot is the viewport
+    // with the open menu centred in it under its trigger, which keeps the
+    // pointer, so no item of the menu is drawn hovered.
+    browser
+        .driver()
+        .execute(CENTRE, vec![menu.to_json()?])
         .await?;
-    shot_of(browser, brand, theme, "tree-form-add-menu", &section).await?;
+    hover(browser, &trigger).await?;
+    shot_of_view(browser, brand, theme, "tree-form-add-menu").await?;
     escape(browser).await
 }
