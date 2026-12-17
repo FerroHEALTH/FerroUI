@@ -15,6 +15,7 @@ mod editors;
 mod inputs;
 mod pickers;
 mod repeat;
+pub mod table;
 pub mod template;
 pub mod tree;
 
@@ -64,6 +65,7 @@ pub fn page(v: &Visit, posted: Option<&str>) -> Page {
             dated,
             endpoints(v),
             tree::lead(v),
+            table::lead(v),
             template::lead(v),
             editor_headers(v),
             inline(v),

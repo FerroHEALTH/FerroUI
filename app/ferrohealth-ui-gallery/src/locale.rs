@@ -187,6 +187,7 @@ mod charts;
 mod clinical;
 mod code;
 mod configuration;
+mod decision_table;
 mod dock;
 mod federation;
 mod find;
@@ -212,6 +213,7 @@ const AREAS: &[&[Msg]] = &[
     clinical::ALL,
     code::ALL,
     configuration::ALL,
+    decision_table::ALL,
     dock::ALL,
     federation::ALL,
     find::ALL,

@@ -625,13 +625,14 @@ async fn overview_floor(browser: &Browser) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Checks the tree form page or the template form page at `page` with
-/// the modules refused.
+/// Checks the tree form page, the template form page or the decision
+/// table page at `page` with the modules refused.
 async fn tree_forms_floor(browser: &Browser, page: &str) -> Result<(), Box<dyn Error>> {
-    if page == "/forms/template" {
-        crate::template_form::floor(browser).await
-    } else {
-        crate::tree_form::floor(browser).await
+    match page {
+        "/forms/template" => crate::template_form::floor(browser).await,
+        "/forms/table" => crate::decision_table::floor(browser).await,
+        "/forms/tree" => crate::tree_form::floor(browser).await,
+        other => Err(format!("no content check for the form page {other:?}").into()),
     }
 }
 
@@ -729,7 +730,7 @@ async fn page_content(browser: &Browser, page: &str) -> Result<(), Box<dyn Error
             assert!(!items.is_empty(), "the tree shows its items");
             crate::widgets::help_switch_journey(browser).await?;
         }
-        "/forms/template" | "/forms/tree" => tree_forms_floor(browser, page).await?,
+        form if form.starts_with("/forms/") => tree_forms_floor(browser, form).await?,
         "/trees" => trees_content(browser).await?,
         "/preferences" | "/preferences/language" | "/preferences/keyboard" => {
             preferences_content(browser, page).await?;

@@ -29,6 +29,8 @@ pub enum Page {
     TemplateForm,
     /// `/:brand/forms/tree`.
     TreeForm,
+    /// `/:brand/forms/table`.
+    DecisionTable,
     /// `/:brand/tables`.
     Tables,
     /// `/:brand/code`.
@@ -77,6 +79,7 @@ impl Page {
             [_, "forms"] => Self::Forms,
             [_, "forms", "template"] => Self::TemplateForm,
             [_, "forms", "tree"] => Self::TreeForm,
+            [_, "forms", "table"] => Self::DecisionTable,
             [_, "tables"] => Self::Tables,
             [_, "code"] => Self::Code,
             [_, "configuration"] => Self::Configuration,
@@ -128,6 +131,7 @@ pub fn draw(visit: &Visit) -> Drawn {
         Page::Forms => pages::forms::page(visit, None),
         Page::TemplateForm => pages::forms::template::page(visit, None),
         Page::TreeForm => pages::forms::tree::page(visit, None),
+        Page::DecisionTable => pages::forms::table::page(visit, None),
         Page::Tables => pages::tables::page(visit),
         Page::Code => pages::code::page(visit),
         Page::Configuration => pages::configuration::page(visit),
@@ -155,6 +159,7 @@ pub fn posted(visit: &Visit, body: &str) -> Option<Drawn> {
         Page::Forms => Some(crate::pages::forms::page(visit, Some(body))),
         Page::TemplateForm => Some(crate::pages::forms::template::page(visit, Some(body))),
         Page::TreeForm => Some(crate::pages::forms::tree::page(visit, Some(body))),
+        Page::DecisionTable => Some(crate::pages::forms::table::page(visit, Some(body))),
         _ => None,
     }
 }
@@ -167,6 +172,10 @@ mod tests {
     fn every_path_names_its_page() {
         assert_eq!(Some(Page::Access), Page::of("/ferrofed/overlays/access"));
         assert_eq!(Some(Page::TreeForm), Page::of("/ferrotask/forms/tree"));
+        assert_eq!(
+            Some(Page::DecisionTable),
+            Page::of("/ferrotask/forms/table")
+        );
         assert_eq!(
             Some(Page::TemplateForm),
             Page::of("/ferrotask/forms/template")

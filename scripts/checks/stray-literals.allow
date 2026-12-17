@@ -66,3 +66,4 @@ allow ^[^a-z]* data-fui(-answer|-settle)?=[^a-z]*$   # the data attributes the a
 allow ^openEHR-EHR-$                    # the openEHR archetype id prefix, the same in every language
 allow ^[DW][0-9]$                       # a finding's code the tree form page's own check names, drawn in the code face
 allow ^PT5M$                            # an ISO 8601 duration a task's field holds, a value, not words
+allow ^(True|Integer)$                  # an EL literal or a BMM type the decision table page's invented table holds, a value, not words
