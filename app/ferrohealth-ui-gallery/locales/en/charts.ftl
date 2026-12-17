@@ -97,6 +97,7 @@ plan-every-15 = every 15 min, 4 times
 plan-every-4-h = every 4 h
 plan-fluid-steps = Fluid steps
 plan-fluids = Fluid resuscitation
+plan-further-care = Further care
 plan-give-fluids = Give 30 ml/kg crystalloid
 plan-graph-label = The admission work plan
 plan-graph-list = The admission work plan, plan by plan

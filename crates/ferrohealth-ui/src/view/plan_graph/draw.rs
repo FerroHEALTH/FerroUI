@@ -51,9 +51,9 @@ fn classes(class: &'static str, placed: &Placed<'_>) -> String {
         .join(" ")
 }
 
-/// The image layer: the plans' frames, the stacked edges of repeated
-/// nodes, the groups' frames, the joins and the references, in that
-/// order, so a reference crosses every frame.
+/// The image layer: the plans' frames, then each node's stacked edges
+/// with a group's frame over them, each parent before its children, then
+/// the joins and the references, so a reference crosses every frame.
 pub(super) fn image(laid: &Laid<'_>) -> String {
     let plans = laid.plans.iter().map(|plan| {
         let Place {
@@ -68,8 +68,10 @@ pub(super) fn image(laid: &Laid<'_>) -> String {
             x + width
         )
     });
-    let stacks = laid.nodes.iter().map(stacked);
-    let groups = laid.nodes.iter().filter(|placed| placed.group).map(|placed| {
+    let frames = laid.nodes.iter().map(|placed| {
+        if !placed.group {
+            return stacked(placed);
+        }
         let Place {
             x,
             y,
@@ -77,13 +79,13 @@ pub(super) fn image(laid: &Laid<'_>) -> String {
             height,
         } = placed.place;
         format!(
-            "<rect x=\"{x:.1}\" y=\"{y:.1}\" width=\"{width:.1}\" height=\"{height:.1}\" rx=\"8\" class=\"{}\"></rect>",
+            "{}<rect x=\"{x:.1}\" y=\"{y:.1}\" width=\"{width:.1}\" height=\"{height:.1}\" rx=\"8\" class=\"{}\"></rect>",
+            stacked(placed),
             classes("fui-plangraph-group", placed)
         )
     });
     plans
-        .chain(stacks)
-        .chain(groups)
+        .chain(frames)
         .chain(laid.joins.iter().map(|join| join_view(*join)))
         .chain(laid.nodes.iter().map(|placed| reference_view(laid, placed)))
         .collect()

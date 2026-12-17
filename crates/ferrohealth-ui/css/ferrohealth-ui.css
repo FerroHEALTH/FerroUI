@@ -12807,16 +12807,17 @@
   }
 
   :is(.fui-plangraph-node.is-underway .fui-plangraph-box, .fui-plangraph-group.is-underway) {
-    fill: var(--tone-ground);
     stroke-width: 3.5;
+  }
+
+  /* A step takes its state's ground; a group keeps its own, so its
+     members read on it. */
+  .fui-plangraph-node:is(.is-underway, .is-completed, .is-abandoned, .is-failed) .fui-plangraph-box {
+    fill: var(--tone-ground);
   }
 
   :is(.fui-plangraph-node.is-suspended .fui-plangraph-box, .fui-plangraph-group.is-suspended) {
     stroke-dasharray: 7 4;
-  }
-
-  :is(.fui-plangraph-node:is(.is-completed, .is-abandoned, .is-failed) .fui-plangraph-box, .fui-plangraph-group:is(.is-completed, .is-abandoned, .is-failed)) {
-    fill: var(--tone-ground);
   }
 
   :is(.fui-plangraph-node.is-cancelled .fui-plangraph-box, .fui-plangraph-group.is-cancelled) {
@@ -13043,7 +13044,7 @@
 
   .fui-plangraph-line {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 0.25rem;
     margin: 0;
     color: var(--muted);
@@ -13054,7 +13055,7 @@
 
   .fui-plangraph-line > .fui-icon {
     flex: none;
-    align-self: center;
+    margin-top: 0.125rem;
   }
 
   .fui-plangraph-line.is-pending {

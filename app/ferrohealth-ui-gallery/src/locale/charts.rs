@@ -192,6 +192,8 @@ messages! {
     PlanFluidSteps = "plan-fluid-steps",
     /// `Fluid resuscitation`
     PlanFluids = "plan-fluids",
+    /// `Further care`
+    PlanFurtherCare = "plan-further-care",
     /// `Give 30 ml/kg crystalloid`
     PlanGiveFluids = "plan-give-fluids",
     /// `The admission work plan`

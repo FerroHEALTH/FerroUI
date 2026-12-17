@@ -236,9 +236,10 @@ fn run(v: &Visit, key: &str, kind: NodeKind, name: Msg, state: RunState) -> Plan
 }
 
 /// The pathway's nursing steps side by side, in the states the bundle
-/// leaves out: suspended, a proposal, a hold, abandoned, an optional step
-/// offered, cancelled and one entered in error.
-fn nursing(v: &Visit) -> PlanNode {
+/// leaves out (suspended, a proposal, a hold, abandoned), then further
+/// care side by side: an optional step offered, one cancelled and one
+/// entered in error.
+fn nursing(v: &Visit) -> [PlanNode; 2] {
     let mut escalate = run(
         v,
         "escalate",
@@ -287,6 +288,16 @@ fn nursing(v: &Visit) -> PlanNode {
                 Msg::PlanArterial,
                 RunState::Abandoned,
             ),
+        ],
+    );
+    nursing.join = Some(JoinKind::All);
+    nursing.state = Some(RunState::Underway);
+    let mut further = group(
+        v,
+        "further",
+        NodeKind::Parallel,
+        Msg::PlanFurtherCare,
+        vec![
             xray,
             run(
                 v,
@@ -304,9 +315,8 @@ fn nursing(v: &Visit) -> PlanNode {
             ),
         ],
     );
-    nursing.join = Some(JoinKind::All);
-    nursing.state = Some(RunState::Underway);
-    nursing
+    further.join = Some(JoinKind::Any);
+    [nursing, further]
 }
 
 /// The pathway's choice: the bundle under way on the branch taken, with
@@ -392,7 +402,7 @@ fn pathway(v: &Visit) -> PlanNode {
         RunState::Underway,
     );
     vitals.repeat = Some(repeat(v, RepeatKind::Iterations, Msg::PlanEvery15, Some(3)));
-    let nursing = nursing(v);
+    let [nursing, further] = nursing(v);
     let mut bloods = run(
         v,
         "bloods",
@@ -432,6 +442,7 @@ fn pathway(v: &Visit) -> PlanNode {
             choice,
             vitals,
             nursing,
+            further,
             labels,
             bloods,
             fluids,
