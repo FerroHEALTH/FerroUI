@@ -25,6 +25,8 @@ pub enum Page {
     Overview,
     /// `/:brand/forms`.
     Forms,
+    /// `/:brand/forms/template`.
+    TemplateForm,
     /// `/:brand/forms/tree`.
     TreeForm,
     /// `/:brand/tables`.
@@ -73,6 +75,7 @@ impl Page {
             [_] => Self::Overview,
             [_, "templates", _] => Self::Template,
             [_, "forms"] => Self::Forms,
+            [_, "forms", "template"] => Self::TemplateForm,
             [_, "forms", "tree"] => Self::TreeForm,
             [_, "tables"] => Self::Tables,
             [_, "code"] => Self::Code,
@@ -123,6 +126,7 @@ pub fn draw(visit: &Visit) -> Drawn {
         Page::Template => pages::templates::page(visit),
         Page::Overview => pages::overview::page(visit),
         Page::Forms => pages::forms::page(visit, None),
+        Page::TemplateForm => pages::forms::template::page(visit, None),
         Page::TreeForm => pages::forms::tree::page(visit, None),
         Page::Tables => pages::tables::page(visit),
         Page::Code => pages::code::page(visit),
@@ -149,6 +153,7 @@ pub fn draw(visit: &Visit) -> Drawn {
 pub fn posted(visit: &Visit, body: &str) -> Option<Drawn> {
     match Page::of(&visit.path)? {
         Page::Forms => Some(crate::pages::forms::page(visit, Some(body))),
+        Page::TemplateForm => Some(crate::pages::forms::template::page(visit, Some(body))),
         Page::TreeForm => Some(crate::pages::forms::tree::page(visit, Some(body))),
         _ => None,
     }
@@ -162,6 +167,10 @@ mod tests {
     fn every_path_names_its_page() {
         assert_eq!(Some(Page::Access), Page::of("/ferrofed/overlays/access"));
         assert_eq!(Some(Page::TreeForm), Page::of("/ferrotask/forms/tree"));
+        assert_eq!(
+            Some(Page::TemplateForm),
+            Page::of("/ferrotask/forms/template")
+        );
         assert_eq!(Some(Page::Overview), Page::of("/ferrofed/"));
         assert_eq!(Some(Page::SignIn), Page::of("/sign-in/ferrofed/basic"));
         assert_eq!(

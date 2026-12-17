@@ -36,6 +36,7 @@ mod draw;
 mod place;
 pub mod pointer;
 pub mod posted;
+pub mod shape;
 
 use std::fmt;
 use std::str::FromStr;

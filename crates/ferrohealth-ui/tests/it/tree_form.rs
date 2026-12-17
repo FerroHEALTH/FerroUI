@@ -16,7 +16,7 @@ use ferrohealth_ui::view::tree_form::{
     Node, Section, TreeField, TreeFinding, TreeForm, tree_form,
 };
 
-use crate::markup::{Attributes, has, tags};
+use crate::markup::{Attributes, form_body, has, inside, named, tags};
 use crate::render::en;
 
 fn kind(token: &str) -> Kind {
@@ -167,24 +167,6 @@ fn finding(pointer: &str, gravity: Gravity, code: &str) -> TreeFinding {
     }
 }
 
-/// The start tag of the `tag` whose `name` attribute is `name`.
-fn named(html: &str, tag: &str, name: &str) -> Attributes {
-    tags(html, tag)
-        .into_iter()
-        .find(|attributes| attributes.get("name").map(String::as_str) == Some(name))
-        .unwrap_or_else(|| panic!("no <{tag} name={name:?}> in {html}"))
-}
-
-/// The text inside the element whose start tag carries `marker`, up to
-/// the first `</` after it.
-fn inside<'a>(html: &'a str, marker: &str) -> &'a str {
-    let start = html.find(marker).expect("the marker is drawn");
-    let after = &html[start..];
-    let open = after.find('>').expect("the start tag ends") + 1;
-    let close = after[open..].find("</").expect("the element closes");
-    &after[open..open + close]
-}
-
 #[test]
 fn every_field_posts_under_its_pointer_and_carries_it_as_its_name() {
     let html = drawn(Vec::new(), None);
@@ -282,44 +264,7 @@ fn every_node_and_list_carries_its_pointer_and_posts_its_marker() {
 #[test]
 fn a_post_of_what_the_form_draws_reads_back_as_the_tree_it_drew() {
     let html = drawn(Vec::new(), None);
-    let decode = |value: &str| {
-        value
-            .replace("&#34;", "\"")
-            .replace("&#39;", "'")
-            .replace("&#60;", "<")
-            .replace("&#62;", ">")
-            .replace("&#38;", "&")
-    };
-    let mut pairs: Vec<(String, String)> = Vec::new();
-    for input in tags(&html, "input") {
-        let (Some(name), Some(value)) = (input.get("name"), input.get("value")) else {
-            continue;
-        };
-        if input.get("type").map(String::as_str) == Some("checkbox")
-            && !input.contains_key("checked")
-        {
-            continue;
-        }
-        pairs.push((decode(name), decode(value)));
-    }
-    for select in tags(&html, "select") {
-        let name = select.get("name").expect("a select's name");
-        let drawn = inside(&html, &format!("name=\"{name}\""));
-        let chosen = drawn
-            .split("<option ")
-            .find(|option| option.contains(" selected"))
-            .and_then(|option| option.split('"').nth(1))
-            .expect("one option is chosen");
-        pairs.push((decode(name), decode(chosen)));
-    }
-    for textarea in tags(&html, "textarea") {
-        let name = textarea.get("name").expect("a text area's name");
-        let text = inside(&html, &format!("<textarea id=\"{}\"", textarea["id"]));
-        pairs.push((decode(name), decode(text.trim_start_matches('\n'))));
-    }
-    let body: String = form_urlencoded::Serializer::new(String::new())
-        .extend_pairs(pairs)
-        .finish();
+    let body = form_body(&html);
     let posted = Submitted::read(&body).expect("the form's own post reads");
     assert_eq!(kind("WORK_PLAN"), posted.root.kind);
     assert_eq!(Some("Synthetic ward plan"), posted.root.value("name"));

@@ -27,6 +27,7 @@ pub mod routes;
 pub mod search;
 pub mod server;
 pub mod session;
+pub mod template_data;
 pub mod terminology_data;
 pub mod trees_data;
 pub mod visit;

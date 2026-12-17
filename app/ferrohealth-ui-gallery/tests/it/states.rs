@@ -51,6 +51,7 @@ mod preferences;
 mod rail;
 mod records;
 mod tables;
+mod template_form;
 mod terminology;
 mod tree_form;
 mod trees;
@@ -77,6 +78,7 @@ const AREAS: &[&[&str]] = &[
     rail::STATES,
     records::STATES,
     tables::STATES,
+    template_form::STATES,
     terminology::STATES,
     tree_form::STATES,
     trees::STATES,
@@ -528,6 +530,7 @@ async fn every_state_is_captured_in_every_brand_light_and_dark() -> Result<(), B
                 records::records(browser, &gallery, brand, theme).await?;
                 tables::compact(browser, &gallery, brand, theme).await?;
                 tables::tables_and_editor(browser, &gallery, brand, theme).await?;
+                template_form::template_form(browser, &gallery, brand, theme).await?;
                 terminology::terminology(browser, &gallery, brand, theme).await?;
                 tree_form::tree_form(browser, &gallery, brand, theme).await?;
                 trees::trees(browser, &gallery, brand, theme).await?;

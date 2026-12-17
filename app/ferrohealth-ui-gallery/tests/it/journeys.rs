@@ -27,6 +27,7 @@ pub(crate) const PAGES: &[&str] = &[
     "/federation",
     "/find",
     "/forms",
+    "/forms/template",
     "/forms/tree",
     "/layouts",
     "/operations",

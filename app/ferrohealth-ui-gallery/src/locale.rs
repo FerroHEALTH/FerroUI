@@ -200,6 +200,7 @@ mod records;
 mod shell;
 mod sign_in;
 mod tables;
+mod template_form;
 mod templates;
 mod terminology;
 mod tree_form;
@@ -224,6 +225,7 @@ const AREAS: &[&[Msg]] = &[
     shell::ALL,
     sign_in::ALL,
     tables::ALL,
+    template_form::ALL,
     templates::ALL,
     terminology::ALL,
     tree_form::ALL,

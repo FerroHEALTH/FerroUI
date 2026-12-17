@@ -342,9 +342,9 @@ fn check(
     }
 }
 
-/// The document a post carries, changed by its action, and where the
-/// focus goes; `None` for a post the form never draws.
-fn read(body: &str) -> Option<(PostedNode, Option<Focus>)> {
+/// The document a post of a tree form carries, changed by its action,
+/// and where the focus goes; `None` for a post the form never draws.
+pub(super) fn applied(body: &str) -> Option<(PostedNode, Option<Focus>)> {
     let Submitted {
         mut root, action, ..
     } = Submitted::read(body).ok()?;
@@ -356,6 +356,15 @@ fn read(body: &str) -> Option<(PostedNode, Option<Focus>)> {
         None => None,
     };
     Some((root, focus))
+}
+
+/// The primary submit button that ends a tree form page, saying `words`.
+pub(super) fn check_button(words: String) -> Html {
+    Html::raw(format!(
+        "<button type=\"submit\" class=\"{}\">{}</button>",
+        Variant::Primary.class(),
+        Html::text(words)
+    ))
 }
 
 /// The first draft and its description, with no focus.
@@ -384,7 +393,7 @@ pub fn lead(v: &Visit) -> Html {
 #[must_use]
 pub fn page(v: &Visit, body: Option<&str>) -> Page {
     let read_back = body
-        .and_then(read)
+        .and_then(applied)
         .and_then(|(document, focus)| describe(v, &document).map(|root| (document, root, focus)));
     let refused = body.is_some() && read_back.is_none();
     let (document, root, focus) = read_back.unwrap_or_else(|| first_root(v));
@@ -413,11 +422,7 @@ pub fn page(v: &Visit, body: Option<&str>) -> Page {
             root,
             findings,
             focus,
-            actions: Html::raw(format!(
-                "<button type=\"submit\" class=\"{}\">{}</button>",
-                Variant::Primary.class(),
-                Html::text(v.tr(Msg::TfCheck))
-            )),
+            actions: check_button(v.tr(Msg::TfCheck)),
         },
     );
     let header = page_header(

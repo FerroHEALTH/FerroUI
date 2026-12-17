@@ -13,5 +13,6 @@ tree-form-findings =
        *[other] { $count } findings
     }
 tree-form-node = { $kind } { $title }
+tree-form-none = Not set
 tree-form-remove = Remove { $label }
 tree-form-up = Move { $label } up

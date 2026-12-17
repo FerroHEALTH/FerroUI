@@ -25,7 +25,7 @@ use crate::stack::Gallery;
 const PAGE: &str = "/ferrotask/forms/tree";
 
 /// What the gallery answers `request` with: its status and body.
-async fn send(request: Request<Body>) -> Result<(StatusCode, String), Box<dyn Error>> {
+pub(crate) async fn send(request: Request<Body>) -> Result<(StatusCode, String), Box<dyn Error>> {
     let response = ferrohealth_ui_gallery::server::router()
         .oneshot(request)
         .await?;
@@ -52,7 +52,7 @@ async fn post(body: String) -> Result<(StatusCode, String), Box<dyn Error>> {
 }
 
 /// The attributes of every `<tag>` start tag in `html`, values decoded.
-fn tags(html: &str, tag: &str) -> Vec<BTreeMap<String, String>> {
+pub(crate) fn tags(html: &str, tag: &str) -> Vec<BTreeMap<String, String>> {
     let open = format!("<{tag} ");
     html.split(&open)
         .skip(1)
@@ -106,8 +106,14 @@ fn encoded(text: &str) -> String {
 /// The fields a browser posts for the tree form in `html`, with `action`
 /// as the pressed button's.
 fn fields(html: &str, action: Option<&str>) -> String {
+    form_fields(html, "tree-form", action)
+}
+
+/// The fields a browser posts for the tree form of id `id` in `html`,
+/// with `action` as the pressed button's.
+pub(crate) fn form_fields(html: &str, id: &str, action: Option<&str>) -> String {
     let form = html
-        .split("<form id=\"tree-form\"")
+        .split(&format!("<form id=\"{id}\""))
         .nth(1)
         .and_then(|rest| rest.split("</form>").next())
         .expect("the tree form is drawn");
@@ -151,7 +157,7 @@ fn fields(html: &str, action: Option<&str>) -> String {
 }
 
 /// Whether the control named `name` in `html` takes the focus.
-fn focused(html: &str, tag: &str, attribute: &str, value: &str) -> bool {
+pub(crate) fn focused(html: &str, tag: &str, attribute: &str, value: &str) -> bool {
     tags(html, tag).iter().any(|each| {
         each.get(attribute).map(String::as_str) == Some(value) && each.contains_key("autofocus")
     })
