@@ -202,6 +202,7 @@ mod sign_in;
 mod tables;
 mod templates;
 mod terminology;
+mod tree_form;
 mod trees;
 
 /// Every area's messages.
@@ -225,6 +226,7 @@ const AREAS: &[&[Msg]] = &[
     tables::ALL,
     templates::ALL,
     terminology::ALL,
+    tree_form::ALL,
     trees::ALL,
 ];
 

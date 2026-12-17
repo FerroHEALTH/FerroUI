@@ -56,6 +56,7 @@ mod states;
 mod sticky;
 mod tabs_and_toasts;
 mod terminology;
+mod tree_form;
 mod trees;
 mod typeahead;
 mod typed_preferences;

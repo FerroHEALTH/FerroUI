@@ -63,3 +63,5 @@ allow ^<html><head><title>502 Bad Gateway   # the synthetic upstream error docum
 allow ^<\?xml version=                  # an XML declaration in a sample document the editor draws as code
 allow ^[^a-z]* data-fui(-answer|-settle)?=[^a-z]*$   # the data attributes the answer region writes into its markup
 allow ^openEHR-EHR-$                    # the openEHR archetype id prefix, the same in every language
+allow ^[DW][0-9]$                       # a finding's code the tree form page's own check names, drawn in the code face
+allow ^PT5M$                            # an ISO 8601 duration a task's field holds, a value, not words

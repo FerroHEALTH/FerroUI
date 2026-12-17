@@ -12799,6 +12799,183 @@
     }
   }
 
+  /* ---- K2 Tree form: a nested, repeating document edited as one plain form (FerroTASK, for every console) ---- */
+
+  /* The form keeps to its column however deep its tree runs. */
+  .fui-treeform {
+    min-width: 0;
+  }
+
+  /* The list of every finding at the top, which takes the focus when the
+     form is drawn again with findings (WCAG 2.2 SC 3.3.1). */
+  .fui-treeform-summary {
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+  }
+
+  .fui-treeform-summary:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .fui-treeform-summary-title {
+    margin: 0;
+    border-bottom: 1px solid var(--edge);
+    padding: 0.625rem 1rem;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    font-weight: 600;
+  }
+
+  /* A node is a framed group whose head holds its kind, its name and its
+     Move and Remove; its fields and sections follow. */
+  .fui-treeform-node {
+    display: grid;
+    min-width: 0;
+    gap: 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+    padding: 0.75rem var(--space-loose) var(--space-loose);
+  }
+
+  .fui-treeform-node-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-tight) var(--space-default);
+  }
+
+  .fui-treeform-heading {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: 600;
+  }
+
+  /* The kind sits above the name in the micro step, as K1 says it. */
+  .fui-treeform-kind {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-micro);
+    line-height: var(--leading-micro);
+    font-weight: 600;
+  }
+
+  /* A long id breaks rather than widen the page (WCAG 2.2 SC 1.4.10). */
+  .fui-treeform-title {
+    overflow-wrap: anywhere;
+  }
+
+  .fui-treeform-tools {
+    display: flex;
+    flex: none;
+    gap: 0.125rem;
+  }
+
+  /* A list or a member: its name, its findings, its children, its Add. */
+  .fui-treeform-section {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .fui-treeform-section-head {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    font-weight: 600;
+  }
+
+  .fui-treeform-section > .fui-add-row {
+    margin-top: 0;
+  }
+
+  .fui-treeform-items {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fui-treeform-empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+  }
+
+  /* A finding on its place: its gravity in shape, colour and word
+     (family rule 12), its code in the code face, then what it says. */
+  .fui-treeform-findings {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fui-field > .fui-treeform-findings {
+    margin-top: 0.25rem;
+  }
+
+  .fui-treeform-finding {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    border-inline-start: 3px solid currentcolor;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: var(--tone-ground);
+    padding: 0.25rem 0.5rem;
+    color: var(--tone);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  .fui-treeform-finding > .fui-icon {
+    flex: none;
+    margin-top: 0.125rem;
+  }
+
+  .fui-treeform-finding-text {
+    min-width: 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .fui-treeform-finding-word,
+  .fui-treeform-finding-code {
+    color: var(--tone);
+    font-weight: 600;
+  }
+
+  .fui-treeform-finding-code {
+    font-family: var(--font-mono);
+  }
+
+  .fui-treeform-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-default);
+  }
+
+  /* On a phone a nested node gives up most of its inset, so a deep tree
+     still reflows at 320 px (WCAG 2.2 SC 1.4.10). */
+  @media (width < 40rem) {
+    .fui-treeform-node .fui-treeform-node {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .fui-treeform-finding {
+      border-inline-start-color: CanvasText;
+    }
+  }
+
   /* ---- B10 Panel section: a tab panel's parts, a heading and a hairline, never a card in a card (FerroBRIDGE, for every console) ---- */
 
   .fui-panel-section {

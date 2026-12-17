@@ -71,7 +71,7 @@ fn entries(visit: &Visit, brand: Brand) -> Vec<Entry> {
     let key = brand.key();
     [
         ("", Msg::Overview, Glyph::LAYOUT_DASHBOARD, true),
-        ("/forms", Msg::FormsEditor, Glyph::PENCIL, true),
+        ("/forms", Msg::FormsEditor, Glyph::PENCIL, false),
         ("/tables", Msg::TablesPaging, Glyph::DATABASE, true),
         ("/code", Msg::Documents, Glyph::SQUARE_TERMINAL, true),
         ("/configuration", Msg::Configuration, Glyph::SETTINGS, false),
