@@ -29,6 +29,7 @@ pub mod conditions;
 pub mod copy;
 pub mod countdown;
 pub mod date;
+pub mod decision_table;
 pub mod diagnostics;
 pub mod dialog;
 pub mod dock;

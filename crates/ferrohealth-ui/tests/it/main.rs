@@ -27,6 +27,7 @@ mod config;
 mod console;
 mod contrast;
 mod controls;
+mod decision_table;
 mod dock;
 mod editor;
 mod federation;

@@ -37,6 +37,7 @@ mod clinical;
 mod combobox;
 mod configuration;
 mod dates;
+mod decision_table;
 mod document;
 mod editor;
 mod federation;
@@ -64,6 +65,7 @@ const AREAS: &[&[&str]] = &[
     combobox::STATES,
     configuration::STATES,
     dates::STATES,
+    decision_table::STATES,
     document::STATES,
     editor::STATES,
     federation::STATES,
@@ -515,6 +517,7 @@ async fn every_state_is_captured_in_every_brand_light_and_dark() -> Result<(), B
                 combobox::combobox_states(browser, &gallery, brand, theme).await?;
                 configuration::configuration(browser, &gallery, brand, theme).await?;
                 dates::date_states(browser, &gallery, brand, theme).await?;
+                decision_table::decision_table(browser, &gallery, brand, theme).await?;
                 document::document(browser, &gallery, brand, theme).await?;
                 editor::editor(browser, &gallery, brand, theme).await?;
                 federation::federation(browser, &gallery, brand, theme).await?;

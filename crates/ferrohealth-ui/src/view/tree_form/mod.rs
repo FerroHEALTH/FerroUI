@@ -33,7 +33,8 @@
 mod apply;
 mod control;
 mod draw;
-mod place;
+pub(crate) mod marks;
+pub(crate) mod place;
 pub mod pointer;
 pub mod posted;
 pub mod shape;

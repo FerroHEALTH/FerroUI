@@ -15,7 +15,7 @@ use crate::view::tree_form::{Child, Node, TreeFinding, TreeForm};
 /// depth a field before a node before a section, so a member's node is
 /// nearer than the member itself.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Where {
+pub(crate) enum Where {
     /// A child list or member.
     Section,
     /// A node.
@@ -40,7 +40,7 @@ impl Where {
 /// ASCII letter, digit and `-` kept and any other byte written `_` and two
 /// hexadecimal digits, so two pointers never share an id and an id holds
 /// no white space (HTML Living Standard, the `id` attribute).
-pub(super) fn id_of(form: &str, what: Where, pointer: &Pointer) -> String {
+pub(crate) fn id_of(form: &str, what: Where, pointer: &Pointer) -> String {
     let encoded: String = pointer
         .to_string()
         .bytes()
@@ -71,42 +71,55 @@ pub(super) fn node_name(locale: &Locale, node: &Node) -> Word {
 
 /// One place a finding can be drawn on, with what a link to it says.
 #[derive(Debug)]
-struct Place {
+pub(crate) struct Place {
     what: Where,
     pointer: Pointer,
     id: String,
     label: Word,
 }
 
+impl Place {
+    /// The place `what` at `pointer` in the form `form`, which a link names
+    /// as `label`.
+    pub(crate) fn new(form: &str, what: Where, pointer: Pointer, label: Word) -> Self {
+        Self {
+            id: id_of(form, what, &pointer),
+            what,
+            pointer,
+            label,
+        }
+    }
+}
+
 /// Every place of the node `node` at `pointer`, the node itself when it is
 /// not the root, then its fields and its sections, depth first.
 fn collect(locale: &Locale, form: &str, node: &Node, pointer: &Pointer, out: &mut Vec<Place>) {
     if !pointer.is_root() {
-        out.push(Place {
-            what: Where::Node,
-            pointer: pointer.clone(),
-            id: id_of(form, Where::Node, pointer),
-            label: node_name(locale, node),
-        });
+        out.push(Place::new(
+            form,
+            Where::Node,
+            pointer.clone(),
+            node_name(locale, node),
+        ));
     }
     for field in &node.fields {
         let at = pointer.child(field.key.clone());
-        out.push(Place {
-            what: Where::Field,
-            id: id_of(form, Where::Field, &at),
-            pointer: at,
-            label: Word::new(field.label.clone()),
-        });
+        out.push(Place::new(
+            form,
+            Where::Field,
+            at,
+            Word::new(field.label.clone()),
+        ));
     }
     for child in &node.children {
         let section = child.section();
         let at = pointer.child(section.key.clone());
-        out.push(Place {
-            what: Where::Section,
-            id: id_of(form, Where::Section, &at),
-            pointer: at.clone(),
-            label: Word::new(section.label.clone()),
-        });
+        out.push(Place::new(
+            form,
+            Where::Section,
+            at.clone(),
+            Word::new(section.label.clone()),
+        ));
         match child {
             Child::List(list) => {
                 for (index, item) in list.items.iter().enumerate() {
@@ -124,25 +137,25 @@ fn collect(locale: &Locale, form: &str, node: &Node, pointer: &Pointer, out: &mu
 
 /// A link from the list at the top to the place a finding is drawn on.
 #[derive(Debug, Clone)]
-pub(super) struct Link {
+pub(crate) struct Link {
     /// The `href`, the place's id as a fragment.
-    pub(super) href: String,
+    pub(crate) href: String,
     /// What the link says, the place's label or name.
-    pub(super) label: Word,
+    pub(crate) label: Word,
 }
 
 /// Where every finding of a form is drawn.
 #[derive(Debug, Default)]
-pub(super) struct Placed<'a> {
+pub(crate) struct Placed<'a> {
     at: BTreeMap<(Where, Pointer), Vec<&'a TreeFinding>>,
     /// Every finding, errors first, with the link to its place when it
     /// has one.
-    pub(super) summary: Vec<(&'a TreeFinding, Option<Link>)>,
+    pub(crate) summary: Vec<(&'a TreeFinding, Option<Link>)>,
 }
 
 impl<'a> Placed<'a> {
     /// The findings drawn on the place `what` at `pointer`, errors first.
-    pub(super) fn at(&self, what: Where, pointer: &Pointer) -> &[&'a TreeFinding] {
+    pub(crate) fn at(&self, what: Where, pointer: &Pointer) -> &[&'a TreeFinding] {
         self.at
             .get(&(what, pointer.clone()))
             .map_or(&[], Vec::as_slice)
@@ -161,7 +174,13 @@ pub(super) const fn rank(gravity: Gravity) -> u8 {
 pub(super) fn placed<'a>(locale: &Locale, form: &'a TreeForm) -> Placed<'a> {
     let mut places = Vec::new();
     collect(locale, &form.id, &form.root, &Pointer::root(), &mut places);
-    let mut findings: Vec<&TreeFinding> = form.findings.iter().collect();
+    placed_among(&places, &form.findings)
+}
+
+/// Where each of `findings` is drawn among `places`: on the deepest place
+/// whose pointer holds the finding's, else only in the list at the top.
+pub(crate) fn placed_among<'a>(places: &[Place], findings: &'a [TreeFinding]) -> Placed<'a> {
+    let mut findings: Vec<&TreeFinding> = findings.iter().collect();
     findings.sort_by_key(|finding| rank(finding.gravity));
     let mut out = Placed::default();
     for finding in findings {
