@@ -5,7 +5,8 @@
 //! with each button comes back as the document changed, with the focus on
 //! the control the action left it at; in the browser, the Add menu and the
 //! keyboard drive the same posts, and with the modules refused a Remove
-//! still posts and comes back.
+//! still posts and comes back, and every findings list starts its codes at
+//! one x.
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -345,6 +346,56 @@ async fn a_remove_posts_and_comes_back_with_the_modules_refused() -> Result<(), 
             .await?;
         assert!(gone.is_empty(), "the list is one shorter");
         leave(browser, "a remove with the modules refused").await
+    })
+    .await
+}
+
+/// The left edge of every code of each findings list on the page, by
+/// list, a file's rows counted with their list.
+async fn code_edges(browser: &Browser) -> Result<Vec<Vec<f64>>, Box<dyn Error>> {
+    let measured = browser
+        .driver()
+        .execute(
+            r"const lists = [...document.querySelectorAll('ul.fui-diags')]
+                .filter((list) => !list.parentElement.closest('ul.fui-diags'));
+            return lists.map((list) => [...list.querySelectorAll('.fui-diag-code')]
+                .map((code) => code.getBoundingClientRect().left));",
+            vec![],
+        )
+        .await?;
+    Ok(serde_json::from_value(measured.json().clone())?)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn every_findings_list_starts_its_codes_at_one_x() -> Result<(), Box<dyn Error>> {
+    // NOTE: no specification governs this: our own design; the severity column
+    // takes one width for the list, so an Error and a Warning row line up (#737).
+    if !journeys_enabled() {
+        return Ok(());
+    }
+    let gallery = Gallery::start().await?;
+    with_browser(async |browser| {
+        for page in [PAGE, "/ferrotask/forms"] {
+            for width in [390, 1024, 1440] {
+                window(browser, width, 900).await?;
+                browser.goto(&gallery.url(page)).await?;
+                browser.element(By::Css(".fui-diag-code")).await?;
+                let lists = code_edges(browser).await?;
+                assert!(
+                    lists.iter().any(|edges| edges.len() > 1),
+                    "{page} draws a findings list of more than one row"
+                );
+                for edges in lists {
+                    let least = edges.iter().copied().fold(f64::INFINITY, f64::min);
+                    let most = edges.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                    assert!(
+                        most - least < 0.5,
+                        "on {page} at {width} px the codes start between {least} and {most}"
+                    );
+                }
+            }
+        }
+        browser.console_clean("the findings lists").await
     })
     .await
 }

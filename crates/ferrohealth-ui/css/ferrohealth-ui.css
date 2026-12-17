@@ -11564,10 +11564,28 @@
 
   /* ---- B3 Diagnostics list: the check result, in sync with the lines (FerroBRIDGE, for every console) ---- */
 
+  /* The list holds the columns and every row spans it on a subgrid, so the
+     severity takes one width for the whole list and every code starts at
+     the same x, across a file's rows and across files. */
   .fui-diags {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.625rem;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .fui-diags > *,
+  .fui-diags > li:has(> .fui-diags) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .fui-diags > li:has(> .fui-diags),
+  .fui-diags .fui-diags {
+    display: grid;
+    grid-template-columns: subgrid;
   }
 
   /* The head holds its file's row link, which covers the head alone. */
@@ -11603,7 +11621,7 @@
 
   .fui-diag {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: subgrid;
     gap: 0.125rem 0.625rem;
     padding: 0.625rem 1rem;
     border-bottom: 1px solid var(--edge);
@@ -11719,7 +11737,7 @@
   }
 
   @media (width < 40rem) {
-    .fui-diag {
+    .fui-diags {
       grid-template-columns: minmax(0, 1fr);
     }
 

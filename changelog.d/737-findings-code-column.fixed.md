@@ -1,0 +1,1 @@
+- The diagnostics list gives its severity column one width for the whole list, so the code of an Error row starts at the same x as the code of a Warning row, on the tree form's findings and across the files of a list.
