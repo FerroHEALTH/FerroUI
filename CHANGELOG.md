@@ -11,6 +11,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
+### Added
+
+- `CopyButton` takes `iconOnly`, for a place that already shows the value: it draws the icon alone, named by `label`, with `label` in a tooltip (#820).
+
+### Changed
+
+- Breaking: the shell draws for a visitor too. `AppShell` and `AppSidebar` drop `user`, and `account` takes `viewer` in place of `profileHref` and `signOut`: a signed-in person is `{ kind: 'person', user, profileHref, signOut }`, a visitor of a console that reads without a session is `{ kind: 'visitor', signInHref }`. A visitor's user menu shows "Not signed in", has no Profile, and ends in "Sign in", a full page load to `signInHref`. A console moves `user`, `account.profileHref` and `account.signOut` into `account.viewer` with `kind: 'person'`; the registry's `console-layout` does so (#821).
+- Breaking: `PreferencesPage` says where the choices are kept only as the console says: it takes `kept`, `'account'` or `'browser'`, and draws the matching line. A console passes `kept="account"` when it saves preferences with the person, and `kept="browser"` when it keeps them in a cookie or local storage (#822).
+
+### Fixed
+
+- The diagnostic on the Help page wraps its lines and long request ids and no longer scrolls sideways, so on a phone no part of it is out of keyboard reach (WCAG 2.2 SC 2.1.1) (#819).
+
 ## [0.10.0] - 2026-12-18
 
 ### Added
@@ -3399,7 +3414,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.7.0...v0.8.0

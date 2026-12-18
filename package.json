@@ -1,6 +1,6 @@
 {
   "name": "@ferrohealth/ui",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "The React layer of the FerroHEALTH consoles: tokens, brand themes, the app shell and the family components on shadcn.",
   "license": "BUSL-1.1",
   "repository": {
