@@ -16,7 +16,7 @@ const initial: PreferenceValues = {
     theme: 'light',
     density: 'comfortable',
     language: 'en',
-    dateFormat: 'd MMM y',
+    dateFormat: 'medium',
     timeZone: 'UTC',
     singleKeyShortcuts: true,
 };
@@ -31,7 +31,6 @@ describe('PreferencesPage', () => {
                     onSubmit={onSubmit}
                     cancelHref="/back"
                     languages={[{ code: 'en', name: 'English' }]}
-                    dateFormats={[{ value: 'd MMM y', label: '18 Dec 2026' }]}
                     timeZones={[{ value: 'UTC', label: 'UTC' }]}
                     shortcuts={[{ label: 'Command menu', keys: ['⌘', 'K'] }]}
                 />

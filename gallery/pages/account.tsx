@@ -22,18 +22,13 @@ export function PreferencesExample() {
                 theme: 'light',
                 density: 'comfortable',
                 language: locale,
-                dateFormat: 'd MMM y',
+                dateFormat: 'medium',
                 timeZone: 'Europe/Amsterdam',
                 singleKeyShortcuts: true,
             }}
             onSubmit={() => toast.success('Preferences saved')}
             cancelHref="?page=overview"
             languages={languages}
-            dateFormats={[
-                { value: 'd MMM y', label: '18 Dec 2026' },
-                { value: 'dd-MM-y', label: '18-12-2026' },
-                { value: 'y-MM-dd', label: '2026-12-18' },
-            ]}
             timeZones={[
                 { value: 'Europe/Amsterdam', label: 'Europe/Amsterdam' },
                 { value: 'Europe/Berlin', label: 'Europe/Berlin' },

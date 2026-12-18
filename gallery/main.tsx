@@ -28,7 +28,7 @@ if (root) {
     createRoot(root).render(
         <StrictMode>
             <ThemeProvider>
-                <I18nProvider locale={settings.locale}>
+                <I18nProvider locale={settings.locale} timeZone="Europe/Amsterdam" dateFormat="medium">
                     <LinkProvider link={GalleryLink}>
                         <Gallery settings={settings} />
                     </LinkProvider>

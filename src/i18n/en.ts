@@ -124,6 +124,8 @@ export const en = {
         compactHint: 'More rows on the screen.',
         languageAndRegion: 'Language and region',
         dateFormat: 'Date format',
+        dateFormatName: (format: 'medium' | 'short' | 'iso', example: string) =>
+            `${{ medium: 'Medium', short: 'Short', iso: 'ISO 8601' }[format]} (${example})`,
         timeZone: 'Time zone',
         keyboard: 'Keyboard',
         singleKey: 'Single-key shortcuts',
