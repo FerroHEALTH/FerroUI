@@ -27,7 +27,7 @@ const root = document.getElementById('root');
 if (root) {
     createRoot(root).render(
         <StrictMode>
-            <ThemeProvider>
+            <ThemeProvider density={settings.density}>
                 <I18nProvider locale={settings.locale}>
                     <LinkProvider link={GalleryLink}>
                         <Gallery settings={settings} />
