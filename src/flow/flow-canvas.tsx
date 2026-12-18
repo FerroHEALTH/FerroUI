@@ -25,6 +25,9 @@ import { useMessages } from '@/i18n';
 /** Whether the reader looks at the flow or changes it. */
 export type FlowMode = 'read' | 'edit';
 
+// A graph fits with a margin around it and never above its own size.
+const fit = { padding: 0.12, maxZoom: 1 };
+
 /** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
 export type FlowCanvasProps = {
     label: string;
@@ -108,11 +111,18 @@ export function FlowCanvas({
                 onPaneClick={() => onSelect?.(null)}
                 ariaLabelConfig={ariaLabelConfig}
                 fitView
+                fitViewOptions={fit}
                 minZoom={0.25}
             >
                 <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-                <Controls showInteractive={editing} position="bottom-left" />
-                <MiniMap pannable zoomable position="bottom-right" nodeClassName={(node) => node.type ?? ''} />
+                <Controls fitViewOptions={fit} showInteractive={editing} position="bottom-left" />
+                <MiniMap
+                    pannable
+                    zoomable
+                    position="bottom-right"
+                    style={{ width: 132, height: 84 }}
+                    nodeClassName={(node) => node.type ?? ''}
+                />
                 {children}
             </ReactFlow>
         </figure>

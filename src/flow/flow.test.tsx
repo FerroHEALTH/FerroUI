@@ -254,6 +254,8 @@ describe('the legend and the details', () => {
     });
 });
 
+const box = (x: number, y: number) => ({ x, y, width: 156, height: 68 });
+
 describe('the lanes', () => {
     const laned: FlowGraph = {
         lanes: [
@@ -283,6 +285,25 @@ describe('the lanes', () => {
         expect(inside('b', bands[1])).toBe(true);
         expect(bands[2]?.height).toBeGreaterThan(0);
         expect(bands.every((band) => band.width === bands[0]?.width && band.focusable === false)).toBe(true);
+    });
+
+    it('closes the empty rows between the nodes of a lane', () => {
+        const spread: FlowGraph = {
+            lanes: [{ id: 'one', label: 'One' }],
+            nodes: [step('top'), step('low'), step('beside')],
+            edges: [],
+        };
+        const laid = new Map([
+            ['top', box(0, 12)],
+            ['beside', box(200, 40)],
+            ['low', box(0, 400)],
+        ]);
+        const { nodes } = placed(spread, laid);
+        const y = (id: string) => nodes.find((node) => node.id === id)?.position.y;
+        expect(y('top')).toBe(44);
+        expect(y('beside')).toBe(72);
+        expect(y('low')).toBe(44 + 28 + 68 + 20);
+        expect(nodes.find(isLane)?.height).toBe(28 + 68 + 20 + 68 + 28 + 32);
     });
 
     it('keeps the lanes out of the outline', async () => {
