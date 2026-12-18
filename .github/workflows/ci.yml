@@ -71,6 +71,7 @@ jobs:
           bash scripts/checks/changelog-security.sh --self-test
           bash scripts/release/plan.sh --self-test
           bash scripts/release/milestone.sh --self-test
+          bash scripts/release/npm-served.sh --self-test
           bash scripts/checks/conflict-markers.sh --self-test
           bash scripts/checks/readme-badges.sh --self-test
           bash scripts/checks/licences.sh --self-test
