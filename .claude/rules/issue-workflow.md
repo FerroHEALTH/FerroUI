@@ -40,7 +40,7 @@ between issues live in `issue-relationships.md`; the public board is
    sequencing, never a prose "see also" deferral.
 3. **Do the work.** At pickup, move the issue to `In Progress` on the board
    (`scripts/gh/project.sh status <n> in-progress`). First read the governing
-   specification text (WCAG 2.2, WAI-ARIA, HTML, CSS and the Askama book
+   specification text (WCAG 2.2, WAI-ARIA, HTML, CSS and the pinned libraries' documentation
    are the oracles, see `spec-adherence.md`). A research issue
    delivers cited evidence and a recommendation, and records the decision on
    the issue thread.
@@ -120,7 +120,7 @@ Labels carry what the platform has no field for. Bootstrap them with
   project grows; keep the set small and meaningful.
 - **Workflow:** `security`, `dependencies` (Dependabot), `blocked-upstream`
   (waits on an upstream specification or tool release), and the pull-request
-  escape hatches `no-changelog` and `no-crate-bump`, and `screenshots`, which
+  escape hatch `no-changelog`, and `screenshots`, which
   marks a pull request that commits the gallery screenshots
   (`parallel-prs.md`).
 - **Outbound:** `upstream-report` for a report of a defect, contradiction, or
