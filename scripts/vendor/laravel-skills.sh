@@ -31,7 +31,7 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
-curl -fsSL --retry 3 "https://codeload.github.com/laravel/rust/tar.gz/$commit" | tar -xz -C "$work"
+curl -fsSL --proto =https --tlsv1.2 --retry 3 "https://codeload.github.com/laravel/rust/tar.gz/$commit" | tar -xz -C "$work"
 upstream="$work/rust-$commit"
 if [[ ! -d "$upstream/.agents/skills" || ! -f "$upstream/LICENSE.md" ]]; then
   echo "laravel-skills: laravel/rust at $commit carries no .agents/skills/ or LICENSE.md" >&2
@@ -40,7 +40,8 @@ fi
 
 # Prints the sorted list of the tree's files with the sha256 of each.
 digests() {
-  (cd "$1" && find . -type f ! -name PROVENANCE.md -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256)
+  local tree="$1"
+  (cd "$tree" && find . -type f ! -name PROVENANCE.md -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256)
 }
 
 stage="$work/stage"

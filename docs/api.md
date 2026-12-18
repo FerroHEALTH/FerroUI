@@ -154,6 +154,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `CopyButton({ text, label })`; `LanguageSelect`.
 - The shadcn components as shadcn ships them, from `Avatar` to `Tooltip`,
   `Sheet` for a side sheet and `Chart` for a console's own chart.
+  `Table`'s container, once its table is wider than it, takes the tab
+  stop and becomes a region named by the `TableCaption`, so a keyboard user
+  can scroll it; `DataTable` names it with its caption.
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useMessages`,
   `useFormat`, `useLocale` and `useTheme`.
 
