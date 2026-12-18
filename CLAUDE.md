@@ -41,6 +41,10 @@ FerroUI in prose, `@ferrohealth/ui` in identifiers. Never name anything
   `index.ts`, the exports.
 - `registry/` and `registry.json`: the shadcn registry's blocks.
 - `gallery/`: the Vite app that shows every component and block.
+- `agent-kit/`: the agent setup a console copies: Laravel for Rust's
+  skills (vendored by `scripts/vendor/laravel-skills.sh`), the console
+  playbook, the family skills, the `ui-implementer` and `ui-reviewer`
+  agents and the hooks (`agent-kit/README.md`).
 - `tests/e2e/`: Playwright with axe over the gallery, in CI only.
 - `scripts/`: `checks/` (the guards), `release/` (the changelog, the
   milestone), `gh/` (the tracker helpers).
