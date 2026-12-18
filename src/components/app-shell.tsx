@@ -10,7 +10,7 @@ import { CommandMenu, useCommandShortcut, type CommandSection } from '@/componen
 import { AppLink } from '@/components/link';
 import { ShellContext } from '@/components/shell-context';
 import { type ShortcutGroup } from '@/components/shortcut-keys';
-import { isShortcutsKey, ShortcutsDialog } from '@/components/shortcuts-dialog';
+import { isSingleKey, ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { StatusBadge, type Tone } from '@/components/status-badge';
 import {
     Breadcrumb,
@@ -35,6 +35,11 @@ export type Crumb = { title: string; href?: string };
 /** The state the top bar's pill shows, such as whether the product's upstream answers. */
 export type ShellStatus = { tone: Tone; label: string };
 
+/** A go-to shortcut: `g` then `key` visits `href`; the shortcuts dialog lists it under `label`. */
+export type GoTo = { key: string; href: string; label: string };
+
+const noGoTo: readonly GoTo[] = [];
+
 /** Everything the console frame draws around a page. */
 export type AppShellProps = Omit<AppSidebarProps, 'onShortcuts'> & {
     crumbs: readonly Crumb[];
@@ -44,6 +49,7 @@ export type AppShellProps = Omit<AppSidebarProps, 'onShortcuts'> & {
     onCommandQueryChange?: (query: string) => void;
     shortcuts: readonly ShortcutGroup[];
     singleKeyShortcuts?: boolean;
+    goTo?: readonly GoTo[];
     onNavigate: (href: string) => void;
     children: ReactNode;
 };
@@ -147,6 +153,7 @@ export function AppShell({
     onCommandQueryChange,
     shortcuts,
     singleKeyShortcuts = true,
+    goTo = noGoTo,
     onNavigate,
     children,
     ...sidebar
@@ -161,12 +168,41 @@ export function AppShell({
     );
     useEffect(() => {
         if (!singleKeyShortcuts) return;
+        let afterG = false;
         const onKey = (event: KeyboardEvent) => {
-            if (isShortcutsKey(event)) setHelping(true);
+            if (!isSingleKey(event)) {
+                afterG = false;
+                return;
+            }
+            const key = event.key.toLowerCase();
+            if (afterG) {
+                afterG = false;
+                const target = goTo.find((entry) => entry.key.toLowerCase() === key);
+                if (target) {
+                    event.preventDefault();
+                    onNavigate(target.href);
+                }
+                return;
+            }
+            if (event.key === '?') setHelping(true);
+            else if (key === 'g' && goTo.length > 0) afterG = true;
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [singleKeyShortcuts]);
+    }, [singleKeyShortcuts, goTo, onNavigate]);
+    const groups = useMemo(
+        () =>
+            goTo.length === 0
+                ? shortcuts
+                : [
+                      ...shortcuts,
+                      {
+                          heading: t.shortcuts.goTo,
+                          shortcuts: goTo.map((entry) => ({ label: entry.label, keys: ['g', entry.key] })),
+                      },
+                  ],
+        [shortcuts, goTo, t],
+    );
 
     return (
         <ShellContext value={actions}>
@@ -205,7 +241,7 @@ export function AppShell({
                     <ShortcutsDialog
                         open={helping}
                         onOpenChange={setHelping}
-                        groups={shortcuts}
+                        groups={groups}
                         singleKey={singleKeyShortcuts}
                         preferencesHref={sidebar.account.preferencesHref}
                     />

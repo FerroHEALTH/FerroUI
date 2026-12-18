@@ -109,6 +109,43 @@ describe('AppShell on a desktop', () => {
         expect(screen.queryByRole('dialog', { name: 'Keyboard shortcuts' })).toBeNull();
     });
 
+    it('visits a go-to page on g then its key, and lists it in the shortcuts', () => {
+        const { onNavigate } = shell({ goTo: [{ key: 'q', href: '/queue', label: 'Go to the queue' }] });
+        fireEvent.keyDown(document, { key: 'g' });
+        fireEvent.keyDown(document, { key: 'q' });
+        expect(onNavigate).toHaveBeenCalledWith('/queue');
+        fireEvent.keyDown(document, { key: 'q' });
+        expect(onNavigate).toHaveBeenCalledOnce();
+        fireEvent.keyDown(document, { key: '?' });
+        const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
+        expect(within(dialog).getByRole('heading', { name: 'Go to' })).toBeVisible();
+        expect(within(dialog).getByText('Go to the queue')).toBeVisible();
+    });
+
+    it('takes no go-to key while typing or after another key', () => {
+        const goTo = [{ key: 'q', href: '/queue', label: 'Go to the queue' }];
+        const { onNavigate } = shell({ goTo });
+        const field = document.createElement('input');
+        document.body.append(field);
+        fireEvent.keyDown(field, { key: 'g' });
+        fireEvent.keyDown(field, { key: 'q' });
+        fireEvent.keyDown(document, { key: 'g' });
+        fireEvent.keyDown(document, { key: 'x' });
+        fireEvent.keyDown(document, { key: 'q' });
+        expect(onNavigate).not.toHaveBeenCalled();
+        field.remove();
+    });
+
+    it('takes no go-to key with single-key shortcuts off', () => {
+        const { onNavigate } = shell({
+            goTo: [{ key: 'q', href: '/queue', label: 'Go to the queue' }],
+            singleKeyShortcuts: false,
+        });
+        fireEvent.keyDown(document, { key: 'g' });
+        fireEvent.keyDown(document, { key: 'q' });
+        expect(onNavigate).not.toHaveBeenCalled();
+    });
+
     it('lists the shortcuts on ?', () => {
         shell();
         fireEvent.keyDown(document, { key: '?' });

@@ -9,14 +9,11 @@ import { AppLink } from '@/components/link';
 import { PageHeader } from '@/components/page-header';
 import { useShellActions } from '@/components/shell-context';
 import { ShortcutList, type Shortcut } from '@/components/shortcut-keys';
-import { themes, useTheme, type Theme } from '@/components/theme-provider';
+import { themes, useTheme, type Density, type Theme } from '@/components/theme-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldGroup, FieldLabel, FieldSeparator, FieldSet, FieldLegend } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { dateFormats, dateWriter, isDateFormat, useLocale, useMessages, type DateFormat } from '@/i18n';
-
-/** How dense lists are drawn; comfortable is the default. */
-export type Density = 'comfortable' | 'compact';
 
 /** A person's display choices, saved to their account. */
 export type PreferenceValues = {

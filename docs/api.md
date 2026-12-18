@@ -11,7 +11,9 @@ follow the tag, the IANA time zone and the `DateFormat` (`medium`, `short` or
 `iso`).
 Its links go through `LinkProvider`, so a console passes Inertia's `Link` once.
 Wrap the app in `ThemeProvider`; its optional `onChange(theme)` saves the
-choice per person.
+choice per person, and its `density` (`comfortable`, the default, or
+`compact`, the person's saved choice) sets `data-density` on `<html>`, which
+tightens table rows and items.
 
 No component reads data on its own: every value arrives as a prop from the
 server's view model, so the server decides what a page may show.
@@ -66,6 +68,7 @@ the skip link and the toaster.
 | `commandQuery`, `onCommandQueryChange` | Give both to search on the server; without them the menu filters its own entries. |
 | `shortcuts` | `ShortcutGroup[]` `{ heading, shortcuts: [{ label, keys }] }` for the dialog `?` opens. |
 | `singleKeyShortcuts` | Whether `?` and the other single keys act. Defaults to true. |
+| `goTo` | `{ key, href, label }[]`: `g` then `key` visits `href` through `onNavigate`, never while typing and only while `singleKeyShortcuts` is on; the shortcuts dialog lists them under "Go to". |
 | `onNavigate` | Called with an entry's `href`. |
 
 Below 768 px the top bar holds the menu button, the logo, the page and the
