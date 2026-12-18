@@ -11,7 +11,7 @@ and this project adheres to
 
 ## [Unreleased]
 
-## [0.6.15] - 2026-12-18
+## [0.7.0] - 2026-12-18
 
 ### Added
 
@@ -3280,8 +3280,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.15...HEAD
-[0.6.15]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...v0.6.15
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...v0.7.0
 [0.6.14]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...v0.6.14
 [0.6.13]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.12...v0.6.13
 [0.6.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.11...v0.6.12
