@@ -152,7 +152,9 @@ export function HelpPage({
                 </Section>
                 <Section title={t.help.report}>
                     <p className="text-sm text-muted-foreground">{t.help.reportLine}</p>
-                    <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{diagnosticText}</pre>
+                    <pre className="rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap wrap-anywhere">
+                        {diagnosticText}
+                    </pre>
                     <div className="flex flex-wrap items-center gap-2">
                         <CopyButton text={diagnosticText} label={t.help.copyDiagnostic} />
                         <a href={diagnostic.supportHref} className={buttonVariants({ variant: 'link', size: 'sm' })}>

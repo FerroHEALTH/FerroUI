@@ -27,6 +27,7 @@ describe('PreferencesPage', () => {
         render(
             <ThemeProvider>
                 <PreferencesPage
+                    kept="account"
                     initial={initial}
                     onSubmit={onSubmit}
                     cancelHref="/back"
@@ -51,9 +52,29 @@ describe('PreferencesPage', () => {
         expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/back');
     });
 
+    it.each([
+        ['account', 'Saved to your account, so they follow you to every browser.'],
+        ['browser', 'Saved in this browser, so another browser starts from the defaults.'],
+    ] as const)('says the choices are kept in the %s, as the console says', (kept, line) => {
+        render(
+            <PreferencesPage
+                kept={kept}
+                initial={initial}
+                onSubmit={() => undefined}
+                cancelHref="/back"
+                languages={[{ code: 'en', name: 'English' }]}
+                timeZones={[{ value: 'UTC', label: 'UTC' }]}
+                shortcuts={[]}
+            />,
+        );
+        expect(screen.getByText(line)).toBeVisible();
+        expect(screen.queryByText(/every browser|this browser/)).toHaveTextContent(line);
+    });
+
     it("draws each of the product's sections as a group named by its legend", () => {
         render(
             <PreferencesPage
+                kept="account"
                 initial={initial}
                 onSubmit={() => undefined}
                 cancelHref="/back"

@@ -145,6 +145,15 @@ for (const slug of ['list', 'help']) {
     }
 }
 
+// The diagnostic wraps its request ids, so no part of it hides behind a scroll a keyboard cannot reach.
+test('the diagnostic on the Help page never scrolls sideways', async ({ page }) => {
+    await open(page, 'help', 'light');
+    const diagnostic = page.locator('pre');
+    await expect(diagnostic).toContainText('Last requests');
+    const overflow = await diagnostic.evaluate((block) => block.scrollWidth - block.clientWidth);
+    expect(overflow).toBe(0);
+});
+
 test('a page draws its Dutch words', async ({ page }) => {
     await open(page, 'list', 'light', defaultBrand, 'nl');
     await expect(page.getByText('1 tot 25 van 312')).toBeVisible();

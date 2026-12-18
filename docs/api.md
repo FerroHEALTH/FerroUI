@@ -113,12 +113,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `TableSkeleton({ label?, rows?, columns? })`: a list while it loads.
 - `EmptyState({ icon, title, description?, action?, children? })`: an empty
   list or a first run.
-- `PreferencesPage({ initial, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, sections? })`:
+- `PreferencesPage({ initial, kept, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, sections? })`:
   theme, density, language, date format (the three `DateFormat`s, each
   shown on a sample day), time zone, the product's own sections and
   single-key shortcuts. `sections` is `{ id, legend, content }[]`, each
   drawn as a fieldset with its legend. `initial` and the value `onSubmit`
-  gets are `PreferenceValues`.
+  gets are `PreferenceValues`. `kept` (`'account'` or `'browser'`) chooses the
+  page's one line, which says where the choices are kept.
 - `HelpPage({ docsSearch, tasks, guides, shortcuts, release, diagnostic, about })`:
   the documentation search (`docsSearch` is `{ action, param }`, the
   book's search address and the query parameter it reads, `search` for an
@@ -166,7 +167,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `PersonSummary({ name, birthDate, sex, id?, href? })`.
 - `StatusBadge({ tone, children })` with the tones `ok`, `warn`, `bad`,
   `info` and `neutral`; `ErrorState` for a refusal inside a page;
-  `CopyButton({ text, label })`; `LanguageSelect`.
+  `CopyButton({ text, label, iconOnly? })`, which with `iconOnly` draws the
+  icon alone, named by `label`, with `label` in a tooltip; `LanguageSelect`.
 - The shadcn components as shadcn ships them, from `Avatar` to `Tooltip`,
   `Sheet` for a side sheet and `Chart` for a console's own chart.
   `Table`'s container, once its table is wider than it, takes the tab
