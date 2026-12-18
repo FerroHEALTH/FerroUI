@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { AppShell, type Crumb } from '@/components/app-shell';
 import type { AuthLanguage } from '@/components/auth-layout';
 import type { LinkProps } from '@/components/link';
+import type { NavGroup } from '@/components/nav-main';
 import { useLocale } from '@/i18n';
 
 import { brandNames, type Brand } from './brands';
@@ -34,6 +35,19 @@ export function galleryProduct(brand: Brand) {
     return { id: brand, name: brandNames[brand], logo: <Mark brand={brand} />, href: '?page=overview' };
 }
 
+// The sidebar with the page the address names marked as the current one.
+function navFor(slug: string): NavGroup[] {
+    const here = (href: string | undefined) => href === `?page=${slug}`;
+    return nav.map((group) => ({
+        ...group,
+        items: group.items.map((item) =>
+            item.items
+                ? { ...item, items: item.items.map((page) => ({ ...page, isActive: here(page.href) })) }
+                : { ...item, isActive: here(item.href) },
+        ),
+    }));
+}
+
 /** The invented console frame every in-shell gallery page sits in. */
 export function GalleryShell({
     brand,
@@ -47,7 +61,7 @@ export function GalleryShell({
             product={galleryProduct(brand)}
             products={products}
             organisation="Acme Hospital"
-            nav={nav}
+            nav={navFor(slug)}
             links={{
                 settingsHref: '?page=settings',
                 helpHref: '?page=help',

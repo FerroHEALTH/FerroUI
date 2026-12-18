@@ -34,7 +34,7 @@ export type NavGroup = { label?: string; items: NavItem[] };
 
 function Count({ value }: Readonly<{ value: number | string | undefined }>) {
     return value === undefined ? null : (
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{value}</span>
+        <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{value}</span>
     );
 }
 
@@ -63,7 +63,7 @@ function Parent({ item }: Readonly<{ item: NavItem & { items: NavSubItem[] } }>)
                                 isActive={page.isActive}
                                 render={<AppLink href={page.href} aria-current={page.isActive ? 'page' : undefined} />}
                             >
-                                <span>{page.title}</span>
+                                <span className="min-w-0 truncate">{page.title}</span>
                                 <Count value={page.count} />
                             </SidebarMenuSubButton>
                         </SidebarMenuSubItem>

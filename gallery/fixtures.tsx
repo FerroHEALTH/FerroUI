@@ -59,8 +59,8 @@ export const nav: NavGroup[] = [
     {
         label: 'Work',
         items: [
-            { title: 'Overview', href: '?page=overview', icon: <LayoutGridIcon aria-hidden="true" />, isActive: true },
-            { title: 'Review queue', href: '?page=list', icon: <GitCompareIcon aria-hidden="true" />, count: 37 },
+            { title: 'Overview', href: '?page=overview', icon: <LayoutGridIcon aria-hidden="true" /> },
+            { title: 'Review queue', href: '?page=loading', icon: <GitCompareIcon aria-hidden="true" />, count: 37 },
             { title: 'Merges', href: '?page=detail', icon: <GitMergeIcon aria-hidden="true" /> },
         ],
     },
@@ -81,7 +81,7 @@ export const nav: NavGroup[] = [
                 defaultOpen: true,
                 items: [
                     { title: 'Identifier domains', href: '?page=empty' },
-                    { title: 'Pseudonym domains', href: '?page=loading', count: 2 },
+                    { title: 'Pseudonym domains', href: '?page=unavailable', count: 2 },
                 ],
             },
         ],
@@ -92,7 +92,7 @@ export const nav: NavGroup[] = [
     },
     {
         label: 'Console',
-        items: [{ title: 'Matching', href: '?page=form', icon: <TargetIcon aria-hidden="true" /> }],
+        items: [{ title: 'Matching', href: '?page=states', icon: <TargetIcon aria-hidden="true" /> }],
     },
 ];
 

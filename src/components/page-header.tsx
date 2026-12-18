@@ -27,15 +27,21 @@ export function PageHeader({
 }>) {
     const t = useMessages();
     return (
-        <header className="flex flex-wrap items-end gap-2">
+        <header className="flex items-start gap-2 sm:flex-wrap sm:items-end">
             <div className="mr-auto flex min-w-0 flex-col gap-1">
                 <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
                 {description ? <p className="text-muted-foreground">{description}</p> : null}
                 {children}
             </div>
             {secondary}
-            {primary}
+            <div className="hidden sm:contents">{primary}</div>
             {more && more.length > 0 ? <ActionMenu actions={more} label={t.common.more} /> : null}
+            {primary ? (
+                // On a phone the one primary action sits at the foot of the screen, under the thumb.
+                <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background p-3 sm:hidden [&>*]:w-full">
+                    {primary}
+                </div>
+            ) : null}
         </header>
     );
 }
