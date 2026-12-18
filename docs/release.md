@@ -6,7 +6,7 @@
 No specification governs the release procedure: our own design. A release
 is the signed tag `vX.Y.Z` on the merge commit of the release pull request on
 `main`; `.github/workflows/release.yml` does the rest
-(`.claude/rules/ci-cd.md`, `.claude/rules/crates-publishing.md`).
+(`.claude/rules/ci-cd.md`, `.claude/rules/npm-publishing.md`).
 
 ## Before the release pull request
 

@@ -1,6 +1,6 @@
 ---
 name: sign-in-screens
-description: "The sign-in card has a basic username and password form, an OAuth2 provider button, or both; FerroEHR's sign-in card is the reference design"
+description: "Sign-in is a shadcn login block with one provider button (OpenID Connect through FerroSMART), and a basic form only where a product's configuration asks for it"
 metadata:
   type: feedback
 ---
@@ -8,18 +8,15 @@ metadata:
 <!-- SPDX-FileCopyrightText: Cadasto B.V. -->
 <!-- SPDX-License-Identifier: BUSL-1.1 -->
 
-`view::sign_in` draws one card in three shapes: the basic form alone, the
-provider button alone (an OAuth2 or OpenID Connect sign-in), and both with an
-"or" divider. The gallery shows all three for every brand.
+The sign-in block of `@ferrohealth/ui` comes from a shadcn `login` block.
+It shows one provider button, the OpenID Connect sign-in through
+FerroSMART, and the basic username and password form only where a product's
+configuration asks for it, with an "or" divider when both show.
 
-**Why:** the owner, 2026-10-18: two sign-in screens are needed, a basic login
-form and a login button alone for OAuth2, and FerroEHR's existing sign-in is
-the design to start from; the screens can always be improved.
+**Why:** the owner, 2026-10-18 and 2026-12-18: the family signs in through
+FerroSMART, and the screen takes its look from shadcn.
 
-**How to apply:** a console picks the shape from its configuration; the form
-stays a plain `POST` with uncontrolled inputs and the standard autocomplete
-tokens.
-
-**Like every form** ([[reactive-console-ui]], owner 2026-10-29), sign-in
-is a plain `POST` that loads a new document; it also starts an OAuth
-redirect, which is a full navigation by nature.
+**How to apply:** the button starts the authorization redirect, a full
+navigation; the form posts through Inertia with the `username` and
+`current-password` autocomplete tokens. Sign-out clears Inertia's
+encrypted history.
