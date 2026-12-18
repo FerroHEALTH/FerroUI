@@ -3,18 +3,55 @@
 import * as React from "react"
 import { cn } from "cn"
 
+const TableCaptionIdContext = React.createContext<string | undefined>(undefined)
+
+type Overflow = { scrolls: boolean; captioned: boolean }
+
+// A container that scrolls is a named, focusable region, so a keyboard user
+// can reach and scroll it (WCAG 2.2 SC 2.1.1, axe scrollable-region-focusable).
+function useOverflow(ref: React.RefObject<HTMLDivElement | null>): Overflow {
+  const [overflow, setOverflow] = React.useState<Overflow>({ scrolls: false, captioned: false })
+  React.useLayoutEffect(() => {
+    const container = ref.current
+    if (!container) return
+    const measure = () => {
+      const scrolls = container.scrollWidth > container.clientWidth
+      const captioned = container.querySelector(":scope > table > caption") !== null
+      setOverflow((current) =>
+        current.scrolls === scrolls && current.captioned === captioned ? current : { scrolls, captioned }
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    const table = container.firstElementChild
+    if (table) observer.observe(table)
+    return () => observer.disconnect()
+  }, [ref])
+  return overflow
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  const captionId = React.useId()
+  const { scrolls, captioned } = useOverflow(containerRef)
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
+    <TableCaptionIdContext value={captionId}>
+      <div
+        ref={containerRef}
+        data-slot="table-container"
+        className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls && captioned ? "region" : undefined}
+        aria-labelledby={scrolls && captioned ? captionId : undefined}
+      >
+        <table
+          data-slot="table"
+          className={cn("w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+    </TableCaptionIdContext>
   )
 }
 
@@ -94,8 +131,10 @@ function TableCaption({
   className,
   ...props
 }: React.ComponentProps<"caption">) {
+  const captionId = React.useContext(TableCaptionIdContext)
   return (
     <caption
+      id={captionId}
       data-slot="table-caption"
       className={cn("mt-4 text-sm text-muted-foreground", className)}
       {...props}
