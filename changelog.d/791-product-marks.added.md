@@ -1,0 +1,1 @@
+- `ProductMark` and `familyProducts` draw the seven marks of the family's products for the product switcher. Each mark comes in its light and dark form, taken from the product's own icon.
