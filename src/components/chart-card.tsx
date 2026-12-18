@@ -119,7 +119,7 @@ export function ChartCard({
                         <BarChart
                             data={[...data]}
                             margin={{ left: 4, right: 4 }}
-                            barCategoryGap="30%"
+                            barCategoryGap="15%"
                             accessibilityLayer={false}
                         >
                             <CartesianGrid vertical={false} />
