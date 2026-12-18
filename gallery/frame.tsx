@@ -75,7 +75,7 @@ export function GalleryShell({
                 languages,
                 language: locale,
                 onLanguageChange: () => undefined,
-                onSignOut: () => window.location.assign('?page=signed-out'),
+                signOut: { action: '?page=signed-out' },
             }}
             crumbs={crumbs}
             status={{ tone: 'ok', label: 'Database up' }}

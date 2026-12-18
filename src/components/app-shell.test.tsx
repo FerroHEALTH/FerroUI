@@ -14,7 +14,7 @@ const products = [
 ];
 
 function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
-    const onSignOut = vi.fn<() => void>();
+    const signOut = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined);
     const onLanguageChange = vi.fn<(code: string) => void>();
     const onNavigate = vi.fn<(href: string) => void>();
     const frame = (
@@ -43,7 +43,7 @@ function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
                 ],
                 language: 'en',
                 onLanguageChange,
-                onSignOut,
+                signOut: { action: '/logout', fields: { _token: 'invented-token' } },
             }}
             crumbs={[{ title: 'Persons', href: '/persons' }, { title: 'Invented person' }]}
             status={{ tone: 'ok', label: 'Database up' }}
@@ -56,12 +56,23 @@ function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
         </AppShell>
     );
     render(themed ? <ThemeProvider>{frame}</ThemeProvider> : frame);
-    return { onSignOut, onLanguageChange, onNavigate };
+    return { signOut, onLanguageChange, onNavigate };
 }
 
 afterEach(() => {
     window.innerWidth = 1024;
+    vi.restoreAllMocks();
 });
+
+// Log out submits the session's real form once: a POST to its logout with the console's fields.
+function expectSignOutPosted(signOut: ReturnType<typeof shell>['signOut']) {
+    expect(signOut).toHaveBeenCalledOnce();
+    const form: unknown = signOut.mock.contexts[0];
+    if (!(form instanceof HTMLFormElement)) throw new Error('Log out submitted no form');
+    expect(form.getAttribute('method')).toBe('post');
+    expect(form.getAttribute('action')).toBe('/logout');
+    expect(form.elements.namedItem('_token')).toHaveValue('invented-token');
+}
 
 describe('AppShell on a desktop', () => {
     it('draws the skip link, the breadcrumb, the status and the page', () => {
@@ -117,25 +128,25 @@ describe('AppShell on a desktop', () => {
     });
 
     it('signs out from the user menu', () => {
-        const { onSignOut } = shell();
+        const { signOut } = shell();
         fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
         expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile');
         expect(screen.getByRole('menuitem', { name: /Keyboard shortcuts/ })).toBeInTheDocument();
         fireEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
-        expect(onSignOut).toHaveBeenCalledOnce();
+        expectSignOutPosted(signOut);
     });
 });
 
 describe('AppShell on a phone', () => {
     it('opens the sidebar as a menu sheet with the account inline', async () => {
         window.innerWidth = 390;
-        const { onSignOut } = shell();
+        const { signOut } = shell();
         await act(async () => undefined);
         fireEvent.click(screen.getByRole('button', { name: 'Open the menu' }));
         const sheet = screen.getByRole('dialog');
         expect(within(sheet).getByRole('link', { name: 'Settings' })).toBeVisible();
         fireEvent.click(within(sheet).getByRole('button', { name: 'Log out' }));
-        expect(onSignOut).toHaveBeenCalledOnce();
+        expectSignOutPosted(signOut);
     });
 });
 
