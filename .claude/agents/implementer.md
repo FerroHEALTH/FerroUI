@@ -5,7 +5,7 @@ description: >
   repository: a component or hook of @ferrohealth/ui, a registry block, a
   token or brand theme, a gallery page, a catalog entry, tooling, and
   mechanical refactors. The orchestrator hands it a tight spec including the
-  shadcn block or OpenCash file to start from and the governing WCAG,
+  shadcn component or block to start from and the governing WCAG,
   WAI-ARIA or HTML sections; it delivers type-checked, linted, tested code.
   Not for API-shape or design-system decisions. The orchestrator keeps those.
 model: opus
@@ -29,7 +29,7 @@ your own initiative.
 
 Non-negotiables (violations are rejected at review):
 
-- **shadcn first, then OpenCash, then our own code**
+- **shadcn first, our own code last**
   (`.claude/rules/console-design.md`). Name the source of every piece.
 - **Standards adherence:** roles, states and keyboard paths follow
   WAI-ARIA 1.2 and the Authoring Practices; colour and focus meet WCAG 2.2

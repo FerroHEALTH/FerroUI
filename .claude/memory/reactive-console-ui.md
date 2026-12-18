@@ -15,13 +15,12 @@ console and the FerroEHR viewer is built on Laravel for Rust
 with elkjs. FerroUI is the React layer they share: the npm package
 `@ferrohealth/ui` and the `@ferrohealth` shadcn registry.
 
-**Why:** the owner judged the consoles' look and feel not good enough, and
-OpenCash, built on this stack, is the bar. React Flow is the standard for
-flow views.
+**Why:** the owner judged the consoles' look and feel not good enough;
+shadcn on this stack is the bar, and React Flow is the standard for flow
+views.
 
 **How to apply:**
-- Take every piece from shadcn first, then from OpenCash, and write our own
-  only for what is FerroHEALTH's (brand themes, status badges, clinical
+- Take every piece from shadcn first, and write our own only for what is FerroHEALTH's (brand themes, status badges, clinical
   displays, the flow layer).
 - The CSP keeps `script-src` strict with a nonce and allows
   `style-src 'unsafe-inline'`, which React Flow and Base UI need.

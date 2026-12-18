@@ -26,7 +26,7 @@ look.
    | Search | Ask (rule) |
    |---|---|
    | a new file under `src/components/ui/` | Is it shadcn's file as `shadcn add` wrote it, changed only for tokens, words and these rules (§0)? |
-   | a new component | Does the PR name its shadcn block or OpenCash source (`console-design.md`)? |
+   | a new component | Does the PR name its shadcn source (`console-design.md`)? |
    | `fetch(`, `axios`, `useEffect` loading data | Does it fetch data the handler did not send (§0)? |
    | `prefetch` | Prefetch is banned (`docs/rendering-model.md`) |
    | `dangerouslySetInnerHTML`, `href={`, `src={` | Is text rendered as text, and a URL's scheme checked (§0)? |

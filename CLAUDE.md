@@ -24,9 +24,8 @@ FerroUI in prose, `@ferrohealth/ui` in identifiers. Never name anything
   Consoles pin it exactly.
 - **The `@ferrohealth` registry** (`registry.json`, built by `shadcn
   build`) holds the blocks an app copies and adapts: layouts and pages.
-- **shadcn first, then OpenCash, then our own code**
-  (`.claude/rules/console-design.md`): if shadcn or OpenCash has a piece,
-  use theirs; our own code is only what is FerroHEALTH's.
+- **shadcn first, our own code last**
+  (`.claude/rules/console-design.md`): if shadcn has a piece, use theirs; our own code is only what is FerroHEALTH's.
 - **The CSP** keeps `script-src` strict with a nonce and allows
   `style-src 'unsafe-inline'`. A console may run Inertia's SSR in Node.
 - **Props are private**: history encryption, `no-store`, no prefetch, no
@@ -91,7 +90,7 @@ FerroUI in prose, `@ferrohealth/ui` in identifiers. Never name anything
 Business Source License 1.1 (`LICENSE`, `NOTICE`), Licensor Cadasto B.V.,
 Change License Apache 2.0 four years after each version; every first-party
 file carries `SPDX-FileCopyrightText: Cadasto B.V.` and
-`SPDX-License-Identifier: BUSL-1.1`. A file taken from shadcn or OpenCash
+`SPDX-License-Identifier: BUSL-1.1`. A file taken from shadcn
 keeps its MIT notice beside ours.
 
 ## Working discipline (`.claude/`)

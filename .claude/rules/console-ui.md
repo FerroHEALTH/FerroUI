@@ -20,8 +20,7 @@ Never resolve a question from memory.
 ## 0. The mandates
 
 - **shadcn first.** A piece comes from a shadcn component or block as
-  shadcn ships it, then from OpenCash's adaptation of it, and only then from
-  our own code (`console-design.md`). A generated shadcn file changes only
+  shadcn ships it, and only then from our own code (`console-design.md`). A generated shadcn file changes only
   to apply the tokens, the words and these rules.
 - **The server decides what a page shows.** Data arrives as props from the
   handler. A component never fetches data the handler did not send, and the
@@ -60,11 +59,11 @@ and no library that needs `eval` or `new Function` enters the tree.
 ## 3. The shell
 
 The shell is shadcn's `sidebar-07` block on `SidebarProvider` and
-`SidebarInset`, as OpenCash's `AppLayout` uses it: a skip link, the
+`SidebarInset`: a skip link, the
 sidebar with the product's areas, a header with the sidebar trigger and the
 breadcrumb, a command menu (`command`) for search, and the user menu in the
 sidebar footer with the theme and the sign-out. The session watch
-(`useSessionWatch`, from OpenCash) sends a signed-in page to sign-in once
+(`useSessionWatch`) sends a signed-in page to sign-in once
 the session the server reported has ended, across tabs.
 
 ## 4. Status and lifecycle
@@ -118,7 +117,7 @@ axe violation is fixed, never excluded.
   FerroFED, FerroPIX, FerroSMART, FerroTASK and FerroTERM
   (`.claude/memory/brand-palettes.md`).
 - Dark mode is shadcn's `.dark` class on `<html>`, set with `data-theme`
-  by the theme provider from OpenCash. The choice (`system`, `light`,
+  by the theme provider, after shadcn's Vite dark mode. The choice (`system`, `light`,
   `dark`) is kept in `localStorage` and applied by a nonce'd script before
   the first paint.
 - Icons are `lucide-react`, `aria-hidden` beside their word. An icon never
@@ -126,7 +125,7 @@ axe violation is fixed, never excluded.
 
 ## 9. Words and locales
 
-The pattern is OpenCash's: typed catalogs in TypeScript.
+The catalogs are typed message objects in TypeScript, one per language.
 
 - **One catalog per language.** `src/i18n/en.ts` is the reference and
   defines the `Messages` type; `src/i18n/nl.ts` satisfies it, so a missing

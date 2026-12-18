@@ -7,8 +7,7 @@ paths: ["src/**", "gallery/**", "registry/**", "tests/**", "*.ts", "*.tsx"]
 
 # TypeScript and React style
 
-Applies to every hand-written `.ts` and `.tsx` file. The pattern is
-OpenCash's, the owner's reference app. No specification governs the style:
+Applies to every hand-written `.ts` and `.tsx` file. No specification governs the style:
 our own design, held to the TypeScript, React and Tailwind documentation at
 the pinned versions.
 

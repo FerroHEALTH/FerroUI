@@ -30,7 +30,7 @@ how another library behaves:
   documentation. Never cite an internal markdown file as a design authority.
   Where no specification governs a decision (a class name, a layout), flag it:
   "no specification governs this: our own design".
-- **shadcn and OpenCash are the starting point (`console-design.md`), and
+- **shadcn is the starting point (`console-design.md`), and
   the FerroHEALTH consoles are prior art**, never the oracle. Where a
   console's component and a specification disagree, the specification wins.
 - **Never claim a property no test or citation shows.** A component is

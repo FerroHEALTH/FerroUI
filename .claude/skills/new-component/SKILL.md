@@ -1,6 +1,6 @@
 ---
 name: new-component
-description: Walks a FerroUI component from its issue to a merged change, shadcn first. Covers finding the shadcn block or OpenCash file to start from, adding it with the shadcn CLI, adapting it to the tokens and the catalogs, the export, the unit test, the gallery page in every brand light and dark, the registry entry for a block, and the changelog fragment. Use when an issue asks for a new or rebuilt component.
+description: Walks a FerroUI component from its issue to a merged change, shadcn first. Covers finding the shadcn component or block to start from, adding it with the shadcn CLI, adapting it to the tokens and the catalogs, the export, the unit test, the gallery page in every brand light and dark, the registry entry for a block, and the changelog fragment. Use when an issue asks for a new or rebuilt component.
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 argument-hint: "<issue number>"
 ---
@@ -23,8 +23,6 @@ One component, end to end. The rules are `.claude/rules/console-ui.md` and
    - a shadcn component or block (`shadcn-ui/ui`,
      `apps/v4/registry/`, the Base UI variants), read with `gh api` or a
      shallow clone in your scratch folder;
-   - OpenCash's adaptation (`resources/js/components/`,
-     `resources/js/layouts/`, `resources/js/lang/`);
    - only for what is FerroHEALTH's, our own code.
 3. **Add it.** A shadcn primitive goes in with `npx shadcn@<pinned> add
    <name>` into `src/components/ui/`, unchanged but for tokens, words and

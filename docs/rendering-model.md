@@ -33,10 +33,7 @@ the moment it is added.
 1. A shadcn component or block, as shadcn ships it: `sidebar-07` for the
    shell, a `login-0x` block for sign-in, the data-table example for a
    list, `dashboard-01` for an overview.
-2. OpenCash's version of the same piece, where OpenCash already adapted
-   one: the layouts, `app-sidebar`, `nav-user`, the theme provider, the
-   session watch, the typed catalogs.
-3. Our own code, only for what is FerroHEALTH's: the brand themes, the
+2. Our own code, only for what is FerroHEALTH's: the brand themes, the
    status and lifecycle badges, the clinical displays and the flow layer.
 
 ## The policy

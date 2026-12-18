@@ -75,6 +75,6 @@ FerroSMART. FerroUI is the shared layer their consoles draw with.
 
 Business Source License 1.1 ([LICENSE](LICENSE), [NOTICE](NOTICE)), with
 Apache License 2.0 as the Change License four years after each version.
-Code taken from shadcn and OpenCash keeps its MIT notice. The
+Code taken from shadcn keeps its MIT notice. The
 [licensing page](https://ferrohealth.eu/docs/licensing.html) says when you
 need a commercial licence from Cadasto B.V.
