@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { ReactFlowProvider, type Node } from '@xyflow/react';
+import { Position, ReactFlowProvider, type Node } from '@xyflow/react';
 import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { FlowCanvas } from './flow-canvas';
-import { FlowDetailSheet } from './flow-detail-sheet';
+import { BranchEdge, StateEdge, edgeStyle } from './edges';
+import { FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
 import { FlowOutline, outlineFrom } from './flow-outline';
 import { FlowView } from './flow-view';
-import { layoutGraph, placed, useElkLayout, type FlowGraph } from './layout';
+import { isLane, layoutGraph, placed, useElkLayout, type FlowGraph } from './layout';
+import { StateLine } from './state-line';
 
 const step = (id: string, parentId?: string) => ({
     id,
@@ -202,12 +204,238 @@ describe('the legend and the details', () => {
         expect(within(screen.getByRole('list', { name: 'States' })).getAllByRole('listitem')).toHaveLength(2);
     });
 
-    it('shows the picked node in a side sheet', () => {
+    it('draws a planned state as a dashed mark beside its word', () => {
         render(
-            <FlowDetailSheet open onOpenChange={() => undefined} kind="Task" title="Measure lactate">
-                <p>Invented details</p>
-            </FlowDetailSheet>,
+            <FlowLegend
+                label="States"
+                entries={[{ tone: 'warn', word: 'Overdue' }, { word: 'Planned or not reached' }]}
+            />,
         );
-        expect(screen.getByRole('dialog', { name: 'Measure lactate' })).toHaveTextContent('Invented details');
+        expect(screen.getByText('Planned or not reached').previousElementSibling).toHaveClass('border-dashed');
+        expect(screen.getByText('Overdue').previousElementSibling).toHaveClass('bg-warn');
+    });
+
+    it('colours the word of a late or failed state only', () => {
+        render(
+            <>
+                <StateLine tone="bad">Refused</StateLine>
+                <StateLine tone="ok">Completed</StateLine>
+            </>,
+        );
+        expect(screen.getByText('Refused').parentElement).toHaveClass('text-bad');
+        expect(screen.getByText('Completed').parentElement).toHaveClass('text-muted-foreground');
+    });
+
+    it('shows the picked node beside the graph', () => {
+        render(
+            <FlowDetailPanel kind="Task" title="Draw lactate" id="lactate">
+                <p>Invented details</p>
+            </FlowDetailPanel>,
+        );
+        const panel = screen.getByRole('complementary', { name: 'Draw lactate' });
+        expect(panel).toHaveTextContent('Invented details');
+        expect(within(panel).getByRole('heading', { name: 'Draw lactate' })).toBeInTheDocument();
+        expect(within(panel).getByText('lactate')).toBeInTheDocument();
+    });
+
+    it('puts the legend above the graph and the details beside it', () => {
+        render(
+            <FlowView
+                label="Invented plan"
+                mode="read"
+                nodes={laidNodes}
+                edges={[]}
+                legend={<FlowLegend label="States" entries={[{ tone: 'ok', word: 'Completed' }]} />}
+                detail={<FlowDetailPanel kind="Task" title="Step x" />}
+            />,
+        );
+        expect(screen.getByRole('list', { name: 'States' })).toBeInTheDocument();
+        expect(screen.getByRole('complementary', { name: 'Step x' })).toBeInTheDocument();
+    });
+});
+
+const box = (x: number, y: number) => ({ x, y, width: 156, height: 68 });
+
+describe('the lanes', () => {
+    const laned: FlowGraph = {
+        lanes: [
+            { id: 'nurse', label: 'Nurse' },
+            { id: 'doctor', label: 'Doctor' },
+            { id: 'pharmacy', label: 'Pharmacy' },
+        ],
+        nodes: [step('a'), { ...step('b'), lane: 'doctor' }, { ...step('c'), lane: 'nurse' }],
+        edges: [
+            { id: 'a-b', source: 'a', target: 'b' },
+            { id: 'b-c', source: 'b', target: 'c' },
+        ],
+    };
+
+    it('puts each node in its lane band, a node with no lane in the first', async () => {
+        const { nodes } = placed(laned, await layoutGraph(laned, 'pipeline'));
+        const bands = nodes.filter(isLane);
+        expect(bands.map((band) => band.data.lane)).toEqual(['Nurse', 'Doctor', 'Pharmacy']);
+        const inside = (id: string, band: Node | undefined) => {
+            const node = nodes.find((each) => each.id === id);
+            const top = band?.position.y ?? Number.NaN;
+            const y = node?.position.y ?? Number.NaN;
+            return y > top && y + (node?.height ?? 0) < top + (band?.height ?? 0);
+        };
+        expect(inside('a', bands[0])).toBe(true);
+        expect(inside('c', bands[0])).toBe(true);
+        expect(inside('b', bands[1])).toBe(true);
+        expect(bands[2]?.height).toBeGreaterThan(0);
+        expect(bands.every((band) => band.width === bands[0]?.width && band.focusable === false)).toBe(true);
+    });
+
+    it('closes the empty rows between the nodes of a lane', () => {
+        const spread: FlowGraph = {
+            lanes: [{ id: 'one', label: 'One' }],
+            nodes: [step('top'), step('low'), step('beside')],
+            edges: [],
+        };
+        const laid = new Map([
+            ['top', box(0, 12)],
+            ['beside', box(200, 40)],
+            ['low', box(0, 400)],
+        ]);
+        const { nodes } = placed(spread, laid);
+        const y = (id: string) => nodes.find((node) => node.id === id)?.position.y;
+        expect(y('top')).toBe(44);
+        expect(y('beside')).toBe(72);
+        expect(y('low')).toBe(44 + 28 + 68 + 20);
+        expect(nodes.find(isLane)?.height).toBe(28 + 68 + 20 + 68 + 28 + 32);
+    });
+
+    it('keeps the lanes out of the outline', async () => {
+        const { nodes } = placed(laned, await layoutGraph(laned, 'pipeline'));
+        expect(outlineFrom(nodes).map((item) => item.id)).toEqual(['a', 'b', 'c']);
+    });
+
+    it('draws a lane with its name behind the graph', async () => {
+        const graph = placed(laned, await layoutGraph(laned, 'pipeline'));
+        render(
+            <ReactFlowProvider>
+                <div style={{ width: 800, height: 600 }}>
+                    <FlowCanvas label="Invented execution" mode="read" {...graph} />
+                </div>
+            </ReactFlowProvider>,
+        );
+        expect(screen.getByText('Doctor')).toBeInTheDocument();
+    });
+});
+
+describe('the nodes', () => {
+    it('draws each state, a step not reached, a repeat and a picked node', () => {
+        const nodes: Node[] = [
+            {
+                id: 'done',
+                type: 'status',
+                position: { x: 0, y: 0 },
+                width: 176,
+                height: 72,
+                ariaLabel: 'Task: Triage',
+                data: { kind: 'Task', title: 'Triage', tone: 'ok', state: 'Completed 09:20' },
+            },
+            {
+                id: 'planned',
+                type: 'status',
+                position: { x: 200, y: 0 },
+                width: 176,
+                height: 72,
+                ariaLabel: 'Task: Review',
+                data: { kind: 'Task', title: 'Review', tone: 'ok', state: 'Planned', reached: false, repeat: '× 3' },
+            },
+            {
+                id: 'picked',
+                type: 'status',
+                selected: true,
+                position: { x: 400, y: 0 },
+                width: 176,
+                height: 72,
+                ariaLabel: 'Task: Fluids',
+                data: { kind: 'Task', title: 'Fluids', line: '30 ml/kg' },
+            },
+            {
+                id: 'choice',
+                type: 'gateway',
+                selected: true,
+                position: { x: 600, y: 0 },
+                width: 40,
+                height: 40,
+                ariaLabel: 'Choice',
+                data: { question: 'qSOFA ≥ 2?', tone: 'ok' },
+            },
+            {
+                id: 'group',
+                type: 'container',
+                position: { x: 0, y: 200 },
+                width: 300,
+                height: 200,
+                ariaLabel: 'Group',
+                data: { tag: 'Parallel group · all', tone: 'info', state: '1 of 3 done' },
+            },
+            {
+                id: 'end',
+                type: 'event',
+                selected: true,
+                position: { x: 700, y: 0 },
+                width: 40,
+                height: 40,
+                ariaLabel: 'End',
+                data: { event: 'end' },
+            },
+        ];
+        render(
+            <ReactFlowProvider>
+                <div style={{ width: 800, height: 600 }}>
+                    <FlowCanvas label="Invented plan" mode="read" nodes={nodes} edges={[]} />
+                </div>
+            </ReactFlowProvider>,
+        );
+        expect(screen.getByText('Completed 09:20').previousElementSibling).toHaveClass('bg-ok');
+        const planned = screen.getByText('Planned').closest('[data-reached]');
+        expect(planned).toHaveAttribute('data-reached', 'false');
+        expect(planned).toHaveClass('border-dashed');
+        expect(screen.getByText('Planned').previousElementSibling).toHaveClass('border-dashed');
+        expect(screen.getByText('× 3')).toBeInTheDocument();
+        expect(screen.getByText('Fluids').parentElement).toHaveClass('border-primary');
+        expect(screen.getByText('qSOFA ≥ 2?').nextElementSibling).toHaveClass('border-primary');
+        expect(screen.getByText('1 of 3 done')).toBeInTheDocument();
+    });
+});
+
+describe('the edges', () => {
+    const geometry = {
+        source: 'a',
+        target: 'b',
+        sourceX: 0,
+        sourceY: 0,
+        targetX: 100,
+        targetY: 50,
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+    };
+
+    it('dashes an exception in its colour and a path not taken, faded', () => {
+        expect(edgeStyle({ tone: 'bad' })).toEqual({ stroke: 'var(--color-bad)', strokeDasharray: '5 4' });
+        expect(edgeStyle({ reached: false })).toEqual({ strokeDasharray: '5 4', opacity: 0.7 });
+        expect(edgeStyle({ tone: 'ok' })).toBeUndefined();
+        expect(edgeStyle(undefined)).toBeUndefined();
+    });
+
+    it('draws a connection and a branch as curves', () => {
+        const { container } = render(
+            <ReactFlowProvider>
+                <svg>
+                    <StateEdge id="s" {...geometry} data={{ tone: 'warn', word: 'overdue' }} selected />
+                    <BranchEdge id="b" {...geometry} data={{ answer: 'Yes', reached: false }} />
+                </svg>
+            </ReactFlowProvider>,
+        );
+        const paths = container.querySelectorAll('path.react-flow__edge-path');
+        expect(paths).toHaveLength(2);
+        expect(paths[0]?.getAttribute('d')).toContain('C');
+        expect(paths[0]).toHaveClass('!stroke-primary');
+        expect(paths[1]).toHaveStyle({ opacity: '0.7' });
     });
 });

@@ -5,15 +5,20 @@ import { Handle, Position, type Node, type NodeProps, type NodeTypes } from '@xy
 import { cn } from 'cn';
 import type { ReactNode } from 'react';
 
-import { StatusBadge, type Tone } from '@/components/status-badge';
+import type { Tone } from '@/components/status-badge';
+import { StateLine } from '@/flow/state-line';
 
-/** The data of a step: its kind, its short title, one line, and its state as a tone and a word. */
+/**
+ * The data of a step: its kind, its short title, and either one line or its state as a tone and
+ * a word. `reached: false` draws a step that is planned or that no run has reached.
+ */
 export type StatusNodeData = {
     kind: string;
     title: string;
     line?: string;
     tone?: Tone;
     state?: string;
+    reached?: boolean;
     badges?: ReactNode;
     repeat?: string;
 };
@@ -21,11 +26,14 @@ export type StatusNodeData = {
 /** The data of a container: its tag, such as "Parallel group · all", and the state of what it holds. */
 export type ContainerNodeData = { tag: string; tone?: Tone; state?: string };
 
-/** The data of a gateway: the question it asks, drawn beside the diamond. */
-export type GatewayNodeData = { question: string; mark?: ReactNode };
+/** The data of a gateway: the question it asks, drawn above the diamond, and the tone of its outcome. */
+export type GatewayNodeData = { question: string; mark?: ReactNode; tone?: Tone };
 
 /** The data of a start or an end. */
 export type EventNodeData = { event: 'start' | 'end' };
+
+/** The data of a lane: the name of the performer whose steps lie in it. */
+export type LaneNodeData = { lane: string };
 
 /** A step node. */
 export type StatusNodeType = Node<StatusNodeData, 'status'>;
@@ -39,10 +47,21 @@ export type GatewayNodeType = Node<GatewayNodeData, 'gateway'>;
 /** A start or end node. */
 export type EventNodeType = Node<EventNodeData, 'event'>;
 
+/** A lane node, which the layout places behind its steps. */
+export type LaneNodeType = Node<LaneNodeData, 'lane'>;
+
 const handle = '!size-2 !border !border-muted-foreground !bg-card';
 
-// Colour marks an exception only: a step that failed or needs a person, never a healthy one.
-const exception: Partial<Record<Tone, string>> = { bad: 'border-bad', warn: 'border-warn' };
+/** The look of a picked node: the accent border and a soft ring of it. */
+export const pickedNode = 'border-2 border-primary ring-[3px] ring-primary/20';
+
+const gatewayBorder: Record<Tone, string> = {
+    ok: 'border-ok',
+    warn: 'border-warn',
+    bad: 'border-bad',
+    info: 'border-info',
+    neutral: 'border-muted-foreground',
+};
 
 /**
  * The stacked cards behind a step that repeats, with the word for how often (such as "× 3" or
@@ -54,11 +73,11 @@ export function RepeatStack({ repeat, children }: Readonly<{ repeat?: string; ch
         <div className="relative size-full">
             <span
                 aria-hidden="true"
-                className="absolute inset-0 translate-x-2 -translate-y-2 rounded-lg border bg-card"
+                className="absolute inset-0 translate-x-2 -translate-y-2 rounded-[10px] border bg-card"
             />
             <span
                 aria-hidden="true"
-                className="absolute inset-0 translate-x-1 -translate-y-1 rounded-lg border bg-card"
+                className="absolute inset-0 translate-x-1 -translate-y-1 rounded-[10px] border bg-card"
             />
             <div className="relative size-full">{children}</div>
             <span className="absolute -top-3 right-0 rounded-sm border bg-card px-1 text-[11px] text-muted-foreground">
@@ -68,15 +87,20 @@ export function RepeatStack({ repeat, children }: Readonly<{ repeat?: string; ch
     );
 }
 
-/** A step: its kind in small capitals, its title, one line, its state chip and the console's badges. */
+/**
+ * A step: its kind in small capitals, its title, then its state as a dot and a word or one line.
+ * A step not reached is dashed and faded; the picked one takes the accent.
+ */
 export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
+    const unreached = data.reached === false;
     return (
         <RepeatStack repeat={data.repeat}>
             <div
+                data-reached={unreached ? 'false' : undefined}
                 className={cn(
-                    'flex size-full flex-col gap-1 rounded-lg border bg-card px-2.5 py-2 text-left text-card-foreground',
-                    data.tone ? exception[data.tone] : undefined,
-                    selected && 'ring-2 ring-ring',
+                    'flex size-full flex-col gap-0.5 rounded-[10px] border bg-card px-2.5 py-2 text-left text-card-foreground shadow-xs',
+                    unreached && 'border-dashed border-muted-foreground opacity-70',
+                    selected && pickedNode,
                 )}
             >
                 <Handle type="target" position={Position.Left} className={handle} />
@@ -86,11 +110,9 @@ export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
                     </span>
                     {data.badges ? <span className="ml-auto flex gap-1">{data.badges}</span> : null}
                 </span>
-                <span className="truncate text-sm font-semibold">{data.title}</span>
-                {data.state && data.tone ? (
-                    <StatusBadge tone={data.tone} className="h-5 self-start text-[11px]">
-                        {data.state}
-                    </StatusBadge>
+                <span className="truncate text-[13px] font-semibold">{data.title}</span>
+                {data.state ? (
+                    <StateLine tone={unreached ? undefined : data.tone}>{data.state}</StateLine>
                 ) : (
                     <span className="truncate text-xs text-muted-foreground">{data.line}</span>
                 )}
@@ -106,7 +128,7 @@ export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) 
         <div
             className={cn(
                 'size-full rounded-xl border-[1.5px] border-dashed border-muted-foreground bg-muted/50',
-                selected && 'ring-2 ring-ring',
+                selected && pickedNode,
             )}
         >
             <Handle type="target" position={Position.Left} className={handle} />
@@ -114,10 +136,10 @@ export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) 
                 <span className="truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     {data.tag}
                 </span>
-                {data.state && data.tone ? (
-                    <StatusBadge tone={data.tone} className="ml-auto h-5 text-[11px]">
+                {data.state ? (
+                    <StateLine tone={data.tone} className="ml-auto">
                         {data.state}
-                    </StatusBadge>
+                    </StateLine>
                 ) : null}
             </div>
             <Handle type="source" position={Position.Right} className={handle} />
@@ -125,7 +147,7 @@ export function ContainerNode({ data, selected }: NodeProps<ContainerNodeType>) 
     );
 }
 
-/** A gateway: a diamond with its question above it. */
+/** A gateway: a diamond with its question above it, its border in the tone of the branch taken. */
 export function GatewayNode({ data, selected }: NodeProps<GatewayNodeType>) {
     return (
         <div className="relative flex size-full items-center justify-center">
@@ -135,8 +157,9 @@ export function GatewayNode({ data, selected }: NodeProps<GatewayNodeType>) {
             </span>
             <span
                 className={cn(
-                    'flex size-7 rotate-45 items-center justify-center rounded-sm border-2 border-muted-foreground bg-card',
-                    selected && 'ring-2 ring-ring',
+                    'flex size-7 rotate-45 items-center justify-center rounded-sm border-[1.5px] bg-card',
+                    gatewayBorder[data.tone ?? 'neutral'],
+                    selected && pickedNode,
                 )}
             >
                 <span className="-rotate-45 [&_svg]:size-3">{data.mark}</span>
@@ -153,12 +176,23 @@ export function EventNode({ data, selected }: NodeProps<EventNodeType>) {
             className={cn(
                 'flex size-full rounded-full border-muted-foreground bg-card',
                 data.event === 'end' ? 'border-4' : 'border-2',
-                selected && 'ring-2 ring-ring',
+                selected && 'ring-[3px] ring-primary/20',
             )}
         >
             {data.event === 'end' ? null : <Handle type="source" position={Position.Right} className={handle} />}
             {data.event === 'start' ? null : <Handle type="target" position={Position.Left} className={handle} />}
         </span>
+    );
+}
+
+/** A lane: a band across the graph with its performer's name in small capitals, a rule below it. */
+export function LaneNode({ data }: NodeProps<LaneNodeType>) {
+    return (
+        <div className="pointer-events-none size-full border-b">
+            <span className="block px-2.5 pt-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                {data.lane}
+            </span>
+        </div>
     );
 }
 
@@ -168,4 +202,5 @@ export const flowNodeTypes = {
     container: ContainerNode,
     gateway: GatewayNode,
     event: EventNode,
+    lane: LaneNode,
 } satisfies NodeTypes;

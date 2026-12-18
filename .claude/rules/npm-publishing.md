@@ -67,7 +67,12 @@ environment's required reviewer, publishes the tarball the package lane
 packed and attested (`release-package.yml`), after checking its sha256,
 with `npm publish <tarball> --access public` and npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
 GitHub OIDC token, and the provenance statement is made and published with
-the package. No npm token exists in the repository. The lane needs npm
+the package. Before it publishes, the leg asks the registry
+(`scripts/release/npm-served.sh`): a version already served with the
+tarball's integrity is not published again, so a re-run of the failed jobs
+is safe, and one served with another integrity fails the leg. After it
+publishes, it polls the registry every 20 seconds for at most 15 minutes,
+because npm takes a few minutes to serve a new version. No npm token exists in the repository. The lane needs npm
 11.5.1 or newer and Node 22.14.0 or newer, and restores no cache.
 
 ## Owner steps (done once)

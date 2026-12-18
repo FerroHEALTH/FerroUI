@@ -7,7 +7,6 @@ import {
     Controls,
     MarkerType,
     MiniMap,
-    Panel,
     ReactFlow,
     type Edge,
     type EdgeTypes,
@@ -26,8 +25,8 @@ import { useMessages } from '@/i18n';
 /** Whether the reader looks at the flow or changes it. */
 export type FlowMode = 'read' | 'edit';
 
-/** A graph with more nodes than this shows the minimap. */
-export const minimapFrom = 12;
+// A graph fits with a margin around it and never above its own size.
+const fit = { padding: 0.12, maxZoom: 1 };
 
 /** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
 export type FlowCanvasProps = {
@@ -41,13 +40,12 @@ export type FlowCanvasProps = {
     onNodesChange?: OnNodesChange;
     onEdgesChange?: OnEdgesChange;
     onConnect?: OnConnect;
-    legend?: ReactNode;
     children?: ReactNode;
 };
 
 /**
- * One flow on React Flow in the family theme: left to right, dots behind, the zoom controls, a
- * minimap above twelve nodes, and the attribution kept. In `read` mode nothing moves; in `edit`
+ * One flow on React Flow in the family theme: left to right, dots behind, the zoom controls, the
+ * minimap and the attribution. In `read` mode nothing moves; in `edit`
  * mode the console owns the changes through the `on*Change` and `onConnect` callbacks.
  */
 export function FlowCanvas({
@@ -61,7 +59,6 @@ export function FlowCanvas({
     onNodesChange,
     onEdgesChange,
     onConnect,
-    legend,
     children,
 }: Readonly<FlowCanvasProps>) {
     const t = useMessages();
@@ -114,12 +111,18 @@ export function FlowCanvas({
                 onPaneClick={() => onSelect?.(null)}
                 ariaLabelConfig={ariaLabelConfig}
                 fitView
+                fitViewOptions={fit}
                 minZoom={0.25}
             >
                 <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-                <Controls showInteractive={editing} position="bottom-left" />
-                {nodes.length > minimapFrom ? <MiniMap pannable zoomable position="bottom-right" /> : null}
-                {legend ? <Panel position="top-left">{legend}</Panel> : null}
+                <Controls fitViewOptions={fit} showInteractive={editing} position="bottom-left" />
+                <MiniMap
+                    pannable
+                    zoomable
+                    position="bottom-right"
+                    style={{ width: 132, height: 84 }}
+                    nodeClassName={(node) => node.type ?? ''}
+                />
                 {children}
             </ReactFlow>
         </figure>

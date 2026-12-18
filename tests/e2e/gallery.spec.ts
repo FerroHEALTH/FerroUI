@@ -128,7 +128,7 @@ test('the data table asks for the next window', async ({ page }) => {
 
 // The flow layer: each preset in edit mode as well, every node reachable by Tab and named, and
 // the outline listing the same nodes as the graph.
-for (const slug of ['flow-nested', 'flow-pipeline', 'flow-hub']) {
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub']) {
     for (const theme of themes) {
         test(`${slug} in edit mode ${theme} passes axe`, async ({ page, isMobile }, info) => {
             await open(page, slug, theme);
@@ -147,14 +147,15 @@ for (const slug of ['flow-nested', 'flow-pipeline', 'flow-hub']) {
             await expect(page.getByRole('tree')).toBeVisible();
             return;
         }
-        const graph = page.locator('.react-flow__node');
+        // A lane's band is drawn behind the graph and is no node of the flow.
+        const graph = page.locator('.react-flow__node:not(.react-flow__node-lane)');
         await expect(graph.first()).toBeVisible();
         const names = await graph.evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute('aria-label')).toSorted(),
         );
         expect(names.every((name) => name !== null && name !== '')).toBe(true);
-        await page.locator('.react-flow__node').first().focus();
-        await expect(page.locator('.react-flow__node').first()).toBeFocused();
+        await graph.first().focus();
+        await expect(graph.first()).toBeFocused();
         await page.getByRole('button', { name: 'List' }).click();
         const items = await page
             .getByRole('treeitem')

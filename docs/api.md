@@ -158,10 +158,11 @@ theme, `@ferrohealth/ui/themes/<brand>.css`, and name the brand on
 
 ## The flow layer
 
-`@ferrohealth/ui/flow` draws a flow: a work plan, a mapping pipeline or a
-federation topology. It knows no product: the console describes the graph
-and may pass its own node and edge types. Import its stylesheet after the
-tokens: `@import "@ferrohealth/ui/flow.css";`.
+`@ferrohealth/ui/flow` draws a flow, such as a work plan, an execution, a
+mapping pipeline or a federation topology. It knows no product: the
+console describes the graph and may pass its own node and edge types.
+Import its stylesheet after the tokens:
+`@import "@ferrohealth/ui/flow.css";`.
 
 ```tsx
 const layout = useElkLayout(graph, 'nested');
@@ -173,35 +174,48 @@ const layout = useElkLayout(graph, 'nested');
     edges={layout.edges}
     selected={picked}
     onSelect={setPicked}
-    legend={<FlowLegend label="States" entries={[{ tone: 'bad', word: 'Failed' }]} />}
+    legend={<FlowLegend label="States" entries={[{ tone: 'ok', word: 'Completed' }, { word: 'Planned' }]} />}
+    detail={<FlowDetailPanel kind="Task" title="Draw lactate" id="lactate">{facts}</FlowDetailPanel>}
 />
 ```
 
-- `FlowGraph` is `{ nodes, edges }`. A `FlowNodeSpec` is
-  `{ id, type, label, data, parentId?, width?, height?, partition? }`:
-  `label` is the node's accessible name and its line in the outline,
-  `parentId` puts it in a container, `partition` (0, 1 or 2) places it left,
-  centre or right in the `hub` preset. A `FlowEdgeSpec` is
-  `{ id, source, target, type?, label?, data? }`.
-- `useElkLayout(graph, preset)` lays the graph out off the render and
-  answers `{ nodes, edges, ready, error? }`. The presets are `pipeline`,
-  `nested` and `hub`, all left to right. `layoutGraph` and `placed` are the
-  same steps outside React.
-- `FlowView(props)` shows the flow as a graph or as its outline; below
-  40 rem only the outline. It takes `FlowCanvas`'s props plus `selected?`
-  and `ready?`.
-- `FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, legend?, children? })`:
-  in `read` mode nothing moves; in `edit` mode the console applies the
-  changes (`changes.applyTo(nodes)`) and the new edges.
-- Node types (`flowNodeTypes`): `status` (`StatusNode`, data
-  `{ kind, title, line?, tone?, state?, badges?, repeat? }`), `container`
-  (`ContainerNode`, `{ tag, tone?, state? }`), `gateway` (`GatewayNode`,
-  `{ question, mark? }`) and `event` (`EventNode`, `{ event: 'start' | 'end' }`).
-  `RepeatStack` draws a repeating step. Colour marks only an exception:
-  the tones `bad` and `warn`.
-- Edge types (`flowEdgeTypes`): `state` (`StateEdge`, `{ tone?, word? }`,
-  dashed in its colour for `bad` or `warn`) and `branch` (`BranchEdge`,
-  `{ answer }`).
-- `FlowOutline({ label, items, selected?, onSelect? })` with
-  `outlineFrom(nodes)`, `FlowDetailSheet({ open, onOpenChange, kind, title, description?, children })`
-  and `FlowLegend({ label, entries })`.
+- **The graph:**
+  - `FlowGraph` is `{ nodes, edges, lanes? }`.
+  - A `FlowNodeSpec` is `{ id, type, label, data, parentId?, width?, height?, partition?, lane? }`:
+    - `label` is the node's accessible name and its line in the outline.
+    - `parentId` puts the node in a container.
+    - `partition` (0, 1 or 2) places it left, centre or right in the `hub` preset.
+    - `lane` puts a top-level node in one of the graph's lanes. A node that names no lane lies in the first.
+  - A `FlowLane` is `{ id, label }`. Lanes are bands across the graph, in the order given.
+  - A `FlowEdgeSpec` is `{ id, source, target, type?, label?, data? }`.
+- **The layout:** `useElkLayout(graph, preset)` lays the graph out off the render and answers `{ nodes, edges, ready, error? }`.
+  - The presets are `pipeline`, `nested` and `hub`, all left to right.
+  - `layoutGraph` and `placed` are the same steps outside React.
+  - `isLane(node)` tells a lane's band from a node of the flow.
+- **`FlowView(props)`:** shows the flow as a graph or as its outline. Below 40 rem it shows only the outline.
+  - It takes `FlowCanvas`'s props plus `selected?` and `ready?`.
+  - `legend?` sits above the graph. `detail?` sits beside it, and below it on a narrow screen.
+- **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
+  - In `read` mode nothing moves.
+  - In `edit` mode the console applies the changes (`changes.applyTo(nodes)`) and the new edges.
+  - It draws the zoom controls, the minimap and React Flow's attribution.
+- **Node types (`flowNodeTypes`):**
+  - `status` (`StatusNode`), with data `{ kind, title, line?, tone?, state?, reached?, badges?, repeat? }`:
+    - `state` with its `tone` draws a dot and a word, and only `warn` and `bad` colour the word.
+    - `reached: false` draws a step that is planned or not reached, dashed and faded.
+  - `container` (`ContainerNode`), with data `{ tag, tone?, state? }`.
+  - `gateway` (`GatewayNode`), with data `{ question, mark?, tone? }`. The tone is that of the branch taken.
+  - `event` (`EventNode`), with data `{ event: 'start' | 'end' }`.
+  - `lane` (`LaneNode`), with data `{ lane }`. The layout places it.
+  - Helpers for a console's own nodes:
+    - `RepeatStack` draws a repeating step.
+    - `pickedNode` is the class list of a picked node.
+    - `StateLine({ tone?, children })` draws a state.
+- **Edge types (`flowEdgeTypes`):** curves.
+  - `state` (`StateEdge`), with data `{ tone?, word?, reached? }`.
+  - `branch` (`BranchEdge`), with data `{ answer, reached? }`.
+  - `edgeStyle(data)` gives the stroke: an edge with the tone `bad` or `warn` is dashed in that colour, and one with `reached: false` is dashed and faded.
+- **The parts around the graph:**
+  - `FlowOutline({ label, items, selected?, onSelect? })` with `outlineFrom(nodes)`.
+  - `FlowDetailPanel({ kind, title, id?, children? })`.
+  - `FlowLegend({ label, entries })`. An entry is `{ tone?, word }`, and an entry with no tone stands for planned or not reached.
