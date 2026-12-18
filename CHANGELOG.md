@@ -11,6 +11,47 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.15] - 2026-12-18
+
+### Added
+
+- The plan graph (K1) draws the Task Planning notation of FerroHEALTH's Task
+  Planning 2.0.0 draft, in a definition and in a running execution. A step's
+  kind is its icon and word (task, decision task, sub-plan with a thick edge,
+  hand-off, external request, system request), a discretionary item is
+  dashed, a parallel group runs between double bars with its join as a tag,
+  and a choice says how it picks and whether a person may override it. A
+  badge's place on a box's edge says its role (start, a person confirms, due,
+  exit solid when it interrupts and dashed when not, timeout), its icon the
+  event it waits for, and a line inside the box says it in words with its
+  outcome. A repeat has one stacked edge with its pass, multi-instance two
+  with the instance count, and "Optional" marks a step that is not required.
+  In an execution each of the nine task states has its own edge, icon, tone
+  and word, a branch the choice did not take is grey and "Not reached" down
+  to its steps, and an overdue due badge, a proposal, a hold and a group
+  member's place each say so. The list twin below 40 rem keeps every mark,
+  and "How the plan is drawn" explains the whole notation (#750).
+- `icon::icon_at` draws a glyph inside an SVG drawing, and the icon set gains
+  Lucide `alarm-clock`, `circle`, `cog`, `contrast`, `delete`, `flag`, `hand`,
+  `hourglass`, `mail`, `milestone`, `pause`, `square-check`, `square-plus`,
+  `timer-off`, `user`, `workflow` and `zap` (#750).
+- The decision table editor (K3, `view::decision_table`): a decision table, such as one of a CDS 3.0.0 decision module, edited as one plain post form, its inputs and outputs as columns under their side, its rows as rows and its own fields (a hit policy and an aggregation as choices, a completeness flag) above the grid. The console hands it the columns and rows as data (`Columns`, `Column`, `Rows`, `Row`, `Keys`), every field and entry posts under its JSON Pointer inside the table's, and every column and row posts a marker, so `posted::Submitted::read` rebuilds the table from the post and refuses anything the form never draws. Add row, Add input, Add output, a column's Remove and a row's Move up, Move down and Remove are submit buttons that work with no script, applied by `PostedTable::apply`, and `Action::focus_after` names the control the redrawn form focuses. A finding keyed by pointer is drawn in the cell, field, column, row or side it names, with its gravity word and code, and listed at the top as the tree form lists it. The grid scrolls sideways in its own named box with the rows' names fixed at its start, and every control is a 44 px target. The gallery shows it on its own page, `/:brand/forms/table` (#752).
+
+### Changed
+
+- Breaking: `view::plan_graph` takes the notation's data. `NodeKind` gains
+  `DecisionTask`, `ExternalRequest` and `SystemRequest`; `PlanNode::state` is
+  a `RunState` (the nine task states and `NotReached`) in place of
+  `NodeState`, which is gone; `PlanNode::repeat` is a `Repeat` with its
+  `RepeatKind`; `PlanNode::exit` is gone, an exit being a `Badge` with
+  `BadgeRole::Exit`; and `PlanNode` gains `required`, `join`, `choice`,
+  `badges`, `proposed`, `hold` and `member`. `StateRule` takes a `RunState`
+  in place of a mark and a word, and the rule dialog opens wide (#750).
+
+### Fixed
+
+- The decision table editor (K3) centres the words of its buttons in their 44 px height, where they sat at the top (#756).
+
 ## [0.6.14] - 2026-12-17
 
 ### Added
@@ -3239,7 +3280,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.15...HEAD
+[0.6.15]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...v0.6.15
 [0.6.14]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...v0.6.14
 [0.6.13]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.12...v0.6.13
 [0.6.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.11...v0.6.12
