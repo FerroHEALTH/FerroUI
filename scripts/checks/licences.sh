@@ -29,6 +29,7 @@ exceptions='{
 }'
 
 check() {
+  local lockfile="$1"
   jq -r --argjson allowed "$allowed" --argjson exceptions "$exceptions" '
     .packages | to_entries[]
     | select(.key != "")
@@ -39,18 +40,18 @@ check() {
         or ((($allowed | index($licence)) == null) and ($exceptions[$name] != $licence))
       )
     | "\(.key): \(if $licence == "" then "states no licence" else "licence \($licence) is not admitted" end)"
-  ' "$1"
+  ' "$lockfile"
 }
 
 run() {
-  local findings
-  findings="$(check "$1")"
+  local lockfile="$1" findings
+  findings="$(check "$lockfile")"
   if [[ -n "$findings" ]]; then
     printf 'licences: %s\n' "$findings" >&2
     echo "licences: admit a licence in .claude/rules/npm-publishing.md and here, or drop the package" >&2
     return 1
   fi
-  echo "licences: every package of $1 carries an admitted licence"
+  echo "licences: every package of $lockfile carries an admitted licence"
 }
 
 self_test() {
