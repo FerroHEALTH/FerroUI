@@ -17,6 +17,9 @@ import { readSettings } from './settings';
 const settings = readSettings(window.location.search);
 // The address decides the theme, so a screenshot of an address is always the same.
 localStorage.setItem(themeStorageKey, settings.dark ? 'dark' : 'light');
+// The theme holds from the first paint, as a console's themeScript makes it, so nothing turns over.
+document.documentElement.classList.toggle('dark', settings.dark);
+document.documentElement.style.colorScheme = settings.dark ? 'dark' : 'light';
 document.documentElement.dataset.brand = settings.brand;
 document.documentElement.lang = settings.locale;
 

@@ -98,23 +98,23 @@ export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
             <div
                 data-reached={unreached ? 'false' : undefined}
                 className={cn(
-                    'flex size-full flex-col gap-0.5 rounded-[10px] border bg-card px-2.5 py-2 text-left text-card-foreground shadow-xs',
+                    'flex size-full flex-col justify-center rounded-[10px] border bg-card px-2.5 py-1.5 text-left text-card-foreground shadow-xs',
                     unreached && 'border-dashed border-muted-foreground opacity-70',
                     selected && pickedNode,
                 )}
             >
                 <Handle type="target" position={Position.Left} className={handle} />
                 <span className="flex items-center gap-2">
-                    <span className="truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    <span className="truncate text-[10px] leading-3.5 font-semibold tracking-wider text-muted-foreground uppercase">
                         {data.kind}
                     </span>
                     {data.badges ? <span className="ml-auto flex gap-1">{data.badges}</span> : null}
                 </span>
-                <span className="truncate text-[13px] font-semibold">{data.title}</span>
+                <span className="truncate text-[13px] leading-5 font-semibold">{data.title}</span>
                 {data.state ? (
                     <StateLine tone={unreached ? undefined : data.tone}>{data.state}</StateLine>
                 ) : (
-                    <span className="truncate text-xs text-muted-foreground">{data.line}</span>
+                    <span className="truncate text-xs leading-4 text-muted-foreground">{data.line}</span>
                 )}
                 <Handle type="source" position={Position.Right} className={handle} />
             </div>
