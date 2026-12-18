@@ -112,8 +112,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   format (the three `DateFormat`s, each shown on a sample day), time zone
   and single-key shortcuts. `initial` and the value
   `onSubmit` gets are `PreferenceValues`.
-- `HelpPage({ docsSearchAction, tasks, guides, shortcuts, release, diagnostic, about })`:
-  getting started, the guides, the shortcuts, what is new, report a problem
+- `HelpPage({ docsSearch, tasks, guides, shortcuts, release, diagnostic, about })`:
+  the documentation search (`docsSearch` is `{ action, param }`, the
+  book's search address and the query parameter it reads, `search` for an
+  mdBook), getting started, the guides, the shortcuts, what is new, report a problem
   (a diagnostic to copy and a support link) and About (`HelpAbout`).
 - `AuditTrail({ entries, page, sorting, onPageChange, onSortingChange, empty, subjectLabel?, search?, filters? })`:
   the trail as a server-paged table; picking a time shows that record.
