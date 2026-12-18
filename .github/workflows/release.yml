@@ -192,7 +192,7 @@ jobs:
     name: npm
     needs: [plan, finalize-release]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment: npm
     concurrency:
       group: publish-npm
@@ -219,19 +219,51 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "ferrohealth-ui-${VERSION}.tgz" --pattern "ferrohealth-ui-${VERSION}.tgz.sha256sum"
           sha256sum -c "ferrohealth-ui-${VERSION}.tgz.sha256sum"
+      # A re-run of this leg after a publish that went through publishes
+      # nothing: the registry already serves the version with the tarball's
+      # integrity. A served version with another integrity fails the leg.
       - name: Publish to npm
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           IS_PRERELEASE: ${{ needs.plan.outputs.is-prerelease }}
         run: |
           set -euo pipefail
+          tarball="ferrohealth-ui-${VERSION}.tgz"
+          want="sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)"
+          served=$(bash scripts/release/npm-served.sh "@ferrohealth/ui@${VERSION}")
+          if [ "$served" = "$want" ]; then
+            echo "The registry already serves @ferrohealth/ui@${VERSION} with this tarball; nothing to publish."
+            exit 0
+          fi
+          if [ -n "$served" ]; then
+            echo "::error::The registry serves @ferrohealth/ui@${VERSION} with integrity ${served}, not the attested ${want}."
+            exit 1
+          fi
           tag=latest
           if [ "$IS_PRERELEASE" = "true" ]; then tag=next; fi
-          npm publish "ferrohealth-ui-${VERSION}.tgz" --access public --provenance --tag "$tag" --ignore-scripts
+          npm publish "$tarball" --access public --provenance --tag "$tag" --ignore-scripts
+      # npm takes a few minutes to serve a new version, so the check polls
+      # every 20 seconds for at most 15 minutes before it fails.
       - name: The registry serves the version
         env:
           VERSION: ${{ needs.plan.outputs.version }}
-        run: npm view "@ferrohealth/ui@${VERSION}" version
+        run: |
+          set -euo pipefail
+          want="sha512-$(openssl dgst -sha512 -binary "ferrohealth-ui-${VERSION}.tgz" | base64 -w0)"
+          for _ in $(seq 45); do
+            served=$(bash scripts/release/npm-served.sh "@ferrohealth/ui@${VERSION}")
+            if [ "$served" = "$want" ]; then
+              echo "The registry serves @ferrohealth/ui@${VERSION}."
+              exit 0
+            fi
+            if [ -n "$served" ]; then
+              echo "::error::The registry serves @ferrohealth/ui@${VERSION} with integrity ${served}, not the attested ${want}."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::error::The registry did not serve @ferrohealth/ui@${VERSION} within 15 minutes."
+          exit 1
 
   # Closes the release's milestone after every leg, the approval-gated npm
   # leg included. `always()` keeps the job in the graph when a leg fails, so
