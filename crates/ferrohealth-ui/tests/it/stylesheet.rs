@@ -948,7 +948,9 @@ fn no_rule_fills_a_plan_graph_icon() {
         .filter_map(|(head, body)| {
             let selector = head.rsplit('{').next().unwrap_or_default();
             (selector.contains("fui-plangraph-glyph")
-                && body.lines().any(|line| line.trim_start().starts_with("fill:")))
+                && body
+                    .lines()
+                    .any(|line| line.trim_start().starts_with("fill:")))
             .then_some(selector.trim())
         })
         .collect();
