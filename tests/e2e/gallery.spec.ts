@@ -26,8 +26,15 @@ async function check(page: Page, info: TestInfo, name: string) {
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 
-async function open(page: Page, slug: string, theme: string, brand: string = defaultBrand, lang = 'en') {
-    await page.goto(`/?page=${slug}&brand=${brand}&theme=${theme}&lang=${lang}`);
+async function open(
+    page: Page,
+    slug: string,
+    theme: string,
+    brand: string = defaultBrand,
+    lang = 'en',
+    density = 'comfortable',
+) {
+    await page.goto(`/?page=${slug}&brand=${brand}&theme=${theme}&lang=${lang}&density=${density}`);
     await expect(page.locator('#root')).not.toBeEmpty();
 }
 
@@ -112,6 +119,17 @@ for (const theme of themes) {
         await expect(page.getByRole('dialog', { name: 'Merge Jordan Sample' })).toBeVisible();
         await check(page, info, `${theme}/open-sheet`);
     });
+}
+
+// Compact density on the pages with tables and items, light and dark.
+for (const slug of ['list', 'help']) {
+    for (const theme of themes) {
+        test(`${slug} compact ${theme} passes axe`, async ({ page }, info) => {
+            await open(page, slug, theme, defaultBrand, 'en', 'compact');
+            await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+            await check(page, info, `${theme}/${slug}-compact`);
+        });
+    }
 }
 
 test('a page draws its Dutch words', async ({ page }) => {

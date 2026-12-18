@@ -10,6 +10,7 @@ import {
     type CommandSection,
     type Crumb,
     type DateFormat,
+    type Density,
     type Language,
     type LinkProps,
     type NavGroup,
@@ -25,6 +26,7 @@ import type { ReactNode } from 'react';
 /** The props the server shares with every signed-in page: a view model with nothing clinical in it. */
 export type SharedProps = {
     locale: string;
+    density: Density;
     timeZone: string;
     dateFormat: DateFormat;
     languages: Language[];
@@ -88,7 +90,7 @@ function Frame({ frame, crumbs, children }: Readonly<{ frame: ConsoleFrame; crum
 export function ConsoleLayout(props: Readonly<{ frame: ConsoleFrame; crumbs: Crumb[]; children: ReactNode }>) {
     const { props: shared } = usePage<SharedProps>();
     return (
-        <ThemeProvider>
+        <ThemeProvider density={shared.density}>
             <I18nProvider locale={shared.locale} timeZone={shared.timeZone} dateFormat={shared.dateFormat}>
                 <LinkProvider link={InertiaLink}>
                     <Frame {...props} />
