@@ -303,6 +303,19 @@ describe('the small controls', () => {
         expect(writeText).toHaveBeenCalledWith('req-1');
     });
 
+    it('draws the icon alone, named by its label, and copies the text it never shows', async () => {
+        const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        render(<CopyButton text="https://example.org/fhir/CodeSystem/x" label="Copy URL" iconOnly />);
+        const button = screen.getByRole('button', { name: 'Copy URL' });
+        expect(button).toHaveTextContent('');
+        expect(screen.queryByText('https://example.org/fhir/CodeSystem/x')).toBeNull();
+        await act(async () => {
+            fireEvent.click(button);
+        });
+        expect(writeText).toHaveBeenCalledWith('https://example.org/fhir/CodeSystem/x');
+    });
+
     it('shows the language chosen from the list the console passes', () => {
         const onChange = vi.fn<(code: string) => void>();
         render(

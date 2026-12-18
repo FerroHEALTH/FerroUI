@@ -164,7 +164,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `PersonSummary({ name, birthDate, sex, id?, href? })`.
 - `StatusBadge({ tone, children })` with the tones `ok`, `warn`, `bad`,
   `info` and `neutral`; `ErrorState` for a refusal inside a page;
-  `CopyButton({ text, label })`; `LanguageSelect`.
+  `CopyButton({ text, label, iconOnly? })`, which with `iconOnly` draws the
+  icon alone, named by `label`, with `label` in a tooltip; `LanguageSelect`.
 - The shadcn components as shadcn ships them, from `Avatar` to `Tooltip`,
   `Sheet` for a side sheet and `Chart` for a console's own chart.
   `Table`'s container, once its table is wider than it, takes the tab

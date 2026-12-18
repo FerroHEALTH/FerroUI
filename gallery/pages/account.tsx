@@ -102,7 +102,13 @@ export function HelpExample() {
             diagnostic={{
                 text: 'server 0.9.2 (a41c7e2, 2026-12-11)\nconsole 0.9.2 · Europe/Amsterdam',
                 supportHref: 'https://ferrohealth.eu/support/',
-                requestIds: ['req-8f22b4', 'req-8f22a9'],
+                requestIds: [
+                    '4be19c0a7d2e41f8b6a3c9d05e7f1a28',
+                    '4be19c0a7d2e41f8b6a3c9d05e7f1a11',
+                    '9c2d7e1f3a4b45c6d7e8f90a1b2c3d4e',
+                    '0f1e2d3c4b5a49687766554433221100',
+                    'aa11bb22cc3344dd55ee66ff77889900',
+                ],
             }}
             about={{
                 text: 'server 0.9.2 (a41c7e2)',
