@@ -28,8 +28,11 @@ export type ReleaseNotes = { version: string; notes: readonly string[]; allHref:
 /** Where the documentation search goes: the book's search address and the query parameter it reads (`search` for an mdBook). */
 export type DocsSearch = { action: string; param: string };
 
-/** The diagnostic a reader copies into a ticket: never a name, an identifier or other patient data. */
-export type Diagnostic = { text: string; supportHref: string };
+/**
+ * The diagnostic a reader copies into a ticket: never a name, an identifier or other patient data.
+ * `requestIds` are the last request ids, from `useRecentRequests`.
+ */
+export type Diagnostic = { text: string; supportHref: string; requestIds: readonly string[] };
 
 function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
     return (
@@ -66,6 +69,10 @@ export function HelpPage({
     const t = useMessages();
     const shell = useShellActions();
     const id = useId();
+    const diagnosticText =
+        diagnostic.requestIds.length === 0
+            ? diagnostic.text
+            : `${diagnostic.text}\n${t.help.lastRequests}: ${diagnostic.requestIds.join(', ')}`;
     return (
         <>
             <PageHeader title={t.help.title} description={t.help.description} />
@@ -145,9 +152,9 @@ export function HelpPage({
                 </Section>
                 <Section title={t.help.report}>
                     <p className="text-sm text-muted-foreground">{t.help.reportLine}</p>
-                    <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{diagnostic.text}</pre>
+                    <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{diagnosticText}</pre>
                     <div className="flex flex-wrap items-center gap-2">
-                        <CopyButton text={diagnostic.text} label={t.help.copyDiagnostic} />
+                        <CopyButton text={diagnosticText} label={t.help.copyDiagnostic} />
                         <a href={diagnostic.supportHref} className={buttonVariants({ variant: 'link', size: 'sm' })}>
                             {t.help.openTicket}
                             <ExternalLinkIcon aria-hidden="true" />

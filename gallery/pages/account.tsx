@@ -99,8 +99,9 @@ export function HelpExample() {
                 allHref: 'https://ferrohealth.eu/book/changelog/',
             }}
             diagnostic={{
-                text: 'server 0.9.2 (a41c7e2, 2026-12-11)\nconsole 0.9.2 · Europe/Amsterdam\nrequests: req-8f22b4 req-8f22a9',
+                text: 'server 0.9.2 (a41c7e2, 2026-12-11)\nconsole 0.9.2 · Europe/Amsterdam',
                 supportHref: 'https://ferrohealth.eu/support/',
+                requestIds: ['req-8f22b4', 'req-8f22a9'],
             }}
             about={{
                 text: 'server 0.9.2 (a41c7e2)',

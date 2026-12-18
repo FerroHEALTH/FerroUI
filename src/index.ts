@@ -81,6 +81,7 @@ export * from './components/ui/toggle';
 export * from './components/ui/tooltip';
 export * from './hooks/use-mobile';
 export * from './hooks/use-modifier-key';
+export * from './hooks/use-recent-requests';
 export * from './hooks/use-session-watch';
 export * from './i18n';
 export { plural, grouped, type PluralForms } from './i18n/plural';

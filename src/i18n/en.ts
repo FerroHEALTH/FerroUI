@@ -143,6 +143,7 @@ export const en = {
         report: 'Report a problem',
         reportLine:
             'Copy the diagnostic and paste it into your ticket. It holds the version, the time and your last request ids, never patient data.',
+        lastRequests: 'Last requests',
         copyDiagnostic: 'Copy diagnostic',
         openTicket: 'Open a support ticket',
         about: 'About',
