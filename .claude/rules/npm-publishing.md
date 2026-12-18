@@ -71,7 +71,7 @@ the package. No npm token exists in the repository. The lane needs npm
    configuration that sees no publish within 2 days, so add it shortly
    before the first tag, or delete and add it again.
 4. Under Publishing access, choose "Require two-factor authentication and
-   disallow tokens".
+   disallow bypass 2fa tokens".
 5. Create the `npm` GitHub environment with the owner as required reviewer,
    admitting `v*` tags.
 
