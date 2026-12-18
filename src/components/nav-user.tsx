@@ -11,6 +11,7 @@ import {
     SunMoonIcon,
     UserIcon,
 } from 'lucide-react';
+import { useRef, type ReactNode } from 'react';
 
 import { AppLink } from '@/components/link';
 import { LanguageSelect, type Language } from '@/components/language-select';
@@ -38,15 +39,36 @@ import { useMessages, type Messages } from '@/i18n';
 /** The signed-in person as the shell shows them. */
 export type ShellUser = { name: string; email?: string; role?: string };
 
-/** What the user menu offers: the links, the language list the console passes, and sign-out. */
+/** What the user menu offers: the links, the language list the console passes, and where Log out posts. */
 export type AccountMenu = {
     profileHref: string;
     preferencesHref: string;
     languages: readonly Language[];
     language: string;
     onLanguageChange: (code: string) => void;
-    onSignOut: () => void;
+    signOut: SignOut;
 };
+
+/**
+ * Where Log out posts: the session's logout address and the fields the console's form carries,
+ * such as its CSRF token.
+ */
+export type SignOut = { action: string; fields?: Readonly<Record<string, string>> };
+
+// Log out submits a real form, so the browser follows the session's answer wherever it redirects,
+// the provider's end-session endpoint included (OpenID Connect RP-Initiated Logout 1.0 §2).
+function useSignOutForm(signOut: SignOut): { form: ReactNode; submit: () => void } {
+    const ref = useRef<HTMLFormElement>(null);
+    const form = (
+        <form ref={ref} method="post" action={signOut.action} hidden data-sign-out="">
+            {Object.entries(signOut.fields ?? {}).map(([name, value]) => (
+                <input key={name} type="hidden" name={name} value={value} />
+            ))}
+        </form>
+    );
+    return { form, submit: () => ref.current?.requestSubmit() };
+}
+
 
 /** The two letters of a name the avatar shows. */
 export function initials(name: string): string {
@@ -82,6 +104,7 @@ function Who({ user, detail }: Readonly<{ user: ShellUser; detail: 'role' | 'all
 /** The user menu laid out in the phone menu sheet, where a dropdown would open off the screen. */
 function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: AccountMenu }>) {
     const t = useMessages();
+    const { form, submit } = useSignOutForm(account.signOut);
     const { theme, setTheme } = useTheme();
     return (
         <SidebarMenu className="gap-1 border-t pt-2">
@@ -133,10 +156,11 @@ function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: A
                 </ToggleGroup>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton onClick={account.onSignOut}>
+                <SidebarMenuButton onClick={submit}>
                     <LogOutIcon aria-hidden="true" />
                     <span>{t.userMenu.signOut}</span>
                 </SidebarMenuButton>
+                {form}
             </SidebarMenuItem>
         </SidebarMenu>
     );
@@ -154,6 +178,7 @@ export function NavUser({
     const { isMobile } = useSidebar();
     const { theme, setTheme } = useTheme();
     const t = useMessages();
+    const { form, submit } = useSignOutForm(account.signOut);
     if (isMobile) return <InlineAccount user={user} account={account} />;
     return (
         <SidebarMenu>
@@ -231,12 +256,13 @@ export function NavUser({
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={account.onSignOut}>
+                        <DropdownMenuItem onClick={submit}>
                             <LogOutIcon aria-hidden="true" />
                             {t.userMenu.signOut}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                {form}
             </SidebarMenuItem>
         </SidebarMenu>
     );

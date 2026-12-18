@@ -32,6 +32,7 @@ export type SharedProps = {
     singleKeyShortcuts: boolean;
     status: ShellStatus | null;
     session: SessionReport | null;
+    csrfToken: string;
 };
 
 /** What the console fixes for every page: its own product, its sidebar, its commands and shortcuts. */
@@ -67,7 +68,8 @@ function Frame({ frame, crumbs, children }: Readonly<{ frame: ConsoleFrame; crum
                 languages: props.languages,
                 language: props.locale,
                 onLanguageChange: (locale) => router.post('/preferences/language', { locale }),
-                onSignOut: () => router.post('/logout'),
+                // A real form post, so the browser follows the provider's end-session redirect.
+                signOut: { action: '/logout', fields: { _token: props.csrfToken } },
             }}
             crumbs={crumbs}
             status={props.status ?? undefined}
