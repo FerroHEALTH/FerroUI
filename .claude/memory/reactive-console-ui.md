@@ -1,6 +1,6 @@
 ---
 name: reactive-console-ui
-description: The consoles are server-rendered HTML with a little plain JavaScript (owner, 2026-10-29, FerroUI #510), reversing the hydrated-WebAssembly ruling of 2026-10-25; an in-page change is a few lines of script, a navigation one fast document
+description: Every console and the FerroEHR viewer is Laravel for Rust with Inertia, React 19, shadcn on Base UI and Tailwind 4, flows on React Flow with elkjs; FerroUI is the family's React layer (owner, 2026-12-18, FerroUI #776)
 metadata:
   type: feedback
 ---
@@ -8,33 +8,26 @@ metadata:
 <!-- SPDX-FileCopyrightText: Cadasto B.V. -->
 <!-- SPDX-License-Identifier: BUSL-1.1 -->
 
-The owner ruled on 2026-10-29 (FerroUI #510) that the FerroHEALTH consoles
-move to the VernumBOEK model: server-rendered HTML from Askama templates, a
-few plain ES modules, no WebAssembly and no hydration. This reverses
-the ruling of 2026-10-25 (FerroUI #410), which made hydrated WebAssembly the
-normal path.
+The owner decided on 2026-12-18 (FerroUI #776) that every FerroHEALTH
+console and the FerroEHR viewer is built on Laravel for Rust
+(`laravel-rust`, for the console or viewer app only) with Inertia, React
+19, shadcn on Base UI and Tailwind 4, and every flow view on React Flow
+with elkjs. FerroUI is the React layer they share: the npm package
+`@ferrohealth/ui` and the `@ferrohealth` shadcn registry.
 
-**Why:** the hydrated consoles flickered on every click and lost what the
-reader had done. A tab or a tree node was a navigation the router redrew
-whole, with an empty fallback while it asked the server again, so expansion,
-scroll and selection were gone. FerroUI #196 had earlier moved to islands
-and made every action a full page load, which was slow too.
+**Why:** the owner judged the consoles' look and feel not good enough, and
+OpenCash, built on this stack, is the bar. React Flow is the standard for
+flow views.
 
-**How to apply:** the bar is that nothing flickers and nothing is lost.
-- An in-page change (a tab whose panel the page holds, a tree level the
-  server read, a menu) is a few lines of script that toggle what the server
-  drew, with no round trip.
-- A navigation is one fast document the browser paints whole, keeping
-  scroll and expansion (`keep`, `tree`).
-- Every page works with no script.
-- Judge a UI change by the interaction it gives, and hold it with the
-  gallery's navigation journeys.
-
-**Confirmed 2026-10-31 (FerroUI #545):** a review weighed Leptos (full and
-islands), Dioxus, Yew, Sycamore, Datastar and htmx against the strict CSP
-and kept the model; the record is `docs/rendering-model.md`. Reopen it only
-for offline use, collaborative live editing, or a graphical canvas editor,
-and even then answer with one isolated widget on its own route with its own
-policy, never a framework for a whole console. Speculative prefetch stays
-off: a prefetch is an audited patient read nobody asked for, and the
-consoles send `no-store`.
+**How to apply:**
+- Take every piece from shadcn first, then from OpenCash, and write our own
+  only for what is FerroHEALTH's (brand themes, status badges, clinical
+  displays, the flow layer).
+- The CSP keeps `script-src` strict with a nonce and allows
+  `style-src 'unsafe-inline'`, which React Flow and Base UI need.
+- A console may run Inertia's SSR as a Node process in its runtime image.
+- Props follow the privacy rules of `docs/rendering-model.md`: history
+  encryption, `no-store`, no prefetch, no browser telemetry carrying props,
+  typed view models that redact.
+- The order: FerroPIX, then FerroTERM, then FerroBRIDGE, FerroFED,
+  FerroTASK and the FerroEHR viewer; FerroSMART's pages last.

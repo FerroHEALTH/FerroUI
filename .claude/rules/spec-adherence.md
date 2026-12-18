@@ -17,9 +17,9 @@ how another library behaves:
    text and attribute values.
 4. **CSS** (<https://www.w3.org/Style/CSS/>): cascade layers, custom
    properties, `prefers-color-scheme`, `prefers-reduced-motion`.
-5. **The Askama book** (<https://askama.readthedocs.io/>, Askama 0.16) and
-   the docs.rs pages of the pinned crates, for every template question, and
-   MDN for a browser API a script module calls.
+5. **The documentation of each library at the pinned version**: React,
+   Inertia (`laravel-rust`'s `docs/inertia.md`), shadcn, Base UI, Tailwind,
+   TanStack Table and React Flow, and MDN for a browser API.
 
 ## Hard rules
 
@@ -30,7 +30,8 @@ how another library behaves:
   documentation. Never cite an internal markdown file as a design authority.
   Where no specification governs a decision (a class name, a layout), flag it:
   "no specification governs this: our own design".
-- **The four FerroHEALTH consoles are prior art**, never the oracle. Where a
+- **shadcn and OpenCash are the starting point (`console-design.md`), and
+  the FerroHEALTH consoles are prior art**, never the oracle. Where a
   console's component and a specification disagree, the specification wins.
 - **Never claim a property no test or citation shows.** A component is
-  accessible by evidence: a rendering test, a journey, a contrast row.
+  accessible by evidence: a unit test, an axe run in the gallery, a contrast row.

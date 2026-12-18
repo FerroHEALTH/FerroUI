@@ -1,0 +1,77 @@
+<!-- SPDX-FileCopyrightText: Cadasto B.V. -->
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+
+# Published package discipline (npm)
+
+`@ferrohealth/ui` is published on npm under the `@ferrohealth` scope so
+every FerroHEALTH console can depend on it. The gallery is never published.
+The package is BUSL-1.1. A published version is immutable, so version
+hygiene is a hard rule. No specification governs this: our own design,
+grounded in npm's documentation on trusted publishing and provenance.
+
+## One version line
+
+`version` in the root `package.json` is the package's version and the
+release tag `vX.Y.Z`, so the tag, the package and the changelog section
+agree. The release pull request bumps `package.json`, `package-lock.json`
+(`npm install --package-lock-only`) and the changelog section together.
+
+## Pins
+
+- **Every dependency is pinned exactly** in `package.json` (`"react":
+  "19.x.y"`, never `^` or `~`), and `package-lock.json` is committed and
+  decides what is installed. A version is checked against the npm registry
+  (`npm view <name> version`) on the day it is added, never written from
+  memory.
+- **Installs never run scripts:** `npm ci --ignore-scripts`, in CI and on a
+  developer machine. A package that needs an install script is named in
+  `ci-cd.md` with its reason.
+- **A console pins `@ferrohealth/ui` exactly** (`"@ferrohealth/ui":
+  "0.8.0"`) and moves its pin after looking at its own screens. While the
+  line is `0.x`, a release that breaks an export moves the minor version,
+  and its changelog fragment names what a console changes.
+- **React and React DOM are peer dependencies** of the package, so a
+  console holds one copy of each; the console compiles the package's
+  classes with its own Tailwind.
+
+## The gates
+
+- `npm audit --audit-level=high` fails a pull request with a high or
+  critical advisory in the tree the lockfile resolves.
+- `npm pack --dry-run` runs on every pull request and lists the files the
+  package would carry: `dist/`, the stylesheets, `README.md`, `LICENSE`,
+  `NOTICE`, and nothing else (`files` in `package.json`).
+- The release's SBOM is an SPDX document `syft` writes over
+  `package-lock.json` before `npm ci`, so it lists the locked tree and not
+  what `node_modules` happens to hold. It is attested and attached to the
+  release.
+
+## The publish lane
+
+The `npm` leg of `release.yml`, on a `v*` tag and behind the `npm`
+environment's required reviewer, runs `npm publish --access public` with
+npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
+GitHub OIDC token, and the provenance statement is made and published with
+the package. No npm token exists in the repository. The lane needs npm
+11.5.1 or newer and Node 22.14.0 or newer, and restores no cache.
+
+## Owner steps (done once)
+
+1. Create the `ferrohealth` organisation on npmjs.com, which owns the
+   `@ferrohealth` scope.
+2. Publish `@ferrohealth/ui` once by hand, since a trusted publisher is set
+   in the settings of a package that exists.
+3. In the package's settings, add the trusted publisher: GitHub Actions,
+   organisation `FerroHEALTH`, repository `FerroUI`, workflow
+   `release.yml`, environment `npm`.
+4. Under Publishing access, choose "Require two-factor authentication and
+   disallow tokens".
+5. Create the `npm` GitHub environment with the owner as required reviewer,
+   admitting `v*` tags.
+
+## Official documentation (durable citations)
+
+- npm trusted publishing: <https://docs.npmjs.com/trusted-publishers>
+- npm provenance: <https://docs.npmjs.com/generating-provenance-statements>
+- `npm ci`: <https://docs.npmjs.com/cli/commands/npm-ci>
+- `npm audit`: <https://docs.npmjs.com/cli/commands/npm-audit>

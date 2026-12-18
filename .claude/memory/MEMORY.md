@@ -10,27 +10,26 @@
   2026-10-25
 - [Memory lives in the repo](memory-lives-in-repo.md): every learning is a
   tracked file here, never a per-user note
-- [Crate name](crate-name.md): the crate is `ferrohealth-ui`; `ferroui` on
-  crates.io belongs to an unrelated project and is never used
+- [Package name](package-name.md): the npm package is `@ferrohealth/ui` and
+  the shadcn registry `@ferrohealth`; `ferroui` is never used as a name
 - [Licence: BUSL 1.1](license-busl.md): the FerroHEALTH terms, Cadasto B.V.
   the Licensor, Apache 2.0 four years after each version
 - [Brand palettes](brand-palettes.md): each product keeps its own accent
   (BRIDGE indigo, FED azure, EHR and TERM teal, PIX plum, SMART bronze, TASK emerald), a shade moved only to pass
   contrast; owner 2026-10-18
-- [Sign-in screens](sign-in-screens.md): a plain `POST` like every form; two
-  forms, a basic form and an OAuth2
-  button alone (and both together), FerroEHR's card the reference design
+- [Sign-in screens](sign-in-screens.md): a shadcn login block with one
+  provider button through FerroSMART, a basic form only where configured
 - [Signed commits and the merge queue](merge-queue-signed.md): `main` takes
   only signed commits through pull requests and the merge queue; no
   commit-message line starts with "-" or a git header word (2026-11-09)
 - [Release tag](release-tag.md): the tag is signed on the merge commit and pushed,
-  and the session approves the crates-io gate itself (owner 2026-11-03)
-- [All consoles in lockstep](ferroui.md): every release rolls out to all five
-  consoles at once, one uniform design, screenshots read before a tag
+  and the session approves the npm gate itself (owner 2026-11-03)
+- [All consoles together](ferroui.md): every console pins `@ferrohealth/ui`
+  exactly, one uniform design, screenshots read before a merge
 - [Release closes milestone](release-closes-milestone.md): release.yml refuses
   a tag whose milestone is missing or not empty and closes it after every
   leg; check it after a manual or recovery release; owner 2026-10-19 (#124)
-- [Console UI mode](reactive-console-ui.md): owner 2026-10-29, server-rendered HTML with a little plain JavaScript, reversing the hydrated mode of 2026-10-25 (FerroUI #510); confirmed 2026-10-31 with its reopen triggers (#545)
+- [Console UI stack](reactive-console-ui.md): owner 2026-12-18 (#776), Laravel for Rust with Inertia, React 19, shadcn on Base UI, Tailwind 4 and React Flow with elkjs; FerroUI is the React layer
 - [Actions open no pull requests](actions-open-no-prs.md): a scheduled lane pushes its own branch and a maintainer opens the pull request; request bodies go through `gh api --input`; owner 2026-11-02
 - [CI under 20 minutes](ci-under-20-minutes.md): pull-request and merge-queue
   CI each under 20 minutes; few jobs started at once; the queue leaves the

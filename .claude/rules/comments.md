@@ -72,7 +72,7 @@ constant gets at most one line naming its issue.
   links (`[`Type`]`) and reference-style links; bare URLs in `<…>`.
 - Doc comments state the CURRENT contract only, with no history and no
   adjudication trail. Citations follow `spec-adherence.md` (WCAG 2.2,
-  WAI-ARIA, the HTML Living Standard, CSS and the Askama book, plus official external
+  WAI-ARIA, the HTML Living Standard, CSS and the pinned libraries' documentation, plus official external
   docs only).
 
 ## Annotation vocabulary (the only sanctioned markers)
