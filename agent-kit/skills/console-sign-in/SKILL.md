@@ -43,7 +43,7 @@ From `@ferrohealth/ui`, never drawn again in the console:
 - `SignInStoppedPage`: the crate's `Pages::stopped` code and retry flag,
   in the package's words.
 - Signed out and session expired, from the crate's `Pages`.
-- Log out in the user menu: `account.signOut = { action: '/logout',
+- Log out in the user menu: `account.viewer.signOut = { action: '/logout',
   fields: { _token } }` submits a real form `POST`, because the answer may
   redirect to the provider's end-session endpoint, which an Inertia visit
   cannot follow.

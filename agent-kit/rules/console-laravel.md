@@ -446,7 +446,7 @@ Recipe (Judgement, proved on the PIX spike):
    login page marked `#[laravel::auth::page(login)]` so guests land there
    (FW authentication §Marking pages); a visit to the provider leaves an
    Inertia page through `inertia::location`. Log out is a real form `POST`
-   (`@ferrohealth/ui`'s `account.signOut`), because the answer may
+   (`@ferrohealth/ui`'s `account.viewer.signOut`), because the answer may
    redirect to the provider's end-session endpoint. A missing entry point
    is an issue on FerroSMART, never a copy in the console.
 4. On sign-out, `inertia.clear_history()`.

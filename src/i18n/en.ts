@@ -106,6 +106,8 @@ export const en = {
         dark: 'Dark',
         shortcuts: 'Keyboard shortcuts',
         signOut: 'Log out',
+        signIn: 'Sign in',
+        visitor: 'Not signed in',
     },
     shortcuts: {
         title: 'Keyboard shortcuts',
