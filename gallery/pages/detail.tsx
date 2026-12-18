@@ -35,7 +35,7 @@ export function DetailExample() {
                 description={
                     <span className="flex flex-wrap items-center gap-2">
                         Born 1 Jan 1980 · Female · <code>0193f2a4-7c1e…</code>
-                        <CopyButton text="0193f2a4-7c1e" label="Copy person id" />
+                        <CopyButton text="0193f2a4-7c1e" label="Copy person id" iconOnly />
                     </span>
                 }
                 secondary={

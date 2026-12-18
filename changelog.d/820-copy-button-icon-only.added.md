@@ -1,0 +1,1 @@
+- `CopyButton` takes `iconOnly`, for a place that already shows the value: it draws the icon alone, named by `label`, with `label` in a tooltip.
