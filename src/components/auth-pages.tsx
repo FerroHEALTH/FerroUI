@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
-import { ClockIcon, LogOutIcon } from 'lucide-react';
+import { CircleAlertIcon, ClockIcon, LogOutIcon } from 'lucide-react';
 import { useId, type ReactNode, type SyntheticEvent } from 'react';
 
 import { AuthHeading, AuthLayout, type AuthLanguage, type AuthProduct } from '@/components/auth-layout';
@@ -122,4 +122,53 @@ export function SignedOutPage(props: Readonly<NoticeProps>) {
 export function SessionExpiredPage(props: Readonly<NoticeProps>) {
     const t = useMessages();
     return <Notice {...props} icon={<ClockIcon aria-hidden="true" />} title={t.auth.sessionExpiredTitle} />;
+}
+
+/**
+ * Why `ferrohealth-session` stopped a sign-in, one code for each of its `Stopped` reasons in their
+ * order there.
+ */
+export const signInStops = [
+    'not_configured',
+    'no_sign_in_pending',
+    'state_mismatch',
+    'no_code',
+    'no_launch',
+    'untrusted_issuer',
+    'rejected',
+    'not_completed',
+    'full',
+    'store',
+] as const;
+
+/** A reason a sign-in stopped. */
+export type SignInStop = (typeof signInStops)[number];
+
+/**
+ * The page of a sign-in that `ferrohealth-session` stopped: why, in the reader's language, and
+ * "Try again" only where `retry` says a fresh sign-in may help (its `Stopped::retry`).
+ */
+export function SignInStoppedPage({
+    product,
+    language,
+    hint,
+    code,
+    retry,
+    signInHref,
+}: Readonly<AuthPageProps & { code: SignInStop; retry: boolean; signInHref: string }>) {
+    const t = useMessages();
+    return (
+        <AuthLayout product={product} language={language} hint={hint}>
+            <AuthHeading
+                icon={<CircleAlertIcon aria-hidden="true" />}
+                title={t.auth.stoppedTitle}
+                line={t.auth.stopped[code]}
+            />
+            {retry ? (
+                <a href={signInHref} className={buttonVariants()}>
+                    {t.auth.tryAgain}
+                </a>
+            ) : null}
+        </AuthLayout>
+    );
 }

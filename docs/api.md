@@ -84,6 +84,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `SignInValues` `{ username, secret }`.
 - `SignedOutPage({ product, line, signInHref, language, hint? })` and
   `SessionExpiredPage` with the same props.
+- `SignInStoppedPage({ product, language, code, retry, signInHref, hint? })`:
+  a sign-in that `ferrohealth-session` stopped. `code` is a `SignInStop`
+  (`signInStops`: `not_configured`, `no_sign_in_pending`, `state_mismatch`,
+  `no_code`, `no_launch`, `untrusted_issuer`, `rejected`, `not_completed`,
+  `full`, `store`), one for each `Stopped` reason, with the words for each
+  in English and Dutch. With `retry` (the session's `Stopped::retry`) it
+  offers "Try again" to `signInHref`.
 - `language` is `AuthLanguage` `{ languages, language, onLanguageChange }`.
   `AuthLayout` and `AuthHeading` draw a console's own page of this kind.
 

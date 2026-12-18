@@ -1,0 +1,1 @@
+- `SignInStoppedPage` draws a sign-in that `ferrohealth-session` stopped. It gives the reason in English or Dutch, with one code for each `Stopped` reason (`signInStops`), and offers "Try again" only where `retry` says a fresh sign-in may help.

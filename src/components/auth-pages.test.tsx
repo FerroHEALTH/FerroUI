@@ -6,7 +6,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { I18nProvider } from '@/i18n';
 
-import { SessionExpiredPage, SignedOutPage, SignInPage, type SignInValues } from './auth-pages';
+import {
+    SessionExpiredPage,
+    SignedOutPage,
+    SignInPage,
+    SignInStoppedPage,
+    signInStops,
+    type SignInValues,
+} from './auth-pages';
+import { en } from '@/i18n/en';
+import { nl } from '@/i18n/nl';
 
 const product = { name: 'FerroTEST', logo: null };
 const provider = { name: 'FerroSMART', href: '/auth/redirect' };
@@ -88,5 +97,54 @@ describe('the notice pages', () => {
         render(<SessionExpiredPage product={product} language={language} line="Idle." signInHref="/login" />);
         expect(screen.getByRole('heading', { name: 'Your session expired' })).toBeVisible();
         expect(screen.getByText('Idle.')).toBeVisible();
+    });
+});
+
+describe('SignInStoppedPage', () => {
+    it('says why for every reason ferrohealth-session gives, in English and Dutch', () => {
+        for (const code of signInStops) {
+            expect(en.auth.stopped[code]).not.toBe('');
+            expect(nl.auth.stopped[code]).not.toBe('');
+            expect(nl.auth.stopped[code]).not.toBe(en.auth.stopped[code]);
+        }
+    });
+
+    it('offers to try again where a fresh sign-in may help', () => {
+        render(
+            <SignInStoppedPage
+                product={product}
+                language={language}
+                code="not_completed"
+                retry
+                signInHref="/sign-in"
+            />,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'The sign-in stopped' })).toBeVisible();
+        expect(screen.getByText('The sign-in provider could not complete the sign-in.')).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/sign-in');
+    });
+
+    it('offers nothing to try where trying again cannot help', () => {
+        render(
+            <SignInStoppedPage
+                product={product}
+                language={language}
+                code="untrusted_issuer"
+                retry={false}
+                signInHref="/sign-in"
+            />,
+        );
+        expect(screen.getByText('This console does not trust the system that launched it.')).toBeVisible();
+        expect(screen.queryByRole('link', { name: 'Try again' })).toBeNull();
+    });
+
+    it('speaks Dutch on a Dutch page', () => {
+        render(
+            <I18nProvider locale="nl-NL">
+                <SignInStoppedPage product={product} language={language} code="full" retry signInHref="/sign-in" />
+            </I18nProvider>,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'Het aanmelden is gestopt' })).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Probeer het opnieuw' })).toBeVisible();
     });
 });

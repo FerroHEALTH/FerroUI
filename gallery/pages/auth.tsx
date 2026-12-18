@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { SessionExpiredPage, SignedOutPage, SignInPage } from '@/components/auth-pages';
+import { SessionExpiredPage, SignedOutPage, SignInPage, SignInStoppedPage } from '@/components/auth-pages';
 
 import { defaultBrand, type Brand } from '../brands';
 import { galleryProduct, useAuthLanguage } from '../frame';
@@ -40,6 +40,20 @@ export function SessionExpiredExample({ brand = defaultBrand }: Readonly<{ brand
         <SessionExpiredPage
             product={galleryProduct(brand)}
             line="You were signed out after 30 minutes without activity. Sign in to continue where you were."
+            signInHref="?page=sign-in"
+            hint={hint}
+            language={useAuthLanguage()}
+        />
+    );
+}
+
+/** A sign-in the provider could not complete, with "Try again". */
+export function SignInStoppedExample({ brand = defaultBrand }: Readonly<{ brand?: Brand }>) {
+    return (
+        <SignInStoppedPage
+            product={galleryProduct(brand)}
+            code="not_completed"
+            retry
             signInHref="?page=sign-in"
             hint={hint}
             language={useAuthLanguage()}

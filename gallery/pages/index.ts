@@ -9,7 +9,7 @@ import type { Brand } from '../brands';
 import type { Slug } from './slugs';
 
 import { HelpExample, PreferencesExample } from './account';
-import { SessionExpiredExample, SignedOutExample, SignInExample } from './auth';
+import { SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
 import { DetailExample } from './detail';
 import { FlowExecutionExample, FlowHubExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
@@ -113,6 +113,13 @@ export const pages: GalleryPage[] = [
     { slug: 'session-expired', title: 'Session expired', frame: 'auth', crumbs: [], Page: SessionExpiredExample },
     { slug: 'settings', title: 'Settings', frame: 'shell', crumbs: [{ title: 'Settings' }], Page: SettingsExample },
     { slug: 'sign-in', title: 'Sign in', frame: 'auth', crumbs: [], Page: SignInExample },
+    {
+        slug: 'sign-in-stopped',
+        title: 'Sign-in stopped',
+        frame: 'auth',
+        crumbs: [],
+        Page: SignInStoppedExample,
+    },
     { slug: 'signed-out', title: 'Signed out', frame: 'auth', crumbs: [], Page: SignedOutExample },
     {
         slug: 'states',
