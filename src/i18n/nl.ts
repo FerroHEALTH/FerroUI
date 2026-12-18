@@ -124,6 +124,8 @@ export const nl: Messages = {
         compactHint: 'Meer rijen op het scherm.',
         languageAndRegion: 'Taal en regio',
         dateFormat: 'Datumnotatie',
+        dateFormatName: (format: 'medium' | 'short' | 'iso', example: string) =>
+            `${{ medium: 'Gemiddeld', short: 'Kort', iso: 'ISO 8601' }[format]} (${example})`,
         timeZone: 'Tijdzone',
         keyboard: 'Toetsenbord',
         singleKey: 'Sneltoetsen met één toets',

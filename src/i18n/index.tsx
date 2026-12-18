@@ -28,19 +28,40 @@ export function catalogFor(tag: string): Messages {
     return isLocale(language) ? catalogs[language] : en;
 }
 
-const LocaleContext = createContext<string>('en');
+/** How a date is written: the locale's medium or short form, or ISO 8601. */
+export type DateFormat = 'medium' | 'short' | 'iso';
+
+/** Every date format a person can choose, in the order the preferences offer them. */
+export const dateFormats: readonly DateFormat[] = ['medium', 'short', 'iso'];
+
+/** Tells whether a value names a date format. */
+export function isDateFormat(value: string): value is DateFormat {
+    return (dateFormats as readonly string[]).includes(value);
+}
+
+type Regional = { locale: string; timeZone: string; dateFormat: DateFormat };
+
+const RegionalContext = createContext<Regional>({ locale: 'en', timeZone: 'UTC', dateFormat: 'medium' });
 
 /**
- * Gives every component below it the page's language, a BCP 47 tag the server chose. Numbers and
- * dates follow the tag; the package's own words follow its language, or English.
+ * Gives every component below it the page's language, a BCP 47 tag, and the person's time zone (an
+ * IANA name) and date format, all three chosen on the server so a server render and a browser
+ * render agree. Numbers and dates follow them; the package's own words follow the language, or
+ * English.
  */
-export function I18nProvider({ locale, children }: Readonly<{ locale: string; children: ReactNode }>) {
-    return <LocaleContext value={locale}>{children}</LocaleContext>;
+export function I18nProvider({
+    locale,
+    timeZone,
+    dateFormat,
+    children,
+}: Readonly<{ locale: string; timeZone: string; dateFormat: DateFormat; children: ReactNode }>) {
+    const value = useMemo(() => ({ locale, timeZone, dateFormat }), [locale, timeZone, dateFormat]);
+    return <RegionalContext value={value}>{children}</RegionalContext>;
 }
 
 /** The page's language, as a BCP 47 tag. */
 export function useLocale(): string {
-    return useContext(LocaleContext);
+    return useContext(RegionalContext).locale;
 }
 
 /** The package's words in the page's language. */
@@ -48,19 +69,45 @@ export function useMessages(): Messages {
     return catalogFor(useLocale());
 }
 
-/** Formatters for numbers, dates and moments in the page's language. */
+function isoWriter(timeZone: string, withTime: boolean) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        numberingSystem: 'latn',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        ...(withTime ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : {}),
+    } as const);
+    return (value: Date) => {
+        const part = (type: Intl.DateTimeFormatPartTypes) =>
+            parts.formatToParts(value).find((entry) => entry.type === type)?.value ?? '';
+        const day = `${part('year')}-${part('month')}-${part('day')}`;
+        return withTime ? `${day} ${part('hour')}:${part('minute')}` : day;
+    };
+}
+
+/** Writes dates and moments in a language, a time zone and a date format. */
+export function dateWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
+    if (dateFormat === 'iso') {
+        return { date: isoWriter(timeZone, false), moment: isoWriter(timeZone, true) };
+    }
+    const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat });
+    const moment = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
+    return { date: (value: Date) => date.format(value), moment: (value: Date) => moment.format(value) };
+}
+
+/** Formatters for numbers, dates and moments in the page's language, time zone and date format. */
 export function useFormat() {
-    const locale = useLocale();
+    const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
         const number = new Intl.NumberFormat(locale);
-        const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
-        const moment = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+        const writer = dateWriter(locale, timeZone, dateFormat);
         return {
             number: (value: number) => number.format(value),
-            date: (iso: string) => date.format(new Date(iso)),
-            moment: (iso: string) => moment.format(new Date(iso)),
+            date: (iso: string) => writer.date(new Date(iso)),
+            moment: (iso: string) => writer.moment(new Date(iso)),
         };
-    }, [locale]);
+    }, [locale, timeZone, dateFormat]);
 }
 
 export type { Messages };

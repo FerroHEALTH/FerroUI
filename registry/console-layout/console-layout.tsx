@@ -9,6 +9,7 @@ import {
     useSessionWatch,
     type CommandSection,
     type Crumb,
+    type DateFormat,
     type Density,
     type Language,
     type LinkProps,
@@ -26,6 +27,8 @@ import type { ReactNode } from 'react';
 export type SharedProps = {
     locale: string;
     density: Density;
+    timeZone: string;
+    dateFormat: DateFormat;
     languages: Language[];
     organisation: string;
     products: ShellProduct[];
@@ -88,7 +91,7 @@ export function ConsoleLayout(props: Readonly<{ frame: ConsoleFrame; crumbs: Cru
     const { props: shared } = usePage<SharedProps>();
     return (
         <ThemeProvider density={shared.density}>
-            <I18nProvider locale={shared.locale}>
+            <I18nProvider locale={shared.locale} timeZone={shared.timeZone} dateFormat={shared.dateFormat}>
                 <LinkProvider link={InertiaLink}>
                     <Frame {...props} />
                 </LinkProvider>

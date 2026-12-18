@@ -78,7 +78,7 @@ describe('SignInPage', () => {
 
     it('draws its words in Dutch', () => {
         render(
-            <I18nProvider locale="nl-NL">
+            <I18nProvider locale="nl-NL" timeZone="Europe/Amsterdam" dateFormat="medium">
                 <SignInPage product={product} organisation="Acme" provider={provider} language={language} />
             </I18nProvider>,
         );
@@ -140,7 +140,7 @@ describe('SignInStoppedPage', () => {
 
     it('speaks Dutch on a Dutch page', () => {
         render(
-            <I18nProvider locale="nl-NL">
+            <I18nProvider locale="nl-NL" timeZone="Europe/Amsterdam" dateFormat="medium">
                 <SignInStoppedPage product={product} language={language} code="full" retry signInHref="/sign-in" />
             </I18nProvider>,
         );

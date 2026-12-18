@@ -4,8 +4,11 @@
 # The `@ferrohealth/ui` API
 
 Every export comes from the package root, `@ferrohealth/ui`. A component reads
-its own words from `I18nProvider` (English and Dutch; any other BCP 47 tag
-draws the package's words in English and its dates and numbers in that tag).
+its own words from `I18nProvider({ locale, timeZone, dateFormat })`, all three
+chosen on the server: the words follow the language (English and Dutch; any
+other BCP 47 tag draws the package's words in English), and dates and numbers
+follow the tag, the IANA time zone and the `DateFormat` (`medium`, `short` or
+`iso`).
 Its links go through `LinkProvider`, so a console passes Inertia's `Link` once.
 Wrap the app in `ThemeProvider`; its optional `onChange(theme)` saves the
 choice per person, and its `density` (`comfortable`, the default, or
@@ -106,9 +109,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `TableSkeleton({ label?, rows?, columns? })`: a list while it loads.
 - `EmptyState({ icon, title, description?, action?, children? })`: an empty
   list or a first run.
-- `PreferencesPage({ initial, onSubmit, cancelHref, languages, dateFormats, timeZones, shortcuts, processing?, children? })`:
+- `PreferencesPage({ initial, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, children? })`:
   theme, density, the product's own choices (`children`), language, date
-  format, time zone and single-key shortcuts. `initial` and the value
+  format (the three `DateFormat`s, each shown on a sample day), time zone
+  and single-key shortcuts. `initial` and the value
   `onSubmit` gets are `PreferenceValues`.
 - `HelpPage({ docsSearch, tasks, guides, shortcuts, release, diagnostic, about })`:
   the documentation search (`docsSearch` is `{ action, param }`, the
@@ -162,7 +166,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   stop and becomes a region named by the `TableCaption`, so a keyboard user
   can scroll it; `DataTable` names it with its caption.
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useMessages`,
-  `useFormat`, `useLocale` and `useTheme`.
+  `useFormat`, `useLocale` and `useTheme`. `useFormat()` gives `number`, `date` and
+  `moment` in the provider's language, time zone and date format;
+  `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
 
 ## Styles
 
