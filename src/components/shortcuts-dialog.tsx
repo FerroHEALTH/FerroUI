@@ -6,13 +6,16 @@ import { ShortcutList, type ShortcutGroup } from '@/components/shortcut-keys';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useMessages } from '@/i18n';
 
-/** Opens the shortcuts on `?`, unless the person turned single-key shortcuts off or is typing. */
-export function isShortcutsKey(event: KeyboardEvent): boolean {
+/**
+ * Tells a single-key shortcut's press (no Command, Control or Alt, and outside a field the person
+ * types in) from any other key press.
+ */
+export function isSingleKey(event: KeyboardEvent): boolean {
     const target = event.target;
     const typing =
         target instanceof HTMLElement &&
         (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-    return event.key === '?' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey;
+    return !typing && !event.metaKey && !event.ctrlKey && !event.altKey;
 }
 
 /** The `?` dialog: every keyboard shortcut of the product, in groups, with a link to Preferences. */

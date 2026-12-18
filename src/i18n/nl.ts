@@ -112,6 +112,7 @@ export const nl: Messages = {
         on: 'Sneltoetsen met één toets staan aan. Zet ze uit in Voorkeuren.',
         off: 'Sneltoetsen met één toets staan uit. Zet ze aan in Voorkeuren.',
         all: 'Alle sneltoetsen',
+        goTo: 'Ga naar',
     },
     preferences: {
         title: 'Voorkeuren',

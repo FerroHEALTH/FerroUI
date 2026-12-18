@@ -11,7 +11,7 @@ import { ProductMark } from '@/components/product-mark';
 import { useLocale } from '@/i18n';
 
 import { brandNames, type Brand } from './brands';
-import { commands, languages, nav, products, shortcuts } from './fixtures';
+import { commands, goTo, languages, nav, products, shortcuts } from './fixtures';
 import { hrefFor, readSettings } from './settings';
 
 /** A gallery link: it keeps the brand, theme and language of the address it leaves. */
@@ -81,6 +81,7 @@ export function GalleryShell({
             status={{ tone: 'ok', label: 'Database up' }}
             commands={commands}
             shortcuts={shortcuts}
+            goTo={goTo}
             onNavigate={(href) => window.location.assign(href)}
         >
             {children}
