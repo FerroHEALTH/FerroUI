@@ -78,4 +78,7 @@ CI, fails when a file differs from it or `PROVENANCE.md` records another
 pin. To move the pin, change the row, run the script, read the diff of
 every skill against the playbook, and release FerroUI. In a product,
 `versions_guard.sh` fails when the console's `laravel-rust` requirement
-and the copied skills name different versions.
+and the copied skills name different versions. A console that inherits
+the requirement (`laravel-rust.workspace = true`) is held to the entry
+under `[workspace.dependencies]` of the root `Cargo.toml`, and fails when
+the root names none.
