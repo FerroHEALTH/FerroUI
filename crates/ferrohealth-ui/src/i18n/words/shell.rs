@@ -7,6 +7,9 @@
 use crate::i18n::Text;
 
 texts! {
+    /// The accessible name of the top bar's areas and the title of their
+    /// menu.
+    Areas = "areas",
     /// The accessible name of the breadcrumb trail.
     Breadcrumb = "breadcrumb",
     /// A button that closes the drawer or a side panel.

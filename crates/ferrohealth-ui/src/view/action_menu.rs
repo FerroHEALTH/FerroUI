@@ -284,6 +284,12 @@ pub enum Trigger {
         /// The words of the choice in force.
         value: Word,
     },
+    /// The top bar's area button below 64 rem showing `value`, the current
+    /// area, opening a menu of the areas ([`crate::view::shell::TopBar::areas`]).
+    Area {
+        /// The words of the current area, such as "Definitions".
+        value: Word,
+    },
     /// The top bar's version select showing `value`, opening a menu of
     /// `menuitemradio` choices ([`crate::view::version`]).
     Version {
@@ -600,6 +606,7 @@ const fn menu_trigger_class(trigger: &Trigger) -> &'static str {
         Trigger::Labelled { .. } => "fui-button fui-button-secondary fui-button-small",
         Trigger::More { .. } | Trigger::Select { .. } => "fui-button fui-button-secondary fui-more",
         Trigger::Version { .. } => "fui-version-select",
+        Trigger::Area { .. } => "fui-button fui-button-ghost fui-topbar-areas-button",
     }
 }
 
@@ -610,7 +617,7 @@ fn face(trigger: &Trigger) -> Html {
         Trigger::Row => icon(Glyph::ELLIPSIS, "16"),
         Trigger::Variants => icon(Glyph::CHEVRON_DOWN, "16"),
         Trigger::Labelled { glyph, words } => icon(*glyph, "16").then(words.clone().into()),
-        Trigger::Select { value } => {
+        Trigger::Select { value } | Trigger::Area { value } => {
             Html::raw(format!("<span>{value}</span>")).then(icon(Glyph::CHEVRON_DOWN, "16"))
         }
         Trigger::Version { value } => Html::text(value).then(icon(Glyph::CHEVRON_DOWN, "14")),
@@ -665,7 +672,6 @@ pub fn menu_button(locale: &Locale, button: MenuButton, entries: Html) -> Html {
         copies,
     } = button;
     let listbox = trigger.is_listbox();
-    let version = matches!(trigger, Trigger::Version { .. });
     let (anchor, trigger_class, popup_class, role, haspopup) = if listbox {
         (
             "fui-select-anchor",
@@ -676,13 +682,23 @@ pub fn menu_button(locale: &Locale, button: MenuButton, entries: Html) -> Html {
         )
     } else {
         (
-            if version {
-                "fui-anchor fui-version-anchor"
-            } else {
-                "fui-anchor"
+            match &trigger {
+                Trigger::Version { .. } => "fui-anchor fui-version-anchor",
+                Trigger::Area { .. } => "fui-anchor fui-topbar-areas-fold",
+                Trigger::More { .. }
+                | Trigger::Row
+                | Trigger::Variants
+                | Trigger::Labelled { .. }
+                | Trigger::Select { .. } => "fui-anchor",
             },
             menu_trigger_class(&trigger),
-            "fui-menu fui-menu-compact fui-menu-anchored fui-menu-sheet",
+            // NOTE: no specification governs this: our own design; the area menu opens from
+            // its button's start edge, since the button sits at the top bar's start.
+            if matches!(trigger, Trigger::Area { .. }) {
+                "fui-menu fui-menu-compact fui-menu-anchored fui-menu-start fui-menu-sheet"
+            } else {
+                "fui-menu fui-menu-compact fui-menu-anchored fui-menu-sheet"
+            },
             "menu",
             "menu",
         )

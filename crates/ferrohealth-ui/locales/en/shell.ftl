@@ -5,6 +5,7 @@
 # search box and the breadcrumb: one message per `Text` of
 # `src/i18n/words/shell.rs`, in the order of their ids.
 
+areas = Areas
 breadcrumb = Breadcrumb
 close = Close
 find = Find
