@@ -6,12 +6,13 @@ import {
     EllipsisVerticalIcon,
     GlobeIcon,
     KeyboardIcon,
+    LogInIcon,
     LogOutIcon,
     SlidersHorizontalIcon,
     SunMoonIcon,
     UserIcon,
 } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
 
 import { AppLink } from '@/components/link';
 import { LanguageSelect, type Language } from '@/components/language-select';
@@ -39,14 +40,21 @@ import { useMessages, type Messages } from '@/i18n';
 /** The signed-in person as the shell shows them. */
 export type ShellUser = { name: string; email?: string; role?: string };
 
-/** What the user menu offers: the links, the language list the console passes, and where Log out posts. */
+/**
+ * Who the shell draws for: a signed-in person, with their Profile and where Log out posts, or a
+ * visitor of a console that reads without a session, with where Sign in goes.
+ */
+export type Viewer =
+    | { kind: 'person'; user: ShellUser; profileHref: string; signOut: SignOut }
+    | { kind: 'visitor'; signInHref: string };
+
+/** What the user menu offers: who it is for, Preferences, and the language list the console passes. */
 export type AccountMenu = {
-    profileHref: string;
+    viewer: Viewer;
     preferencesHref: string;
     languages: readonly Language[];
     language: string;
     onLanguageChange: (code: string) => void;
-    signOut: SignOut;
 };
 
 /**
@@ -57,16 +65,22 @@ export type SignOut = { action: string; fields?: Readonly<Record<string, string>
 
 // Log out submits a real form, so the browser follows the session's answer wherever it redirects,
 // the provider's end-session endpoint included (OpenID Connect RP-Initiated Logout 1.0 §2).
-function useSignOutForm(signOut: SignOut): { form: ReactNode; submit: () => void } {
+function useSignOutForm(viewer: Viewer): { form: ReactNode; submit: () => void } {
     const ref = useRef<HTMLFormElement>(null);
+    if (viewer.kind === 'visitor') return { form: null, submit: () => undefined };
     const form = (
-        <form ref={ref} method="post" action={signOut.action} hidden data-sign-out="">
-            {Object.entries(signOut.fields ?? {}).map(([name, value]) => (
+        <form ref={ref} method="post" action={viewer.signOut.action} hidden data-sign-out="">
+            {Object.entries(viewer.signOut.fields ?? {}).map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
             ))}
         </form>
     );
     return { form, submit: () => ref.current?.requestSubmit() };
+}
+
+/** Sign in: a full page load, since the session answers it with a redirect to the provider. */
+function SignInLink({ children, ...props }: Readonly<ComponentProps<'a'>>) {
+    return <a {...props}>{children}</a>;
 }
 
 /** The two letters of a name the avatar shows. */
@@ -83,7 +97,21 @@ function themeWord(t: Messages, theme: Theme): string {
     return { system: t.userMenu.system, light: t.userMenu.light, dark: t.userMenu.dark }[theme];
 }
 
-function Who({ user, detail }: Readonly<{ user: ShellUser; detail: 'role' | 'all' }>) {
+function Who({ viewer, detail }: Readonly<{ viewer: Viewer; detail: 'role' | 'all' }>) {
+    const t = useMessages();
+    if (viewer.kind === 'visitor') {
+        return (
+            <>
+                <Avatar className="rounded-lg after:rounded-lg">
+                    <AvatarFallback className="rounded-lg">
+                        <UserIcon aria-hidden="true" className="size-4" />
+                    </AvatarFallback>
+                </Avatar>
+                <span className="flex-1 truncate text-left text-sm font-medium">{t.userMenu.visitor}</span>
+            </>
+        );
+    }
+    const { user } = viewer;
     return (
         <>
             <Avatar className="rounded-lg after:rounded-lg">
@@ -101,21 +129,24 @@ function Who({ user, detail }: Readonly<{ user: ShellUser; detail: 'role' | 'all
 }
 
 /** The user menu laid out in the phone menu sheet, where a dropdown would open off the screen. */
-function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: AccountMenu }>) {
+function InlineAccount({ account }: Readonly<{ account: AccountMenu }>) {
     const t = useMessages();
-    const { form, submit } = useSignOutForm(account.signOut);
+    const { viewer } = account;
+    const { form, submit } = useSignOutForm(viewer);
     const { theme, setTheme } = useTheme();
     return (
         <SidebarMenu className="gap-1 border-t pt-2">
             <SidebarMenuItem className="flex items-center gap-2 p-2">
-                <Who user={user} detail="all" />
+                <Who viewer={viewer} detail="all" />
             </SidebarMenuItem>
-            <SidebarMenuItem>
-                <SidebarMenuButton render={<AppLink href={account.profileHref} />}>
-                    <UserIcon aria-hidden="true" />
-                    <span>{t.userMenu.profile}</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
+            {viewer.kind === 'person' ? (
+                <SidebarMenuItem>
+                    <SidebarMenuButton render={<AppLink href={viewer.profileHref} />}>
+                        <UserIcon aria-hidden="true" />
+                        <span>{t.userMenu.profile}</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            ) : null}
             <SidebarMenuItem>
                 <SidebarMenuButton render={<AppLink href={account.preferencesHref} />}>
                     <SlidersHorizontalIcon aria-hidden="true" />
@@ -155,11 +186,20 @@ function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: A
                 </ToggleGroup>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton onClick={submit}>
-                    <LogOutIcon aria-hidden="true" />
-                    <span>{t.userMenu.signOut}</span>
-                </SidebarMenuButton>
-                {form}
+                {viewer.kind === 'person' ? (
+                    <>
+                        <SidebarMenuButton onClick={submit}>
+                            <LogOutIcon aria-hidden="true" />
+                            <span>{t.userMenu.signOut}</span>
+                        </SidebarMenuButton>
+                        {form}
+                    </>
+                ) : (
+                    <SidebarMenuButton render={<SignInLink href={viewer.signInHref} />}>
+                        <LogInIcon aria-hidden="true" />
+                        <span>{t.userMenu.signIn}</span>
+                    </SidebarMenuButton>
+                )}
             </SidebarMenuItem>
         </SidebarMenu>
     );
@@ -167,18 +207,16 @@ function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: A
 
 /**
  * The user menu at the foot of the sidebar, dashboard-01's NavUser: who is signed in, Profile,
- * Preferences, the Language and Theme submenus, Keyboard shortcuts and, last, Log out.
+ * Preferences, the Language and Theme submenus, Keyboard shortcuts and, last, Log out. A visitor's
+ * menu has no Profile and ends in Sign in.
  */
-export function NavUser({
-    user,
-    account,
-    onShortcuts,
-}: Readonly<{ user: ShellUser; account: AccountMenu; onShortcuts: () => void }>) {
+export function NavUser({ account, onShortcuts }: Readonly<{ account: AccountMenu; onShortcuts: () => void }>) {
     const { isMobile } = useSidebar();
     const { theme, setTheme } = useTheme();
     const t = useMessages();
-    const { form, submit } = useSignOutForm(account.signOut);
-    if (isMobile) return <InlineAccount user={user} account={account} />;
+    const { viewer } = account;
+    const { form, submit } = useSignOutForm(viewer);
+    if (isMobile) return <InlineAccount account={account} />;
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -186,21 +224,23 @@ export function NavUser({
                     <DropdownMenuTrigger
                         render={<SidebarMenuButton size="lg" className="aria-expanded:bg-sidebar-accent" />}
                     >
-                        <Who user={user} detail="role" />
+                        <Who viewer={viewer} detail="role" />
                         <EllipsisVerticalIcon aria-hidden="true" className="ml-auto size-4 text-muted-foreground" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="min-w-60" side="right" align="end" sideOffset={4}>
                         <DropdownMenuGroup>
                             <DropdownMenuLabel className="flex items-center gap-2 px-1 py-1.5 font-normal text-foreground">
-                                <Who user={user} detail="all" />
+                                <Who viewer={viewer} detail="all" />
                             </DropdownMenuLabel>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem render={<AppLink href={account.profileHref} />}>
-                                <UserIcon aria-hidden="true" />
-                                {t.userMenu.profile}
-                            </DropdownMenuItem>
+                            {viewer.kind === 'person' ? (
+                                <DropdownMenuItem render={<AppLink href={viewer.profileHref} />}>
+                                    <UserIcon aria-hidden="true" />
+                                    {t.userMenu.profile}
+                                </DropdownMenuItem>
+                            ) : null}
                             <DropdownMenuItem render={<AppLink href={account.preferencesHref} />}>
                                 <SlidersHorizontalIcon aria-hidden="true" />
                                 {t.userMenu.preferences}
@@ -255,10 +295,17 @@ export function NavUser({
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={submit}>
-                            <LogOutIcon aria-hidden="true" />
-                            {t.userMenu.signOut}
-                        </DropdownMenuItem>
+                        {viewer.kind === 'person' ? (
+                            <DropdownMenuItem onClick={submit}>
+                                <LogOutIcon aria-hidden="true" />
+                                {t.userMenu.signOut}
+                            </DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem render={<SignInLink href={viewer.signInHref} />}>
+                                <LogInIcon aria-hidden="true" />
+                                {t.userMenu.signIn}
+                            </DropdownMenuItem>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
                 {form}

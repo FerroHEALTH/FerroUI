@@ -6,8 +6,15 @@ import { isLocale, type Locale } from '@/i18n';
 
 import { brands, defaultBrand, type Brand } from './brands';
 
-/** What a gallery address chooses: the page, the brand, light or dark, the language and the density. */
-export type Settings = { page: string; brand: Brand; dark: boolean; locale: Locale; density: Density };
+/** What a gallery address chooses: the page, the brand, light or dark, the language, the density, and whether the shell draws for a visitor. */
+export type Settings = {
+    page: string;
+    brand: Brand;
+    dark: boolean;
+    locale: Locale;
+    density: Density;
+    visitor: boolean;
+};
 
 /** Reads the settings from the query string, falling back to the first of each. */
 export function readSettings(search: string): Settings {
@@ -20,6 +27,7 @@ export function readSettings(search: string): Settings {
         dark: query.get('theme') === 'dark',
         locale: isLocale(lang) ? lang : 'en',
         density: query.get('density') === 'compact' ? 'compact' : 'comfortable',
+        visitor: query.get('viewer') === 'visitor',
     };
 }
 
@@ -29,5 +37,6 @@ export function hrefFor(settings: Settings, change: Partial<Settings>): string {
     const query = new URLSearchParams({ brand: next.brand, theme: next.dark ? 'dark' : 'light', lang: next.locale });
     if (next.page) query.set('page', next.page);
     if (next.density === 'compact') query.set('density', 'compact');
+    if (next.visitor) query.set('viewer', 'visitor');
     return `?${query.toString()}`;
 }

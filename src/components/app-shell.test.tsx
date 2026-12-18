@@ -33,9 +33,13 @@ function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
                 },
             ]}
             links={{ settingsHref: '/settings', helpHref: '/help' }}
-            user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' }}
             account={{
-                profileHref: '/profile',
+                viewer: {
+                    kind: 'person',
+                    user: { name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' },
+                    profileHref: '/profile',
+                    signOut: { action: '/logout', fields: { _token: 'invented-token' } },
+                },
                 preferencesHref: '/preferences',
                 languages: [
                     { code: 'en', name: 'English' },
@@ -43,7 +47,6 @@ function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
                 ],
                 language: 'en',
                 onLanguageChange,
-                signOut: { action: '/logout', fields: { _token: 'invented-token' } },
             }}
             crumbs={[{ title: 'Persons', href: '/persons' }, { title: 'Invented person' }]}
             status={{ tone: 'ok', label: 'Database up' }}
@@ -211,6 +214,38 @@ describe('the user menu', () => {
         fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
         fireEvent.click(screen.getByRole('menuitem', { name: /Keyboard shortcuts/ }));
         expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+    });
+});
+
+// A console that reads without a session draws the shell for a visitor.
+const visitor: AppShellProps['account'] = {
+    viewer: { kind: 'visitor', signInHref: '/sign-in' },
+    preferencesHref: '/preferences',
+    languages: [{ code: 'en', name: 'English' }],
+    language: 'en',
+    onLanguageChange: () => undefined,
+};
+
+describe('the user menu of a visitor', () => {
+    it('ends in Sign in, with no Profile and no Log out', () => {
+        shell({ account: visitor });
+        fireEvent.click(screen.getByRole('button', { name: /Not signed in/ }));
+        expect(screen.getByRole('menuitem', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+        expect(screen.getByRole('menuitem', { name: 'Preferences' })).toHaveAttribute('href', '/preferences');
+        expect(screen.queryByRole('menuitem', { name: 'Profile' })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: 'Log out' })).toBeNull();
+        expect(document.querySelector('form[data-sign-out]')).toBeNull();
+    });
+
+    it('ends in Sign in in the phone menu sheet', async () => {
+        window.innerWidth = 390;
+        shell({ account: visitor });
+        await act(async () => undefined);
+        fireEvent.click(screen.getByRole('button', { name: 'Open the menu' }));
+        const sheet = screen.getByRole('dialog');
+        expect(within(sheet).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+        expect(within(sheet).queryByRole('button', { name: 'Log out' })).toBeNull();
+        expect(within(sheet).queryByRole('link', { name: 'Profile' })).toBeNull();
     });
 });
 

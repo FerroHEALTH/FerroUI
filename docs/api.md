@@ -36,11 +36,15 @@ the skip link and the toaster.
           items: [{ title: 'Identifier domains', href: '/domains', count: 3 }] },
     ] }]}
     links={{ settingsHref: '/settings', helpHref: '/help' }}
-    user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Data steward' }}
     account={{
-        profileHref, preferencesHref: '/preferences',
+        viewer: {
+            kind: 'person',
+            user: { name: 'Sam Example', email: 'sam@acme.example', role: 'Data steward' },
+            profileHref,
+            signOut: { action: '/logout', fields: { _token: csrfToken } },
+        },
+        preferencesHref: '/preferences',
         languages, language: 'en', onLanguageChange,
-        signOut: { action: '/logout', fields: { _token: csrfToken } },
     }}
     crumbs={[{ title: 'Persons', href: '/persons' }, { title: 'Jordan Sample' }]}
     status={{ tone: 'ok', label: 'Database up' }}
@@ -60,8 +64,7 @@ the skip link and the toaster.
 | `organisation` | The line under the product name. |
 | `nav` | `NavGroup[]`, each `{ label?, items }`. A `NavItem` has `title`, `icon?`, `count?`, `isActive?`, and either `href` or sub-items `items` with `defaultOpen?`. |
 | `links` | `{ settingsHref?, helpHref, active? }`: Settings (a cog) and Help at the foot of the sidebar. |
-| `user` | `ShellUser` `{ name, email?, role? }`. |
-| `account` | `{ profileHref, preferencesHref, languages, language, onLanguageChange, signOut }` for the user menu: Profile, Preferences, Language, Theme (Light, Dark, System), Keyboard shortcuts and Log out. `signOut` is `{ action, fields? }`: Log out submits a real POST form to `action` with `fields` (such as the CSRF token) as hidden inputs, so the browser follows the session's redirect to the provider's end-session endpoint. |
+| `account` | `{ viewer, preferencesHref, languages, language, onLanguageChange }` for the user menu: Profile, Preferences, Language, Theme (Light, Dark, System), Keyboard shortcuts and Log out. `viewer` is a signed-in person, `{ kind: 'person', user, profileHref, signOut }` with `user` a `ShellUser` `{ name, email?, role? }`, or a visitor of a console that reads without a session, `{ kind: 'visitor', signInHref }`, whose menu has no Profile and ends in Sign in, a full page load to `signInHref`. `signOut` is `{ action, fields? }`: Log out submits a real POST form to `action` with `fields` (such as the CSRF token) as hidden inputs, so the browser follows the session's redirect to the provider's end-session endpoint. |
 | `crumbs` | `Crumb[]` `{ title, href? }`; the last one is the page. |
 | `status` | Optional `{ tone, label }` pill in the top bar. |
 | `commands` | `CommandSection[]` `{ heading, entries, note? }`; an entry is `{ id, title, description?, icon?, keywords? }` with `href` or `onSelect`. |

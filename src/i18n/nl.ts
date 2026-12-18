@@ -106,6 +106,8 @@ export const nl: Messages = {
         dark: 'Donker',
         shortcuts: 'Sneltoetsen',
         signOut: 'Afmelden',
+        signIn: 'Aanmelden',
+        visitor: 'Niet aangemeld',
     },
     shortcuts: {
         title: 'Sneltoetsen',

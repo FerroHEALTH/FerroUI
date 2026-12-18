@@ -52,10 +52,11 @@ function navFor(slug: string): NavGroup[] {
 /** The invented console frame every in-shell gallery page sits in. */
 export function GalleryShell({
     brand,
+    visitor,
     crumbs,
     slug,
     children,
-}: Readonly<{ brand: Brand; crumbs: readonly Crumb[]; slug: string; children: ReactNode }>) {
+}: Readonly<{ brand: Brand; visitor: boolean; crumbs: readonly Crumb[]; slug: string; children: ReactNode }>) {
     const locale = useLocale();
     return (
         <AppShell
@@ -68,14 +69,19 @@ export function GalleryShell({
                 helpHref: '?page=help',
                 active: slug === 'settings' || slug === 'help' ? slug : undefined,
             }}
-            user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' }}
             account={{
-                profileHref: '?page=detail',
+                viewer: visitor
+                    ? { kind: 'visitor', signInHref: '?page=sign-in' }
+                    : {
+                          kind: 'person',
+                          user: { name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' },
+                          profileHref: '?page=detail',
+                          signOut: { action: '?page=signed-out' },
+                      },
                 preferencesHref: '?page=preferences',
                 languages,
                 language: locale,
                 onLanguageChange: () => undefined,
-                signOut: { action: '?page=signed-out' },
             }}
             crumbs={crumbs}
             status={{ tone: 'ok', label: 'Database up' }}

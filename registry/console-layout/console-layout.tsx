@@ -66,15 +66,18 @@ function Frame({ frame, crumbs, children }: Readonly<{ frame: ConsoleFrame; crum
             products={props.products}
             organisation={props.organisation}
             links={{ settingsHref: '/settings', helpHref: '/help' }}
-            user={props.user}
             account={{
-                profileHref: props.profileHref,
+                viewer: {
+                    kind: 'person',
+                    user: props.user,
+                    profileHref: props.profileHref,
+                    // A real form post, so the browser follows the provider's end-session redirect.
+                    signOut: { action: '/logout', fields: { _token: props.csrfToken } },
+                },
                 preferencesHref: '/preferences',
                 languages: props.languages,
                 language: props.locale,
                 onLanguageChange: (locale) => router.post('/preferences/language', { locale }),
-                // A real form post, so the browser follows the provider's end-session redirect.
-                signOut: { action: '/logout', fields: { _token: props.csrfToken } },
             }}
             crumbs={crumbs}
             status={props.status ?? undefined}

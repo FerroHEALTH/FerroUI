@@ -65,7 +65,7 @@ export function Gallery({ settings }: Readonly<{ settings: Settings }>) {
     if (!current) return <Index settings={settings} />;
     if (current.frame === 'auth') return <current.Page brand={settings.brand} />;
     return (
-        <GalleryShell brand={settings.brand} crumbs={current.crumbs} slug={current.slug}>
+        <GalleryShell brand={settings.brand} visitor={settings.visitor} crumbs={current.crumbs} slug={current.slug}>
             <current.Page brand={settings.brand} />
         </GalleryShell>
     );

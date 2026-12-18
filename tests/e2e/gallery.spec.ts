@@ -75,6 +75,19 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-account`);
     });
 
+    // A console that reads without a session draws the shell for a visitor, whose menu ends in Sign in.
+    test(`the visitor's account ${theme} passes axe`, async ({ page, isMobile }, info) => {
+        await page.goto(`/?page=overview&brand=${defaultBrand}&theme=${theme}&lang=en&viewer=visitor`);
+        if (isMobile) {
+            await page.getByRole('button', { name: 'Open the menu' }).click();
+            await expect(page.getByRole('dialog').getByRole('link', { name: 'Sign in' })).toBeVisible();
+        } else {
+            await page.getByRole('button', { name: /Not signed in/ }).click();
+            await expect(page.getByRole('menuitem', { name: 'Sign in' })).toBeVisible();
+        }
+        await check(page, info, `${theme}/open-visitor-account`);
+    });
+
     // On a phone the switcher sits in the sidebar header of the menu sheet.
     test(`the product switcher ${theme} passes axe`, async ({ page, isMobile }, info) => {
         await open(page, 'overview', theme);
