@@ -13,7 +13,7 @@ import { themes, useTheme, type Theme } from '@/components/theme-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldGroup, FieldLabel, FieldSeparator, FieldSet, FieldLegend } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useMessages } from '@/i18n';
+import { dateFormats, dateWriter, isDateFormat, useLocale, useMessages, type DateFormat } from '@/i18n';
 
 /** How dense lists are drawn; comfortable is the default. */
 export type Density = 'comfortable' | 'compact';
@@ -23,10 +23,13 @@ export type PreferenceValues = {
     theme: Theme;
     density: Density;
     language: string;
-    dateFormat: string;
+    dateFormat: DateFormat;
     timeZone: string;
     singleKeyShortcuts: boolean;
 };
+
+// The day each date format is shown on, so a reader sees the form they choose.
+const SAMPLE_DATE = new Date('2026-12-18T12:00:00Z');
 
 /** One option of a select: its value and what the reader sees. */
 export type SelectOption = { value: string; label: string };
@@ -66,7 +69,6 @@ export function PreferencesPage({
     onSubmit,
     cancelHref,
     languages,
-    dateFormats,
     timeZones,
     shortcuts,
     processing,
@@ -76,7 +78,6 @@ export function PreferencesPage({
     onSubmit: (values: PreferenceValues) => void;
     cancelHref: string;
     languages: readonly Language[];
-    dateFormats: readonly SelectOption[];
     timeZones: readonly SelectOption[];
     shortcuts: readonly Shortcut[];
     processing?: boolean;
@@ -94,6 +95,11 @@ export function PreferencesPage({
         onSubmit(values);
     };
     const themeWords = { light: t.userMenu.light, dark: t.userMenu.dark, system: t.userMenu.system };
+    const locale = useLocale();
+    const dateFormatOptions = dateFormats.map((format) => ({
+        value: format,
+        label: t.preferences.dateFormatName(format, dateWriter(locale, values.timeZone, format).date(SAMPLE_DATE)),
+    }));
     return (
         <>
             <PageHeader title={t.preferences.title} description={t.preferences.description} />
@@ -142,9 +148,11 @@ export function PreferencesPage({
                         />
                         <Choose
                             label={t.preferences.dateFormat}
-                            options={dateFormats}
+                            options={dateFormatOptions}
                             value={values.dateFormat}
-                            onChange={(next) => set('dateFormat', next)}
+                            onChange={(next) => {
+                                if (isDateFormat(next)) set('dateFormat', next);
+                            }}
                         />
                         <Choose
                             label={t.preferences.timeZone}
