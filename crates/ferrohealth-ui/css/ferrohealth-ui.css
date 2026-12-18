@@ -865,7 +865,7 @@
       display: block;
     }
 
-    .fui-topbar-areas-fold {
+    .fui-topbar-row > .fui-topbar-areas-fold {
       display: none;
     }
   }
