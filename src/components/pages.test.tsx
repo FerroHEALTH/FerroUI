@@ -275,3 +275,42 @@ describe('ChartCard', () => {
         expect(onPeriodChange).toHaveBeenCalledWith('30d');
     });
 });
+
+describe('ChartCard kinds', () => {
+    const data = [
+        { hour: '00:00', fhir: 18, hl7: 10, pmir: 2 },
+        { hour: '01:00', fhir: 13, hl7: 7, pmir: 2 },
+    ];
+    const series = [
+        { key: 'fhir', label: 'FHIR' },
+        { key: 'hl7', label: 'HL7 v2' },
+        { key: 'pmir', label: 'PMIR' },
+    ];
+
+    it('colours stacked bars in the accent at falling strength', () => {
+        const { container } = render(
+            <ChartCard
+                kind="stacked-bars"
+                title="Records fed per hour"
+                data={data}
+                xKey="hour"
+                series={series}
+                summary="52 records in two hours."
+            />,
+        );
+        const style = container.querySelector('style')?.textContent ?? '';
+        expect(style).toContain('--color-fhir: var(--chart-1);');
+        expect(style).toContain('--color-hl7: color-mix(in oklab, var(--chart-1) 50%, var(--card));');
+        expect(style).toContain('--color-pmir: color-mix(in oklab, var(--chart-1) 22%, var(--card));');
+        expect(screen.getByText('52 records in two hours.')).toBeVisible();
+    });
+
+    it('colours areas one chart colour each', () => {
+        const { container } = render(
+            <ChartCard title="Records fed" data={data} xKey="hour" series={series} summary="52 records." />,
+        );
+        const style = container.querySelector('style')?.textContent ?? '';
+        expect(style).toContain('--color-hl7: var(--chart-2);');
+        expect(style).toContain('--color-pmir: var(--chart-3);');
+    });
+});

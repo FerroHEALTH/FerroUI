@@ -13,13 +13,22 @@ import { StatusBadge } from '@/components/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-const days = Array.from({ length: 30 }, (_, index) => ({
-    day: `${index + 1} Dec`,
-    fhir: 40 + ((index * 7) % 23),
-    hl7: 20 + ((index * 5) % 17),
-}));
+const openPairs = [
+    54, 50, 48, 53, 57, 61, 59, 55, 52, 49, 46, 50, 47, 44, 42, 45, 43, 40, 39, 37, 41, 44, 40, 38, 42, 39, 36, 40, 38,
+    37,
+];
+const days = openPairs.map((open, index) => ({ day: `${index + 1} Dec`, open }));
 
-/** An overview: the header, four figures, what needs attention, the one chart and a health card. */
+const perHour = [
+    30, 22, 18, 15, 14, 20, 48, 96, 140, 162, 170, 158, 149, 160, 166, 151, 138, 120, 92, 70, 58, 49, 41, 35,
+];
+const hours = perHour.map((total, index) => {
+    const fhir = Math.round(total * 0.61);
+    const pmir = Math.max(1, Math.round(total * 0.06));
+    return { hour: `${String(index).padStart(2, '0')}:00`, fhir, hl7: total - fhir - pmir, pmir };
+});
+
+/** An overview: the header, four figures, what needs attention, two charts and a health card. */
 export function OverviewExample() {
     const [period, setPeriod] = useState('30d');
     return (
@@ -85,14 +94,11 @@ export function OverviewExample() {
             />
             <div className="grid gap-4 xl:grid-cols-2">
                 <ChartCard
-                    title="Records fed per day"
-                    data={days}
+                    title="Queue depth"
+                    data={period === '7d' ? days.slice(-7) : days}
                     xKey="day"
-                    series={[
-                        { key: 'fhir', label: 'FHIR' },
-                        { key: 'hl7', label: 'HL7 v2' },
-                    ]}
-                    summary="1 to 30 Dec: 40 to 62 FHIR records and 20 to 36 HL7 v2 messages a day."
+                    series={[{ key: 'open', label: 'Open pairs' }]}
+                    summary="Open pairs a day fell from a high of 61 to 37 today."
                     periods={[
                         { value: '7d', label: '7 days' },
                         { value: '30d', label: '30 days' },
@@ -100,6 +106,20 @@ export function OverviewExample() {
                     period={period}
                     onPeriodChange={setPeriod}
                 />
+                <ChartCard
+                    kind="stacked-bars"
+                    title="Records fed per hour, by channel"
+                    data={hours}
+                    xKey="hour"
+                    series={[
+                        { key: 'fhir', label: 'FHIR' },
+                        { key: 'hl7', label: 'HL7 v2' },
+                        { key: 'pmir', label: 'PMIR' },
+                    ]}
+                    summary="Today: 2,122 records, most between 08:00 and 17:00; FHIR 61%, HL7 v2 33%, PMIR 6%."
+                />
+            </div>
+            <div className="grid gap-4 xl:grid-cols-2">
                 <Card>
                     <CardHeader>
                         <h2 className="text-base font-medium">Listeners</h2>

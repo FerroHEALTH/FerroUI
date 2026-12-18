@@ -211,3 +211,13 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub'])
         expect(items).toEqual(names);
     });
 }
+
+// The stacked chart draws a segment per channel in every hour and names the channels in a legend.
+test('the stacked bar chart draws every segment and its legend', async ({ page }) => {
+    await open(page, 'overview', 'light');
+    const chart = page.locator('[data-slot="card"]', { hasText: 'Records fed per hour, by channel' });
+    await expect(chart.locator('.recharts-bar-rectangle')).toHaveCount(72);
+    for (const channel of ['FHIR', 'HL7 v2', 'PMIR']) {
+        await expect(chart.locator('.recharts-legend-wrapper').getByText(channel, { exact: true })).toBeVisible();
+    }
+});
