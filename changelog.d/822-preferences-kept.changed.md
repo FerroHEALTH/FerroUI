@@ -1,1 +1,0 @@
-- Breaking: `PreferencesPage` says where the choices are kept only as the console says: it takes `kept`, `'account'` or `'browser'`, and draws the matching line. A console passes `kept="account"` when it saves preferences with the person, and `kept="browser"` when it keeps them in a cookie or local storage.

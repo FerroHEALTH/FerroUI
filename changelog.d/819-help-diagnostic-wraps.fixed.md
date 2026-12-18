@@ -1,1 +1,0 @@
-- The diagnostic on the Help page wraps its lines and long request ids and no longer scrolls sideways, so on a phone no part of it is out of keyboard reach (WCAG 2.2 SC 2.1.1).
