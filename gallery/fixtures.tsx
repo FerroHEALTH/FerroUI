@@ -14,6 +14,7 @@ import {
     UsersIcon,
 } from 'lucide-react';
 
+import type { GoTo } from '@/components/app-shell';
 import type { CommandSection } from '@/components/command-menu';
 import { ProductMark } from '@/components/product-mark';
 import type { NavGroup } from '@/components/nav-main';
@@ -132,6 +133,14 @@ export const commands: CommandSection[] = [
     },
 ];
 
+/** The invented product's go-to keys: `g` then a letter. */
+export const goTo: GoTo[] = [
+    { key: 'o', href: '?page=overview', label: 'Overview' },
+    { key: 'q', href: '?page=loading', label: 'Review queue' },
+    { key: 'p', href: '?page=list', label: 'Persons' },
+    { key: 'a', href: '?page=audit-trail', label: 'Audit trail' },
+];
+
 /** The invented product's keyboard shortcuts. */
 export const shortcuts: ShortcutGroup[] = [
     {
@@ -139,7 +148,6 @@ export const shortcuts: ShortcutGroup[] = [
         shortcuts: [
             { label: 'Command menu', keys: ['⌘', 'K'] },
             { label: 'Go to search', keys: ['/'] },
-            { label: 'Go to the review queue', keys: ['g', 'q'] },
             { label: 'Toggle the sidebar', keys: ['⌘', 'B'] },
             { label: 'This list', keys: ['?'] },
         ],

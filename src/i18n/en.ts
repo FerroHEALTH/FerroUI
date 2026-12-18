@@ -112,6 +112,7 @@ export const en = {
         on: 'Single-key shortcuts are on. Turn them off in Preferences.',
         off: 'Single-key shortcuts are off. Turn them on in Preferences.',
         all: 'All keyboard shortcuts',
+        goTo: 'Go to',
     },
     preferences: {
         title: 'Preferences',
