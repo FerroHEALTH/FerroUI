@@ -116,7 +116,10 @@ export const nl: Messages = {
     },
     preferences: {
         title: 'Voorkeuren',
-        description: 'Opgeslagen bij je account, dus ze gelden in elke browser.',
+        kept: {
+            account: 'Opgeslagen bij je account, dus ze gelden in elke browser.',
+            browser: 'Opgeslagen in deze browser, dus een andere browser begint met de standaardwaarden.',
+        },
         appearance: 'Weergave',
         density: 'Dichtheid',
         comfortable: 'Ruim',

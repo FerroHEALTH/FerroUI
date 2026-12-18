@@ -110,12 +110,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `TableSkeleton({ label?, rows?, columns? })`: a list while it loads.
 - `EmptyState({ icon, title, description?, action?, children? })`: an empty
   list or a first run.
-- `PreferencesPage({ initial, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, sections? })`:
+- `PreferencesPage({ initial, kept, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, sections? })`:
   theme, density, language, date format (the three `DateFormat`s, each
   shown on a sample day), time zone, the product's own sections and
   single-key shortcuts. `sections` is `{ id, legend, content }[]`, each
   drawn as a fieldset with its legend. `initial` and the value `onSubmit`
-  gets are `PreferenceValues`.
+  gets are `PreferenceValues`. `kept` (`'account'` or `'browser'`) chooses the
+  page's one line, which says where the choices are kept.
 - `HelpPage({ docsSearch, tasks, guides, shortcuts, release, diagnostic, about })`:
   the documentation search (`docsSearch` is `{ action, param }`, the
   book's search address and the query parameter it reads, `search` for an
