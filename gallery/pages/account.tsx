@@ -48,7 +48,7 @@ export function PreferencesExample() {
 export function HelpExample() {
     return (
         <HelpPage
-            docsSearchAction="https://ferrohealth.eu/search"
+            docsSearch={{ action: 'https://ferrohealth.eu/book/', param: 'search' }}
             tasks={[
                 {
                     id: 't1',

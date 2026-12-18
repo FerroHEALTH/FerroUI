@@ -57,7 +57,7 @@ describe('HelpPage', () => {
     it('draws the tasks, the guides, the release notes, the diagnostic and About', () => {
         render(
             <HelpPage
-                docsSearchAction="https://docs.example/search"
+                docsSearch={{ action: 'https://docs.example/book/', param: 'search' }}
                 tasks={[{ id: 't', title: 'Review a pair', description: 'Compare two records.', href: '/queue' }]}
                 guides={[{ id: 'g', title: 'Steward guide', href: 'https://docs.example/steward' }]}
                 shortcuts={[{ label: 'Command menu', keys: ['⌘', 'K'] }]}
@@ -72,8 +72,9 @@ describe('HelpPage', () => {
         expect(screen.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
         expect(screen.getByRole('searchbox', { name: 'Search the documentation' }).closest('form')).toHaveAttribute(
             'action',
-            'https://docs.example/search',
+            'https://docs.example/book/',
         );
+        expect(screen.getByRole('searchbox', { name: 'Search the documentation' })).toHaveAttribute('name', 'search');
         expect(screen.getByRole('link', { name: /Review a pair/ })).toHaveAttribute('href', '/queue');
         expect(screen.getByRole('link', { name: 'Read' })).toHaveAccessibleDescription('Steward guide');
         expect(screen.getByText("What's new in 9.9.9")).toBeVisible();

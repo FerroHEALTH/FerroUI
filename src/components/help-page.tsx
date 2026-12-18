@@ -25,6 +25,9 @@ export type HelpGuide = { id: string; title: string; href: string };
 /** This release's notes. */
 export type ReleaseNotes = { version: string; notes: readonly string[]; allHref: string };
 
+/** Where the documentation search goes: the book's search address and the query parameter it reads (`search` for an mdBook). */
+export type DocsSearch = { action: string; param: string };
+
 /** The diagnostic a reader copies into a ticket: never a name, an identifier or other patient data. */
 export type Diagnostic = { text: string; supportHref: string };
 
@@ -44,7 +47,7 @@ function Section({ title, children }: Readonly<{ title: string; children: ReactN
  * shortcuts, what is new, report a problem, and About.
  */
 export function HelpPage({
-    docsSearchAction,
+    docsSearch,
     tasks,
     guides,
     shortcuts,
@@ -52,7 +55,7 @@ export function HelpPage({
     diagnostic,
     about,
 }: Readonly<{
-    docsSearchAction: string;
+    docsSearch: DocsSearch;
     tasks: readonly HelpTask[];
     guides: readonly HelpGuide[];
     shortcuts: readonly Shortcut[];
@@ -67,11 +70,11 @@ export function HelpPage({
         <>
             <PageHeader title={t.help.title} description={t.help.description} />
             <search className="max-w-2xl">
-                <form action={docsSearchAction} method="get">
+                <form action={docsSearch.action} method="get">
                     <InputGroup className="h-10">
                         <InputGroupInput
                             type="search"
-                            name="q"
+                            name={docsSearch.param}
                             aria-label={t.help.searchDocs}
                             placeholder={t.help.searchDocs}
                         />
