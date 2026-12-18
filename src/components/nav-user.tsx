@@ -102,6 +102,7 @@ function InlineAccount({ user, account }: Readonly<{ user: ShellUser; account: A
             </SidebarMenuItem>
             <SidebarMenuItem className="flex items-center gap-2 px-2 text-sm">
                 <GlobeIcon aria-hidden="true" className="size-4" />
+                <span>{t.userMenu.language}</span>
                 <LanguageSelect
                     languages={account.languages}
                     value={account.language}

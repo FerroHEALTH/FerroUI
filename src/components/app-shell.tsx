@@ -186,7 +186,11 @@ export function AppShell({
                             status={status}
                             onSearch={actions.showCommandMenu}
                         />
-                        <div id="main" tabIndex={-1} className="flex flex-1 flex-col gap-6 p-4 outline-none md:p-6">
+                        <div
+                            id="main"
+                            tabIndex={-1}
+                            className="flex flex-1 flex-col gap-6 p-4 pb-24 outline-none sm:pb-4 md:p-6"
+                        >
                             {children}
                         </div>
                     </SidebarInset>

@@ -6,7 +6,14 @@ import { NavMain, type NavGroup } from '@/components/nav-main';
 import { NavSecondary, type NavSecondaryLinks } from '@/components/nav-secondary';
 import { NavUser, type AccountMenu, type ShellUser } from '@/components/nav-user';
 import { ProductSwitcher, type ShellProduct } from '@/components/product-switcher';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '@/components/ui/sidebar';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarRail,
+    useSidebar,
+} from '@/components/ui/sidebar';
 
 /** What the sidebar draws: the product and its siblings, the pages, the foot links and the person. */
 export type AppSidebarProps = {
@@ -35,6 +42,9 @@ export function AppSidebar({
     account,
     onShortcuts,
 }: Readonly<AppSidebarProps>) {
+    const { isMobile } = useSidebar();
+    const you = <NavUser user={user} account={account} onShortcuts={onShortcuts} />;
+    // The phone menu scrolls as one page, the account after the pages, so no page hides behind it.
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -43,10 +53,9 @@ export function AppSidebar({
             <SidebarContent>
                 <NavMain groups={nav} />
                 <NavSecondary links={links} />
+                {isMobile ? <div className="px-2 pb-4">{you}</div> : null}
             </SidebarContent>
-            <SidebarFooter>
-                <NavUser user={user} account={account} onShortcuts={onShortcuts} />
-            </SidebarFooter>
+            {isMobile ? null : <SidebarFooter>{you}</SidebarFooter>}
             <SidebarRail />
         </Sidebar>
     );

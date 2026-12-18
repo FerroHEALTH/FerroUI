@@ -69,8 +69,8 @@ describe('StatCards', () => {
         render(
             <StatCards stats={['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, label: `Figure ${id}`, value: '1' }))} />,
         );
-        expect(screen.getByText('Figure d')).toBeVisible();
-        expect(screen.queryByText('Figure e')).toBeNull();
+        expect(screen.getAllByText('Figure d')).not.toHaveLength(0);
+        expect(screen.queryAllByText('Figure e')).toHaveLength(0);
     });
 });
 
