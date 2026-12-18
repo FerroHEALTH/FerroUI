@@ -125,3 +125,40 @@ test('the data table asks for the next window', async ({ page }) => {
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page.getByText('26 to 50 of 312')).toBeVisible();
 });
+
+// The flow layer: each preset in edit mode as well, every node reachable by Tab and named, and
+// the outline listing the same nodes as the graph.
+for (const slug of ['flow-nested', 'flow-pipeline', 'flow-hub']) {
+    for (const theme of themes) {
+        test(`${slug} in edit mode ${theme} passes axe`, async ({ page, isMobile }, info) => {
+            await open(page, slug, theme);
+            await page
+                .getByRole('radio', { name: 'Edit' })
+                .or(page.getByRole('button', { name: 'Edit' }))
+                .click();
+            if (!isMobile) await expect(page.locator('.react-flow__node').first()).toBeVisible();
+            await check(page, info, `${theme}/${slug}-edit`);
+        });
+    }
+
+    test(`${slug}: the outline names every node of the graph`, async ({ page, isMobile }) => {
+        await open(page, slug, 'light');
+        if (isMobile) {
+            await expect(page.getByRole('tree')).toBeVisible();
+            return;
+        }
+        const graph = page.locator('.react-flow__node');
+        await expect(graph.first()).toBeVisible();
+        const names = await graph.evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute('aria-label')).toSorted(),
+        );
+        expect(names.every((name) => name !== null && name !== '')).toBe(true);
+        await page.locator('.react-flow__node').first().focus();
+        await expect(page.locator('.react-flow__node').first()).toBeFocused();
+        await page.getByRole('button', { name: 'List' }).click();
+        const items = await page
+            .getByRole('treeitem')
+            .evaluateAll((rows) => rows.map((row) => row.textContent).toSorted());
+        expect(items).toEqual(names);
+    });
+}

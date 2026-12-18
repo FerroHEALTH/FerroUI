@@ -166,6 +166,26 @@ export const en = {
         title: 'Needs attention',
         viewAll: 'View all',
     },
+    flow: {
+        graph: 'Graph',
+        list: 'List',
+        view: 'Show the flow as',
+        laying: 'Laying out the graph',
+        layoutFailed: 'The graph could not be laid out',
+        controls: 'Graph controls',
+        zoomIn: 'Zoom in',
+        zoomOut: 'Zoom out',
+        fitView: 'Fit view',
+        lock: 'Lock the graph',
+        minimap: 'Overview map',
+        handle: 'Connection point',
+        nodeRead: 'Press Enter or Space to select. Tab moves to the next item.',
+        nodeEdit:
+            'Press Enter or Space to select, then the arrow keys to move it. Delete removes it and Escape cancels.',
+        edge: 'Press Enter or Space to select a connection.',
+        moved: (direction: string, x: number, y: number) => `Moved ${direction} to ${x}, ${y}`,
+        details: 'Details',
+    },
 };
 
 /** The shape every catalog of the package has. */

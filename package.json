@@ -18,7 +18,12 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles/ferrohealth.css",
-    "./themes/*.css": "./dist/styles/themes/*.css"
+    "./themes/*.css": "./dist/styles/themes/*.css",
+    "./flow": {
+      "types": "./dist/types/flow/index.d.ts",
+      "import": "./dist/flow.js"
+    },
+    "./flow.css": "./dist/styles/flow.css"
   },
   "files": [
     "dist",
@@ -49,10 +54,12 @@
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@tanstack/react-table": "9.3.1",
+    "@xyflow/react": "13.1.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
     "cn": "0.5.2",
+    "elkjs": "0.12.2",
     "lucide-react": "1.94.0",
     "recharts": "3.11.3",
     "sonner": "2.0.8",

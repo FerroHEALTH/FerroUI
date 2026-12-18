@@ -44,7 +44,8 @@ and React ([rendering model](docs/rendering-model.md)).
   empty, Preferences, Help, Settings and the audit trail); the building
   blocks of a page (page header, needs attention, stat cards, one chart, the
   server-paged data table, detail tabs, confirm dialogs, form fields, the
-  masked identifier); the session watch; and Dutch and English words. The
+  masked identifier); the session watch; Dutch and English words; and, under
+  `@ferrohealth/ui/flow`, the flow layer on React Flow and elkjs. The
   [API](docs/api.md) lists every export and its props.
 - **The `@ferrohealth` shadcn registry**: page blocks a console copies and
   adapts.
