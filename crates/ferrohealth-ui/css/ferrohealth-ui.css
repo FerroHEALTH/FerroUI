@@ -785,6 +785,101 @@
     vertical-align: middle;
   }
 
+  /* The console's areas after the lockup: from 64 rem a row of links, each
+     muted until the pointer is on it and the current one on the accent's
+     tint in the accent and the heavier weight, as the sidebar marks its
+     page; below 64 rem one menu button that shows the current area. The
+     sidebar stays the one vertical navigation (family rule 2). */
+  .fui-topbar-areas {
+    display: none;
+    flex: none;
+  }
+
+  .fui-topbar-areas-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    gap: var(--space-tight);
+    list-style: none;
+  }
+
+  .fui-topbar-area {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    border-radius: var(--radius-control);
+    padding: 0 0.75rem;
+    color: var(--muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--motion-state) ease-out, background-color var(--motion-state) ease-out;
+  }
+
+  .fui-topbar-area:hover {
+    background: var(--surface-sunken);
+    color: var(--ink);
+  }
+
+  .fui-topbar-area[aria-current="page"] {
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .fui-topbar-areas-fold {
+    flex: none;
+  }
+
+  .fui-topbar-areas-button {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The check marks the current area in the menu; the others keep its
+     room. */
+  .fui-area-item:not([aria-current="page"]) > .fui-area-check {
+    visibility: hidden;
+  }
+
+  .fui-menu .fui-area-item[aria-current="page"] {
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .fui-menu .fui-area-item[aria-current="page"] > .fui-icon {
+    color: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .fui-topbar-area {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .fui-topbar-areas {
+      display: block;
+    }
+
+    .fui-topbar-areas-fold {
+      display: none;
+    }
+  }
+
+  /* The current area keeps its mark under forced colours: a ring in the
+     highlight (family rule 14). */
+  @media (forced-colors: active) {
+    .fui-topbar-area[aria-current="page"],
+    .fui-menu .fui-area-item[aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
   .fui-lockup {
     display: inline-flex;
     align-items: center;
@@ -10126,7 +10221,7 @@
 
   /* A chosen item keeps the accent tint under the pointer and the focus, so
      the hover never hides which one is chosen. */
-  .fui-menu .fui-menu-item:is([aria-pressed="true"], [aria-current="true"]):is(:hover, :focus-visible) {
+  .fui-menu .fui-menu-item:is([aria-pressed="true"], [aria-current="true"], [aria-current="page"]):is(:hover, :focus-visible) {
     background: var(--accent-tint);
   }
 

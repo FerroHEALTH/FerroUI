@@ -5,8 +5,9 @@
 //! #510): a link loads its page as one document and back and forward
 //! restore the pages; a tab switch inside a page loads no document, draws
 //! no fallback and moves no layout; a tree's level opens and closes in
-//! place and its folds survive a reload; and a same-path navigation keeps
-//! its scroll.
+//! place and its folds survive a reload; a same-path navigation keeps its
+//! scroll; and the top bar's areas lead to their parts, as a row of links
+//! on a desktop and one menu on a phone.
 
 use std::error::Error;
 
@@ -15,6 +16,7 @@ use thirtyfour::prelude::*;
 use crate::browser::{Browser, until, with_browser};
 use crate::journeys::window;
 use crate::journeys_enabled;
+use crate::menus::hydrated_trigger;
 use crate::stack::Gallery;
 
 /// The text of the page's heading.
@@ -291,6 +293,96 @@ async fn a_same_path_navigation_keeps_its_scroll() -> Result<(), Box<dyn Error>>
         })
         .await?;
         browser.console_clean("the scroll kept").await
+    })
+    .await
+}
+
+/// The `href` of the area the top bar marks current, as the browser shows
+/// it, or `None` when the page marks none.
+async fn current_area(browser: &Browser, within: &str) -> Result<Option<String>, Box<dyn Error>> {
+    let current = browser
+        .driver()
+        .find_all(By::Css(format!("{within} a[aria-current='page']")))
+        .await?;
+    match current.as_slice() {
+        [] => Ok(None),
+        [one] => Ok(one.attr("href").await?),
+        _ => Err(format!("more than one current area in {within}").into()),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_top_bars_areas_lead_to_their_parts_as_a_row_and_as_a_menu()
+-> Result<(), Box<dyn Error>> {
+    // WAI-ARIA 1.2 § aria-current: the area the page is in is `page`; below 64 rem the row
+    // folds into one menu button (WAI-ARIA Authoring Practices 1.2, the menu button pattern).
+    if !journeys_enabled() {
+        return Ok(());
+    }
+    let gallery = Gallery::start().await?;
+    with_browser(async |browser| {
+        window(browser, 1440, 900).await?;
+        browser.goto(&gallery.url("/ferrotask/charts")).await?;
+        let row = browser.element(By::Css("nav.fui-topbar-areas")).await?;
+        assert!(row.is_displayed().await?, "the row shows from 64 rem up");
+        assert_eq!(Some(String::from("Areas")), row.attr("aria-label").await?);
+        assert_eq!(
+            Some(String::from("/ferrotask/charts")),
+            current_area(browser, "nav.fui-topbar-areas").await?
+        );
+        let fold = browser
+            .element(By::Css("summary[aria-controls='areas-menu']"))
+            .await?;
+        assert!(!fold.is_displayed().await?, "no menu button from 64 rem up");
+        let operations = browser
+            .element(By::Css(
+                "nav.fui-topbar-areas a[href='/ferrotask/operations']",
+            ))
+            .await?;
+        browser.click_and_load(&operations).await?;
+        browser.at(&gallery.url("/ferrotask/operations")).await?;
+        assert_eq!(
+            Some(String::from("/ferrotask/operations")),
+            current_area(browser, "nav.fui-topbar-areas").await?
+        );
+
+        window(browser, 390, 844).await?;
+        let row = browser.element(By::Css("nav.fui-topbar-areas")).await?;
+        assert!(!row.is_displayed().await?, "the row folds below 64 rem");
+        let fold = hydrated_trigger(browser, "areas-menu").await?;
+        assert!(
+            fold.is_displayed().await?,
+            "the menu button shows below 64 rem"
+        );
+        assert_eq!(
+            Some(String::from("Areas: Operations")),
+            fold.attr("aria-label").await?
+        );
+        fold.click().await?;
+        let settings = browser
+            .element(By::Css(
+                "#areas-menu a[role='menuitem'][href='/ferrotask/configuration']",
+            ))
+            .await?;
+        until("the menu opens", async || {
+            settings.is_displayed().await.map_err(Into::into)
+        })
+        .await?;
+        assert_eq!(
+            Some(String::from("/ferrotask/operations")),
+            current_area(browser, "#areas-menu").await?
+        );
+        browser.click_and_load(&settings).await?;
+        browser.at(&gallery.url("/ferrotask/configuration")).await?;
+        assert_eq!(
+            Some(String::from("Areas: Settings")),
+            browser
+                .element(By::Css("summary[aria-controls='areas-menu']"))
+                .await?
+                .attr("aria-label")
+                .await?
+        );
+        browser.console_clean("the top bar's areas").await
     })
     .await
 }

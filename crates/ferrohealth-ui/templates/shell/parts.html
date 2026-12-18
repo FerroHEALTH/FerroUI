@@ -1,7 +1,8 @@
 {% block skip %}<a href="#{{ main_id }}" class="fui-skip">{{ words }}</a>{% endblock %}
 {% block footer %}<footer class="fui-footer"><p>{{ line }} <a href="{{ about }}">{{ words }}</a></p></footer>{% endblock %}
 {% block drawer %}<button type="button" command="show-modal" commandfor="{{ sidebar }}" aria-controls="{{ sidebar }}" aria-haspopup="dialog" aria-label="{{ words }}" class="fui-icon-button fui-drawer-only">{{ glyph }}</button>{% endblock %}
-{% block topbar %}<header class="fui-topbar"><div class="fui-topbar-row">{{ drawer }}{{ lockup }}{% if let Some(search) = search %}<div class="fui-topbar-middle">{{ search }}</div>{% endif %}<div class="fui-topbar-end">{{ end }}</div></div></header>{% endblock %}
+{% block topbar %}<header class="fui-topbar"><div class="fui-topbar-row">{{ drawer }}{{ lockup }}{% if let Some(areas) = areas %}{{ areas }}{% endif %}{% if let Some(search) = search %}<div class="fui-topbar-middle">{{ search }}</div>{% endif %}<div class="fui-topbar-end">{{ end }}</div></div></header>{% endblock %}
+{% block areas %}<nav aria-label="{{ label }}" class="fui-topbar-areas"><ul class="fui-topbar-areas-list">{% for area in entries %}<li><a href="{{ area.href }}"{% if area.current %} aria-current="page"{% endif %} class="fui-topbar-area">{{ area.words }}</a></li>{% endfor %}</ul></nav>{{ fold }}{% endblock %}
 {% block page %}<div class="fui-page">{{ skip }}{{ topbar }}{% if let Some(banner) = banner %}{{ banner }}{% endif %}<div class="fui-body">{{ sidebar }}<main id="{{ main_id }}" class="fui-main"><div class="fui-column">{{ content }}</div>{% if let Some(dock) = dock %}{{ dock }}{% endif %}</main></div>{{ toasts }}{{ footer }}</div>{% endblock %}
 {% block centred %}<div class="fui-page"><main id="{{ main_id }}" class="fui-centred">{{ content }}</main>{{ toasts }}{{ footer }}</div>{% endblock %}
 {% block mark %}<span aria-hidden="true" class="fui-mark">{{ glyph }}</span>{% endblock %}

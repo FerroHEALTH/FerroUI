@@ -7,11 +7,11 @@
 # write.
 / toast
 /:brand drawer keep menu search tabs toast user_menu
-/:brand/charts chart drawer search toast user_menu
+/:brand/charts chart drawer menu search toast user_menu
 /:brand/clinical chart date drawer identifier menu search toast user_menu
 /:brand/code copy document drawer search toast user_menu
-/:brand/configuration copy countdown drawer search toast user_menu
-/:brand/configuration/provisioned drawer search toast user_menu
+/:brand/configuration copy countdown drawer menu search toast user_menu
+/:brand/configuration/provisioned drawer menu search toast user_menu
 /:brand/federation drawer menu search toast topology user_menu
 /:brand/federation/consent drawer search toast user_menu
 /:brand/federation/identity drawer search toast user_menu
@@ -30,11 +30,11 @@
 /:brand/federation/voorbeeldstad drawer search toast user_menu
 /:brand/find drawer search toast user_menu
 /:brand/forms answer combobox date date_range drawer editor filter identifier masked picker repeat search toast upload user_menu
-/:brand/forms/table drawer search toast user_menu
+/:brand/forms/table drawer menu search toast user_menu
 /:brand/forms/template drawer menu search toast user_menu
 /:brand/forms/tree drawer menu search toast user_menu
 /:brand/layouts drawer keep picker search toast tree user_menu
-/:brand/operations copy drawer editor keys search toast user_menu
+/:brand/operations copy drawer editor keys menu search toast user_menu
 /:brand/overlays dialog drawer keep keys menu search shortcuts side_panel toast user_menu
 /:brand/overlays/access drawer search toast user_menu
 /:brand/preferences drawer keep preference search tabs toast user_menu
