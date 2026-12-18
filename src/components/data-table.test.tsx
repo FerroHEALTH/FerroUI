@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { DataTable, type DataTableColumn } from './data-table';
+
+type Row = { id: string; name: string };
+const columns: DataTableColumn<Row>[] = [{ accessorKey: 'name', header: 'Name' }];
+const rows: Row[] = [
+    { id: 'a', name: 'Invented one' },
+    { id: 'b', name: 'Invented two' },
+];
+
+function table(overrides: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
+    const onPageChange = vi.fn<(page: { index: number; size: 25 | 50 | 100 }) => void>();
+    const onSortingChange = vi.fn<(sorting: { id: string; desc: boolean }[]) => void>();
+    render(
+        <DataTable<Row>
+            caption="Invented rows"
+            columns={columns}
+            rows={rows}
+            rowId={(row) => row.id}
+            page={{ index: 1, size: 25, total: 60 }}
+            sorting={[]}
+            onPageChange={onPageChange}
+            onSortingChange={onSortingChange}
+            empty="Nothing here"
+            {...overrides}
+        />,
+    );
+    return { onPageChange, onSortingChange };
+}
+
+describe('DataTable', () => {
+    it('shows the rows it was sent and names the window of the whole list', () => {
+        table();
+        expect(screen.getByText('Invented one')).toBeVisible();
+        expect(screen.getByText('26 to 27 of 60')).toBeVisible();
+        expect(screen.getByText('Page 2 of 3')).toBeVisible();
+    });
+
+    it('asks the server for the next window rather than slicing', () => {
+        const { onPageChange } = table();
+        fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+        expect(onPageChange).toHaveBeenCalledWith({ index: 2, size: 25 });
+    });
+
+    it('asks the server to sort and marks the sorted header', () => {
+        const { onSortingChange } = table({ sorting: [{ id: 'name', desc: false }] });
+        expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'ascending');
+        fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }));
+        expect(onSortingChange).toHaveBeenCalledWith([{ id: 'name', desc: true }]);
+    });
+
+    it('draws the empty state when the window holds no row', () => {
+        table({ rows: [], page: { index: 0, size: 25, total: 0 } });
+        expect(screen.getByText('Nothing here')).toBeVisible();
+        expect(screen.getByText('0 to 0 of 0')).toBeVisible();
+    });
+});

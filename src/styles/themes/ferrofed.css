@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The ferrofed brand: its accent in light and dark, over ferrohealth.css. */
+:root[data-brand="ferrofed"] {
+  --fh-accent: #0369a1;
+  --fh-accent-tint: #e6f0f6;
+  --fh-fill: #0369a1;
+  --fh-fill-ink: #ffffff;
+}
+
+:root[data-brand="ferrofed"].dark {
+  --fh-accent: #7dd3fc;
+  --fh-accent-tint: #1e3147;
+  --fh-fill: #7dd3fc;
+  --fh-fill-ink: #0f172a;
+}

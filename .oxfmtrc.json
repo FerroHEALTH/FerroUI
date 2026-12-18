@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "tabWidth": 4,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.json",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.css",
+    "src/components/ui/**",
+    "src/hooks/use-mobile.ts",
+    "dist/**",
+    "gallery/dist/**",
+    ".claude/**",
+    ".github/**"
+  ]
+}
