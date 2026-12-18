@@ -50,6 +50,25 @@ describe('PreferencesPage', () => {
         expect(document.documentElement).toHaveClass('dark');
         expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/back');
     });
+
+    it("draws each of the product's sections as a group named by its legend", () => {
+        render(
+            <PreferencesPage
+                initial={initial}
+                onSubmit={() => undefined}
+                cancelHref="/back"
+                languages={[{ code: 'en', name: 'English' }]}
+                timeZones={[{ value: 'UTC', label: 'UTC' }]}
+                shortcuts={[]}
+                sections={[{ id: 'versions', legend: 'Invented versions', content: <p>Invented choice</p> }]}
+            />,
+        );
+        const group = screen.getByRole('group', { name: 'Invented versions' });
+        expect(group).toContainElement(screen.getByText('Invented choice'));
+        expect(screen.getByRole('group', { name: 'Appearance' })).not.toContainElement(
+            screen.getByText('Invented choice'),
+        );
+    });
 });
 
 describe('HelpPage', () => {
