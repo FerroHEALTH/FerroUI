@@ -180,3 +180,18 @@
     }
   }
 }
+
+/* Compact density, the person's choice on Preferences, which ThemeProvider writes on <html>:
+   tighter rows and items; a control inside keeps its size. */
+html[data-density="compact"] [data-slot="table-cell"] {
+  padding-block: calc(var(--spacing) * 1);
+}
+
+html[data-density="compact"] [data-slot="table-head"] {
+  height: calc(var(--spacing) * 8);
+}
+
+html[data-density="compact"] [data-slot="item"] {
+  gap: calc(var(--spacing) * 2.5);
+  padding-block: calc(var(--spacing) * 2);
+}

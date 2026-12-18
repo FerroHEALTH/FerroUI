@@ -9,6 +9,9 @@ export const themes = ['light', 'dark', 'system'] as const;
 /** A theme a person picks. */
 export type Theme = (typeof themes)[number];
 
+/** How dense lists, tables and items are drawn; comfortable is the default. */
+export type Density = 'comfortable' | 'compact';
+
 /** The `localStorage` key that holds the chosen theme, and nothing else. */
 export const themeStorageKey = 'ferrohealth-theme';
 
@@ -42,12 +45,18 @@ const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => v
 /**
  * Keeps the chosen theme in `localStorage` and the `dark` class on `<html>`, as shadcn's Vite dark
  * mode does. `onChange` lets a console save the choice to the person's preferences as well.
+ * `density`, the person's saved choice from the server, sets `data-density` on `<html>`, which the
+ * stylesheet reads.
  */
 export function ThemeProvider({
     children,
     onChange,
-}: Readonly<{ children: ReactNode; onChange?: (theme: Theme) => void }>) {
+    density = 'comfortable',
+}: Readonly<{ children: ReactNode; onChange?: (theme: Theme) => void; density?: Density }>) {
     const [theme, setTheme] = useState<Theme>(stored);
+    useEffect(() => {
+        document.documentElement.dataset.density = density;
+    }, [density]);
 
     useEffect(() => {
         apply(theme);

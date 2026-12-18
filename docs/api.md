@@ -11,7 +11,9 @@ follow the tag, the IANA time zone and the `DateFormat` (`medium`, `short` or
 `iso`).
 Its links go through `LinkProvider`, so a console passes Inertia's `Link` once.
 Wrap the app in `ThemeProvider`; its optional `onChange(theme)` saves the
-choice per person.
+choice per person, and its `density` (`comfortable`, the default, or
+`compact`, the person's saved choice) sets `data-density` on `<html>`, which
+tightens table rows and items.
 
 No component reads data on its own: every value arrives as a prop from the
 server's view model, so the server decides what a page may show.
