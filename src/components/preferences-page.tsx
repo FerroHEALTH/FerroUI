@@ -15,7 +15,7 @@ import { Field, FieldGroup, FieldLabel, FieldSeparator, FieldSet, FieldLegend } 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { dateFormats, dateWriter, isDateFormat, useLocale, useMessages, type DateFormat } from '@/i18n';
 
-/** A person's display choices, saved to their account. */
+/** A person's display choices. */
 export type PreferenceValues = {
     theme: Theme;
     density: Density;
@@ -60,12 +60,17 @@ function Choose({
     );
 }
 
+/** Where a console keeps a person's preferences: with their account, or in this browser. */
+export type PreferencesKept = 'account' | 'browser';
+
 /**
  * The Preferences page every product has: theme and density, language, date format and time zone,
- * the product's own sections, and the keyboard. Saved per person through `onSubmit`.
+ * the product's own sections, and the keyboard. Saved through `onSubmit`; `kept` says where, in the
+ * page's one line.
  */
 export function PreferencesPage({
     initial,
+    kept,
     onSubmit,
     cancelHref,
     languages,
@@ -75,6 +80,7 @@ export function PreferencesPage({
     sections = [],
 }: Readonly<{
     initial: PreferenceValues;
+    kept: PreferencesKept;
     onSubmit: (values: PreferenceValues) => void;
     cancelHref: string;
     languages: readonly Language[];
@@ -102,7 +108,7 @@ export function PreferencesPage({
     }));
     return (
         <>
-            <PageHeader title={t.preferences.title} description={t.preferences.description} />
+            <PageHeader title={t.preferences.title} description={t.preferences.kept[kept]} />
             <form onSubmit={submit} className="max-w-3xl">
                 <FieldGroup>
                     <FieldSet>

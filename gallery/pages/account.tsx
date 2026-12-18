@@ -21,6 +21,7 @@ export function PreferencesExample() {
     const [scores, setScores] = useState(true);
     return (
         <PreferencesPage
+            kept="account"
             initial={{
                 theme: 'light',
                 density: 'comfortable',

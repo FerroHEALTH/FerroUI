@@ -116,7 +116,10 @@ export const en = {
     },
     preferences: {
         title: 'Preferences',
-        description: 'Saved to your account, so they follow you to every browser.',
+        kept: {
+            account: 'Saved to your account, so they follow you to every browser.',
+            browser: 'Saved in this browser, so another browser starts from the defaults.',
+        },
         appearance: 'Appearance',
         density: 'Density',
         comfortable: 'Comfortable',
