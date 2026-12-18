@@ -7,10 +7,11 @@ import { AppShell, type Crumb } from '@/components/app-shell';
 import type { AuthLanguage } from '@/components/auth-layout';
 import type { LinkProps } from '@/components/link';
 import type { NavGroup } from '@/components/nav-main';
+import { ProductMark } from '@/components/product-mark';
 import { useLocale } from '@/i18n';
 
 import { brandNames, type Brand } from './brands';
-import { commands, languages, Mark, nav, products, shortcuts } from './fixtures';
+import { commands, languages, nav, products, shortcuts } from './fixtures';
 import { hrefFor, readSettings } from './settings';
 
 /** A gallery link: it keeps the brand, theme and language of the address it leaves. */
@@ -32,7 +33,7 @@ export function useAuthLanguage(): AuthLanguage {
 
 /** The product the gallery dresses as, by the brand of the address. */
 export function galleryProduct(brand: Brand) {
-    return { id: brand, name: brandNames[brand], logo: <Mark brand={brand} />, href: '?page=overview' };
+    return { id: brand, name: brandNames[brand], logo: <ProductMark product={brand} />, href: '?page=overview' };
 }
 
 // The sidebar with the page the address names marked as the current one.
