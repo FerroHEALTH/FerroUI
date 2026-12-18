@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The ferroehr brand: its accent in light and dark, over ferrohealth.css. */
+:root[data-brand="ferroehr"] {
+  --fh-accent: #0f766e;
+  --fh-accent-tint: #e7f1f1;
+  --fh-fill: #0f766e;
+  --fh-fill-ink: #ffffff;
+}
+
+:root[data-brand="ferroehr"].dark {
+  --fh-accent: #2dd4bf;
+  --fh-accent-tint: #13313f;
+  --fh-fill: #2dd4bf;
+  --fh-fill-ink: #042f2e;
+}

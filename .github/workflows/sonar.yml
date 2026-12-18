@@ -39,22 +39,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The lcov file sonar.rust.lcov.reportPaths names, from the workspace
-      # tests ci.yml's nextest job runs. The journeys and the screenshot
-      # capture stay off without their FERROUI_ gates.
-      - uses: ./.github/actions/setup-rust
-        with:
-          # llvm-tools-preview carries the profdata reader cargo-llvm-cov needs.
-          components: llvm-tools-preview
-          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
-        with:
-          tool: cargo-llvm-cov,cargo-nextest
-      - name: Instrumented tests to lcov
+      # The lcov file sonar.javascript.lcov.reportPaths names, from the
+      # Vitest run ci.yml's frontend job runs.
+      - uses: ./.github/actions/setup-node
+      - name: Vitest with coverage to lcov
         run: |
           set -euo pipefail
-          cargo llvm-cov nextest --workspace --locked --no-tests=pass --lcov --output-path lcov.info
-          lines="$(grep -c '^DA:' lcov.info || true)"
+          npx --no-install vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+          lines="$(grep -c '^DA:' coverage/lcov.info || true)"
           echo "lcov.info carries ${lines} line records"
           if [[ "${lines}" == "0" ]]; then
             echo "the coverage report is empty" >&2
@@ -62,13 +54,13 @@ jobs:
           fi
 
       # sonar.projectVersion anchors the "Previous version" new-code window to
-      # the workspace version, read from the root Cargo.toml at scan time.
-      - name: Derive sonar.projectVersion from the workspace version
+      # the package version, read from package.json at scan time.
+      - name: Derive sonar.projectVersion from the package version
         run: |
           set -euo pipefail
-          v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2 || true)"
+          v="$(jq -r '.version // empty' package.json)"
           if [[ -z "$v" ]]; then
-            echo "Cargo.toml has no [workspace.package] version" >&2
+            echo "package.json has no version" >&2
             exit 1
           fi
           echo "sonar.projectVersion=$v" >> sonar-project.properties

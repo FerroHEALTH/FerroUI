@@ -1,0 +1,242 @@
+// SPDX-FileCopyrightText: shadcn
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: MIT AND BUSL-1.1
+
+import {
+    columnVisibilityFeature,
+    FlexRender,
+    rowPaginationFeature,
+    rowSortingFeature,
+    tableFeatures,
+    useTable,
+    type ColumnDef,
+    type ColumnVisibilityState,
+    type Header,
+    type RowData,
+    type SortingState,
+    type Updater,
+} from '@tanstack/react-table';
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, SearchIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+
+import { ActionMenu, type MenuAction } from '@/components/action-menu';
+import { DataTablePager, type DataTablePage, type PageSize } from '@/components/data-table-pager';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useMessages } from '@/i18n';
+
+/** The table features a data table uses: paging and sorting by the server, and optional columns. */
+export const dataTableFeatures = tableFeatures({ rowPaginationFeature, rowSortingFeature, columnVisibilityFeature });
+
+/** A column of a data table, as TanStack Table defines it. */
+export type DataTableColumn<TData extends RowData> = ColumnDef<typeof dataTableFeatures, TData>;
+
+/** The search box of the toolbar; the server filters on its value. */
+export type DataTableSearch = { value: string; onChange: (value: string) => void; placeholder: string };
+
+const rowActionsId = 'row-actions';
+
+function resolve<T>(updater: Updater<T>, old: T): T {
+    return typeof updater === 'function' ? (updater as (old: T) => T)(old) : updater;
+}
+
+function titleOf<TData extends RowData>(header: Header<typeof dataTableFeatures, TData, unknown>): string {
+    return typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.id;
+}
+
+/** The columns with a last one that holds each row's ⋯ menu. */
+function withRowActions<TData extends RowData>(
+    columns: DataTableColumn<TData>[],
+    rowActions: (row: TData) => readonly MenuAction[],
+    label: string,
+): DataTableColumn<TData>[] {
+    return [
+        ...columns,
+        {
+            id: rowActionsId,
+            header: () => <span className="sr-only">{label}</span>,
+            enableSorting: false,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <ActionMenu actions={rowActions(row.original)} label={label} size="icon-sm" />
+                </div>
+            ),
+        },
+    ];
+}
+
+function SortIcon({ sorted }: Readonly<{ sorted: false | 'asc' | 'desc' }>) {
+    if (sorted === 'asc') return <ArrowUpIcon aria-hidden="true" />;
+    if (sorted === 'desc') return <ArrowDownIcon aria-hidden="true" />;
+    return <ArrowUpDownIcon aria-hidden="true" />;
+}
+
+function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | undefined {
+    if (sorted === 'asc') return 'ascending';
+    if (sorted === 'desc') return 'descending';
+    return undefined;
+}
+
+/**
+ * shadcn's data table over TanStack Table with paging, sorting and filtering on the server: the
+ * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
+ * holds the search, the console's filters and the View menu of optional columns; `rowActions`
+ * adds each row's ⋯ menu.
+ */
+export function DataTable<TData extends RowData>({
+    caption,
+    columns,
+    rows,
+    rowId,
+    page,
+    sorting,
+    onPageChange,
+    onSortingChange,
+    empty,
+    search,
+    filters,
+    optionalColumns = [],
+    rowActions,
+}: Readonly<{
+    caption: string;
+    columns: DataTableColumn<TData>[];
+    rows: TData[];
+    rowId: (row: TData) => string;
+    page: DataTablePage;
+    sorting: SortingState;
+    onPageChange: (page: { index: number; size: PageSize }) => void;
+    onSortingChange: (sorting: SortingState) => void;
+    empty: ReactNode;
+    search?: DataTableSearch;
+    filters?: ReactNode;
+    optionalColumns?: readonly string[];
+    rowActions?: (row: TData) => readonly MenuAction[];
+}>) {
+    const t = useMessages();
+    const [visibility, setVisibility] = useState<ColumnVisibilityState>(() =>
+        Object.fromEntries(optionalColumns.map((id) => [id, false])),
+    );
+    const all = rowActions ? withRowActions(columns, rowActions, t.common.rowActions) : columns;
+    const table = useTable({
+        features: dataTableFeatures,
+        data: rows,
+        columns: all,
+        getRowId: rowId,
+        manualPagination: true,
+        manualSorting: true,
+        rowCount: page.total,
+        state: { pagination: { pageIndex: page.index, pageSize: page.size }, sorting, columnVisibility: visibility },
+        onSortingChange: (updater) => onSortingChange(resolve(updater, sorting)),
+        onColumnVisibilityChange: (updater) => setVisibility((was) => resolve(updater, was)),
+    });
+    const optional = table.getAllLeafColumns().filter((column) => optionalColumns.includes(column.id));
+    const toolbar = search || filters || optional.length > 0;
+
+    return (
+        <div className="flex flex-col gap-4">
+            {toolbar ? (
+                <div className="flex flex-wrap items-center gap-2">
+                    {search ? (
+                        <InputGroup className="h-8 w-full sm:w-64">
+                            <InputGroupInput
+                                type="search"
+                                aria-label={search.placeholder}
+                                placeholder={search.placeholder}
+                                value={search.value}
+                                onChange={(event) => search.onChange(event.target.value)}
+                            />
+                            <InputGroupAddon>
+                                <SearchIcon aria-hidden="true" />
+                            </InputGroupAddon>
+                        </InputGroup>
+                    ) : null}
+                    {filters}
+                    {optional.length > 0 ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="ml-auto" />}>
+                                <Columns3Icon aria-hidden="true" />
+                                {t.dataTable.view}
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="min-w-44">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuLabel>{t.dataTable.columns}</DropdownMenuLabel>
+                                    {optional.map((column) => (
+                                        <DropdownMenuCheckboxItem
+                                            key={column.id}
+                                            checked={column.getIsVisible()}
+                                            onCheckedChange={(checked: boolean) => column.toggleVisibility(checked)}
+                                        >
+                                            {typeof column.columnDef.header === 'string'
+                                                ? column.columnDef.header
+                                                : column.id}
+                                        </DropdownMenuCheckboxItem>
+                                    ))}
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : null}
+                </div>
+            ) : null}
+            <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                    <TableCaption className="sr-only">{caption}</TableCaption>
+                    <TableHeader className="bg-muted">
+                        {table.getHeaderGroups().map((group) => (
+                            <TableRow key={group.id}>
+                                {group.headers.map((header) => {
+                                    const sorted = header.column.getIsSorted();
+                                    if (header.isPlaceholder) return <TableHead key={header.id} />;
+                                    return (
+                                        <TableHead key={header.id} aria-sort={ariaSort(sorted)}>
+                                            {header.column.getCanSort() ? (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="-ml-2"
+                                                    aria-label={t.dataTable.sortBy(titleOf(header))}
+                                                    onClick={header.column.getToggleSortingHandler()}
+                                                >
+                                                    <FlexRender header={header} />
+                                                    <SortIcon sorted={sorted} />
+                                                </Button>
+                                            ) : (
+                                                <FlexRender header={header} />
+                                            )}
+                                        </TableHead>
+                                    );
+                                })}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {rows.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={table.getVisibleLeafColumns().length}>{empty}</TableCell>
+                            </TableRow>
+                        ) : (
+                            table.getRowModel().rows.map((row) => (
+                                <TableRow key={row.id}>
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id}>
+                                            <FlexRender cell={cell} />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+            <DataTablePager page={page} shown={rows.length} onPageChange={onPageChange} />
+        </div>
+    );
+}

@@ -20,7 +20,7 @@ newest release (Art 13(10)).
 
 | Artifact | Supported version | Where fixes ship |
 | --- | --- | --- |
-| The `ferrohealth-ui` crate on crates.io | the newest published release | the newest release |
+| The `@ferrohealth/ui` package on npm | the newest published release | the newest release |
 
 - **Where fixes ship:** a security fix ships in a new release. Where it is
   technically feasible, that release is a patch with the fix alone, so the
@@ -32,8 +32,8 @@ newest release (Art 13(10)).
 - **The end month:** the release notes of each release state the month its
   five years end (Art 13(19)), counted from the date of its changelog
   heading.
-- **Updates stay available:** a published release, its tag and the crate
-  version on crates.io are never deleted.
+- **Updates stay available:** a published release, its tag and the package
+  version on npm are never deleted.
 
 A pre-release (a tag with a suffix, such as `v0.4.0-rc.1`) rehearses the
 release lane and has no support period. `main` is unreleased and best
@@ -67,8 +67,8 @@ A reported vulnerability gets a private draft of a GitHub security advisory
 on this repository the day it is confirmed, and the draft is the record
 until the fix ships. Every fixed vulnerability is published as that
 advisory, in the same hour as the release that fixes it: one in FerroUI's
-own code, and one for a dependency fix that changes what the crate builds
-into a console. The `### Security` entry for the fix in
+own code, and one for a dependency fix that changes what the package ships
+to a console. The `### Security` entry for the fix in
 [`CHANGELOG.md`](CHANGELOG.md) carries the advisory's `GHSA-` identifier,
 and the release notes repeat it (CRA Annex I Part II(4), (8)). A dependency
 finding that an OpenVEX statement under `security/vex/` shows does not
@@ -97,32 +97,24 @@ assessment:
 
 ## Scope
 
-In scope: markup a component writes that lets data a console passes as text
-run as script or reach an attribute unescaped, a highlighter that emits
-unescaped input, a widget that leaks data into the URL or browser storage, a
-stylesheet rule that defeats a `style-src 'self'` policy, and the gallery's
-server. Out of scope: a console's own server, session or routing, which belong
+In scope: a component that lets data a console passes as text run as
+script or reach an attribute unescaped, a component that leaks data into the
+URL, browser storage or another tab, a component that needs `script-src`
+beyond the nonce, and the published package and its dependency tree. Out of scope: a console's own server, session or routing, which belong
 to that product's repository.
 
 ## Verifying a release
 
-Each release attaches the packaged `.crate` with a Sigstore build provenance
+Each release attaches the packed tarball with a Sigstore build provenance
 attestation. Verify it with:
 
 ```
-gh attestation verify ferrohealth-ui-<version>.crate \
+gh attestation verify ferrohealth-ui-<version>.tgz \
   --repo FerroHEALTH/FerroUI \
   --signer-workflow FerroHEALTH/FerroUI/.github/workflows/release.yml
 ```
 
-The crate on crates.io is published by the same workflow through Trusted
-Publishing, so no long-lived token exists that could publish it elsewhere.
+The package on npm is published by the same workflow through Trusted
+Publishing with npm provenance, so no long-lived token exists that could
+publish it elsewhere. `npm audit signatures` checks the provenance.
 
-## Vulnerability exploitability (VEX)
-
-A scanner can report a finding in the crate's dependency graph that does
-not affect it, such as an unmaintained crate that only runs inside the
-compiler. Such findings are judged in OpenVEX documents under
-[`security/vex/`](security/vex/README.md), which a scanner reads with
-`trivy --vex`. The document is generated from the advisories `deny.toml`
-accepts, and CI fails when the two disagree.

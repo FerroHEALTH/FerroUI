@@ -8,12 +8,9 @@
 # would start a second run on the same commit, the concurrency group would
 # cancel the first, and that run's `conclusion`, the required check, would
 # report a failure.
-# The `guards` job reads its escape label (`no-changelog`) and the
-# `screenshots` label from the API when it runs instead, and this workflow
-# re-runs it when a later label change may have flipped its verdict. `detect`
-# reads `screenshots` too and holds the plan it read when it started, so a
-# `screenshots` label added after it started re-runs it, and the run captures
-# the states and checks the pixels (#481). Re-running a job
+# The `guards` job reads its escape label (`no-changelog`) from the API when
+# it runs instead, and this workflow re-runs it when a later label change may
+# have flipped its verdict. Re-running a job
 # re-runs its dependent jobs (the REST API, re-run a job from a workflow run),
 # so `conclusion` reports again in the same run.
 #
@@ -60,7 +57,7 @@ jobs:
     name: pr-guards
     if: >-
       (github.event_name == 'pull_request'
-        && contains(fromJSON('["no-changelog", "screenshots"]'), github.event.label.name))
+        && github.event.label.name == 'no-changelog')
       || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -79,13 +76,8 @@ jobs:
           set -euo pipefail
           # Each guard job and the label that escapes it.
           guards=(
-            "detect screenshots"
             "guards no-changelog"
-            "guards screenshots"
           )
-          # `detect` holds the plan it read when it started: it is stale when
-          # `screenshots` was added after it started and is still set.
-          plan=(detect)
           # Every API read goes through retry: GitHub answers 5xx bursts of a minute
           # or more, so it backs off for about five minutes before failing the job.
           retry() {
@@ -178,22 +170,15 @@ jobs:
               echo "${guard} read ${label} as it is now"
               continue
             fi
-            if [[ " ${plan[*]} " == *" ${guard} "* ]]; then
-              if [ "${present}" != true ]; then
-                echo "${guard} planned without ${label}, which is unset again"
+            # A label added can only turn a failure into a pass and a label
+            # removed only a pass into a failure.
+            case "${present}:${outcome}" in
+              true:failure | false:success) ;;
+              *)
+                echo "${guard} reported ${outcome}, which still holds after ${label} changed"
                 continue
-              fi
-            else
-              # A label added can only turn a failure into a pass and a label
-              # removed only a pass into a failure.
-              case "${present}:${outcome}" in
-                true:failure | false:success) ;;
-                *)
-                  echo "${guard} reported ${outcome}, which still holds after ${label} changed"
-                  continue
-                  ;;
-              esac
-            fi
+                ;;
+            esac
             if gh run rerun --job "${id}"; then
               echo "re-ran ${guard} and its dependents in CI run ${RUN}; that run's completion checks the rest"
               exit 0

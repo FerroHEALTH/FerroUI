@@ -16,9 +16,9 @@ wall time was mostly the wait for runners, paid once per job and again per
 wave of jobs that wait on another, so 26 jobs in three waves took 54 minutes
 for 13 runner-minutes of work (#669).
 
-**How to apply:** add a step to `guards`, `lint` or `nextest` before adding
-a job; give a guard step `if: ${{ !cancelled() }}`. The merge queue runs the
-build, clippy, the tests, the guards that read more than one file and the
-publish dry run; the gallery journeys, the capture and the design sets run
+**How to apply:** add a step to `guards` or `frontend` before adding a job;
+give a guard step `if: ${{ !cancelled() }}`. The merge queue runs the type
+check, the lint, the tests, the build, the guards that read more than one
+file and the pack dry run; the gallery's Playwright run and its capture run
 on the pull request and on the push to `main`, never in the queue. Never
 weaken a gate to save time: only the event it runs on may change.

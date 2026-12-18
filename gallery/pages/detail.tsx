@@ -1,0 +1,147 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { GitMergeIcon, Undo2Icon } from 'lucide-react';
+import { useState } from 'react';
+
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { CopyButton } from '@/components/copy-button';
+import { DefinitionList } from '@/components/definition-list';
+import { LoggedNote } from '@/components/logged-note';
+import { MaskedIdentifier } from '@/components/masked-identifier';
+import { PageHeader } from '@/components/page-header';
+import { PageTabs } from '@/components/page-tabs';
+import { StatusBadge } from '@/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { toast } from 'sonner';
+
+const identifiers = [
+    { domain: 'National ID', masked: '••••••123', full: '999911123', state: 'Active' },
+    { domain: 'Hospital EHR', masked: '••••••471', full: '00004471', state: 'Active' },
+    { domain: 'Laboratory', masked: '••••••804', full: 'L-55804', state: 'Active' },
+];
+
+/** A detail page: the header with actions and More, the logged line, page tabs, a masked identifier, a side sheet and a type-to-confirm dialog. */
+export function DetailExample() {
+    const [sheet, setSheet] = useState(false);
+    const [confirm, setConfirm] = useState(false);
+    return (
+        <>
+            <PageHeader
+                title="Jordan Sample"
+                description={
+                    <span className="flex flex-wrap items-center gap-2">
+                        Born 1 Jan 1980 · Female · <code>0193f2a4-7c1e…</code>
+                        <CopyButton text="0193f2a4-7c1e" label="Copy person id" />
+                    </span>
+                }
+                secondary={
+                    <Button variant="outline" onClick={() => setSheet(true)}>
+                        <GitMergeIcon aria-hidden="true" />
+                        Merge into…
+                    </Button>
+                }
+                more={[
+                    { id: 'history', label: 'History', href: '?page=audit-trail' },
+                    {
+                        id: 'undo',
+                        label: 'Undo latest merge…',
+                        destructive: true,
+                        icon: <Undo2Icon aria-hidden="true" />,
+                        onSelect: () => setConfirm(true),
+                    },
+                ]}
+            />
+            <LoggedNote>Your view of this person is logged in the audit trail, with your name and the time.</LoggedNote>
+            <PageTabs
+                label="Person"
+                tabs={[
+                    { title: 'Identifiers', href: '?page=detail', isActive: true },
+                    { title: 'Records', href: '?page=list', count: 4 },
+                    { title: 'History', href: '?page=audit-trail' },
+                ]}
+            />
+            <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                    <TableHeader className="bg-muted">
+                        <TableRow>
+                            <TableHead>Domain</TableHead>
+                            <TableHead>Identifier</TableHead>
+                            <TableHead>State</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {identifiers.map((identifier) => (
+                            <TableRow key={identifier.domain}>
+                                <TableCell>{identifier.domain}</TableCell>
+                                <TableCell>
+                                    <MaskedIdentifier
+                                        masked={identifier.masked}
+                                        label={identifier.domain}
+                                        reveal={async () => identifier.full}
+                                    />
+                                </TableCell>
+                                <TableCell>
+                                    <StatusBadge tone="ok">{identifier.state}</StatusBadge>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+            <Card>
+                <CardHeader>
+                    <h2 className="text-base font-medium">Latest changes</h2>
+                </CardHeader>
+                <CardContent>
+                    <DefinitionList
+                        items={[
+                            { id: 'c1', label: 'Today 13:58', value: 'Opened by Sam Example' },
+                            { id: 'c2', label: '16 Dec 10:12', value: 'Merged 0193f2a3-d740… into this person' },
+                            { id: 'c3', label: '12 Dec 09:30', value: 'Hospital EHR sent a new version' },
+                        ]}
+                    />
+                </CardContent>
+            </Card>
+            <Sheet open={sheet} onOpenChange={setSheet}>
+                <SheetContent>
+                    <SheetHeader>
+                        <SheetTitle>Merge Jordan Sample</SheetTitle>
+                        <SheetDescription>Pick the person this one merges into. The sources are told.</SheetDescription>
+                    </SheetHeader>
+                    <div className="px-4">
+                        <LoggedNote />
+                    </div>
+                    <SheetFooter>
+                        <Button
+                            onClick={() => {
+                                setSheet(false);
+                                toast.success('Merge previewed', { description: 'Nothing changed yet.' });
+                            }}
+                        >
+                            Preview merge
+                        </Button>
+                    </SheetFooter>
+                </SheetContent>
+            </Sheet>
+            <ConfirmDialog
+                open={confirm}
+                onOpenChange={setConfirm}
+                title="Undo the latest merge?"
+                description="The two persons are separate again and every source is told. This cannot be undone."
+                confirmLabel="Undo merge"
+                destructive
+                typeToConfirm="M-2207"
+                onConfirm={() => {
+                    setConfirm(false);
+                    toast.success('Merge M-2207 undone');
+                }}
+            >
+                The undo is recorded in the audit trail.
+            </ConfirmDialog>
+        </>
+    );
+}

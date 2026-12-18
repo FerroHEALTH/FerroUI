@@ -1,7 +1,0 @@
-# SPDX-FileCopyrightText: Cadasto B.V.
-# SPDX-License-Identifier: BUSL-1.1
-# The key of every forwarder scripts/checks/forwarders.sh counts, written
-# by --update: the path, the owner and the call it makes. A tab and a
-# reason after a key record why that forwarder stays.
-crates/ferrohealth-ui/src/icon.rs: icon -> icon_classed(glyph, size, "")	the icon every component and console draws beside its word (164 calls); icon_classed is its one classed form, and an empty class there would put the argument back in 164 calls
-crates/ferrohealth-ui/src/table/versions.rs: at_time_label -> tr(locale, Text::VersionsAtTime)	the one way a console reads the library's At a time word for its own date field (the FerroEHR viewer does); the catalog (tr, Text) stays the crate's own

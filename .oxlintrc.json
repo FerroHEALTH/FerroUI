@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "no-console": "error",
+    "no-eval": "error",
+    "no-new-func": "error",
+    "react/no-danger": "error",
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    // A stylesheet or a test matcher is imported for its effect.
+    "import/no-unassigned-import": "off",
+    // BroadcastChannel.postMessage takes no target origin; window.postMessage is not used.
+    "unicorn/require-post-message-target-origin": "off"
+  },
+  // shadcn's components and hooks stay as shadcn ships them.
+  "ignorePatterns": ["dist/**", "gallery/dist/**", "node_modules/**", "src/components/ui/**", "src/hooks/use-mobile.ts"]
+}

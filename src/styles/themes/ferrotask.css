@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The ferrotask brand: its accent in light and dark, over ferrohealth.css. */
+:root[data-brand="ferrotask"] {
+  --fh-accent: #065f46;
+  --fh-accent-tint: #e6efed;
+  --fh-fill: #065f46;
+  --fh-fill-ink: #ffffff;
+}
+
+:root[data-brand="ferrotask"].dark {
+  --fh-accent: #34d399;
+  --fh-accent-tint: #14313a;
+  --fh-fill: #34d399;
+  --fh-fill-ink: #0f172a;
+}

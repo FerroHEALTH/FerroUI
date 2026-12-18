@@ -2,10 +2,6 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(cargo:*)",
-      "Bash(rustup:*)",
-      "Bash(rustc:*)",
-      "Bash(rustfmt:*)",
       "Bash(shellcheck:*)",
       "Bash(git status)",
       "Bash(git diff:*)",
@@ -45,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/rust_fmt_clippy.sh\""
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/format_lint.sh\""
           }
         ]
       }

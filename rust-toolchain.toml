@@ -1,8 +1,0 @@
-# SPDX-FileCopyrightText: Cadasto B.V.
-# SPDX-License-Identifier: BUSL-1.1
-# The pinned toolchain, the one the four FerroHEALTH consoles build with.
-[toolchain]
-channel = "1.99.1"
-components = ["rustfmt", "clippy"]
-targets = ["wasm32-unknown-unknown"]
-profile = "minimal"

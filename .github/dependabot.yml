@@ -17,7 +17,7 @@ updates:
     commit-message:
       prefix: "ci"
 
-  - package-ecosystem: "cargo"
+  - package-ecosystem: "npm"
     directory: "/"
     labels:
       - "dependencies"
@@ -28,7 +28,7 @@ updates:
       semver-major-days: 14
     open-pull-requests-limit: 10
     groups:
-      cargo-minor-patch:
+      npm-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     commit-message:

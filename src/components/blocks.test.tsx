@@ -1,0 +1,333 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ConfirmDialog } from './confirm-dialog';
+import { CopyButton } from './copy-button';
+import { DefinitionList } from './definition-list';
+import { LanguageSelect } from './language-select';
+import { TableSkeleton } from './page-skeleton';
+import { DataTableFacet } from './data-table-facet';
+import { ChoiceField, SwitchField } from './form-fields';
+import { LoggedNote } from './logged-note';
+import { MaskedIdentifier } from './masked-identifier';
+import { NeedsAttention } from './needs-attention';
+import { PageHeader } from './page-header';
+import { PageTabs } from './page-tabs';
+import { PersonSummary } from './person-summary';
+import { SettingsSection } from './settings-section';
+import { StatCards } from './stat-cards';
+import { ForbiddenPage, NotFoundPage, UnavailablePage } from './status-pages';
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('PageHeader', () => {
+    it('names the page in one h1 and puts the rest behind More', () => {
+        const onSelect = vi.fn<() => void>();
+        render(
+            <PageHeader
+                title="Invented list"
+                description="Everything invented."
+                primary={<button type="button">Create</button>}
+                more={[
+                    { id: 'export', label: 'Export', onSelect },
+                    { id: 'drop', label: 'Delete…', destructive: true, onSelect },
+                ]}
+            />,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'Invented list' })).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+        const items = screen.getAllByRole('menuitem');
+        expect(items.map((item) => item.textContent)).toEqual(['Export', 'Delete…']);
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Export' }));
+        expect(onSelect).toHaveBeenCalledOnce();
+    });
+});
+
+describe('NeedsAttention', () => {
+    it('links every item to the place that resolves it', () => {
+        render(
+            <NeedsAttention
+                viewAllHref="/queue"
+                items={[
+                    { id: 'a', title: '12 pairs waited', meta: 'Queue', tone: 'warn', state: 'Waiting', href: '/q' },
+                ]}
+            />,
+        );
+        expect(screen.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+        expect(screen.getByRole('link', { name: /12 pairs waited/ })).toHaveAttribute('href', '/q');
+        expect(screen.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/queue');
+    });
+});
+
+describe('StatCards', () => {
+    it('shows at most four figures', () => {
+        render(
+            <StatCards stats={['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, label: `Figure ${id}`, value: '1' }))} />,
+        );
+        expect(screen.getByText('Figure d')).toBeVisible();
+        expect(screen.queryByText('Figure e')).toBeNull();
+    });
+});
+
+describe('PageTabs', () => {
+    it('marks the current tab as the current page', () => {
+        render(
+            <PageTabs
+                label="Invented"
+                tabs={[
+                    { title: 'One', href: '/one', isActive: true },
+                    { title: 'Two', href: '/two', count: 4 },
+                ]}
+            />,
+        );
+        expect(screen.getByRole('link', { name: 'One' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: /Two/ })).not.toHaveAttribute('aria-current');
+    });
+});
+
+describe('SettingsSection', () => {
+    it('says where each value comes from', () => {
+        render(
+            <SettingsSection
+                title="General"
+                section="[server]"
+                settings={[
+                    { id: 'a', label: 'Profile', value: 'production', source: 'file' },
+                    { id: 'b', label: 'Listens on', value: '0.0.0.0:8080', source: 'environment' },
+                ]}
+            />,
+        );
+        expect(screen.getByText('production')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'From file' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'From environment' })).toBeVisible();
+    });
+});
+
+describe('ConfirmDialog', () => {
+    it('acts only once the reader typed the word', () => {
+        const onConfirm = vi.fn<() => void>();
+        render(
+            <ConfirmDialog
+                open
+                onOpenChange={() => undefined}
+                title="Delete it?"
+                description="This cannot be undone."
+                confirmLabel="Delete"
+                destructive
+                typeToConfirm="M-1"
+                onConfirm={onConfirm}
+            />,
+        );
+        const button = screen.getByRole('button', { name: 'Delete' });
+        expect(button).toBeDisabled();
+        fireEvent.change(screen.getByLabelText('Type M-1 to confirm'), { target: { value: 'M-1' } });
+        expect(button).toBeEnabled();
+        fireEvent.click(button);
+        expect(onConfirm).toHaveBeenCalledOnce();
+    });
+
+    it('acts at once when nothing needs typing', () => {
+        render(
+            <ConfirmDialog
+                open
+                onOpenChange={() => undefined}
+                title="Retry?"
+                description="The source is asked again."
+                confirmLabel="Retry"
+                onConfirm={() => undefined}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+    });
+});
+
+describe('MaskedIdentifier', () => {
+    it('reveals on request and masks again when the time runs out', async () => {
+        vi.useFakeTimers();
+        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => '999123'} seconds={2} />);
+        expect(screen.getByText('••••123')).toBeVisible();
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
+        });
+        expect(screen.getByText('999123')).toBeVisible();
+        expect(screen.getByText('hides in 2 s')).toBeVisible();
+        await act(async () => {
+            vi.advanceTimersByTime(1000);
+        });
+        expect(screen.getByText('hides in 1 s')).toBeVisible();
+        await act(async () => {
+            vi.advanceTimersByTime(1000);
+        });
+        expect(screen.getByText('••••123')).toBeVisible();
+        expect(screen.queryByText('999123')).toBeNull();
+    });
+
+    it('stays masked when the server refuses', async () => {
+        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => null} />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
+        });
+        expect(screen.getByText('••••123')).toBeVisible();
+    });
+
+    it('hides at once on Hide', async () => {
+        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => '999123'} />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Hide National ID' }));
+        expect(screen.queryByText('999123')).toBeNull();
+    });
+});
+
+describe('the form fields', () => {
+    it('picks a choice card', () => {
+        const onChange = vi.fn<(value: string) => void>();
+        render(
+            <ChoiceField
+                legend="Kind"
+                name="kind"
+                value="a"
+                onChange={onChange}
+                choices={[
+                    { value: 'a', title: 'Local' },
+                    { value: 'b', title: 'National', description: 'Issued nationally.' },
+                ]}
+            />,
+        );
+        expect(screen.getByRole('radiogroup', { name: 'Kind' })).toBeVisible();
+        fireEvent.click(screen.getByRole('radio', { name: /National/ }));
+        expect(onChange).toHaveBeenCalledWith('b');
+    });
+
+    it('turns a switch on', () => {
+        const onChange = vi.fn<(checked: boolean) => void>();
+        render(<SwitchField label="Sensitive" name="sensitive" checked={false} onChange={onChange} />);
+        fireEvent.click(screen.getByRole('switch', { name: 'Sensitive' }));
+        expect(onChange).toHaveBeenCalledWith(true);
+    });
+});
+
+describe('DataTableFacet', () => {
+    it('adds and clears a value', () => {
+        const onChange = vi.fn<(selected: string[]) => void>();
+        render(
+            <DataTableFacet
+                title="State"
+                clearLabel="Clear filter"
+                options={[
+                    { value: 'a', label: 'Active', count: 3 },
+                    { value: 'b', label: 'Merged' },
+                ]}
+                selected={['b']}
+                onChange={onChange}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: /State/ }));
+        fireEvent.click(screen.getByRole('option', { name: /Active/ }));
+        expect(onChange).toHaveBeenLastCalledWith(['b', 'a']);
+        fireEvent.click(screen.getByRole('option', { name: 'Clear filter' }));
+        expect(onChange).toHaveBeenLastCalledWith([]);
+    });
+});
+
+describe('the small pieces', () => {
+    it('says a view is logged', () => {
+        render(<LoggedNote />);
+        expect(screen.getByRole('note')).toHaveTextContent(/logged/);
+    });
+
+    it('summarises a person and links to them', () => {
+        render(<PersonSummary name="Invented Person" birthDate="1 Jan 1980" sex="Female" id="0193" href="/p" />);
+        expect(screen.getByRole('link', { name: 'Invented Person' })).toHaveAttribute('href', '/p');
+        expect(screen.getByText(/1 Jan 1980/)).toBeVisible();
+    });
+});
+
+describe('the status pages', () => {
+    it('names a refusal with its code, request and the way back', () => {
+        render(
+            <ForbiddenPage
+                title="You need the Administrator role"
+                description="Your account has another role."
+                back={{ label: 'Back', href: '/back' }}
+                requestId="req-1"
+                at="today"
+            />,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'You need the Administrator role' })).toBeVisible();
+        expect(screen.getByText('Error 403 · request req-1 · today')).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/back');
+        expect(screen.getByRole('note')).toBeVisible();
+    });
+
+    it('offers the next places on a 404', () => {
+        render(<NotFoundPage title="Nothing here" description="Gone." links={[{ label: 'Search', href: '/s' }]} />);
+        expect(screen.getByText('Error 404')).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', '/s');
+    });
+
+    it('retries when the service is unavailable', () => {
+        const onRetry = vi.fn<() => void>();
+        render(
+            <UnavailablePage
+                title="No database"
+                description="It did not answer."
+                onRetry={onRetry}
+                statusHref="https://status.example/"
+            />,
+        );
+        expect(screen.getByText('Error 503')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(onRetry).toHaveBeenCalledOnce();
+        expect(within(document.body).getByRole('link', { name: /Service status/ })).toHaveAttribute(
+            'href',
+            'https://status.example/',
+        );
+    });
+});
+
+describe('the small controls', () => {
+    it('copies a text and says so', async () => {
+        const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        render(<CopyButton text="req-1" label="Copy request id" />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Copy request id' }));
+        });
+        expect(writeText).toHaveBeenCalledWith('req-1');
+    });
+
+    it('shows the language chosen from the list the console passes', () => {
+        const onChange = vi.fn<(code: string) => void>();
+        render(
+            <LanguageSelect
+                languages={[
+                    { code: 'en', name: 'English' },
+                    { code: 'nl', name: 'Nederlands' },
+                ]}
+                value="en"
+                onChange={onChange}
+            />,
+        );
+        expect(screen.getByRole('combobox', { name: 'Language' })).toHaveTextContent('English');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('draws a loading list as skeleton rows', () => {
+        render(<TableSkeleton label="Loading the queue" rows={3} />);
+        expect(screen.getByLabelText('Loading the queue')).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('lists definitions with their asides', () => {
+        render(<DefinitionList items={[{ id: 'a', label: 'Version', value: '9.9.9', aside: <span>new</span> }]} />);
+        expect(screen.getByText('Version')).toBeVisible();
+        expect(screen.getByText('9.9.9')).toBeVisible();
+        expect(screen.getByText('new')).toBeVisible();
+    });
+});

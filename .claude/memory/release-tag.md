@@ -8,8 +8,8 @@ metadata:
 <!-- SPDX-FileCopyrightText: Cadasto B.V. -->
 <!-- SPDX-License-Identifier: BUSL-1.1 -->
 
-The release pull request (`release/vX.Y.Z`, after the screenshot refresh
-on `chore/screenshots`) bumps the workspace version and the lock and
+The release pull request (`release/vX.Y.Z`) bumps the package version and
+the lock and
 assembles the changelog section from the fragments (`docs/release.md`). After it merges, the tag `vX.Y.Z` is created signed
 (`git tag -s`) on that merge commit and pushed; `release.yml` builds the
 draft, attests the package tarball and the SBOM, publishes the release, and its `npm` leg

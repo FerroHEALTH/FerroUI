@@ -20,13 +20,20 @@ Inertia's protocol as the pinned `laravel-rust` documents it
 | Part | Where it lives | What it holds |
 |---|---|---|
 | `@ferrohealth/ui` (npm) | `src/` | What looks the same in every product: tokens and the seven brand themes, the app shell, status badges, the data table, empty and error states, the sign-in block, the session watch, and the i18n provider with the Dutch and English words of its own components |
-| `@ferrohealth` shadcn registry | `registry.json`, built by `shadcn build` | Blocks an app copies and adapts: the layouts, a list page, a detail page, a settings page |
-| The gallery | `gallery/` | Every component and block, in every brand, light and dark |
+| `@ferrohealth` shadcn registry | `registry.json` and `registry/`, built by `shadcn build` and attached to each release | Blocks a console copies and adapts: the console layout, a list page and the sign-in page |
+| The gallery | `gallery/` | Every component, in every brand, light and dark |
 | A console | its own repository | Its handlers, its pages, its catalogs, its routes and its session |
 
 A console pins `@ferrohealth/ui` exactly and moves its pin after looking at
 its own screens. A block from the registry becomes the console's own code
-the moment it is added.
+the moment it is added. The console names the registry in its
+`components.json`, at the release it pins:
+
+```json
+"registries": {
+  "@ferrohealth": "https://github.com/FerroHEALTH/FerroUI/releases/download/v0.8.0/{name}.json"
+}
+```
 
 ## Where a piece comes from
 

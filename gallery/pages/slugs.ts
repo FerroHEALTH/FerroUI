@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+/** The address of every gallery page, in alphabetical order, one per line; Playwright reads it too. */
+export const slugs = [
+    'audit-trail',
+    'detail',
+    'empty',
+    'forbidden',
+    'form',
+    'help',
+    'list',
+    'loading',
+    'not-found',
+    'overview',
+    'preferences',
+    'session-expired',
+    'settings',
+    'sign-in',
+    'signed-out',
+    'states',
+    'unavailable',
+] as const;
+
+/** A gallery page's address. */
+export type Slug = (typeof slugs)[number];
+
+/** The pages drawn without a signed-in user, outside the console frame. */
+export const authSlugs: readonly Slug[] = ['session-expired', 'sign-in', 'signed-out'];

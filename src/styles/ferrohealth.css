@@ -1,0 +1,182 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/*
+ * The FerroHEALTH tokens and shadcn's variables set from them. A console
+ * imports this file after `tailwindcss` and then its brand's theme file.
+ * Every --fh- value is a six-digit hex colour, so the contrast test reads it.
+ */
+@import "tw-animate-css";
+@import "./vendor/shadcn/tailwind.css";
+
+/* The package's own class names, for the console's Tailwind to generate. */
+@source "../index.js";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --fh-surface: #ffffff;
+  --fh-surface-alt: #f8fafc;
+  --fh-sunken: #f1f5f9;
+  --fh-edge: #e2e8f0;
+  --fh-edge-control: #64748b;
+  --fh-ink: #0f172a;
+  --fh-muted: #526073;
+  --fh-accent: #3f6070;
+  --fh-accent-tint: #eceff1;
+  --fh-fill: #3f6070;
+  --fh-fill-ink: #ffffff;
+  --fh-ok: #047857;
+  --fh-ok-ground: #ecfdf5;
+  --fh-warn: #b45309;
+  --fh-warn-ground: #fffbeb;
+  --fh-bad: #b91c1c;
+  --fh-bad-ground: #fef2f2;
+  --fh-info: #1d4ed8;
+  --fh-info-ground: #eff6ff;
+  --fh-neutral: #334155;
+  --fh-neutral-ground: #f1f5f9;
+}
+
+.dark {
+  --fh-surface: #0f172a;
+  --fh-surface-alt: #0b1020;
+  --fh-sunken: #1e293b;
+  --fh-edge: #1e293b;
+  --fh-edge-control: #748297;
+  --fh-ink: #f1f5f9;
+  --fh-muted: #94a3b8;
+  --fh-accent: #93b4c4;
+  --fh-accent-tint: #212d40;
+  --fh-fill: #93b4c4;
+  --fh-fill-ink: #0f172a;
+  --fh-ok: #6ee7b7;
+  --fh-ok-ground: #12302f;
+  --fh-warn: #fcd34d;
+  --fh-warn-ground: #2b2a25;
+  --fh-bad: #fca5a5;
+  --fh-bad-ground: #2c1d2a;
+  --fh-info: #93c5fd;
+  --fh-info-ground: #172649;
+  --fh-neutral: #cbd5e1;
+  --fh-neutral-ground: #1e293b;
+}
+
+:root,
+.dark {
+  --background: var(--fh-surface);
+  --foreground: var(--fh-ink);
+  --card: var(--fh-surface);
+  --card-foreground: var(--fh-ink);
+  --popover: var(--fh-surface);
+  --popover-foreground: var(--fh-ink);
+  --primary: var(--fh-fill);
+  --primary-foreground: var(--fh-fill-ink);
+  --secondary: var(--fh-sunken);
+  --secondary-foreground: var(--fh-ink);
+  --muted: var(--fh-sunken);
+  --muted-foreground: var(--fh-muted);
+  --accent: var(--fh-accent-tint);
+  --accent-foreground: var(--fh-ink);
+  --destructive: var(--fh-bad);
+  --border: var(--fh-edge);
+  --input: var(--fh-edge-control);
+  --ring: var(--fh-accent);
+  --radius: 0.5rem;
+  --sidebar: var(--fh-surface-alt);
+  --sidebar-foreground: var(--fh-ink);
+  --sidebar-primary: var(--fh-fill);
+  --sidebar-primary-foreground: var(--fh-fill-ink);
+  --sidebar-accent: var(--fh-accent-tint);
+  --sidebar-accent-foreground: var(--fh-ink);
+  --sidebar-border: var(--fh-edge);
+  --sidebar-ring: var(--fh-accent);
+  --chart-1: var(--fh-accent);
+  --chart-2: var(--fh-info);
+  --chart-3: var(--fh-ok);
+  --chart-4: var(--fh-warn);
+  --chart-5: var(--fh-neutral);
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ok: var(--fh-ok);
+  --color-ok-ground: var(--fh-ok-ground);
+  --color-warn: var(--fh-warn);
+  --color-warn-ground: var(--fh-warn-ground);
+  --color-bad: var(--fh-bad);
+  --color-bad-ground: var(--fh-bad-ground);
+  --color-info: var(--fh-info);
+  --color-info-ground: var(--fh-info-ground);
+  --color-neutral: var(--fh-neutral);
+  --color-neutral-ground: var(--fh-neutral-ground);
+  --color-link: var(--fh-accent);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

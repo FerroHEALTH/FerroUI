@@ -5,9 +5,8 @@
 
 ## I have a question
 
-Start at the [README](README.md) and the crate documentation on docs.rs
-(<https://docs.rs/ferrohealth-ui>). The gallery screenshots under
-`docs/screenshots/` show every component in every theme. If those do not
+Start at the [README](README.md). The gallery (`npm run gallery`) shows
+every component in every theme. If those do not
 answer it, open an issue through the
 [issue chooser](https://github.com/FerroHEALTH/FerroUI/issues/new/choose).
 

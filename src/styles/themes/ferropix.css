@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The ferropix brand: its accent in light and dark, over ferrohealth.css. */
+:root[data-brand="ferropix"] {
+  --fh-accent: #6b21a8;
+  --fh-accent-tint: #f0e9f6;
+  --fh-fill: #6b21a8;
+  --fh-fill-ink: #ffffff;
+}
+
+:root[data-brand="ferropix"].dark {
+  --fh-accent: #c084fc;
+  --fh-accent-tint: #282647;
+  --fh-fill: #c084fc;
+  --fh-fill-ink: #0f172a;
+}

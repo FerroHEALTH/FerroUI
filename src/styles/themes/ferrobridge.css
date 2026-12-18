@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The ferrobridge brand: its accent in light and dark, over ferrohealth.css. */
+:root[data-brand="ferrobridge"] {
+  --fh-accent: #4f46e5;
+  --fh-accent-tint: #ededfc;
+  --fh-fill: #4f46e5;
+  --fh-fill-ink: #ffffff;
+}
+
+:root[data-brand="ferrobridge"].dark {
+  --fh-accent: #a5b4fc;
+  --fh-accent-tint: #242d47;
+  --fh-fill: #a5b4fc;
+  --fh-fill-ink: #0f172a;
+}

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Cadasto B.V.
 # SPDX-License-Identifier: BUSL-1.1
 
-# CodeQL over the workflows (code that holds tokens) and over Rust. Advisory,
+# CodeQL over the workflows (code that holds tokens) and over TypeScript. Advisory,
 # gating no merge (.claude/rules/ci-cd.md).
 name: CodeQL
 
@@ -40,28 +40,10 @@ jobs:
         with:
           category: "/language:actions"
 
-  detect:
-    name: detect workspace
+  analyze-javascript:
+    name: Analyze (javascript-typescript)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      cargo: ${{ steps.check.outputs.cargo }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: check
-        run: |
-          if [ -f Cargo.toml ]; then echo "cargo=true"; else echo "cargo=false"; fi >> "$GITHUB_OUTPUT"
-
-  analyze-rust:
-    name: Analyze (rust)
-    needs: detect
-    if: needs.detect.outputs.cargo == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       security-events: write
       contents: read
@@ -72,8 +54,8 @@ jobs:
           persist-credentials: false
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          languages: rust
+          languages: javascript-typescript
           build-mode: none
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          category: "/language:rust"
+          category: "/language:javascript-typescript"

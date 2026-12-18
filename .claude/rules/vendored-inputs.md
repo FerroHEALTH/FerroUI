@@ -3,23 +3,21 @@
 
 # Vendored inputs: fetched by a committed script, verbatim, with provenance
 
-FerroUI vendors one external corpus: the Lucide icon outlines it draws, under
-`crates/ferrohealth-ui/vendor/lucide/`.
+FerroUI vendors one external file: shadcn's base stylesheet
+(`src/styles/vendor/shadcn/tailwind.css`), which `ferrohealth.css` imports
+so the package ships it with the tokens. Icons come from `lucide-react`, a
+pinned dependency, and are not vendored.
 
 ## Rules
 
-- **Every vendored file is fetched by a committed script**
-  (`scripts/vendor/lucide.sh`) from a pinned release, never copied by hand.
-  The script's `--check` mode fails when a listed icon is missing or an
-  unlisted one is present.
-- **Vendored files are verbatim**: never edited. The glyph table of
-  `src/icon.rs` carries each outline's inner markup, and its test holds every
-  entry to its vendored file, so a glyph never drifts from its source.
-- **Every vendored tree carries a `PROVENANCE.md`**: the source, the pinned
-  release, the date fetched, the licence, and how to refresh it; and the
-  upstream licence file beside it (`LICENSE`, ISC for Lucide).
-- **A new icon** is a name added to the script's list and an entry added to
-  the glyph table in the same change, then a run of the script.
-- **Bumping the pin** is a deliberate change: rerun the script, review every
-  changed outline in the gallery's icon card, and record the new release in
-  `PROVENANCE.md`.
+- **Every vendored file is copied by a committed script**
+  (`scripts/vendor/shadcn-css.sh`) from the pinned `shadcn` package in
+  `node_modules`, never by hand. Its `--check` mode fails when the copy
+  differs from the pinned package.
+- **Vendored files are verbatim**: never edited. A change the package needs
+  goes into `ferrohealth.css`, after the import.
+- **Every vendored tree carries a `PROVENANCE.md`** (the source, the pinned
+  version, the sha256, the licence and how to refresh it) and the upstream
+  licence file beside it (`LICENSE.md`, MIT for shadcn).
+- **Bumping the pin** is a deliberate change: bump `shadcn` in
+  `package.json`, run the script, and read the diff in the gallery.

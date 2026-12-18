@@ -1,0 +1,183 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { useId, useState, type ReactNode, type SyntheticEvent } from 'react';
+
+import { ChoiceField, SwitchField } from '@/components/form-fields';
+import type { Language } from '@/components/language-select';
+import { AppLink } from '@/components/link';
+import { PageHeader } from '@/components/page-header';
+import { useShellActions } from '@/components/shell-context';
+import { ShortcutList, type Shortcut } from '@/components/shortcut-keys';
+import { themes, useTheme, type Theme } from '@/components/theme-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Field, FieldGroup, FieldLabel, FieldSeparator, FieldSet, FieldLegend } from '@/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useMessages } from '@/i18n';
+
+/** How dense lists are drawn; comfortable is the default. */
+export type Density = 'comfortable' | 'compact';
+
+/** A person's display choices, saved to their account. */
+export type PreferenceValues = {
+    theme: Theme;
+    density: Density;
+    language: string;
+    dateFormat: string;
+    timeZone: string;
+    singleKeyShortcuts: boolean;
+};
+
+/** One option of a select: its value and what the reader sees. */
+export type SelectOption = { value: string; label: string };
+
+function Choose({
+    label,
+    options,
+    value,
+    onChange,
+}: Readonly<{ label: string; options: readonly SelectOption[]; value: string; onChange: (value: string) => void }>) {
+    const id = useId();
+    return (
+        <Field>
+            <FieldLabel id={id}>{label}</FieldLabel>
+            <Select items={[...options]} value={value} onValueChange={(next: string | null) => next && onChange(next)}>
+                <SelectTrigger aria-labelledby={id} className="w-full sm:w-72">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {options.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </Field>
+    );
+}
+
+/**
+ * The Preferences page every product has: theme and density, the product's own choices, language,
+ * date format and time zone, and the keyboard. Saved per person through `onSubmit`.
+ */
+export function PreferencesPage({
+    initial,
+    onSubmit,
+    cancelHref,
+    languages,
+    dateFormats,
+    timeZones,
+    shortcuts,
+    processing,
+    children,
+}: Readonly<{
+    initial: PreferenceValues;
+    onSubmit: (values: PreferenceValues) => void;
+    cancelHref: string;
+    languages: readonly Language[];
+    dateFormats: readonly SelectOption[];
+    timeZones: readonly SelectOption[];
+    shortcuts: readonly Shortcut[];
+    processing?: boolean;
+    children?: ReactNode;
+}>) {
+    const t = useMessages();
+    const { setTheme } = useTheme();
+    const shell = useShellActions();
+    const [values, setValues] = useState(initial);
+    const set = <K extends keyof PreferenceValues>(key: K, value: PreferenceValues[K]) =>
+        setValues((was) => ({ ...was, [key]: value }));
+    const submit = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
+        event.preventDefault();
+        setTheme(values.theme);
+        onSubmit(values);
+    };
+    const themeWords = { light: t.userMenu.light, dark: t.userMenu.dark, system: t.userMenu.system };
+    return (
+        <>
+            <PageHeader title={t.preferences.title} description={t.preferences.description} />
+            <form onSubmit={submit} className="max-w-3xl">
+                <FieldGroup>
+                    <FieldSet>
+                        <FieldLegend>{t.preferences.appearance}</FieldLegend>
+                        <ChoiceField
+                            legend={t.userMenu.theme}
+                            name="theme"
+                            choices={themes.map((theme) => ({ value: theme, title: themeWords[theme] }))}
+                            value={values.theme}
+                            onChange={(next) => {
+                                const theme = themes.find((each) => each === next);
+                                if (theme) set('theme', theme);
+                            }}
+                        />
+                        <ChoiceField
+                            legend={t.preferences.density}
+                            name="density"
+                            choices={[
+                                {
+                                    value: 'comfortable',
+                                    title: t.preferences.comfortable,
+                                    description: t.preferences.comfortableHint,
+                                },
+                                {
+                                    value: 'compact',
+                                    title: t.preferences.compact,
+                                    description: t.preferences.compactHint,
+                                },
+                            ]}
+                            value={values.density}
+                            onChange={(next) => set('density', next === 'compact' ? 'compact' : 'comfortable')}
+                        />
+                        {children}
+                    </FieldSet>
+                    <FieldSeparator />
+                    <FieldSet>
+                        <FieldLegend>{t.preferences.languageAndRegion}</FieldLegend>
+                        <Choose
+                            label={t.userMenu.language}
+                            options={languages.map((language) => ({ value: language.code, label: language.name }))}
+                            value={values.language}
+                            onChange={(next) => set('language', next)}
+                        />
+                        <Choose
+                            label={t.preferences.dateFormat}
+                            options={dateFormats}
+                            value={values.dateFormat}
+                            onChange={(next) => set('dateFormat', next)}
+                        />
+                        <Choose
+                            label={t.preferences.timeZone}
+                            options={timeZones}
+                            value={values.timeZone}
+                            onChange={(next) => set('timeZone', next)}
+                        />
+                    </FieldSet>
+                    <FieldSeparator />
+                    <FieldSet>
+                        <FieldLegend>{t.preferences.keyboard}</FieldLegend>
+                        <SwitchField
+                            label={t.preferences.singleKey}
+                            description={t.preferences.singleKeyHint}
+                            name="singleKeyShortcuts"
+                            checked={values.singleKeyShortcuts}
+                            onChange={(next) => set('singleKeyShortcuts', next)}
+                        />
+                        <ShortcutList shortcuts={shortcuts} />
+                        <Button type="button" variant="link" className="self-start px-0" onClick={shell.showShortcuts}>
+                            {t.shortcuts.all}
+                        </Button>
+                    </FieldSet>
+                    <Field orientation="horizontal">
+                        <Button type="submit" disabled={processing}>
+                            {t.common.save}
+                        </Button>
+                        <AppLink href={cancelHref} className={buttonVariants({ variant: 'outline' })}>
+                            {t.common.cancel}
+                        </AppLink>
+                    </Field>
+                </FieldGroup>
+            </form>
+        </>
+    );
+}

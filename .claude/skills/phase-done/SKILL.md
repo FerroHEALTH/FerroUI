@@ -28,7 +28,7 @@ records, and it does not decide the work is done on your behalf.
 2. **Verify every `## Acceptance criteria` checkbox is ticked.** If any remain
    `- [ ]`, stop and list them. Do not tick a criterion yourself to proceed; a
    tick must reflect real, verified state ("the workspace builds" means
-   someone ran `cargo build --workspace` and it succeeded). Tick verified
+   someone ran `npm run build` and it succeeded). Tick verified
    boxes in the issue body via
    `gh issue edit <n> --body-file`.
 3. **Relationships check** (`scripts/gh/rel.sh tree <n>`;

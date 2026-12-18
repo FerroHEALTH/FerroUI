@@ -44,13 +44,15 @@ agree. The release pull request bumps `package.json`, `package-lock.json`
 - The release's SBOM is an SPDX document `syft` writes over
   `package-lock.json` before `npm ci`, so it lists the locked tree and not
   what `node_modules` happens to hold. It is attested and attached to the
-  release.
+  release with the tarball and the registry items (`registry.json` and one
+  JSON file per block).
 
 ## The publish lane
 
 The `npm` leg of `release.yml`, on a `v*` tag and behind the `npm`
-environment's required reviewer, runs `npm publish --access public` with
-npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
+environment's required reviewer, publishes the tarball the package lane
+packed and attested (`release-package.yml`), after checking its sha256,
+with `npm publish <tarball> --access public` and npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
 GitHub OIDC token, and the provenance statement is made and published with
 the package. No npm token exists in the repository. The lane needs npm
 11.5.1 or newer and Node 22.14.0 or newer, and restores no cache.
@@ -59,13 +61,17 @@ the package. No npm token exists in the repository. The lane needs npm
 
 1. Create the `ferrohealth` organisation on npmjs.com, which owns the
    `@ferrohealth` scope.
-2. Publish `@ferrohealth/ui` once by hand, since a trusted publisher is set
-   in the settings of a package that exists.
+2. Publish a placeholder `@ferrohealth/ui` `0.0.0` once by hand
+   (`npm publish --access public`), since a trusted publisher is set only
+   on a package that exists (`npm trust`). Never publish a release version
+   by hand: the lane publishes it, and npm refuses a version twice.
 3. In the package's settings, add the trusted publisher: GitHub Actions,
-   organisation `FerroHEALTH`, repository `FerroUI`, workflow
-   `release.yml`, environment `npm`.
+   organisation `FerroHEALTH`, repository `FerroUI`, workflow filename
+   `release.yml`, environment `npm`, allowed to publish. npm drops a
+   configuration that sees no publish within 2 days, so add it shortly
+   before the first tag, or delete and add it again.
 4. Under Publishing access, choose "Require two-factor authentication and
-   disallow tokens".
+   disallow bypass 2fa tokens".
 5. Create the `npm` GitHub environment with the owner as required reviewer,
    admitting `v*` tags.
 

@@ -19,7 +19,7 @@ cd "$(dirname "$0")/../.."
 # One "number<TAB>file:line" record per pointer.
 pointers() {
   # git grep exits 1 when nothing matches, which is the clean tree.
-  { git grep -nE 'TODO\(#[0-9]+\)' -- . ':!crates/ferrohealth-ui/vendor' || true; } |
+  { git grep -nE 'TODO\(#[0-9]+\)' -- . ':!src/styles/vendor' ':!node_modules' || true; } |
     while IFS= read -r hit; do
       local location=${hit%%:*}
       local rest=${hit#*:}

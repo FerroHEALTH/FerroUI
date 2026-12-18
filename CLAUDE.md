@@ -36,7 +36,7 @@ FerroUI in prose, `@ferrohealth/ui` in identifiers. Never name anything
 
 - `src/`: the package. `components/ui/` (shadcn primitives as shipped),
   `components/` (the family components), `hooks/`, `i18n/` (`en.ts`, the
-  reference catalog, and `nl.ts`), `lib/utils.ts`, `styles/`
+  reference catalog, and `nl.ts`), `styles/`
   (`ferrohealth.css`, `themes/<brand>.css`, the contrast test) and
   `index.ts`, the exports.
 - `registry/` and `registry.json`: the shadcn registry's blocks.
