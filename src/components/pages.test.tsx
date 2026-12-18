@@ -61,7 +61,11 @@ describe('HelpPage', () => {
                 guides={[{ id: 'g', title: 'Steward guide', href: 'https://docs.example/steward' }]}
                 shortcuts={[{ label: 'Command menu', keys: ['⌘', 'K'] }]}
                 release={{ version: '9.9.9', notes: ['A new thing.'], allHref: 'https://docs.example/changes' }}
-                diagnostic={{ text: 'server 9.9.9', supportHref: 'https://support.example/' }}
+                diagnostic={{
+                    text: 'server 9.9.9',
+                    supportHref: 'https://support.example/',
+                    requestIds: ['req-b', 'req-a'],
+                }}
                 about={{
                     text: 'server 9.9.9',
                     sections: [{ id: 's', title: 'Server', facts: [{ id: 'v', label: 'Version', value: '9.9.9' }] }],
@@ -78,6 +82,7 @@ describe('HelpPage', () => {
         expect(screen.getByRole('link', { name: 'Read' })).toHaveAccessibleDescription('Steward guide');
         expect(screen.getByText("What's new in 9.9.9")).toBeVisible();
         expect(screen.getByText('A new thing.')).toBeVisible();
+        expect(screen.getByText(/Last requests: req-b, req-a/)).toBeVisible();
         expect(screen.getByRole('button', { name: /Copy diagnostic/ })).toBeVisible();
         expect(screen.getByRole('heading', { name: 'About' })).toBeVisible();
     });

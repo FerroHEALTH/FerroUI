@@ -119,6 +119,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   book's search address and the query parameter it reads, `search` for an
   mdBook), getting started, the guides, the shortcuts, what is new, report a problem
   (a diagnostic to copy and a support link) and About (`HelpAbout`).
+  `diagnostic` is `{ text, supportHref, requestIds }`; the request ids,
+  from `useRecentRequests`, follow the text as "Last requests".
 - `AuditTrail({ entries, page, sorting, onPageChange, onSortingChange, empty, subjectLabel?, search?, filters? })`:
   the trail as a server-paged table; picking a time shows that record.
 - `SettingsSection({ title, section?, settings })`: read-only settings, each
@@ -165,8 +167,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `Table`'s container, once its table is wider than it, takes the tab
   stop and becomes a region named by the `TableCaption`, so a keyboard user
   can scroll it; `DataTable` names it with its caption.
-- Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useMessages`,
-  `useFormat`, `useLocale` and `useTheme`. `useFormat()` gives `number`, `date` and
+- Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useRecentRequests`,
+  `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`
+  keeps the last five request ids of the tab in `sessionStorage`, newest first,
+  and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date` and
   `moment` in the provider's language, time zone and date format;
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
 

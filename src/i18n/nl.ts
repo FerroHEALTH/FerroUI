@@ -142,6 +142,7 @@ export const nl: Messages = {
         report: 'Een probleem melden',
         reportLine:
             'Kopieer de diagnose en plak die in je melding. Er staan de versie, de tijd en je laatste verzoek-id’s in, nooit patiëntgegevens.',
+        lastRequests: 'Laatste verzoeken',
         copyDiagnostic: 'Diagnose kopiëren',
         openTicket: 'Een melding openen',
         about: 'Over',
