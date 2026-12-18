@@ -7,7 +7,7 @@
       "name": "console-layout",
       "type": "registry:block",
       "title": "Console layout",
-      "description": "The signed-in layout of a console on Laravel for Rust and Inertia: sidebar-07, the session watch, the language and the theme.",
+      "description": "The signed-in layout of a console on Laravel for Rust and Inertia: AppShell over the server's shared props, with the product switcher, the user menu, the language, the session watch and Inertia links.",
       "dependencies": ["@ferrohealth/ui", "@inertiajs/react"],
       "files": [
         {
@@ -21,7 +21,7 @@
       "name": "list-page",
       "type": "registry:block",
       "title": "List page",
-      "description": "A list the server pages and sorts, drawn with the data table and status badges inside the console layout.",
+      "description": "A list the server pages and sorts: the page header and the data table with status badges, inside the console layout.",
       "dependencies": ["@ferrohealth/ui", "@inertiajs/react", "lucide-react"],
       "registryDependencies": ["@ferrohealth/console-layout"],
       "files": [
@@ -36,7 +36,7 @@
       "name": "sign-in-page",
       "type": "registry:block",
       "title": "Sign-in page",
-      "description": "The sign-in page of login-03: one FerroSMART button, and the basic form where the product's configuration offers it.",
+      "description": "The sign-in page of login-03: one FerroSMART button, the language choice, and the basic form where the product's configuration offers it.",
       "dependencies": ["@ferrohealth/ui", "@inertiajs/react", "lucide-react"],
       "files": [
         {

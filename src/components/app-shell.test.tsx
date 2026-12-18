@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { AppShell, type AppShellProps } from './app-shell';
+
+const products = [
+    { id: 'one', name: 'Invented One', logo: null, href: '/one' },
+    { id: 'two', name: 'Invented Two', logo: null, href: '/two' },
+];
+
+function shell(overrides: Partial<AppShellProps> = {}) {
+    const onSignOut = vi.fn<() => void>();
+    const onLanguageChange = vi.fn<(code: string) => void>();
+    const onNavigate = vi.fn<(href: string) => void>();
+    render(
+        <AppShell
+            product={{ id: 'one', name: 'Invented One', logo: null, href: '/one' }}
+            products={products}
+            organisation="Acme"
+            nav={[
+                {
+                    label: 'Work',
+                    items: [
+                        { title: 'Overview', href: '/overview', isActive: true },
+                        { title: 'Queue', href: '/queue', count: 37 },
+                        { title: 'Domains', items: [{ title: 'Local', href: '/domains/local' }], defaultOpen: true },
+                    ],
+                },
+            ]}
+            links={{ settingsHref: '/settings', helpHref: '/help' }}
+            user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' }}
+            account={{
+                profileHref: '/profile',
+                preferencesHref: '/preferences',
+                languages: [
+                    { code: 'en', name: 'English' },
+                    { code: 'nl', name: 'Nederlands' },
+                ],
+                language: 'en',
+                onLanguageChange,
+                onSignOut,
+            }}
+            crumbs={[{ title: 'Persons', href: '/persons' }, { title: 'Invented person' }]}
+            status={{ tone: 'ok', label: 'Database up' }}
+            commands={[{ heading: 'Go to', entries: [{ id: 'queue', title: 'Review queue', href: '/queue' }] }]}
+            shortcuts={[{ heading: 'Everywhere', shortcuts: [{ label: 'Command menu', keys: ['⌘', 'K'] }] }]}
+            onNavigate={onNavigate}
+            {...overrides}
+        >
+            <h1>Invented page</h1>
+        </AppShell>,
+    );
+    return { onSignOut, onLanguageChange, onNavigate };
+}
+
+afterEach(() => {
+    window.innerWidth = 1024;
+});
+
+describe('AppShell on a desktop', () => {
+    it('draws the skip link, the breadcrumb, the status and the page', () => {
+        shell();
+        expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main');
+        const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+        expect(within(crumbs).getByRole('link', { name: 'Persons' })).toHaveAttribute('href', '/persons');
+        expect(within(crumbs).getByText('Invented person')).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByText('Database up')).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Invented page' })).toBeVisible();
+    });
+
+    it('draws the sidebar with counts, sub-items, Settings and Help', () => {
+        shell();
+        expect(screen.getByRole('link', { name: /Queue/ })).toHaveTextContent('37');
+        expect(screen.getByRole('link', { name: 'Local' })).toHaveAttribute('href', '/domains/local');
+        expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+        expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
+    });
+
+    it('opens the command menu from the search button and from the keyboard', () => {
+        const { onNavigate } = shell();
+        fireEvent.click(screen.getByRole('button', { name: /Search…/ }));
+        const menu = screen.getByRole('dialog', { name: 'Command menu' });
+        fireEvent.click(within(menu).getByText('Review queue'));
+        expect(onNavigate).toHaveBeenCalledWith('/queue');
+        fireEvent.keyDown(document, { key: 'k', metaKey: true });
+        expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeVisible();
+    });
+
+    it('opens the shortcuts on ? only while single-key shortcuts are on', () => {
+        shell({ singleKeyShortcuts: false });
+        fireEvent.keyDown(document, { key: '?' });
+        expect(screen.queryByRole('dialog', { name: 'Keyboard shortcuts' })).toBeNull();
+    });
+
+    it('lists the shortcuts on ?', () => {
+        shell();
+        fireEvent.keyDown(document, { key: '?' });
+        const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
+        expect(within(dialog).getByText('Command menu')).toBeVisible();
+        expect(within(dialog).getByRole('link', { name: /Turn them off in Preferences/ })).toHaveAttribute(
+            'href',
+            '/preferences',
+        );
+    });
+
+    it('offers the other products from the sidebar header, the current one marked', () => {
+        shell();
+        fireEvent.click(screen.getByRole('button', { name: /Invented One/ }));
+        expect(screen.getByRole('menuitem', { name: /Invented Two/ })).toHaveAttribute('href', '/two');
+        expect(screen.getByRole('menuitem', { name: /Invented One/ })).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('signs out from the user menu', () => {
+        const { onSignOut } = shell();
+        fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
+        expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile');
+        expect(screen.getByRole('menuitem', { name: /Keyboard shortcuts/ })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
+        expect(onSignOut).toHaveBeenCalledOnce();
+    });
+});
+
+describe('AppShell on a phone', () => {
+    it('opens the sidebar as a menu sheet with the account inline', async () => {
+        window.innerWidth = 390;
+        const { onSignOut } = shell();
+        await act(async () => undefined);
+        fireEvent.click(screen.getByRole('button', { name: 'Open the menu' }));
+        const sheet = screen.getByRole('dialog');
+        expect(within(sheet).getByRole('link', { name: 'Settings' })).toBeVisible();
+        fireEvent.click(within(sheet).getByRole('button', { name: 'Log out' }));
+        expect(onSignOut).toHaveBeenCalledOnce();
+    });
+});

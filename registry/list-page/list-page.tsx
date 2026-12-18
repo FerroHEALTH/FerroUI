@@ -4,15 +4,16 @@
 import {
     DataTable,
     EmptyState,
+    PageHeader,
     StatusBadge,
     type DataTableColumn,
     type DataTablePage,
     type Tone,
 } from '@ferrohealth/ui';
 import { Head, router } from '@inertiajs/react';
-import { InboxIcon, LayersIcon } from 'lucide-react';
+import { InboxIcon, LayersIcon, ListIcon } from 'lucide-react';
 
-import { ConsoleLayout } from '@/layouts/console-layout';
+import { ConsoleLayout, type ConsoleFrame } from '@/layouts/console-layout';
 
 /** One row of the list as the server's view model sends it. */
 type Row = { id: string; name: string; state: string; tone: Tone; updated: string };
@@ -30,22 +31,26 @@ const columns: DataTableColumn<Row>[] = [
     { accessorKey: 'updated', header: 'Updated' },
 ];
 
+// The console's own frame: its product, its sidebar, its commands and its shortcuts.
+const frame: ConsoleFrame = {
+    product: { id: 'product', name: 'Product', logo: <LayersIcon aria-hidden="true" className="size-4" />, href: '/' },
+    nav: [{ items: [{ title: 'Items', href: '/items', icon: <ListIcon aria-hidden="true" />, isActive: true }] }],
+    commands: [{ heading: 'Go to', entries: [{ id: 'items', title: 'Items', href: '/items' }] }],
+    shortcuts: [{ heading: 'Everywhere', shortcuts: [{ label: 'Command menu', keys: ['⌘', 'K'] }] }],
+};
+
 // Asks the server for another window of the list, keeping the scroll and the page state.
 function visit(query: Record<string, string | number>) {
     router.get(window.location.pathname, query, { preserveScroll: true, preserveState: true });
 }
 
 /** A list page: the server pages and sorts, and the table asks for another window through Inertia. */
-export default function ListPage({ rows, page, sort }: Props) {
+export default function ListPage({ rows, page, sort }: Readonly<Props>) {
     const sortQuery: Record<string, string> = sort ? { sort: sort.id, direction: sort.desc ? 'desc' : 'asc' } : {};
     return (
-        <ConsoleLayout
-            product={{ name: 'Product', logo: <LayersIcon aria-hidden="true" className="size-4" />, homeUrl: '/' }}
-            areas={[{ title: 'Items', url: '/items', isActive: true }]}
-            crumbs={[{ title: 'Items' }]}
-        >
+        <ConsoleLayout frame={frame} crumbs={[{ title: 'Items' }]}>
             <Head title="Items" />
-            <h1 className="text-2xl font-semibold">Items</h1>
+            <PageHeader title="Items" />
             <DataTable<Row>
                 caption="Items"
                 columns={columns}

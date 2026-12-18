@@ -3,7 +3,7 @@
 
 import { isLocale, type Locale } from '@/i18n';
 
-import { brands, type Brand } from './brands';
+import { brands, defaultBrand, type Brand } from './brands';
 
 /** What a gallery address chooses: the page, the brand, light or dark, and the language. */
 export type Settings = { page: string; brand: Brand; dark: boolean; locale: Locale };
@@ -11,7 +11,7 @@ export type Settings = { page: string; brand: Brand; dark: boolean; locale: Loca
 /** Reads the settings from the query string, falling back to the first of each. */
 export function readSettings(search: string): Settings {
     const query = new URLSearchParams(search);
-    const brand = brands.find((name) => name === query.get('brand')) ?? 'ferrobridge';
+    const brand = brands.find((name) => name === query.get('brand')) ?? defaultBrand;
     const lang = query.get('lang') ?? 'en';
     return {
         page: query.get('page') ?? '',

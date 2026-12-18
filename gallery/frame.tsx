@@ -1,0 +1,74 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import type { ReactNode } from 'react';
+
+import { AppShell, type Crumb } from '@/components/app-shell';
+import type { AuthLanguage } from '@/components/auth-layout';
+import type { LinkProps } from '@/components/link';
+import { useLocale } from '@/i18n';
+
+import { brandNames, type Brand } from './brands';
+import { commands, languages, Mark, nav, products, shortcuts } from './fixtures';
+import { hrefFor, readSettings } from './settings';
+
+/** A gallery link: it keeps the brand, theme and language of the address it leaves. */
+export function GalleryLink({ href, children, ...props }: Readonly<LinkProps>) {
+    const target = new URLSearchParams(href.startsWith('?') ? href.slice(1) : '');
+    const page = target.get('page');
+    const next = page === null ? href : hrefFor(readSettings(window.location.search), { page });
+    return (
+        <a {...props} href={next}>
+            {children}
+        </a>
+    );
+}
+
+/** The language choice of the pages without a signed-in user, as the gallery offers it. */
+export function useAuthLanguage(): AuthLanguage {
+    return { languages, language: useLocale(), onLanguageChange: () => undefined };
+}
+
+/** The product the gallery dresses as, by the brand of the address. */
+export function galleryProduct(brand: Brand) {
+    return { id: brand, name: brandNames[brand], logo: <Mark brand={brand} />, href: '?page=overview' };
+}
+
+/** The invented console frame every in-shell gallery page sits in. */
+export function GalleryShell({
+    brand,
+    crumbs,
+    slug,
+    children,
+}: Readonly<{ brand: Brand; crumbs: readonly Crumb[]; slug: string; children: ReactNode }>) {
+    const locale = useLocale();
+    return (
+        <AppShell
+            product={galleryProduct(brand)}
+            products={products}
+            organisation="Acme Hospital"
+            nav={nav}
+            links={{
+                settingsHref: '?page=settings',
+                helpHref: '?page=help',
+                active: slug === 'settings' || slug === 'help' ? slug : undefined,
+            }}
+            user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Administrator' }}
+            account={{
+                profileHref: '?page=detail',
+                preferencesHref: '?page=preferences',
+                languages,
+                language: locale,
+                onLanguageChange: () => undefined,
+                onSignOut: () => window.location.assign('?page=signed-out'),
+            }}
+            crumbs={crumbs}
+            status={{ tone: 'ok', label: 'Database up' }}
+            commands={commands}
+            shortcuts={shortcuts}
+            onNavigate={(href) => window.location.assign(href)}
+        >
+            {children}
+        </AppShell>
+    );
+}

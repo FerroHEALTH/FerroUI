@@ -3,24 +3,106 @@
 
 import type { ComponentType } from 'react';
 
+import type { Crumb } from '@/components/app-shell';
+
+import type { Brand } from '../brands';
 import type { Slug } from './slugs';
 
-import { AppShellPage } from './app-shell';
-import { DataTablePage } from './data-table';
-import { EmptyStatePage } from './empty-state';
-import { ErrorStatePage } from './error-state';
-import { SignInPage } from './sign-in';
-import { StatusBadgePage } from './status-badge';
+import { HelpExample, PreferencesExample } from './account';
+import { SessionExpiredExample, SignedOutExample, SignInExample } from './auth';
+import { DetailExample } from './detail';
+import { FormExample } from './form';
+import { ListExample } from './list';
+import { OverviewExample } from './overview';
+import {
+    EmptyExample,
+    ForbiddenExample,
+    LoadingExample,
+    NotFoundExample,
+    StatesExample,
+    UnavailableExample,
+} from './states';
+import { AuditTrailExample, SettingsExample } from './system';
 
-/** One gallery page: its address, its title and whether it fills the window itself. */
-export type GalleryPage = { slug: Slug; title: string; Page: ComponentType; fullScreen?: boolean };
+/**
+ * One gallery page: its address, its title, its breadcrumb, and whether it sits in the console
+ * frame (`shell`) or stands alone as a page without a signed-in user (`auth`).
+ */
+export type GalleryPage = {
+    slug: Slug;
+    title: string;
+    frame: 'shell' | 'auth';
+    crumbs: Crumb[];
+    Page: ComponentType<{ brand?: Brand }>;
+};
+
+const home = { title: 'Overview', href: '?page=overview' };
 
 /** The gallery's pages, one per address of `slugs`, in the same order. */
 export const pages: GalleryPage[] = [
-    { slug: 'app-shell', title: 'App shell', Page: AppShellPage, fullScreen: true },
-    { slug: 'data-table', title: 'Data table', Page: DataTablePage },
-    { slug: 'empty-state', title: 'Empty state', Page: EmptyStatePage },
-    { slug: 'error-state', title: 'Error state', Page: ErrorStatePage },
-    { slug: 'sign-in', title: 'Sign-in', Page: SignInPage, fullScreen: true },
-    { slug: 'status-badge', title: 'Status badge', Page: StatusBadgePage },
+    {
+        slug: 'audit-trail',
+        title: 'Audit trail',
+        frame: 'shell',
+        crumbs: [{ title: 'Audit trail' }],
+        Page: AuditTrailExample,
+    },
+    {
+        slug: 'detail',
+        title: 'Detail page',
+        frame: 'shell',
+        crumbs: [{ title: 'Persons', href: '?page=list' }, { title: 'Jordan Sample' }],
+        Page: DetailExample,
+    },
+    { slug: 'empty', title: 'Empty', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: EmptyExample },
+    {
+        slug: 'forbidden',
+        title: 'No access (403)',
+        frame: 'shell',
+        crumbs: [home, { title: 'No access' }],
+        Page: ForbiddenExample,
+    },
+    {
+        slug: 'form',
+        title: 'Form',
+        frame: 'shell',
+        crumbs: [{ title: 'Domains', href: '?page=list' }, { title: 'New identifier domain' }],
+        Page: FormExample,
+    },
+    { slug: 'help', title: 'Help', frame: 'shell', crumbs: [{ title: 'Help' }], Page: HelpExample },
+    { slug: 'list', title: 'List page', frame: 'shell', crumbs: [{ title: 'Persons' }], Page: ListExample },
+    { slug: 'loading', title: 'Loading', frame: 'shell', crumbs: [{ title: 'Review queue' }], Page: LoadingExample },
+    {
+        slug: 'not-found',
+        title: 'Not found (404)',
+        frame: 'shell',
+        crumbs: [home, { title: 'Not found' }],
+        Page: NotFoundExample,
+    },
+    { slug: 'overview', title: 'Overview', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: OverviewExample },
+    {
+        slug: 'preferences',
+        title: 'Preferences',
+        frame: 'shell',
+        crumbs: [{ title: 'Preferences' }],
+        Page: PreferencesExample,
+    },
+    { slug: 'session-expired', title: 'Session expired', frame: 'auth', crumbs: [], Page: SessionExpiredExample },
+    { slug: 'settings', title: 'Settings', frame: 'shell', crumbs: [{ title: 'Settings' }], Page: SettingsExample },
+    { slug: 'sign-in', title: 'Sign in', frame: 'auth', crumbs: [], Page: SignInExample },
+    { slug: 'signed-out', title: 'Signed out', frame: 'auth', crumbs: [], Page: SignedOutExample },
+    {
+        slug: 'states',
+        title: 'Status badges and inline errors',
+        frame: 'shell',
+        crumbs: [{ title: 'States' }],
+        Page: StatesExample,
+    },
+    {
+        slug: 'unavailable',
+        title: 'Unavailable (503)',
+        frame: 'shell',
+        crumbs: [home, { title: 'Unavailable' }],
+        Page: UnavailableExample,
+    },
 ];

@@ -33,5 +33,8 @@ case "$file_path" in
     exit 2
   }
   ;;
+*)
+  # Other files have no formatter or linter here.
+  ;;
 esac
 exit 0

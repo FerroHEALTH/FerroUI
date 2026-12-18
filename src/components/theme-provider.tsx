@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-/** The themes a person picks from: the system setting, light or dark. */
-export const themes = ['system', 'light', 'dark'] as const;
+/** The themes a person picks from, in the order the menus list them. */
+export const themes = ['light', 'dark', 'system'] as const;
 
 /** A theme a person picks. */
 export type Theme = (typeof themes)[number];
@@ -20,7 +20,7 @@ export const themeScript = `(()=>{try{const t=localStorage.getItem('${themeStora
 
 /** Tells a stored value apart from anything else. */
 export function isTheme(value: string | null): value is Theme {
-    return themes.some((theme) => theme === value);
+    return (themes as readonly (string | null)[]).includes(value);
 }
 
 function stored(): Theme {
@@ -39,25 +39,36 @@ const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => v
     setTheme: () => undefined,
 });
 
-/** Keeps the chosen theme in `localStorage` and the `dark` class on `<html>`, as shadcn's Vite dark mode does. */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+/**
+ * Keeps the chosen theme in `localStorage` and the `dark` class on `<html>`, as shadcn's Vite dark
+ * mode does. `onChange` lets a console save the choice to the person's preferences as well.
+ */
+export function ThemeProvider({
+    children,
+    onChange,
+}: Readonly<{ children: ReactNode; onChange?: (theme: Theme) => void }>) {
     const [theme, setTheme] = useState<Theme>(stored);
 
     useEffect(() => {
         apply(theme);
         if (theme !== 'system') return;
         const media = matchMedia('(prefers-color-scheme: dark)');
-        const onChange = () => apply('system');
-        media.addEventListener('change', onChange);
-        return () => media.removeEventListener('change', onChange);
+        const onSystemChange = () => apply('system');
+        media.addEventListener('change', onSystemChange);
+        return () => media.removeEventListener('change', onSystemChange);
     }, [theme]);
 
-    const choose = (next: Theme) => {
-        localStorage.setItem(themeStorageKey, next);
-        setTheme(next);
-    };
+    const choose = useCallback(
+        (next: Theme) => {
+            localStorage.setItem(themeStorageKey, next);
+            setTheme(next);
+            onChange?.(next);
+        },
+        [onChange],
+    );
+    const value = useMemo(() => ({ theme, setTheme: choose }), [theme, choose]);
 
-    return <ThemeContext value={{ theme, setTheme: choose }}>{children}</ThemeContext>;
+    return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
 /** The chosen theme and the way to change it. */

@@ -18,73 +18,86 @@ import {
     SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 
-/** A place in a product: a page, or an area with pages under it. */
-export type NavArea = {
-    title: string;
-    url: string;
-    icon?: ReactNode;
-    isActive?: boolean;
-    items?: { title: string; url: string; isActive?: boolean }[];
-};
+/** A page under a sidebar item. */
+export type NavSubItem = { title: string; href: string; count?: number | string; isActive?: boolean };
 
-/** The product's areas in the sidebar, from shadcn's sidebar-07 block. */
-export function NavMain({ label, areas }: { label: string; areas: NavArea[] }) {
+/** A page in the sidebar, or an item that opens to the pages under it. */
+export type NavItem = {
+    title: string;
+    icon?: ReactNode;
+    count?: number | string;
+    isActive?: boolean;
+} & ({ href: string; items?: undefined } | { href?: undefined; items: NavSubItem[]; defaultOpen?: boolean });
+
+/** A labelled group of sidebar items. */
+export type NavGroup = { label?: string; items: NavItem[] };
+
+function Count({ value }: Readonly<{ value: number | string | undefined }>) {
+    return value === undefined ? null : (
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{value}</span>
+    );
+}
+
+function Parent({ item }: Readonly<{ item: NavItem & { items: NavSubItem[] } }>) {
+    const active = item.isActive || item.items.some((page) => page.isActive);
     return (
-        <SidebarGroup>
-            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+        <Collapsible
+            defaultOpen={active || item.defaultOpen}
+            className="group/collapsible"
+            render={<SidebarMenuItem />}
+        >
+            <CollapsibleTrigger render={<SidebarMenuButton tooltip={item.title} />}>
+                {item.icon}
+                <span>{item.title}</span>
+                <Count value={item.count} />
+                <ChevronRightIcon
+                    aria-hidden="true"
+                    className={`${item.count === undefined ? 'ml-auto ' : ''}text-muted-foreground transition-transform duration-200 group-data-open/collapsible:rotate-90`}
+                />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+                <SidebarMenuSub>
+                    {item.items.map((page) => (
+                        <SidebarMenuSubItem key={page.href}>
+                            <SidebarMenuSubButton
+                                isActive={page.isActive}
+                                render={<AppLink href={page.href} aria-current={page.isActive ? 'page' : undefined} />}
+                            >
+                                <span>{page.title}</span>
+                                <Count value={page.count} />
+                            </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                    ))}
+                </SidebarMenuSub>
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
+
+/** The product's groups of pages in the sidebar, from shadcn's sidebar-07 block, with counts and sub-items. */
+export function NavMain({ groups }: Readonly<{ groups: readonly NavGroup[] }>) {
+    return groups.map((group, index) => (
+        <SidebarGroup key={group.label ?? `group-${index}`}>
+            {group.label ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
             <SidebarMenu>
-                {areas.map((area) =>
-                    area.items?.length ? (
-                        <Collapsible
-                            key={area.url}
-                            defaultOpen={area.isActive}
-                            className="group/collapsible"
-                            render={<SidebarMenuItem />}
-                        >
-                            <CollapsibleTrigger
-                                render={<SidebarMenuButton tooltip={area.title} isActive={area.isActive} />}
-                            >
-                                {area.icon}
-                                <span>{area.title}</span>
-                                <ChevronRightIcon
-                                    aria-hidden="true"
-                                    className="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90"
-                                />
-                            </CollapsibleTrigger>
-                            <CollapsibleContent>
-                                <SidebarMenuSub>
-                                    {area.items.map((page) => (
-                                        <SidebarMenuSubItem key={page.url}>
-                                            <SidebarMenuSubButton
-                                                isActive={page.isActive}
-                                                render={
-                                                    <AppLink
-                                                        href={page.url}
-                                                        aria-current={page.isActive ? 'page' : undefined}
-                                                    />
-                                                }
-                                            >
-                                                <span>{page.title}</span>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-                                    ))}
-                                </SidebarMenuSub>
-                            </CollapsibleContent>
-                        </Collapsible>
+                {group.items.map((item) =>
+                    item.items ? (
+                        <Parent key={item.title} item={item} />
                     ) : (
-                        <SidebarMenuItem key={area.url}>
+                        <SidebarMenuItem key={item.href}>
                             <SidebarMenuButton
-                                tooltip={area.title}
-                                isActive={area.isActive}
-                                render={<AppLink href={area.url} aria-current={area.isActive ? 'page' : undefined} />}
+                                tooltip={item.title}
+                                isActive={item.isActive}
+                                render={<AppLink href={item.href} aria-current={item.isActive ? 'page' : undefined} />}
                             >
-                                {area.icon}
-                                <span>{area.title}</span>
+                                {item.icon}
+                                <span>{item.title}</span>
+                                <Count value={item.count} />
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ),
                 )}
             </SidebarMenu>
         </SidebarGroup>
-    );
+    ));
 }

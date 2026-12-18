@@ -8,7 +8,8 @@
 #   2. `frontend`: the package's gates on the locked tree: types, lint,
 #      Vitest, the build, the registry build, the pack dry run and npm audit.
 #   3. `gallery`: the gallery built and checked in Chromium by Playwright
-#      with axe, in every brand, light and dark, at desktop and phone width;
+#      with axe, every page and every open menu and dialog light and dark at
+#      desktop and phone width, and every brand on the overview and sign-in;
 #      the screenshots become the `gallery-screenshots` artifact.
 #
 # The hosted runner pool is shared across the organisation, so every job pays
@@ -180,8 +181,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm audit signatures
 
-  # The gallery in Chromium: axe (WCAG 2.2 A and AA) on every page in every
-  # brand, light and dark, at desktop and phone width, and the screenshots
+  # The gallery in Chromium: axe (WCAG 2.2 A and AA) on every page and every
+  # open menu and dialog, light and dark, at desktop and phone width, on every
+  # brand's overview and sign-in, and the screenshots
   # for the reviewer. Browsers run in CI only (.claude/rules/ci-cd.md).
   gallery:
     name: gallery

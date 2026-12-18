@@ -1,0 +1,136 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { GitCompareIcon, SearchIcon, Undo2Icon } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { HelpPage } from '@/components/help-page';
+import { PreferencesPage } from '@/components/preferences-page';
+import { StatusBadge } from '@/components/status-badge';
+import { useLocale } from '@/i18n';
+
+import { languages, shortcuts } from '../fixtures';
+
+const firstShortcuts = shortcuts[0]?.shortcuts.slice(0, 4) ?? [];
+
+/** The Preferences page with the product's own choice in its slot. */
+export function PreferencesExample() {
+    const locale = useLocale();
+    return (
+        <PreferencesPage
+            initial={{
+                theme: 'light',
+                density: 'comfortable',
+                language: locale,
+                dateFormat: 'd MMM y',
+                timeZone: 'Europe/Amsterdam',
+                singleKeyShortcuts: true,
+            }}
+            onSubmit={() => toast.success('Preferences saved')}
+            cancelHref="?page=overview"
+            languages={languages}
+            dateFormats={[
+                { value: 'd MMM y', label: '18 Dec 2026' },
+                { value: 'dd-MM-y', label: '18-12-2026' },
+                { value: 'y-MM-dd', label: '2026-12-18' },
+            ]}
+            timeZones={[
+                { value: 'Europe/Amsterdam', label: 'Europe/Amsterdam' },
+                { value: 'Europe/Berlin', label: 'Europe/Berlin' },
+                { value: 'UTC', label: 'UTC' },
+            ]}
+            shortcuts={firstShortcuts}
+        />
+    );
+}
+
+/** The Help page with About. */
+export function HelpExample() {
+    return (
+        <HelpPage
+            docsSearchAction="https://ferrohealth.eu/search"
+            tasks={[
+                {
+                    id: 't1',
+                    title: 'Review your first pair',
+                    description: 'Compare two records, then link or defer.',
+                    href: '?page=list',
+                    icon: <GitCompareIcon aria-hidden="true" />,
+                },
+                {
+                    id: 't2',
+                    title: 'Find a person',
+                    description: 'Search by identifier or by name and birth date.',
+                    href: '?page=form',
+                    icon: <SearchIcon aria-hidden="true" />,
+                },
+                {
+                    id: 't3',
+                    title: 'Undo a merge',
+                    description: 'Only the latest merge of a person can be undone.',
+                    href: '?page=detail',
+                    icon: <Undo2Icon aria-hidden="true" />,
+                },
+            ]}
+            guides={[
+                { id: 'g1', title: 'Steward guide', href: 'https://ferrohealth.eu/book/steward/' },
+                { id: 'g2', title: 'Matching, thresholds and weights', href: 'https://ferrohealth.eu/book/matching/' },
+                { id: 'g3', title: 'Operator API reference', href: 'https://ferrohealth.eu/book/api/' },
+            ]}
+            shortcuts={firstShortcuts}
+            release={{
+                version: '0.9.2',
+                notes: [
+                    'The review queue opens a pair in a side panel.',
+                    'Person history filters by kind, actor and time.',
+                ],
+                allHref: 'https://ferrohealth.eu/book/changelog/',
+            }}
+            diagnostic={{
+                text: 'server 0.9.2 (a41c7e2, 2026-12-11)\nconsole 0.9.2 · Europe/Amsterdam\nrequests: req-8f22b4 req-8f22a9',
+                supportHref: 'https://ferrohealth.eu/support/',
+            }}
+            about={{
+                text: 'server 0.9.2 (a41c7e2)',
+                sections: [
+                    {
+                        id: 'server',
+                        title: 'Server',
+                        facts: [
+                            { id: 'v', label: 'Version', value: '0.9.2' },
+                            { id: 'c', label: 'Commit', value: <code>a41c7e2</code> },
+                            { id: 'l', label: 'Licence', value: 'Business Source License 1.1' },
+                        ],
+                    },
+                    {
+                        id: 'components',
+                        title: 'Components',
+                        facts: [
+                            { id: 'ui', label: 'Shell and UI', value: '@ferrohealth/ui 0.8.0' },
+                            { id: 'db', label: 'Database', value: 'PostgreSQL 18.1' },
+                        ],
+                    },
+                    {
+                        id: 'specs',
+                        title: 'Specifications',
+                        facts: [
+                            { id: 'fhir', label: 'FHIR', value: 'R4 (4.0.1)' },
+                            { id: 'pixm', label: 'IHE PIXm', value: '3.1.0' },
+                        ],
+                    },
+                ],
+                dependencies: [
+                    { id: 'db', name: 'Database', tone: 'ok', state: 'Reachable', detail: '3 ms' },
+                    { id: 'audit', name: 'Audit repository', tone: 'ok', state: 'Reachable' },
+                    {
+                        id: 'notify',
+                        name: 'Notifications',
+                        tone: 'warn',
+                        state: '18 waiting',
+                        detail: <StatusBadge tone="info">Pharmacy</StatusBadge>,
+                    },
+                ],
+            }}
+        />
+    );
+}

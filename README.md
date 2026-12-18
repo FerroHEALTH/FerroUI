@@ -37,13 +37,19 @@ and React ([rendering model](docs/rendering-model.md)).
 
 ## What it provides
 
-- **`@ferrohealth/ui`** on npm: the tokens and brand themes, the app shell
-  (shadcn `sidebar-07`), status badges, the data table with server-side
-  paging, empty and error states, the sign-in block, the session watch,
-  and Dutch and English words.
+- **`@ferrohealth/ui`** on npm: the tokens and brand themes; the console
+  frame (shadcn `sidebar-07` with the product switcher, the user menu, the
+  command menu and the keyboard shortcuts); the pages every console has
+  (sign-in, signed out, session expired, 403, 404, unavailable, loading,
+  empty, Preferences, Help, Settings and the audit trail); the building
+  blocks of a page (page header, needs attention, stat cards, one chart, the
+  server-paged data table, detail tabs, confirm dialogs, form fields, the
+  masked identifier); the session watch; and Dutch and English words. The
+  [API](docs/api.md) lists every export and its props.
 - **The `@ferrohealth` shadcn registry**: page blocks a console copies and
   adapts.
-- **The gallery**: every component in every brand, light and dark.
+- **The gallery**: every page and block once, light and dark, at desktop
+  and phone width.
 
 ## Install
 

@@ -17,15 +17,21 @@ cpSync(join(root, 'src', 'styles'), join(root, 'dist', 'styles'), {
 function walk(dir) {
     return readdirSync(dir).flatMap((name) => {
         const path = join(dir, name);
-        return statSync(path).isDirectory() ? walk(path) : path.endsWith('.d.ts') ? [path] : [];
+        if (statSync(path).isDirectory()) return walk(path);
+        return path.endsWith('.d.ts') ? [path] : [];
     });
+}
+
+// A path relative to the declaration file, with the leading `./` a module specifier needs.
+function specifier(path) {
+    return path.startsWith('.') ? path : `./${path}`;
 }
 
 for (const file of walk(types)) {
     const text = readFileSync(file, 'utf8');
     const rewritten = text.replace(/(['"])@\/([^'"]+)\1/g, (_, quote, target) => {
         const path = relative(dirname(file), join(types, target));
-        return `${quote}${path.startsWith('.') ? path : `./${path}`}${quote}`;
+        return quote + specifier(path) + quote;
     });
     if (rewritten !== text) writeFileSync(file, rewritten);
 }

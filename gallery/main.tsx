@@ -6,9 +6,11 @@ import './gallery.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { LinkProvider } from '@/components/link';
 import { ThemeProvider, themeStorageKey } from '@/components/theme-provider';
 import { I18nProvider } from '@/i18n';
 
+import { GalleryLink } from './frame';
 import { Gallery } from './gallery';
 import { readSettings } from './settings';
 
@@ -24,7 +26,9 @@ if (root) {
         <StrictMode>
             <ThemeProvider>
                 <I18nProvider locale={settings.locale}>
-                    <Gallery settings={settings} />
+                    <LinkProvider link={GalleryLink}>
+                        <Gallery settings={settings} />
+                    </LinkProvider>
                 </I18nProvider>
             </ThemeProvider>
         </StrictMode>,

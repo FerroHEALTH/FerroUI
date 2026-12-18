@@ -58,11 +58,15 @@ and no library that needs `eval` or `new Function` enters the tree.
 
 ## 3. The shell
 
-The shell is shadcn's `sidebar-07` block on `SidebarProvider` and
-`SidebarInset`: a skip link, the
-sidebar with the product's areas, a header with the sidebar trigger and the
-breadcrumb, a command menu (`command`) for search, and the user menu in the
-sidebar footer with the theme and the sign-out. The session watch
+The shell (`AppShell`) is shadcn's `sidebar-07` block on `SidebarProvider`
+and `SidebarInset`, with a skip link. The sidebar holds the product switcher
+in its header (every console of the site, the current one checked), the
+product's navigation with sub-items and counts, Settings (the Lucide cog) and
+Help, and the user menu in its footer: Profile, Preferences, Language,
+Theme, Keyboard shortcuts and Log out. The top bar holds the sidebar
+trigger, the breadcrumb, an optional status pill and the search button,
+at least 16 rem wide, that opens the command menu (`command`, ⌘K). Below
+48 rem the sidebar is a sheet with the account laid out inline. The session watch
 (`useSessionWatch`) sends a signed-in page to sign-in once
 the session the server reported has ended, across tabs.
 

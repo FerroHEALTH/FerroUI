@@ -1,0 +1,232 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { AuditTrail } from './audit-trail';
+import { ChartCard } from './chart-card';
+import { CommandMenu } from './command-menu';
+import { DataTable, type DataTableColumn } from './data-table';
+import { HelpPage } from './help-page';
+import { PreferencesPage, type PreferenceValues } from './preferences-page';
+import { ThemeProvider } from './theme-provider';
+
+const initial: PreferenceValues = {
+    theme: 'light',
+    density: 'comfortable',
+    language: 'en',
+    dateFormat: 'd MMM y',
+    timeZone: 'UTC',
+    singleKeyShortcuts: true,
+};
+
+describe('PreferencesPage', () => {
+    it('saves the choices the reader made', () => {
+        const onSubmit = vi.fn<(values: PreferenceValues) => void>();
+        render(
+            <ThemeProvider>
+                <PreferencesPage
+                    initial={initial}
+                    onSubmit={onSubmit}
+                    cancelHref="/back"
+                    languages={[{ code: 'en', name: 'English' }]}
+                    dateFormats={[{ value: 'd MMM y', label: '18 Dec 2026' }]}
+                    timeZones={[{ value: 'UTC', label: 'UTC' }]}
+                    shortcuts={[{ label: 'Command menu', keys: ['⌘', 'K'] }]}
+                />
+            </ThemeProvider>,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible();
+        fireEvent.click(screen.getByRole('radio', { name: /Dark/ }));
+        fireEvent.click(screen.getByRole('radio', { name: /Compact/ }));
+        fireEvent.click(screen.getByRole('switch', { name: 'Single-key shortcuts' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+        expect(onSubmit).toHaveBeenCalledWith({
+            ...initial,
+            theme: 'dark',
+            density: 'compact',
+            singleKeyShortcuts: false,
+        });
+        expect(document.documentElement).toHaveClass('dark');
+        expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/back');
+    });
+});
+
+describe('HelpPage', () => {
+    it('draws the tasks, the guides, the release notes, the diagnostic and About', () => {
+        render(
+            <HelpPage
+                docsSearchAction="https://docs.example/search"
+                tasks={[{ id: 't', title: 'Review a pair', description: 'Compare two records.', href: '/queue' }]}
+                guides={[{ id: 'g', title: 'Steward guide', href: 'https://docs.example/steward' }]}
+                shortcuts={[{ label: 'Command menu', keys: ['⌘', 'K'] }]}
+                release={{ version: '9.9.9', notes: ['A new thing.'], allHref: 'https://docs.example/changes' }}
+                diagnostic={{ text: 'server 9.9.9', supportHref: 'https://support.example/' }}
+                about={{
+                    text: 'server 9.9.9',
+                    sections: [{ id: 's', title: 'Server', facts: [{ id: 'v', label: 'Version', value: '9.9.9' }] }],
+                }}
+            />,
+        );
+        expect(screen.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+        expect(screen.getByRole('searchbox', { name: 'Search the documentation' }).closest('form')).toHaveAttribute(
+            'action',
+            'https://docs.example/search',
+        );
+        expect(screen.getByRole('link', { name: /Review a pair/ })).toHaveAttribute('href', '/queue');
+        expect(screen.getByRole('link', { name: 'Read' })).toHaveAccessibleDescription('Steward guide');
+        expect(screen.getByText("What's new in 9.9.9")).toBeVisible();
+        expect(screen.getByText('A new thing.')).toBeVisible();
+        expect(screen.getByRole('button', { name: /Copy diagnostic/ })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'About' })).toBeVisible();
+    });
+});
+
+describe('AuditTrail', () => {
+    it('shows a record and its details when its time is picked', () => {
+        render(
+            <AuditTrail
+                entries={[
+                    {
+                        id: 'a',
+                        at: '18 Dec 14:03',
+                        actor: 'Sam Example',
+                        action: 'Viewed person',
+                        subject: '0193',
+                        requestId: 'req-1',
+                        details: [{ id: 'c', label: 'Client', value: 'Console' }],
+                    },
+                ]}
+                page={{ index: 0, size: 25, total: 1 }}
+                sorting={[]}
+                onPageChange={() => undefined}
+                onSortingChange={() => undefined}
+                empty="Nothing yet"
+            />,
+        );
+        expect(screen.getByRole('table', { name: 'Audit trail' })).toBeVisible();
+        const time = screen.getByRole('button', { name: '18 Dec 14:03' });
+        expect(time).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(time);
+        expect(time).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByText('Console')).toBeVisible();
+    });
+});
+
+type Row = { id: string; name: string; note: string };
+const columns: DataTableColumn<Row>[] = [
+    { accessorKey: 'name', header: 'Name' },
+    { accessorKey: 'note', header: 'Note' },
+];
+
+describe('DataTable toolbar and row menu', () => {
+    it('hides an optional column until the View menu shows it', () => {
+        render(
+            <DataTable<Row>
+                caption="Invented rows"
+                columns={columns}
+                rows={[{ id: 'a', name: 'Invented one', note: 'A note' }]}
+                rowId={(row) => row.id}
+                page={{ index: 0, size: 25, total: 1 }}
+                sorting={[]}
+                onPageChange={() => undefined}
+                onSortingChange={() => undefined}
+                optionalColumns={['note']}
+                empty="Nothing"
+            />,
+        );
+        expect(screen.queryByText('A note')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: /View/ }));
+        fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Note' }));
+        expect(screen.getByText('A note')).toBeVisible();
+    });
+
+    it('filters through the search box and opens a row menu', () => {
+        const onChange = vi.fn<(value: string) => void>();
+        const onSelect = vi.fn<() => void>();
+        render(
+            <DataTable<Row>
+                caption="Invented rows"
+                columns={columns}
+                rows={[{ id: 'a', name: 'Invented one', note: 'A note' }]}
+                rowId={(row) => row.id}
+                page={{ index: 0, size: 25, total: 1 }}
+                sorting={[]}
+                onPageChange={() => undefined}
+                onSortingChange={() => undefined}
+                search={{ value: '', onChange, placeholder: 'Filter by name' }}
+                rowActions={() => [{ id: 'open', label: 'Open', onSelect }]}
+                empty="Nothing"
+            />,
+        );
+        fireEvent.change(screen.getByRole('searchbox', { name: 'Filter by name' }), { target: { value: 'inv' } });
+        expect(onChange).toHaveBeenCalledWith('inv');
+        fireEvent.click(screen.getByRole('button', { name: 'Row actions' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+        expect(onSelect).toHaveBeenCalledOnce();
+    });
+});
+
+describe('CommandMenu', () => {
+    it('hands the query to the server when the console searches', () => {
+        const onQueryChange = vi.fn<(query: string) => void>();
+        render(
+            <CommandMenu
+                open
+                onOpenChange={() => undefined}
+                sections={[{ heading: 'Persons', note: 'Opening a person is logged', entries: [] }]}
+                onNavigate={() => undefined}
+                query=""
+                onQueryChange={onQueryChange}
+            />,
+        );
+        const dialog = screen.getByRole('dialog', { name: 'Command menu' });
+        fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: 'jor' } });
+        expect(onQueryChange).toHaveBeenCalledWith('jor');
+    });
+
+    it('runs an action entry', () => {
+        const onSelect = vi.fn<() => void>();
+        const onOpenChange = vi.fn<(open: boolean) => void>();
+        render(
+            <CommandMenu
+                open
+                onOpenChange={onOpenChange}
+                sections={[{ heading: 'Actions', entries: [{ id: 'x', title: 'Export', onSelect }] }]}
+                onNavigate={() => undefined}
+            />,
+        );
+        fireEvent.click(screen.getByRole('option', { name: 'Export' }));
+        expect(onSelect).toHaveBeenCalledOnce();
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+});
+
+describe('ChartCard', () => {
+    it('gives the chart its text alternative and its periods', () => {
+        const onPeriodChange = vi.fn<(period: string) => void>();
+        render(
+            <ChartCard
+                title="Records per day"
+                data={[
+                    { day: '1', a: 1 },
+                    { day: '2', a: 2 },
+                ]}
+                xKey="day"
+                series={[{ key: 'a', label: 'FHIR' }]}
+                summary="1 to 2 records a day."
+                periods={[
+                    { value: '7d', label: '7 days' },
+                    { value: '30d', label: '30 days' },
+                ]}
+                period="7d"
+                onPeriodChange={onPeriodChange}
+            />,
+        );
+        expect(screen.getByRole('heading', { name: 'Records per day' })).toBeVisible();
+        expect(screen.getByText('1 to 2 records a day.')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: '30 days' }));
+        expect(onPeriodChange).toHaveBeenCalledWith('30d');
+    });
+});

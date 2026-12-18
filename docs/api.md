@@ -1,0 +1,152 @@
+<!-- SPDX-FileCopyrightText: Cadasto B.V. -->
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+
+# The `@ferrohealth/ui` API
+
+Every export comes from the package root, `@ferrohealth/ui`. A component reads
+its own words from `I18nProvider` (English and Dutch; any other BCP 47 tag
+draws the package's words in English and its dates and numbers in that tag).
+Its links go through `LinkProvider`, so a console passes Inertia's `Link` once.
+Wrap the app in `ThemeProvider`; its optional `onChange(theme)` saves the
+choice per person.
+
+No component reads data on its own: every value arrives as a prop from the
+server's view model, so the server decides what a page may show.
+
+## The frame
+
+`AppShell` draws the console around a page: shadcn's `sidebar-07` sidebar on
+`dashboard-01`'s inset, the top bar, the command menu, the shortcuts dialog,
+the skip link and the toaster.
+
+```tsx
+<AppShell
+    product={{ id: 'ferropix', name: 'FerroPIX', logo: <img src={logo} alt="" />, href: '/' }}
+    products={siteProducts}
+    organisation="Acme Hospital"
+    nav={[{ label: 'Work', items: [
+        { title: 'Overview', href: '/', icon: <LayoutGridIcon />, isActive: true },
+        { title: 'Review queue', href: '/queue', icon: <GitCompareIcon />, count: 37 },
+        { title: 'Domains', icon: <BuildingIcon />, defaultOpen: true,
+          items: [{ title: 'Identifier domains', href: '/domains', count: 3 }] },
+    ] }]}
+    links={{ settingsHref: '/settings', helpHref: '/help' }}
+    user={{ name: 'Sam Example', email: 'sam@acme.example', role: 'Data steward' }}
+    account={{
+        profileHref, preferencesHref: '/preferences',
+        languages, language: 'en', onLanguageChange, onSignOut,
+    }}
+    crumbs={[{ title: 'Persons', href: '/persons' }, { title: 'Jordan Sample' }]}
+    status={{ tone: 'ok', label: 'Database up' }}
+    commands={sections}
+    shortcuts={groups}
+    singleKeyShortcuts={preferences.singleKeyShortcuts}
+    onNavigate={(href) => router.visit(href)}
+>
+    {page}
+</AppShell>
+```
+
+| Prop | What it is |
+|---|---|
+| `product` | `ShellProduct` `{ id, name, logo, href }`: this console. |
+| `products` | Every console of the site, this one included, for the product switcher in the sidebar header. One or none draws a plain brand row. |
+| `organisation` | The line under the product name. |
+| `nav` | `NavGroup[]`, each `{ label?, items }`. A `NavItem` has `title`, `icon?`, `count?`, `isActive?`, and either `href` or sub-items `items` with `defaultOpen?`. |
+| `links` | `{ settingsHref?, helpHref, active? }`: Settings (a cog) and Help at the foot of the sidebar. |
+| `user` | `ShellUser` `{ name, email?, role? }`. |
+| `account` | `{ profileHref, preferencesHref, languages, language, onLanguageChange, onSignOut }` for the user menu: Profile, Preferences, Language, Theme (Light, Dark, System), Keyboard shortcuts and Log out. |
+| `crumbs` | `Crumb[]` `{ title, href? }`; the last one is the page. |
+| `status` | Optional `{ tone, label }` pill in the top bar. |
+| `commands` | `CommandSection[]` `{ heading, entries, note? }`; an entry is `{ id, title, description?, icon?, keywords? }` with `href` or `onSelect`. |
+| `commandQuery`, `onCommandQueryChange` | Give both to search on the server; without them the menu filters its own entries. |
+| `shortcuts` | `ShortcutGroup[]` `{ heading, shortcuts: [{ label, keys }] }` for the dialog `?` opens. |
+| `singleKeyShortcuts` | Whether `?` and the other single keys act. Defaults to true. |
+| `onNavigate` | Called with an entry's `href`. |
+
+Below 768 px the top bar holds the menu button, the logo, the page and the
+search, and the sidebar opens as a sheet with the account laid out inline.
+`useShellActions()` gives a page inside the shell `{ showShortcuts,
+showCommandMenu }`. `toast` (sonner) is exported; the shell mounts its
+`Toaster`.
+
+## Pages without a signed-in user
+
+- `SignInPage({ product, organisation, provider, language, hint?, basic? })`:
+  one button for the provider (`{ name, href }`), and the basic form where
+  `basic` (`{ onSubmit(values), error? }`) is given. `values` is
+  `SignInValues` `{ username, secret }`.
+- `SignedOutPage({ product, line, signInHref, language, hint? })` and
+  `SessionExpiredPage` with the same props.
+- `language` is `AuthLanguage` `{ languages, language, onLanguageChange }`.
+  `AuthLayout` and `AuthHeading` draw a console's own page of this kind.
+
+## Pages inside the shell
+
+- `ForbiddenPage({ title, description, back, requestId?, at? })`: 403, with
+  the line that the refusal is logged. `back` is `{ label, href }`.
+- `NotFoundPage({ title, description, links, requestId?, at? })`: 404.
+- `UnavailablePage({ title, description, onRetry, code?, statusHref?, requestId?, at? })`:
+  500, 502, 503 (the default) or 504.
+- `TableSkeleton({ label?, rows?, columns? })`: a list while it loads.
+- `EmptyState({ icon, title, description?, action?, children? })`: an empty
+  list or a first run.
+- `PreferencesPage({ initial, onSubmit, cancelHref, languages, dateFormats, timeZones, shortcuts, processing?, children? })`:
+  theme, density, the product's own choices (`children`), language, date
+  format, time zone and single-key shortcuts. `initial` and the value
+  `onSubmit` gets are `PreferenceValues`.
+- `HelpPage({ docsSearchAction, tasks, guides, shortcuts, release, diagnostic, about })`:
+  getting started, the guides, the shortcuts, what is new, report a problem
+  (a diagnostic to copy and a support link) and About (`HelpAbout`).
+- `AuditTrail({ entries, page, sorting, onPageChange, onSortingChange, empty, subjectLabel?, search?, filters? })`:
+  the trail as a server-paged table; picking a time shows that record.
+- `SettingsSection({ title, section?, settings })`: read-only settings, each
+  `{ id, label, value, source }` with a `SettingSourceBadge` saying whether
+  the value is from the file, the environment, the default or live.
+
+## Building blocks
+
+- `PageHeader({ title, description?, primary?, secondary?, more?, children? })`:
+  the page's one `h1`, its one primary action and the More menu.
+- `ActionMenu({ actions, label, size? })`: a `MenuAction` is
+  `{ id, label, icon?, destructive? }` with `href` or `onSelect`; the
+  destructive ones come last.
+- `PageTabs({ label, tabs })`: tabs that are pages, each
+  `{ title, href, isActive?, count? }`. shadcn `Tabs` are for tabs within a page.
+- `NeedsAttention({ items, title?, viewAllHref? })`: each item
+  `{ id, title, meta?, tone, state, href }`.
+- `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`.
+- `ChartCard({ title, data, xKey, series, summary, description?, periods?, period?, onPeriodChange?, formatX? })`:
+  the one chart of an overview; `summary` is its text alternative.
+- `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions? })`:
+  paged and sorted by the server. `page` is `{ index, size, total }` with a
+  size of 25, 50 or 100. `optionalColumns` names the columns the View menu
+  shows, hidden at first; `rowActions(row)` gives each row's menu.
+- `DataTableFacet({ title, options, selected, onChange, clearLabel })`: a
+  filter for the table's `filters` slot.
+- `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
+- `ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, destructive?, typeToConfirm?, processing?, children? })`:
+  with `typeToConfirm` the button acts once the reader typed that word.
+- `ChoiceField({ legend, name, choices, value, onChange })` and
+  `SwitchField({ label, name, checked, onChange, description? })`. The
+  rest of a form is shadcn's `Field`, with `FieldError` for the server's
+  refusal of a field.
+- `MaskedIdentifier({ masked, label, reveal, seconds? })`: `reveal()` asks
+  the server, which logs it and answers the value or `null`; the value is
+  masked again after `seconds` (15 by default).
+- `LoggedNote({ children? })`: the line that a view is logged.
+- `PersonSummary({ name, birthDate, sex, id?, href? })`.
+- `StatusBadge({ tone, children })` with the tones `ok`, `warn`, `bad`,
+  `info` and `neutral`; `ErrorState` for a refusal inside a page;
+  `CopyButton({ text, label })`; `LanguageSelect`.
+- The shadcn components as shadcn ships them, from `Avatar` to `Tooltip`,
+  `Sheet` for a side sheet and `Chart` for a console's own chart.
+- Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useMessages`,
+  `useFormat`, `useLocale` and `useTheme`.
+
+## Styles
+
+Import `@ferrohealth/ui/styles.css` after Tailwind, then the product's
+theme, `@ferrohealth/ui/themes/<brand>.css`, and name the brand on
+`<html data-brand>`. The brands are `ferrobridge`, `ferroehr`, `ferrofed`,
+`ferropix`, `ferrosmart`, `ferrotask` and `ferroterm`.

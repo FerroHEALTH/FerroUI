@@ -2,65 +2,50 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
-import type { ReactNode } from 'react';
+import { NavMain, type NavGroup } from '@/components/nav-main';
+import { NavSecondary, type NavSecondaryLinks } from '@/components/nav-secondary';
+import { NavUser, type AccountMenu, type ShellUser } from '@/components/nav-user';
+import { ProductSwitcher, type ShellProduct } from '@/components/product-switcher';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '@/components/ui/sidebar';
 
-import { AppLink } from '@/components/link';
-import { NavMain, type NavArea } from '@/components/nav-main';
-import { NavUser, type ShellUser } from '@/components/nav-user';
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarRail,
-} from '@/components/ui/sidebar';
+/** What the sidebar draws: the product and its siblings, the pages, the foot links and the person. */
+export type AppSidebarProps = {
+    product: ShellProduct;
+    products?: readonly ShellProduct[];
+    organisation: string;
+    nav: readonly NavGroup[];
+    links: NavSecondaryLinks;
+    user: ShellUser;
+    account: AccountMenu;
+    onShortcuts: () => void;
+};
 
-/** The product a console belongs to: its name, its mark and its home page. */
-export type ShellProduct = { name: string; logo: ReactNode; homeUrl: string; tagline?: string };
-
-/** The sidebar of shadcn's sidebar-07 block: the product, its areas and the user menu, collapsible to icons. */
+/**
+ * The sidebar of shadcn's sidebar-07 block with dashboard-01's foot: the product switcher, the
+ * product's groups, Settings and Help, and the user menu. It collapses to icons, and on a phone
+ * it is the menu sheet.
+ */
 export function AppSidebar({
     product,
-    areasLabel,
-    areas,
+    products,
+    organisation,
+    nav,
+    links,
     user,
-    preferencesUrl,
-    onSignOut,
-}: {
-    product: ShellProduct;
-    areasLabel: string;
-    areas: NavArea[];
-    user: ShellUser;
-    preferencesUrl?: string;
-    onSignOut: () => void;
-}) {
+    account,
+    onShortcuts,
+}: Readonly<AppSidebarProps>) {
     return (
-        <Sidebar collapsible="icon">
+        <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" render={<AppLink href={product.homeUrl} />}>
-                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                {product.logo}
-                            </div>
-                            <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">{product.name}</span>
-                                {product.tagline ? (
-                                    <span className="truncate text-xs text-muted-foreground">{product.tagline}</span>
-                                ) : null}
-                            </div>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+                <ProductSwitcher current={product} products={products ?? [product]} organisation={organisation} />
             </SidebarHeader>
             <SidebarContent>
-                <NavMain label={areasLabel} areas={areas} />
+                <NavMain groups={nav} />
+                <NavSecondary links={links} />
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={user} preferencesUrl={preferencesUrl} onSignOut={onSignOut} />
+                <NavUser user={user} account={account} onShortcuts={onShortcuts} />
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>
