@@ -92,7 +92,12 @@ git push origin vX.Y.Z
 `release.yml` runs the preflight's list at the tag, takes the notes from
 the `[X.Y.Z]` section with the support period appended, publishes the
 release, and its `npm` leg waits on the `npm` environment's reviewer,
-then publishes with `npm publish --provenance` through Trusted Publishing. Its last job closes the milestone.
+then publishes with `npm publish --provenance` through Trusted Publishing.
+npm takes a few minutes to serve a new version, so the leg waits up to 15
+minutes for the registry to serve it with the tarball's integrity. Its last
+job closes the milestone. When a leg fails after the publish went through,
+re-run the failed jobs: the `npm` leg sees the version already served with
+the same integrity, publishes nothing, and the milestone closes.
 
 ## A security fix
 

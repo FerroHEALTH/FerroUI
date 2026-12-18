@@ -13,7 +13,15 @@ const themes = ['light', 'dark'] as const;
 
 // Photographs the page as it stands and holds it to axe.
 async function check(page: Page, info: TestInfo, name: string) {
-    await page.screenshot({ path: `screenshots/${info.project.name}/${name}.png`, fullPage: true });
+    // The photograph waits for the fonts and shows every transition at its end, as a reader sees it.
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    await page.screenshot({
+        path: `screenshots/${info.project.name}/${name}.png`,
+        fullPage: true,
+        animations: 'disabled',
+    });
     const { violations } = await new AxeBuilder({ page }).withTags(wcag).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

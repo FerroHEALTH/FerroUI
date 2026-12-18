@@ -71,6 +71,11 @@ search, and the sidebar opens as a sheet with the account laid out inline.
 showCommandMenu }`. `toast` (sonner) is exported; the shell mounts its
 `Toaster`.
 
+`ProductMark({ product })` draws the mark of a product of the family
+(`familyProducts`: `ferrobridge`, `ferroehr`, `ferrofed`, `ferropix`,
+`ferrosmart`, `ferrotask`, `ferroterm`) on its own tile, its light icon in a
+light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
+
 ## Pages without a signed-in user
 
 - `SignInPage({ product, organisation, provider, language, hint?, basic? })`:

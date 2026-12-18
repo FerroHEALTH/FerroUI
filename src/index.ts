@@ -34,6 +34,7 @@ export * from './components/page-skeleton';
 export * from './components/page-tabs';
 export * from './components/person-summary';
 export * from './components/preferences-page';
+export * from './components/product-mark';
 export * from './components/product-switcher';
 export * from './components/settings-section';
 export * from './components/shell-context';

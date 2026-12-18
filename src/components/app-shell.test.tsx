@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppShell, type AppShellProps } from './app-shell';
+import { familyProducts, ProductMark } from './product-mark';
 import { ThemeProvider } from './theme-provider';
 
 const products = [
@@ -181,5 +182,33 @@ describe('the product switcher', () => {
         shell({ products: [] });
         expect(screen.queryByRole('button', { name: /Invented One/ })).toBeNull();
         expect(screen.getAllByText('Invented One').length).toBeGreaterThan(0);
+    });
+});
+
+describe('the product marks', () => {
+    it('draws each product of the family in a light and a dark form, hidden from a screen reader', () => {
+        const { container } = render(
+            <>
+                {familyProducts.map((product) => (
+                    <ProductMark key={product} product={product} />
+                ))}
+            </>,
+        );
+        const marks = container.querySelectorAll('[data-product]');
+        expect([...marks].map((mark) => mark.getAttribute('data-product'))).toEqual([...familyProducts]);
+        for (const mark of marks) {
+            const forms = mark.querySelectorAll('svg[aria-hidden="true"]');
+            expect(forms).toHaveLength(2);
+            expect(forms[0]).toHaveClass('dark:hidden');
+            expect(forms[1]).toHaveClass('hidden', 'dark:block');
+            expect(forms[0]?.innerHTML).not.toBe('');
+        }
+    });
+
+    it('fills the tile of the product switcher', () => {
+        shell({
+            product: { id: 'ferrotask', name: 'FerroTASK', logo: <ProductMark product="ferrotask" />, href: '/' },
+        });
+        expect(document.querySelector('[data-product="ferrotask"]')).toHaveClass('size-full');
     });
 });

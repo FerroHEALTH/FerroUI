@@ -6,7 +6,10 @@ import ELK, { type ElkNode, type LayoutOptions } from 'elkjs/lib/elk.bundled.js'
 import { useEffect, useMemo, useState } from 'react';
 
 /** The size every node of one kind takes, so a graph reads as a grid: wide enough for a short label. */
-export const nodeSize = { width: 176, height: 72 } as const;
+export const nodeSize = { width: 156, height: 68 } as const;
+
+// The space between two nodes of one column, and between two rows of a lane.
+const rowGap = 20;
 
 /**
  * One node as the console describes it. `label` is its accessible name, read by a screen reader
@@ -62,8 +65,8 @@ export type FlowLayout = { nodes: Node[]; edges: Edge[]; ready: boolean; error?:
 const spacing: LayoutOptions = {
     'elk.algorithm': 'layered',
     'elk.direction': 'RIGHT',
-    'elk.spacing.nodeNode': '24',
-    'elk.layered.spacing.nodeNodeBetweenLayers': '56',
+    'elk.spacing.nodeNode': String(rowGap),
+    'elk.layered.spacing.nodeNodeBetweenLayers': '40',
     'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
 };
 
@@ -158,6 +161,24 @@ export function layoutGraph(graph: FlowGraph, preset: LayoutPreset): Promise<Map
 const laneHead = 28;
 const lanePad = 16;
 
+type Member = { id: string; lane: string; box: Box };
+
+// A lane's nodes from the top of the lane, the empty rows between them closed: a gap no node
+// spans shrinks to the spacing between nodes, so the order stays and no two nodes come to overlap.
+function stacked(members: readonly Member[]): { rows: Member[]; height: number } {
+    const sorted = members.toSorted((a, b) => a.box.y - b.box.y);
+    let shift = sorted[0]?.box.y ?? 0;
+    let bottom = 0;
+    const rows = sorted.map((member) => {
+        const free = member.box.y - shift - (bottom + rowGap);
+        if (free > 0) shift += free;
+        const y = member.box.y - shift;
+        bottom = Math.max(bottom, y + member.box.height);
+        return { ...member, box: { ...member.box, y } };
+    });
+    return { rows, height: bottom };
+}
+
 // Moves each top-level node into its lane's band, keeping the places ELK gave within the lane,
 // and answers the bands as lane nodes to draw behind the graph.
 function inLanes(graph: FlowGraph, laid: Map<string, Box>): { moved: Map<string, Box>; bands: Node[] } {
@@ -172,10 +193,8 @@ function inLanes(graph: FlowGraph, laid: Map<string, Box>): { moved: Map<string,
     const moved = new Map(laid);
     let cursor = 0;
     const bands = lanes.map((lane): Node => {
-        const members = top.filter((member) => member.lane === lane.id);
-        const low = Math.min(...members.map(({ box }) => box.y));
-        const inner = members.length > 0 ? Math.max(...members.map(({ box }) => box.y + box.height)) - low : 0;
-        for (const { id, box } of members) moved.set(id, { ...box, y: box.y - low + cursor + laneHead + lanePad });
+        const { rows, height: inner } = stacked(top.filter((member) => member.lane === lane.id));
+        for (const { id, box } of rows) moved.set(id, { ...box, y: box.y + cursor + laneHead + lanePad });
         const height = inner + laneHead + 2 * lanePad;
         const y = cursor;
         cursor += height;

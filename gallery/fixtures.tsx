@@ -2,55 +2,33 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import {
-    ActivityIcon,
     BuildingIcon,
     ClockIcon,
-    DatabaseIcon,
     GitCompareIcon,
     GitMergeIcon,
-    KeyboardIcon,
     LayoutGridIcon,
     NetworkIcon,
     SearchIcon,
     SlidersHorizontalIcon,
     TargetIcon,
     UsersIcon,
-    WorkflowIcon,
 } from 'lucide-react';
 
 import type { CommandSection } from '@/components/command-menu';
+import { ProductMark } from '@/components/product-mark';
 import type { NavGroup } from '@/components/nav-main';
 import type { ShellProduct } from '@/components/product-switcher';
 import type { ShortcutGroup } from '@/components/shortcut-keys';
 
-import { brandNames, brands, type Brand } from './brands';
+import { brandNames, brands } from './brands';
 
 /** Every name, date and identifier below is invented for the gallery and belongs to nobody. */
-const markIcons: Record<Brand, typeof ActivityIcon> = {
-    ferrobridge: WorkflowIcon,
-    ferroehr: DatabaseIcon,
-    ferrofed: NetworkIcon,
-    ferropix: UsersIcon,
-    ferrosmart: KeyboardIcon,
-    ferrotask: ActivityIcon,
-    ferroterm: BuildingIcon,
-};
-
-/** The mark of a brand in the invented frame: its icon on the brand's own fill. */
-export function Mark({ brand }: Readonly<{ brand: Brand }>) {
-    const Icon = markIcons[brand];
-    return (
-        <span data-brand={brand} className="flex size-full items-center justify-center bg-foreground text-background">
-            <Icon aria-hidden="true" className="size-4" />
-        </span>
-    );
-}
 
 /** The site's consoles for the switcher. */
 export const products: ShellProduct[] = brands.map((brand) => ({
     id: brand,
     name: brandNames[brand],
-    logo: <Mark brand={brand} />,
+    logo: <ProductMark product={brand} />,
     href: `?brand=${brand}&page=overview`,
 }));
 
