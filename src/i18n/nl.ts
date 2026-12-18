@@ -184,6 +184,5 @@ export const nl: Messages = {
             'Druk op Enter of spatie om te kiezen, dan op de pijltjestoetsen om te verplaatsen. Delete verwijdert, Escape annuleert.',
         edge: 'Druk op Enter of spatie om een verbinding te kiezen.',
         moved: (direction: string, x: number, y: number) => `${direction} verplaatst naar ${x}, ${y}`,
-        details: 'Details',
     },
 };

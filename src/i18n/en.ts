@@ -184,7 +184,6 @@ export const en = {
             'Press Enter or Space to select, then the arrow keys to move it. Delete removes it and Escape cancels.',
         edge: 'Press Enter or Space to select a connection.',
         moved: (direction: string, x: number, y: number) => `Moved ${direction} to ${x}, ${y}`,
-        details: 'Details',
     },
 };
 

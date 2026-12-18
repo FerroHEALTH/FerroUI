@@ -7,7 +7,6 @@ import {
     Controls,
     MarkerType,
     MiniMap,
-    Panel,
     ReactFlow,
     type Edge,
     type EdgeTypes,
@@ -26,9 +25,6 @@ import { useMessages } from '@/i18n';
 /** Whether the reader looks at the flow or changes it. */
 export type FlowMode = 'read' | 'edit';
 
-/** A graph with more nodes than this shows the minimap. */
-export const minimapFrom = 12;
-
 /** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
 export type FlowCanvasProps = {
     label: string;
@@ -41,13 +37,12 @@ export type FlowCanvasProps = {
     onNodesChange?: OnNodesChange;
     onEdgesChange?: OnEdgesChange;
     onConnect?: OnConnect;
-    legend?: ReactNode;
     children?: ReactNode;
 };
 
 /**
- * One flow on React Flow in the family theme: left to right, dots behind, the zoom controls, a
- * minimap above twelve nodes, and the attribution kept. In `read` mode nothing moves; in `edit`
+ * One flow on React Flow in the family theme: left to right, dots behind, the zoom controls, the
+ * minimap and the attribution. In `read` mode nothing moves; in `edit`
  * mode the console owns the changes through the `on*Change` and `onConnect` callbacks.
  */
 export function FlowCanvas({
@@ -61,7 +56,6 @@ export function FlowCanvas({
     onNodesChange,
     onEdgesChange,
     onConnect,
-    legend,
     children,
 }: Readonly<FlowCanvasProps>) {
     const t = useMessages();
@@ -118,8 +112,7 @@ export function FlowCanvas({
             >
                 <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
                 <Controls showInteractive={editing} position="bottom-left" />
-                {nodes.length > minimapFrom ? <MiniMap pannable zoomable position="bottom-right" /> : null}
-                {legend ? <Panel position="top-left">{legend}</Panel> : null}
+                <MiniMap pannable zoomable position="bottom-right" nodeClassName={(node) => node.type ?? ''} />
                 {children}
             </ReactFlow>
         </figure>

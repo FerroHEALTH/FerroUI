@@ -11,7 +11,7 @@ import type { Slug } from './slugs';
 import { HelpExample, PreferencesExample } from './account';
 import { SessionExpiredExample, SignedOutExample, SignInExample } from './auth';
 import { DetailExample } from './detail';
-import { FlowHubExample, FlowNestedExample, FlowPipelineExample } from './flow';
+import { FlowExecutionExample, FlowHubExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
 import { ListExample } from './list';
 import { OverviewExample } from './overview';
@@ -56,20 +56,27 @@ export const pages: GalleryPage[] = [
         Page: DetailExample,
     },
     { slug: 'empty', title: 'Empty', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: EmptyExample },
-    { slug: 'flow-hub', title: 'Flow: hub', frame: 'shell', crumbs: [{ title: 'Federation' }], Page: FlowHubExample },
     {
-        slug: 'flow-nested',
-        title: 'Flow: nested plan',
+        slug: 'flow-execution',
+        title: 'Flow: execution',
         frame: 'shell',
-        crumbs: [{ title: 'Work plans', href: '?page=list' }, { title: 'Sepsis screening' }],
-        Page: FlowNestedExample,
+        crumbs: [{ title: 'Executions', href: '?page=list' }, { title: 'Sepsis screening, execution 1' }],
+        Page: FlowExecutionExample,
     },
+    { slug: 'flow-hub', title: 'Flow: hub', frame: 'shell', crumbs: [{ title: 'Federation' }], Page: FlowHubExample },
     {
         slug: 'flow-pipeline',
         title: 'Flow: pipeline',
         frame: 'shell',
         crumbs: [{ title: 'Mappings', href: '?page=list' }, { title: 'Admissions feed' }],
         Page: FlowPipelineExample,
+    },
+    {
+        slug: 'flow-plan',
+        title: 'Flow: work plan',
+        frame: 'shell',
+        crumbs: [{ title: 'Work plans', href: '?page=list' }, { title: 'Sepsis screening' }],
+        Page: FlowPlanExample,
     },
     {
         slug: 'forbidden',
