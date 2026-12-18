@@ -136,7 +136,11 @@ jobs:
         run: >-
           bash scripts/checks/spdx.sh src/components/*.tsx src/hooks/use-session-watch.ts src/i18n src/styles/*.css
           src/styles/*.ts src/styles/themes src/index.ts src/test-setup.ts gallery registry tests scripts .claude/hooks
+          agent-kit ':(exclude)agent-kit/.agents'
           .github vite.config.ts playwright.config.ts
+      - name: The Laravel for Rust skills of the agent kit are the pinned starter kit's
+        if: ${{ !cancelled() }}
+        run: bash scripts/vendor/laravel-skills.sh --check
       - name: No tracked file keeps a conflict marker
         if: ${{ !cancelled() }}
         run: bash scripts/checks/conflict-markers.sh

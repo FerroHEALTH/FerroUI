@@ -51,6 +51,9 @@ and React ([rendering model](docs/rendering-model.md)).
   adapts.
 - **The gallery**: every page and block once, light and dark, at desktop
   and phone width.
+- **The [agent kit](agent-kit/README.md)**: the Laravel for Rust skills at
+  the pinned version, the console playbook, the family skills, the UI agents
+  and the hooks a product copies into its repository when its console moves.
 
 ## Install
 

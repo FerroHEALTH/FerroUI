@@ -15,6 +15,6 @@
     // BroadcastChannel.postMessage takes no target origin; window.postMessage is not used.
     "unicorn/require-post-message-target-origin": "off"
   },
-  // shadcn's components and hooks stay as shadcn ships them.
-  "ignorePatterns": ["dist/**", "gallery/dist/**", "node_modules/**", "src/components/ui/**", "src/hooks/use-mobile.ts"]
+  // shadcn's components and hooks, and the vendored Laravel for Rust skills, stay as shipped.
+  "ignorePatterns": ["dist/**", "gallery/dist/**", "node_modules/**", "agent-kit/.agents/**", "src/components/ui/**", "src/hooks/use-mobile.ts"]
 }
