@@ -21,6 +21,7 @@ export const slugs = [
     'session-expired',
     'settings',
     'sign-in',
+    'sign-in-stopped',
     'signed-out',
     'states',
     'unavailable',
@@ -30,4 +31,4 @@ export const slugs = [
 export type Slug = (typeof slugs)[number];
 
 /** The pages drawn without a signed-in user, outside the console frame. */
-export const authSlugs: readonly Slug[] = ['session-expired', 'sign-in', 'signed-out'];
+export const authSlugs: readonly Slug[] = ['session-expired', 'sign-in', 'sign-in-stopped', 'signed-out'];
