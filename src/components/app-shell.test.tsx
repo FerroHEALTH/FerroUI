@@ -5,17 +5,18 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppShell, type AppShellProps } from './app-shell';
+import { ThemeProvider } from './theme-provider';
 
 const products = [
     { id: 'one', name: 'Invented One', logo: null, href: '/one' },
     { id: 'two', name: 'Invented Two', logo: null, href: '/two' },
 ];
 
-function shell(overrides: Partial<AppShellProps> = {}) {
+function shell(overrides: Partial<AppShellProps> = {}, themed = false) {
     const onSignOut = vi.fn<() => void>();
     const onLanguageChange = vi.fn<(code: string) => void>();
     const onNavigate = vi.fn<(href: string) => void>();
-    render(
+    const frame = (
         <AppShell
             product={{ id: 'one', name: 'Invented One', logo: null, href: '/one' }}
             products={products}
@@ -51,8 +52,9 @@ function shell(overrides: Partial<AppShellProps> = {}) {
             {...overrides}
         >
             <h1>Invented page</h1>
-        </AppShell>,
+        </AppShell>
     );
+    render(themed ? <ThemeProvider>{frame}</ThemeProvider> : frame);
     return { onSignOut, onLanguageChange, onNavigate };
 }
 
@@ -133,5 +135,40 @@ describe('AppShell on a phone', () => {
         expect(within(sheet).getByRole('link', { name: 'Settings' })).toBeVisible();
         fireEvent.click(within(sheet).getByRole('button', { name: 'Log out' }));
         expect(onSignOut).toHaveBeenCalledOnce();
+    });
+});
+
+describe('the user menu', () => {
+    it('changes the language through the console', () => {
+        const { onLanguageChange } = shell();
+        fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
+        fireEvent.click(screen.getByRole('menuitem', { name: /Language/ }));
+        fireEvent.click(screen.getByRole('menuitemradio', { name: 'Nederlands' }));
+        expect(onLanguageChange).toHaveBeenCalledWith('nl');
+    });
+
+    it('changes the theme', () => {
+        shell({}, true);
+        fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
+        fireEvent.click(screen.getByRole('menuitem', { name: /Theme/ }));
+        fireEvent.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
+        expect(document.documentElement).toHaveClass('dark');
+        fireEvent.click(screen.getByRole('menuitemradio', { name: 'Light' }));
+        expect(document.documentElement).not.toHaveClass('dark');
+    });
+
+    it('opens the shortcuts from the menu', () => {
+        shell();
+        fireEvent.click(screen.getByRole('button', { name: /Sam Example/ }));
+        fireEvent.click(screen.getByRole('menuitem', { name: /Keyboard shortcuts/ }));
+        expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+    });
+});
+
+describe('the product switcher', () => {
+    it('draws a plain brand row for a console alone on its site', () => {
+        shell({ products: [] });
+        expect(screen.queryByRole('button', { name: /Invented One/ })).toBeNull();
+        expect(screen.getAllByText('Invented One').length).toBeGreaterThan(0);
     });
 });

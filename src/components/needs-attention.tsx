@@ -6,15 +6,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import { AppLink } from '@/components/link';
 import { StatusBadge, type Tone } from '@/components/status-badge';
 import { Card } from '@/components/ui/card';
-import {
-    Item,
-    ItemActions,
-    ItemContent,
-    ItemDescription,
-    ItemGroup,
-    ItemSeparator,
-    ItemTitle,
-} from '@/components/ui/item';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemSeparator, ItemTitle } from '@/components/ui/item';
 import { useMessages } from '@/i18n';
 
 /** One thing that needs a person: what it is, where it sits, its state, and the page that handles it. */
@@ -42,9 +34,9 @@ export function NeedsAttention({
                 ) : null}
             </div>
             <Card className="py-0">
-                <ItemGroup>
+                <ul className="flex w-full flex-col">
                     {items.map((item, index) => (
-                        <div key={item.id}>
+                        <li key={item.id}>
                             {index > 0 ? <ItemSeparator className="my-0" /> : null}
                             <Item render={<AppLink href={item.href} />} className="rounded-none">
                                 <ItemContent className="min-w-0">
@@ -56,9 +48,9 @@ export function NeedsAttention({
                                     <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                                 </ItemActions>
                             </Item>
-                        </div>
+                        </li>
                     ))}
-                </ItemGroup>
+                </ul>
             </Card>
         </section>
     );

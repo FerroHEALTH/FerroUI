@@ -47,17 +47,23 @@ for (const brand of brands) {
 }
 
 for (const theme of themes) {
-    test(`the user menu ${theme} passes axe`, async ({ page, isMobile }, info) => {
-        test.skip(isMobile, 'a phone lays the account out in the menu sheet');
+    // On a desktop the account is the user menu; on a phone it is laid out in the menu sheet.
+    test(`the account ${theme} passes axe`, async ({ page, isMobile }, info) => {
         await open(page, 'overview', theme);
-        await page.getByRole('button', { name: /Sam Example/ }).click();
-        await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible();
-        await check(page, info, `${theme}/open-user-menu`);
+        if (isMobile) {
+            await page.getByRole('button', { name: 'Open the menu' }).click();
+            await expect(page.getByRole('dialog').getByRole('button', { name: 'Log out' })).toBeVisible();
+        } else {
+            await page.getByRole('button', { name: /Sam Example/ }).click();
+            await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible();
+        }
+        await check(page, info, `${theme}/open-account`);
     });
 
+    // On a phone the switcher sits in the sidebar header of the menu sheet.
     test(`the product switcher ${theme} passes axe`, async ({ page, isMobile }, info) => {
-        test.skip(isMobile, 'a phone opens the switcher from the menu sheet');
         await open(page, 'overview', theme);
+        if (isMobile) await page.getByRole('button', { name: 'Open the menu' }).click();
         await page
             .getByRole('button', { name: /FerroPIX/ })
             .first()
@@ -97,14 +103,6 @@ for (const theme of themes) {
         await page.getByRole('button', { name: 'Merge into…' }).click();
         await expect(page.getByRole('dialog', { name: 'Merge Jordan Sample' })).toBeVisible();
         await check(page, info, `${theme}/open-sheet`);
-    });
-
-    test(`the phone menu ${theme} passes axe`, async ({ page, isMobile }, info) => {
-        test.skip(!isMobile, 'the menu sheet is the phone layout');
-        await open(page, 'overview', theme);
-        await page.getByRole('button', { name: 'Open the menu' }).click();
-        await expect(page.getByRole('dialog').getByRole('button', { name: 'Log out' })).toBeVisible();
-        await check(page, info, `${theme}/open-phone-menu`);
     });
 }
 

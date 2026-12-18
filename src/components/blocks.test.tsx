@@ -5,6 +5,10 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmDialog } from './confirm-dialog';
+import { CopyButton } from './copy-button';
+import { DefinitionList } from './definition-list';
+import { LanguageSelect } from './language-select';
+import { TableSkeleton } from './page-skeleton';
 import { DataTableFacet } from './data-table-facet';
 import { ChoiceField, SwitchField } from './form-fields';
 import { LoggedNote } from './logged-note';
@@ -285,5 +289,45 @@ describe('the status pages', () => {
             'href',
             'https://status.example/',
         );
+    });
+});
+
+describe('the small controls', () => {
+    it('copies a text and says so', async () => {
+        const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        render(<CopyButton text="req-1" label="Copy request id" />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Copy request id' }));
+        });
+        expect(writeText).toHaveBeenCalledWith('req-1');
+    });
+
+    it('shows the language chosen from the list the console passes', () => {
+        const onChange = vi.fn<(code: string) => void>();
+        render(
+            <LanguageSelect
+                languages={[
+                    { code: 'en', name: 'English' },
+                    { code: 'nl', name: 'Nederlands' },
+                ]}
+                value="en"
+                onChange={onChange}
+            />,
+        );
+        expect(screen.getByRole('combobox', { name: 'Language' })).toHaveTextContent('English');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('draws a loading list as skeleton rows', () => {
+        render(<TableSkeleton label="Loading the queue" rows={3} />);
+        expect(screen.getByLabelText('Loading the queue')).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('lists definitions with their asides', () => {
+        render(<DefinitionList items={[{ id: 'a', label: 'Version', value: '9.9.9', aside: <span>new</span> }]} />);
+        expect(screen.getByText('Version')).toBeVisible();
+        expect(screen.getByText('9.9.9')).toBeVisible();
+        expect(screen.getByText('new')).toBeVisible();
     });
 });
