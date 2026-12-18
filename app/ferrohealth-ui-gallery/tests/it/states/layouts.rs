@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 //! The layouts page: the search box focused, the help switch on, the picker
-//! open on its input, and the tree walked by the keyboard.
+//! open on its input, the tree walked by the keyboard, and a panel section's
+//! long terms at 1440 and 390 px.
 
 use std::error::Error;
 
 use ferrohealth_ui::style::Brand;
 use thirtyfour::prelude::*;
 
-use super::{card, focus, press, shot_of};
+use super::{HEIGHT, WIDTH, card, focus, press, shot_of};
 use crate::browser::{Browser, until};
+use crate::journeys::window;
 use crate::stack::Gallery;
 
 /// The area's states, by the name their images take.
@@ -20,10 +22,13 @@ pub(super) const STATES: &[&str] = &[
     "help-on",
     "picker-other",
     "tree-keyboard",
+    "facts-long-term",
+    "facts-long-term-390",
 ];
 
 /// The layouts page: the search box focused, the help switch off and on, the
-/// picker open on its input, and the tree walked by the keyboard.
+/// picker open on its input, the tree walked by the keyboard, and the panel
+/// section whose terms are longer than their column, at 1440 and 390 px.
 pub(super) async fn layouts(
     browser: &Browser,
     gallery: &Gallery,
@@ -70,5 +75,13 @@ pub(super) async fn layouts(
     focus(browser, &first).await?;
     first.send_keys(Key::Down).await?;
     let pane = browser.element(card("Three panes and the tree")).await?;
-    shot_of(browser, brand, theme, "tree-keyboard", &pane).await
+    shot_of(browser, brand, theme, "tree-keyboard", &pane).await?;
+    let rules =
+        By::XPath("//section[@class = 'fui-panel-section'][.//h3[normalize-space() = 'Rules']]");
+    let section = browser.element(rules.clone()).await?;
+    shot_of(browser, brand, theme, "facts-long-term", &section).await?;
+    window(browser, 390, 844).await?;
+    let section = browser.element(rules).await?;
+    shot_of(browser, brand, theme, "facts-long-term-390", &section).await?;
+    window(browser, WIDTH, HEIGHT).await
 }

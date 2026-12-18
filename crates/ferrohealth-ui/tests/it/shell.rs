@@ -13,7 +13,7 @@ use ferrohealth_ui::view::flow::FlowState;
 use ferrohealth_ui::view::menu::{Choice, Choices, ThemeChoice, UserLink, UserMenu, user_menu};
 use ferrohealth_ui::view::nav::{Count, Entry, Group, Nest, NestItem, Rail, Sidebar, sidebar};
 use ferrohealth_ui::view::shell::{
-    TopBar, ferrosmart_mark, lockup, lockup_plain, mark, skip_link, topbar,
+    AREAS_ID, Area, TopBar, ferrosmart_mark, lockup, lockup_plain, mark, skip_link, topbar,
 };
 use ferrohealth_ui::view::sign_in::{
     Basic, NOTICE_ID, Notice, Provider, Retry, SignIn, State, sign_in,
@@ -141,6 +141,7 @@ fn the_top_bar_holds_its_parts_and_no_theme_control() {
         TopBar {
             sidebar: "sidebar",
             lockup: lockup("/", mark(Glyph::SERVER), "FerroBRIDGE", "Console"),
+            areas: Vec::new(),
             search: Some(Html::raw(String::from(r#"<form role="search"></form>"#))),
             end: Html::raw(String::from(r#"<span class="fui-pill">Bridge up</span>"#)),
         },
@@ -167,6 +168,7 @@ fn the_top_bar_holds_its_parts_and_no_theme_control() {
         TopBar {
             sidebar: "sidebar",
             lockup: lockup("/", mark(Glyph::SERVER), "FerroBRIDGE", "Console"),
+            areas: Vec::new(),
             search: None,
             end: Html::empty(),
         },
@@ -178,6 +180,126 @@ fn the_top_bar_holds_its_parts_and_no_theme_control() {
     );
 }
 
+/// The top bar of a console with the four areas of a planning console,
+/// the one at `current` the page's, if any.
+fn bar_with_areas(current: Option<usize>) -> String {
+    let areas = ["Definitions", "Executions", "Operations", "Settings"]
+        .into_iter()
+        .enumerate()
+        .map(|(at, words)| Area {
+            words: String::from(words),
+            href: format!("/{}", words.to_lowercase()),
+            current: current == Some(at),
+        })
+        .collect();
+    topbar(
+        &en(),
+        TopBar {
+            sidebar: "sidebar",
+            lockup: lockup("/", mark(Glyph::LAYERS), "FerroTASK", "Console"),
+            areas,
+            search: None,
+            end: Html::empty(),
+        },
+    )
+    .to_string()
+}
+
+#[test]
+fn the_top_bar_links_each_area_and_marks_the_current_one() {
+    // WAI-ARIA 1.2 § aria-current: `page` marks the link to the page in view, and on one
+    // link of the set alone.
+    let bar = bar_with_areas(Some(1));
+    assert!(
+        has(
+            &bar,
+            "nav",
+            &[("aria-label", "Areas"), ("class", "fui-topbar-areas")]
+        ),
+        "the areas are a navigation named Areas: {bar}"
+    );
+    let links: Vec<_> = tags(&bar, "a")
+        .into_iter()
+        .filter(|link| link.get("class").map(String::as_str) == Some("fui-topbar-area"))
+        .collect();
+    let hrefs: Vec<_> = links.iter().filter_map(|link| link.get("href")).collect();
+    assert_eq!(
+        ["/definitions", "/executions", "/operations", "/settings"].as_slice(),
+        hrefs.as_slice(),
+        "one link per area, in order: {bar}"
+    );
+    let current: Vec<_> = links
+        .iter()
+        .filter(|link| link.get("aria-current").map(String::as_str) == Some("page"))
+        .filter_map(|link| link.get("href"))
+        .collect();
+    assert_eq!(vec!["/executions"], current, "{bar}");
+}
+
+#[test]
+fn the_top_bar_folds_its_areas_into_one_menu() {
+    // WAI-ARIA Authoring Practices 1.2, the menu button pattern: the button names the menu it
+    // controls, and its name holds the words it shows (WCAG 2.2 SC 2.5.3).
+    let bar = bar_with_areas(Some(0));
+    assert!(
+        has(
+            &bar,
+            "summary",
+            &[
+                ("aria-haspopup", "menu"),
+                ("aria-controls", AREAS_ID),
+                ("aria-label", "Areas: Definitions"),
+            ]
+        ),
+        "the button names the menu and the current area: {bar}"
+    );
+    assert!(
+        has(
+            &bar,
+            "div",
+            &[("id", AREAS_ID), ("role", "menu"), ("aria-label", "Areas")]
+        ),
+        "{bar}"
+    );
+    let items: Vec<_> = tags(&bar, "a")
+        .into_iter()
+        .filter(|item| item.get("role").map(String::as_str) == Some("menuitem"))
+        .collect();
+    assert_eq!(4, items.len(), "one item per area: {bar}");
+    let current: Vec<_> = items
+        .iter()
+        .filter(|item| item.get("aria-current").map(String::as_str) == Some("page"))
+        .filter_map(|item| item.get("href"))
+        .collect();
+    assert_eq!(vec!["/definitions"], current, "{bar}");
+}
+
+#[test]
+fn an_area_button_with_no_current_area_says_areas() {
+    let bar = bar_with_areas(None);
+    assert!(
+        has(&bar, "summary", &[("aria-label", "Areas: Areas")]),
+        "{bar}"
+    );
+    assert!(!bar.contains("aria-current"), "no area is current: {bar}");
+}
+
+#[test]
+fn a_top_bar_with_no_area_draws_no_area_navigation() {
+    let bar = topbar(
+        &en(),
+        TopBar {
+            sidebar: "sidebar",
+            lockup: lockup("/", mark(Glyph::SERVER), "FerroBRIDGE", "Console"),
+            areas: Vec::new(),
+            search: None,
+            end: Html::empty(),
+        },
+    )
+    .to_string();
+    assert!(!bar.contains("fui-topbar-areas"), "{bar}");
+    assert!(!bar.contains(AREAS_ID), "{bar}");
+}
 #[test]
 fn a_plain_lockup_leads_nowhere() {
     let plain = lockup_plain(mark(Glyph::SERVER), "FerroBRIDGE", "Console").to_string();

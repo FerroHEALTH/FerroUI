@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-//! The title row's action group, its menus and the select button's listbox, at
-//! 1440 and 390 px.
+//! The title row's action group, its menus, the select button's listbox and
+//! the top bar's area menu, at 1440 and 390 px.
 
 use std::error::Error;
 
@@ -30,6 +30,7 @@ pub(super) const STATES: &[&str] = &[
     "action-group-390",
     "menu-sheet-390",
     "listbox-sheet-390",
+    "areas-sheet-390",
 ];
 
 /// Opens the menu `id` by a press on its trigger, scrolled to the middle of
@@ -88,7 +89,8 @@ async fn closed_menu(browser: &Browser, id: &str) -> Result<(), Box<dyn Error>> 
 /// button's variants, a row menu, the menu with a copy item, its item whose
 /// answer opens in a new window under the pointer, and the select
 /// button's listbox, open and with its chosen option under the pointer,
-/// then the action group, More's bottom sheet and the listbox's at 390 px.
+/// then the action group, More's bottom sheet, the listbox's and the top
+/// bar's area menu at 390 px.
 pub(super) async fn menu_states(
     browser: &Browser,
     gallery: &Gallery,
@@ -170,5 +172,10 @@ pub(super) async fn menu_states(
     closed_menu(browser, "overlays-more").await?;
     opened_menu(browser, brand, theme, "listbox-sheet-390", "version-list").await?;
     closed_menu(browser, "version-list").await?;
+    browser
+        .goto(&gallery.url(&format!("/{}/charts", brand.key())))
+        .await?;
+    opened_menu(browser, brand, theme, "areas-sheet-390", "areas-menu").await?;
+    closed_menu(browser, "areas-menu").await?;
     window(browser, WIDTH, HEIGHT).await
 }

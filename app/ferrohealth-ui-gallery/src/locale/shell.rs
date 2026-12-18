@@ -12,6 +12,14 @@ messages! {
     ActionsFor = "actions-for",
     /// `Another canonical`
     AnotherCanonical = "another-canonical",
+    /// `Definitions`
+    AreaDefinitions = "area-definitions",
+    /// `Executions`
+    AreaExecutions = "area-executions",
+    /// `Operations`
+    AreaOperations = "area-operations",
+    /// `Settings`
+    AreaSettings = "area-settings",
     /// `Back to the gallery`
     BackGallery = "back-gallery",
     /// `Base URL`

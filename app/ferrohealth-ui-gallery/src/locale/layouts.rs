@@ -28,6 +28,8 @@ messages! {
     Dutch = "dutch",
     /// `English`
     English = "english",
+    /// `Every 15 minutes`
+    Every15Minutes = "every-15-minutes",
     /// `Excludes the inactive concepts.`
     ExcludesInactiveConcepts = "excludes-inactive-concepts",
     /// `A fieldset under a card's title`
@@ -80,6 +82,8 @@ messages! {
     NodesAnswered = "nodes-answered",
     /// `A note kept beside the run.`
     NoteKeptBesideRun = "note-kept-beside-run",
+    /// `Off`
+    Off = "off",
     /// `Page size`
     PageSize = "page-size",
     /// `Panel sections`
@@ -90,6 +94,10 @@ messages! {
     Parent = "parent",
     /// `Rows of fields`
     RowsFields = "rows-fields",
+    /// `Rules`
+    Rules = "rules",
+    /// `Set in settings.toml, read at start.`
+    RulesSetAtStart = "rules-set-at-start",
     /// `A second line.`
     SecondLine = "second-line",
     /// `Section`
@@ -130,6 +138,8 @@ messages! {
     Tight = "tight",
     /// `timed out`
     TimedOut = "timed-out",
+    /// `Unattended clinical actions under a grant`
+    UnattendedClinicalActions = "unattended-clinical-actions",
     /// `Up`
     Up = "up",
     /// `Use the first value set`
