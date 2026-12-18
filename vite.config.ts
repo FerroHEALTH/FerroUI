@@ -14,7 +14,7 @@ export default defineConfig({
     plugins: [react()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     build: {
-        lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
+        lib: { entry: { index: 'src/index.ts', flow: 'src/flow/index.ts' }, formats: ['es'] },
         sourcemap: true,
         rollupOptions: {
             external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),

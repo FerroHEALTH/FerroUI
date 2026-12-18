@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import {
+    Background,
+    BackgroundVariant,
+    Controls,
+    MarkerType,
+    MiniMap,
+    Panel,
+    ReactFlow,
+    type Edge,
+    type EdgeTypes,
+    type Node,
+    type NodeTypes,
+    type OnConnect,
+    type OnEdgesChange,
+    type OnNodesChange,
+} from '@xyflow/react';
+import { useMemo, type ReactNode } from 'react';
+
+import { flowEdgeTypes } from '@/flow/edges';
+import { flowNodeTypes } from '@/flow/nodes';
+import { useMessages } from '@/i18n';
+
+/** Whether the reader looks at the flow or changes it. */
+export type FlowMode = 'read' | 'edit';
+
+/** A graph with more nodes than this shows the minimap. */
+export const minimapFrom = 12;
+
+/** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
+export type FlowCanvasProps = {
+    label: string;
+    nodes: Node[];
+    edges: Edge[];
+    mode: FlowMode;
+    nodeTypes?: NodeTypes;
+    edgeTypes?: EdgeTypes;
+    onSelect?: (id: string | null) => void;
+    onNodesChange?: OnNodesChange;
+    onEdgesChange?: OnEdgesChange;
+    onConnect?: OnConnect;
+    legend?: ReactNode;
+    children?: ReactNode;
+};
+
+/**
+ * One flow on React Flow in the family theme: left to right, dots behind, the zoom controls, a
+ * minimap above twelve nodes, and the attribution kept. In `read` mode nothing moves; in `edit`
+ * mode the console owns the changes through the `on*Change` and `onConnect` callbacks.
+ */
+export function FlowCanvas({
+    label,
+    nodes,
+    edges,
+    mode,
+    nodeTypes,
+    edgeTypes,
+    onSelect,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    legend,
+    children,
+}: Readonly<FlowCanvasProps>) {
+    const t = useMessages();
+    const editing = mode === 'edit';
+    const allNodeTypes = useMemo(() => ({ ...flowNodeTypes, ...nodeTypes }), [nodeTypes]);
+    const allEdgeTypes = useMemo(() => ({ ...flowEdgeTypes, ...edgeTypes }), [edgeTypes]);
+    const ariaLabelConfig = useMemo(
+        () => ({
+            'node.a11yDescription.default': editing ? t.flow.nodeEdit : t.flow.nodeRead,
+            'node.a11yDescription.keyboardDisabled': t.flow.nodeRead,
+            'node.a11yDescription.ariaLiveMessage': ({
+                direction,
+                x,
+                y,
+            }: {
+                direction: string;
+                x: number;
+                y: number;
+            }) => t.flow.moved(direction, x, y),
+            'edge.a11yDescription.default': t.flow.edge,
+            'controls.ariaLabel': t.flow.controls,
+            'controls.zoomIn.ariaLabel': t.flow.zoomIn,
+            'controls.zoomOut.ariaLabel': t.flow.zoomOut,
+            'controls.fitView.ariaLabel': t.flow.fitView,
+            'controls.interactive.ariaLabel': t.flow.lock,
+            'minimap.ariaLabel': t.flow.minimap,
+            'handle.ariaLabel': t.flow.handle,
+        }),
+        [editing, t],
+    );
+    return (
+        <figure aria-label={label} className="ferrohealth-flow m-0 size-full min-h-80">
+            <ReactFlow
+                nodes={nodes}
+                edges={edges}
+                nodeTypes={allNodeTypes}
+                edgeTypes={allEdgeTypes}
+                defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 } }}
+                nodesDraggable={editing}
+                nodesConnectable={editing}
+                edgesReconnectable={editing}
+                deleteKeyCode={editing ? ['Backspace', 'Delete'] : null}
+                elementsSelectable
+                nodesFocusable
+                edgesFocusable
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onConnect={editing ? onConnect : undefined}
+                onSelectionChange={({ nodes: picked }) => onSelect?.(picked[0]?.id ?? null)}
+                onPaneClick={() => onSelect?.(null)}
+                ariaLabelConfig={ariaLabelConfig}
+                fitView
+                minZoom={0.25}
+            >
+                <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+                <Controls showInteractive={editing} position="bottom-left" />
+                {nodes.length > minimapFrom ? <MiniMap pannable zoomable position="bottom-right" /> : null}
+                {legend ? <Panel position="top-left">{legend}</Panel> : null}
+                {children}
+            </ReactFlow>
+        </figure>
+    );
+}

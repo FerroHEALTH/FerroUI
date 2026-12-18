@@ -73,6 +73,10 @@ jobs:
           bash scripts/release/milestone.sh --self-test
           bash scripts/checks/conflict-markers.sh --self-test
           bash scripts/checks/readme-badges.sh --self-test
+          bash scripts/checks/licences.sh --self-test
+      - name: Every package the lockfile resolves carries an admitted licence
+        if: ${{ !cancelled() }}
+        run: bash scripts/checks/licences.sh
       - name: Every changelog fragment is well formed
         if: ${{ !cancelled() }}
         run: bash scripts/release/changelog.sh --check

@@ -34,6 +34,19 @@ agree. The release pull request bumps `package.json`, `package-lock.json`
   console holds one copy of each; the console compiles the package's
   classes with its own Tailwind.
 
+## Licences
+
+Every package `package-lock.json` resolves, development tools included,
+carries a licence this list admits: MIT, ISC, 0BSD, BSD-2-Clause,
+BSD-3-Clause, Apache-2.0, BlueOak-1.0.0, MPL-2.0, CC-BY-4.0 (data only) and
+the combinations of these the lockfile names. One exception is recorded by
+package: `elkjs`, the layout engine of the flow layer, is
+`EPL-2.0 OR GPL-3.0-or-later`, and FerroUI takes it under EPL-2.0, unmodified,
+as a separate module the package imports and does not bundle
+(FerroHEALTH/FerroUI#778). `scripts/checks/licences.sh` holds the lockfile
+to this list in the `guards` job, and a new licence or exception is added
+here and in the script in one change.
+
 ## The gates
 
 - `npm audit --audit-level=high` fails a pull request with a high or

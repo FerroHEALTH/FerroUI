@@ -150,3 +150,53 @@ Import `@ferrohealth/ui/styles.css` after Tailwind, then the product's
 theme, `@ferrohealth/ui/themes/<brand>.css`, and name the brand on
 `<html data-brand>`. The brands are `ferrobridge`, `ferroehr`, `ferrofed`,
 `ferropix`, `ferrosmart`, `ferrotask` and `ferroterm`.
+
+## The flow layer
+
+`@ferrohealth/ui/flow` draws a flow: a work plan, a mapping pipeline or a
+federation topology. It knows no product: the console describes the graph
+and may pass its own node and edge types. Import its stylesheet after the
+tokens: `@import "@ferrohealth/ui/flow.css";`.
+
+```tsx
+const layout = useElkLayout(graph, 'nested');
+<FlowView
+    label="Work plan: sepsis screening"
+    mode="read"
+    ready={layout.ready}
+    nodes={layout.nodes}
+    edges={layout.edges}
+    selected={picked}
+    onSelect={setPicked}
+    legend={<FlowLegend label="States" entries={[{ tone: 'bad', word: 'Failed' }]} />}
+/>
+```
+
+- `FlowGraph` is `{ nodes, edges }`. A `FlowNodeSpec` is
+  `{ id, type, label, data, parentId?, width?, height?, partition? }`:
+  `label` is the node's accessible name and its line in the outline,
+  `parentId` puts it in a container, `partition` (0, 1 or 2) places it left,
+  centre or right in the `hub` preset. A `FlowEdgeSpec` is
+  `{ id, source, target, type?, label?, data? }`.
+- `useElkLayout(graph, preset)` lays the graph out off the render and
+  answers `{ nodes, edges, ready, error? }`. The presets are `pipeline`,
+  `nested` and `hub`, all left to right. `layoutGraph` and `placed` are the
+  same steps outside React.
+- `FlowView(props)` shows the flow as a graph or as its outline; below
+  40 rem only the outline. It takes `FlowCanvas`'s props plus `selected?`
+  and `ready?`.
+- `FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, legend?, children? })`:
+  in `read` mode nothing moves; in `edit` mode the console applies the
+  changes (`changes.applyTo(nodes)`) and the new edges.
+- Node types (`flowNodeTypes`): `status` (`StatusNode`, data
+  `{ kind, title, line?, tone?, state?, badges?, repeat? }`), `container`
+  (`ContainerNode`, `{ tag, tone?, state? }`), `gateway` (`GatewayNode`,
+  `{ question, mark? }`) and `event` (`EventNode`, `{ event: 'start' | 'end' }`).
+  `RepeatStack` draws a repeating step. Colour marks only an exception:
+  the tones `bad` and `warn`.
+- Edge types (`flowEdgeTypes`): `state` (`StateEdge`, `{ tone?, word? }`,
+  dashed in its colour for `bad` or `warn`) and `branch` (`BranchEdge`,
+  `{ answer }`).
+- `FlowOutline({ label, items, selected?, onSelect? })` with
+  `outlineFrom(nodes)`, `FlowDetailSheet({ open, onOpenChange, kind, title, description?, children })`
+  and `FlowLegend({ label, entries })`.
