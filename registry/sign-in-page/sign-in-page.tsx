@@ -6,7 +6,13 @@ import { Head, router } from '@inertiajs/react';
 import { LayersIcon } from 'lucide-react';
 
 /** The page's props: the language, the deployment's time zone, the organisation, and the basic form's refusal when the configuration offers the form. */
-type Props = { locale: string; timeZone: string; languages: Language[]; organisation: string; basic: { error?: string } | null };
+type Props = {
+    locale: string;
+    timeZone: string;
+    languages: Language[];
+    organisation: string;
+    basic: { error?: string } | null;
+};
 
 /** The sign-in page of shadcn's login-03 block: FerroSMART first, the basic form only where configured. */
 export default function SignIn({ locale, timeZone, languages, organisation, basic }: Readonly<Props>) {
