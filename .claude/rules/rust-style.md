@@ -219,13 +219,11 @@ their contents.
 
 ## No Python, anywhere
 
-The tooling languages are bash and Rust. Python is banned in scripts and
+The tooling languages are bash, TypeScript and Rust. Python is banned in scripts and
 embedded in shell; reach for `jq`, `awk`, `sed`, `grep`, or a Rust tool.
 
 ## What not to do
 
-- Do not write a `style` attribute, inject `<style>`, or reach for a
-  CSS-in-Rust runtime: the consoles run `style-src 'self'`.
 - Do not define a server function, fetch, or touch browser storage in the
   library.
 - Do not add a class a component writes without defining it in the
