@@ -594,8 +594,38 @@ fn fieldset_in_card(v: &Visit) -> Html {
     )
 }
 
-/// A panel of three sections (B10): a table, a list and a code viewer,
-/// each running to the panel's edges under its heading row.
+/// A section of facts whose terms are longer than their column, a sentence
+/// and an identifier, each wrapping within it, and a note after them.
+fn rules_section(v: &Visit) -> Html {
+    panel_section(
+        &v.locale,
+        Some(SectionHead {
+            title: v.tr(Msg::Rules),
+            count: None,
+            actions: None,
+        }),
+        Html::join([
+            definitions(vec![
+                (
+                    v.tr(Msg::UnattendedClinicalActions),
+                    Html::text(v.tr(Msg::Off)),
+                ),
+                (
+                    String::from("org.example.synthetic-sepsis-screening-module.v2"),
+                    Html::text(v.tr(Msg::Every15Minutes)),
+                ),
+            ]),
+            Html::raw(format!(
+                "<p class=\"fui-small fui-muted\">{}</p>",
+                Html::text(v.tr(Msg::RulesSetAtStart))
+            )),
+        ]),
+    )
+}
+
+/// A panel of four sections (B10): a table, a list, facts whose long terms
+/// wrap in their column with a note after them, and a code viewer, each
+/// under its heading row.
 fn sections_panel(v: &Visit) -> Html {
     let staged = [
         Change {
@@ -671,7 +701,11 @@ fn sections_panel(v: &Visit) -> Html {
             }],
         },
     );
-    panel_sections_card(v.tr(Msg::PanelSections), Html::join([table, list, source]))
+    let rules = rules_section(v);
+    panel_sections_card(
+        v.tr(Msg::PanelSections),
+        Html::join([table, list, rules, source]),
+    )
 }
 
 /// The layouts page.
