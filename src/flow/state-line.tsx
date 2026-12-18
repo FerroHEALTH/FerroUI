@@ -29,7 +29,7 @@ export function StateLine({
     return (
         <span
             className={cn(
-                'flex min-w-0 items-center gap-1.5 text-xs',
+                'flex min-w-0 items-center gap-1.5 text-xs leading-4',
                 (tone && word[tone]) ?? 'text-muted-foreground',
                 className,
             )}
