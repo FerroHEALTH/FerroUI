@@ -20,6 +20,7 @@ describe('the catalogs', () => {
         ]);
         expect(isLocale('nl')).toBe(true);
         expect(isLocale('de')).toBe(false);
+        expect(isLocale('constructor')).toBe(false);
     });
 
     it('picks the plural form by the language', () => {

@@ -19,7 +19,7 @@ export const locales = (Object.keys(catalogs) as Locale[]).map((code) => ({
 
 /** Tells whether a value names a language the package ships. */
 export function isLocale(value: string): value is Locale {
-    return value in catalogs;
+    return Object.hasOwn(catalogs, value);
 }
 
 const LocaleContext = createContext<Locale>('en');

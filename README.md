@@ -47,10 +47,26 @@ and React ([rendering model](docs/rendering-model.md)).
 
 ## Install
 
-`@ferrohealth/ui` 0.8.0 is the first release. Pin it exactly:
+`@ferrohealth/ui` publishes on npm from 0.8.0 on. Pin it exactly:
 
 ```sh
 npm install --save-exact @ferrohealth/ui
+```
+
+Import the tokens after Tailwind, then your product's theme, and name the
+brand on `<html data-brand="ferropix">`:
+
+```css
+@import "tailwindcss";
+@import "@ferrohealth/ui/styles.css";
+@import "@ferrohealth/ui/themes/ferropix.css";
+```
+
+A page block is copied in with the shadcn CLI once `components.json` names
+the registry ([rendering model](docs/rendering-model.md)):
+
+```sh
+npx shadcn add @ferrohealth/console-layout
 ```
 
 ## Security and accessibility

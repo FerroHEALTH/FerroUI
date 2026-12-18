@@ -16,8 +16,10 @@ the pinned versions.
 - `strict` stays on. No `any`, no non-null `!`, no cast that lies, `import
   type` for a type. A suppression carries its reason at the smallest scope;
   relaxing a compiler or lint setting needs the owner.
-- `npm run types:check` and `npm run lint` are the gate, with warnings
-  denied.
+- `npm run types:check` (tsc) and `npm run lint` (oxlint, then oxfmt
+  --check) are the gate, with warnings denied. `.oxlintrc.json` and
+  `.oxfmtrc.json` hold the settings; shadcn's files under
+  `src/components/ui/` are left out of both, so they stay as shipped.
 - A closed set is a union of string literals or a `const` array with its
   type (`type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'neutral'`), named as
   the domain names it.
@@ -34,8 +36,8 @@ the pinned versions.
   channel).
 - State the server must know lives on the server; a component holds only
   what the screen needs between two requests.
-- Class names are joined with `cn` (`src/lib/utils.ts`, as shadcn ships
-  it). A component uses a token class, never a hex value or an arbitrary
+- Class names are joined with `cn`, the npm package shadcn's Base UI
+  styles import. A component uses a token class, never a hex value or an arbitrary
   colour.
 
 ## Files
@@ -44,16 +46,15 @@ the pinned versions.
   (`status-badge.tsx`), exported by name, never by default.
 - A file stays under 400 lines; past that it splits by concern.
 - Tests sit beside the code (`status-badge.test.tsx`).
-- No `utils`, `helpers` or `common` module beyond shadcn's `lib/utils.ts`;
-  a module is named for what it holds.
+- No `utils`, `helpers` or `common` module; a module is named for what it
+  holds.
 
 ## Code is written once
 
 Two copies that change for the same reason move to one owner in the same
 change; two pieces with different reasons to change stay apart, however
 alike they read. One copy is fine, two are looked at, three are extracted.
-`scripts/checks/duplication.sh` measures it with jscpd over `src/` and
-`gallery/`, and holds the count in `scripts/checks/duplication.count`.
+Review holds it.
 
 ## No Python, anywhere
 

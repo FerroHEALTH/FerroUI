@@ -3,12 +3,12 @@
 
 # The release lane, dormant until a `v*` tag is pushed:
 #
-#   plan ── github-release (draft) ── crate (reusable) ── finalize-release ── crates ── milestone
+#   plan ── github-release (draft) ── package (reusable) ── finalize-release ── npm ── milestone
 #
-# The release is created as a draft, the attested .crate is attached, and it
-# is published only once the asset set is complete; then the crates leg
-# uploads the crate through Trusted Publishing behind the `crates-io`
-# environment's required reviewer. plan runs every release fact of
+# The release is created as a draft, the attested tarball, the registry and
+# the SBOM are attached, and it is published only once the asset set is
+# complete; then the npm leg publishes that same tarball through Trusted
+# Publishing behind the `npm` environment's required reviewer. plan runs every release fact of
 # scripts/release/plan.sh at the tagged commit: it refuses a tag whose
 # milestone (titled exactly as the tag) is missing or still holds an open
 # item, and a section whose Security entries name no advisory; milestone
@@ -131,21 +131,21 @@ jobs:
 
   # A call and nothing else: the isolation is what makes the provenance
   # unforgeable.
-  crate:
-    name: crate (package and attest)
+  package:
+    name: package (pack and attest)
     needs: [plan, github-release]
     permissions:
       contents: write
       id-token: write
       attestations: write
-    uses: ./.github/workflows/release-crate.yml
+    uses: ./.github/workflows/release-package.yml
     with:
       tag: ${{ needs.plan.outputs.tag }}
       version: ${{ needs.plan.outputs.version }}
 
   finalize-release:
     name: github release (publish)
-    needs: [plan, crate]
+    needs: [plan, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -161,10 +161,11 @@ jobs:
           assets="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
           printf '%s\n' "$assets"
           missing=""
-          for suffix in ".crate" ".crate.sha256sum" ".crate.sigstore.json"; do
+          for suffix in ".tgz" ".tgz.sha256sum" ".spdx.json" ".sigstore.json"; do
             printf '%s\n' "$assets" | grep -Fxq "ferrohealth-ui-${VERSION}${suffix}" \
               || missing="$missing ferrohealth-ui-${VERSION}${suffix}"
           done
+          printf '%s\n' "$assets" | grep -Fxq registry.json || missing="$missing registry.json"
           if [ -n "$missing" ]; then
             echo "::error::the draft is missing assets, so it will not be published:$missing" >&2
             exit 1
@@ -182,47 +183,63 @@ jobs:
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           fi
 
-  # The crate goes to crates.io once the release is public, through Trusted
-  # Publishing; the `crates-io` environment's required reviewer pauses the
-  # leg until the owner approves. scripts/release/publish-crates.sh is shared
-  # with publish-crates.yml.
-  crates:
-    name: crates.io
+  # The attested tarball goes to npm once the release is public, through
+  # Trusted Publishing with provenance (npm CLI 11.5.1 or later, the OIDC
+  # identity of this workflow); the `npm` environment's required reviewer
+  # pauses the leg until the owner approves. It publishes the file the
+  # package lane attested, after checking its sha256.
+  npm:
+    name: npm
     needs: [plan, finalize-release]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    environment: crates-io
+    timeout-minutes: 15
+    environment: npm
     concurrency:
-      group: publish-crates
+      group: publish-npm
       cancel-in-progress: false
     permissions:
-      contents: read
-      id-token: write # OIDC token exchange (rust-lang/crates-io-auth-action)
+      contents: read # download the release assets
+      id-token: write # npm Trusted Publishing and provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-rust
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: "false"
-      - id: auth
-        name: Exchange the OIDC identity for a temporary crates.io token
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - name: Publish the crate
+          node-version-file: .node-version
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: Download the attested tarball and check its sum
         env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: bash scripts/release/publish-crates.sh publish
-      - name: Verify the crate resolves at its manifest version
-        if: always()
-        run: bash scripts/release/publish-crates.sh verify
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "ferrohealth-ui-${VERSION}.tgz" --pattern "ferrohealth-ui-${VERSION}.tgz.sha256sum"
+          sha256sum -c "ferrohealth-ui-${VERSION}.tgz.sha256sum"
+      - name: Publish to npm
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          IS_PRERELEASE: ${{ needs.plan.outputs.is-prerelease }}
+        run: |
+          set -euo pipefail
+          tag=latest
+          if [ "$IS_PRERELEASE" = "true" ]; then tag=next; fi
+          npm publish "ferrohealth-ui-${VERSION}.tgz" --access public --provenance --tag "$tag" --ignore-scripts
+      - name: The registry serves the version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: npm view "@ferrohealth/ui@${VERSION}" version
 
-  # Closes the release's milestone after every leg, the approval-gated crates
+  # Closes the release's milestone after every leg, the approval-gated npm
   # leg included. `always()` keeps the job in the graph when a leg fails, so
   # its log names that leg and the milestone stays open; a re-run of the
   # failed jobs closes it. An already-closed milestone counts as done.
   milestone:
     name: close the milestone
-    needs: [plan, github-release, crate, finalize-release, crates]
+    needs: [plan, github-release, package, finalize-release, npm]
     if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5

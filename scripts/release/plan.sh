@@ -141,21 +141,17 @@ notes() {
 # A release is cut only when its milestone is empty.
 check_milestone() { bash scripts/release/milestone.sh check "$TAG"; }
 
-# The tag names the [workspace.package] version of the root Cargo.toml, the
-# version of the ferrohealth-ui crate.
+# The tag names the version of package.json and package-lock.json, the
+# version of @ferrohealth/ui.
 check_version() {
-  local manifest
-  manifest="$(awk '
-    /^[[:space:]]*\[/ { h = $0; gsub(/[[:space:]]/, "", h); f = (h == "[workspace.package]"); next }
-    f && $0 ~ /^[[:space:]]*version[[:space:]]*=/ {
-      if (match($0, /"[^"]*"/)) { print substr($0, RSTART + 1, RLENGTH - 2); exit }
-    }
-  ' Cargo.toml)"
-  if [[ "$manifest" != "$VERSION" ]]; then
-    echo "::error::tag $TAG declares version $VERSION, but Cargo.toml says ${manifest:-nothing}." >&2
+  local manifest lock
+  manifest="$(jq -r '.version // empty' package.json)"
+  lock="$(jq -r '.packages[""].version // empty' package-lock.json)"
+  if [[ "$manifest" != "$VERSION" || "$lock" != "$VERSION" ]]; then
+    echo "::error::tag $TAG declares version $VERSION, but package.json says ${manifest:-nothing} and package-lock.json ${lock:-nothing}." >&2
     return 1
   fi
-  echo "OK: Cargo.toml declares $VERSION"
+  echo "OK: package.json and package-lock.json declare $VERSION"
 }
 
 check_changelog_structure() { bash scripts/checks/changelog-structure.sh; }

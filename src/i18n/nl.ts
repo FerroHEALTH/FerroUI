@@ -6,24 +6,6 @@ import { grouped, plural } from './plural';
 
 /** The Dutch words of the package's own components. */
 export const nl: Messages = {
-    language: { name: 'Nederlands' },
-    shell: {
-        skip: 'Naar de inhoud',
-        toggleSidebar: 'Zijbalk tonen of verbergen',
-        breadcrumb: 'Kruimelpad',
-        search: 'Zoeken',
-        searchPlaceholder: 'Typ om te zoeken',
-        searchNothing: 'Niets gevonden',
-    },
-    userMenu: {
-        open: 'Accountmenu',
-        theme: 'Thema',
-        system: 'Systeem',
-        light: 'Licht',
-        dark: 'Donker',
-        preferences: 'Voorkeuren',
-        signOut: 'Afmelden',
-    },
     dataTable: {
         range: (from, to, total) => `${grouped('nl', from)} tot ${grouped('nl', to)} van ${grouped('nl', total)}`,
         rowsPerPage: 'Rijen per pagina',
@@ -39,6 +21,18 @@ export const nl: Messages = {
         status: (code) => `Fout ${code}`,
         retry: 'Opnieuw proberen',
     },
+    language: { name: 'Nederlands' },
+    session: {
+        ended: 'Je sessie is afgelopen',
+    },
+    shell: {
+        skip: 'Naar de inhoud',
+        toggleSidebar: 'Zijbalk tonen of verbergen',
+        breadcrumb: 'Kruimelpad',
+        search: 'Zoeken',
+        searchPlaceholder: 'Typ om te zoeken',
+        searchNothing: 'Niets gevonden',
+    },
     signIn: {
         title: 'Aanmelden',
         withProvider: (provider) => `Aanmelden met ${provider}`,
@@ -47,7 +41,13 @@ export const nl: Messages = {
         password: 'Wachtwoord',
         submit: 'Aanmelden',
     },
-    session: {
-        ended: 'Je sessie is afgelopen',
+    userMenu: {
+        open: 'Accountmenu',
+        theme: 'Thema',
+        system: 'Systeem',
+        light: 'Licht',
+        dark: 'Donker',
+        preferences: 'Voorkeuren',
+        signOut: 'Afmelden',
     },
 };

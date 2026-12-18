@@ -69,16 +69,14 @@ describe('useSessionWatch across tabs', () => {
     it('leaves when another tab says the session ended', async () => {
         vi.useRealTimers();
         const left = Promise.withResolvers<void>();
+        const onEnded = vi.fn<() => void>(() => left.resolve());
         renderHook(() =>
-            useSessionWatch({
-                session: { secondsLeft: 600 },
-                isSignedIn: () => Promise.resolve(true),
-                onEnded: left.resolve,
-            }),
+            useSessionWatch({ session: { secondsLeft: 600 }, isSignedIn: () => Promise.resolve(true), onEnded }),
         );
         const otherTab = new BroadcastChannel('ferrohealth-session');
         otherTab.postMessage({ kind: 'ended' });
         await left.promise;
         otherTab.close();
+        expect(onEnded).toHaveBeenCalledOnce();
     });
 });

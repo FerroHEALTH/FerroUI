@@ -21,7 +21,7 @@ trusted publishing.
   run and push to `main`. The `conclusion` job is the single required check
   on `main`; it passes when every job it needs passed or was skipped.
   - `guards`: zizmor, actionlint, shellcheck, the changelog fragments and
-    guard, the SPDX lines, the README badges and the duplication ratchet.
+    guard, the SPDX lines, the README badges and the pending-work pointers.
     Each step runs with `if: ${{ !cancelled() }}`, so a run reports every
     finding.
   - `frontend`: `npm ci --ignore-scripts --no-audit --no-fund` on the Node

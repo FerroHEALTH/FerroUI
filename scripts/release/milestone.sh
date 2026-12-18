@@ -162,12 +162,12 @@ self_test() {
   expect "check refuses a malformed tag" 2 "is not a vX.Y.Z tag" no -- check 1.0.0
   expect "check refuses a missing milestone" 1 "no milestone of o/r is titled 'v9.9.9'" no -- check v9.9.9
   expect "close closes an empty milestone" 0 "closed v1.0.0 (#3)" yes -- close v1.0.0
-  NEEDS_JSON='{"plan":{"result":"success"},"crates":{"result":"failure"}}' \
-    expect "close keeps the milestone open after a failed leg" 1 "the release leg crates (failure) did not succeed" no -- close v1.0.0
-  NEEDS_JSON='{"plan":{"result":"success"},"crates":{"result":"success"}}' \
+  NEEDS_JSON='{"plan":{"result":"success"},"npm":{"result":"failure"}}' \
+    expect "close keeps the milestone open after a failed leg" 1 "the release leg npm (failure) did not succeed" no -- close v1.0.0
+  NEEDS_JSON='{"plan":{"result":"success"},"npm":{"result":"success"}}' \
     expect "close closes after every leg succeeded" 0 "closed v1.0.0" yes -- close v1.0.0
   expect "close refuses a missing milestone" 1 "nothing to close" no -- close v9.9.9
-  NEEDS_JSON='{"crates":{"result":"skipped"}}' \
+  NEEDS_JSON='{"npm":{"result":"skipped"}}' \
     expect "close leaves a pre-release alone" 0 "pre-release" no -- close v1.0.0-rc.1
   STUB_ISSUES='[{"number":7,"title":"A straggler"}][{"number":8,"title":"A fix","pull_request":{}}]'
   expect "check names each open issue" 1 "v1.0.0 still holds #7 A straggler" no -- check v1.0.0

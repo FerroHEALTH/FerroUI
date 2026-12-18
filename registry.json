@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ferrohealth",
+  "homepage": "https://github.com/FerroHEALTH/FerroUI",
+  "items": [
+    {
+      "name": "console-layout",
+      "type": "registry:block",
+      "title": "Console layout",
+      "description": "The signed-in layout of a console on Laravel for Rust and Inertia: sidebar-07, the session watch, the language and the theme.",
+      "dependencies": ["@ferrohealth/ui", "@inertiajs/react"],
+      "files": [
+        {
+          "path": "registry/console-layout/console-layout.tsx",
+          "type": "registry:file",
+          "target": "resources/js/layouts/console-layout.tsx"
+        }
+      ]
+    },
+    {
+      "name": "list-page",
+      "type": "registry:block",
+      "title": "List page",
+      "description": "A list the server pages and sorts, drawn with the data table and status badges inside the console layout.",
+      "dependencies": ["@ferrohealth/ui", "@inertiajs/react", "lucide-react"],
+      "registryDependencies": ["@ferrohealth/console-layout"],
+      "files": [
+        {
+          "path": "registry/list-page/list-page.tsx",
+          "type": "registry:file",
+          "target": "resources/js/pages/Items/Index.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sign-in-page",
+      "type": "registry:block",
+      "title": "Sign-in page",
+      "description": "The sign-in page of login-03: one FerroSMART button, and the basic form where the product's configuration offers it.",
+      "dependencies": ["@ferrohealth/ui", "@inertiajs/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/sign-in-page/sign-in-page.tsx",
+          "type": "registry:file",
+          "target": "resources/js/pages/Auth/SignIn.tsx"
+        }
+      ]
+    }
+  ]
+}

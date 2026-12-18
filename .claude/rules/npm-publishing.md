@@ -44,13 +44,15 @@ agree. The release pull request bumps `package.json`, `package-lock.json`
 - The release's SBOM is an SPDX document `syft` writes over
   `package-lock.json` before `npm ci`, so it lists the locked tree and not
   what `node_modules` happens to hold. It is attested and attached to the
-  release.
+  release with the tarball and the registry items (`registry.json` and one
+  JSON file per block).
 
 ## The publish lane
 
 The `npm` leg of `release.yml`, on a `v*` tag and behind the `npm`
-environment's required reviewer, runs `npm publish --access public` with
-npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
+environment's required reviewer, publishes the tarball the package lane
+packed and attested (`release-package.yml`), after checking its sha256,
+with `npm publish <tarball> --access public` and npm Trusted Publishing: the job holds `id-token: write`, npm exchanges the
 GitHub OIDC token, and the provenance statement is made and published with
 the package. No npm token exists in the repository. The lane needs npm
 11.5.1 or newer and Node 22.14.0 or newer, and restores no cache.

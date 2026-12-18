@@ -5,24 +5,6 @@ import { grouped, plural } from './plural';
 
 /** The English words of the package's own components: the reference catalog. */
 export const en = {
-    language: { name: 'English' },
-    shell: {
-        skip: 'Skip to content',
-        toggleSidebar: 'Toggle sidebar',
-        breadcrumb: 'Breadcrumb',
-        search: 'Search',
-        searchPlaceholder: 'Type to search',
-        searchNothing: 'Nothing found',
-    },
-    userMenu: {
-        open: 'Account menu',
-        theme: 'Theme',
-        system: 'System',
-        light: 'Light',
-        dark: 'Dark',
-        preferences: 'Preferences',
-        signOut: 'Sign out',
-    },
     dataTable: {
         range: (from: number, to: number, total: number) =>
             `${grouped('en', from)} to ${grouped('en', to)} of ${grouped('en', total)}`,
@@ -39,6 +21,18 @@ export const en = {
         status: (code: number) => `Error ${code}`,
         retry: 'Try again',
     },
+    language: { name: 'English' },
+    session: {
+        ended: 'Your session has ended',
+    },
+    shell: {
+        skip: 'Skip to content',
+        toggleSidebar: 'Toggle sidebar',
+        breadcrumb: 'Breadcrumb',
+        search: 'Search',
+        searchPlaceholder: 'Type to search',
+        searchNothing: 'Nothing found',
+    },
     signIn: {
         title: 'Sign in',
         withProvider: (provider: string) => `Sign in with ${provider}`,
@@ -47,8 +41,14 @@ export const en = {
         password: 'Password',
         submit: 'Sign in',
     },
-    session: {
-        ended: 'Your session has ended',
+    userMenu: {
+        open: 'Account menu',
+        theme: 'Theme',
+        system: 'System',
+        light: 'Light',
+        dark: 'Dark',
+        preferences: 'Preferences',
+        signOut: 'Sign out',
     },
 };
 

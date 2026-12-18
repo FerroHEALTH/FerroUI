@@ -1,0 +1,16 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+
+/* The gallery loads every brand; a console loads its own. */
+@import "tailwindcss";
+@import "../src/styles/ferrohealth.css";
+@import "../src/styles/themes/ferrobridge.css";
+@import "../src/styles/themes/ferroehr.css";
+@import "../src/styles/themes/ferrofed.css";
+@import "../src/styles/themes/ferropix.css";
+@import "../src/styles/themes/ferrosmart.css";
+@import "../src/styles/themes/ferrotask.css";
+@import "../src/styles/themes/ferroterm.css";
+
+@source "../src";
+@source ".";

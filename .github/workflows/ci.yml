@@ -1,35 +1,21 @@
 # SPDX-FileCopyrightText: Cadasto B.V.
 # SPDX-License-Identifier: BUSL-1.1
 
-# CI in four tiers (no specification governs this: our own design).
+# CI in three jobs that start at once (no specification governs this: our
+# own design).
 #
-#   1. `guards`: every workflow, shell and repository guard, the forwarder
-#      ratchet and the publish dry run, none with a build cache.
-#   2. `lint` (rustfmt, clippy, rustdoc, cargo-deny) and `nextest (with the
-#      contrast test)`, each over the build cache.
-#   3. The gallery tier runs when the change reaches the gallery: the gallery
-#      built with cargo build, then the browser journeys in two parts and,
-#      when the change can move a pixel, the screenshot capture in one job
-#      per brand, in Chrome for Testing.
-#   4. The design tier builds the console design library's pages (design/)
-#      and runs its checks in headless Chrome, one job per design set the
-#      change reaches.
+#   1. `guards`: every workflow, shell and repository guard, with no install.
+#   2. `frontend`: the package's gates on the locked tree: types, lint,
+#      Vitest, the build, the registry build, the pack dry run and npm audit.
+#   3. `gallery`: the gallery built and checked in Chromium by Playwright
+#      with axe, in every brand, light and dark, at desktop and phone width;
+#      the screenshots become the `gallery-screenshots` artifact.
 #
-# Tiers 1 and 2 and `detect` start at once. The hosted runner pool is shared
-# across the organisation, so every job pays a wait for a runner however
-# short its work, and a job that waits on another pays it twice: the guards
-# share one job for that reason (#669).
-#
-# What a change reaches is scripts/checks/affected.sh's answer over the
-# paths it touches (the `detect` job); a push to main and a manual run reach
-# everything. A merge-group run leaves out the per-file lints (zizmor,
-# actionlint, shellcheck, comment-style, todo-issues, rustfmt, lucide, the
-# design SPDX lines): a pull request enters the queue only with `conclusion`
-# green on its head, and the push to main runs them again over the merged
-# tree. It also leaves out the browser gates, the gallery journeys, the
-# capture and the design sets, which ran on the pull request and run again
-# on the push to main; `detect` says so in its summary. Every job that
-# builds or tests the merged tree runs in the queue.
+# The hosted runner pool is shared across the organisation, so every job pays
+# a wait for a runner and a job that waits on another pays it twice (#669).
+# A merge-group run leaves out the per-file lints and the browser job: a pull
+# request enters the queue only with `conclusion` green on its head, and the
+# push to main runs them again over the merged tree.
 #
 # The `conclusion` job is the single required status check on main.
 name: CI
@@ -40,11 +26,8 @@ on:
   pull_request:
     branches: [main]
     # Only the activity types that change the code under test, so a commit
-    # gets one run: `edited` started a second run on the same commit, the
-    # concurrency group cancelled the first, and its `conclusion` reported a
-    # failure on the head commit (#377). The guards read their labels from
-    # the API when they run, and pr-guards.yml re-runs the one a change
-    # affects once this run completes.
+    # gets one run (#377). The guards read their labels from the API when they
+    # run, and pr-guards.yml re-runs the one a label change affects.
     types: [opened, synchronize, reopened]
   merge_group:
   workflow_dispatch:
@@ -56,28 +39,19 @@ concurrency:
 permissions: {}
 
 jobs:
-  # Every guard of the repository in one job, so the run pays one runner
-  # queue wait for them (#669). Each step runs when an earlier one failed, so
-  # a run still reports every finding; the per-file lints leave out a merge
-  # group (see the header). The parallel-PR guards keep parallel pull
-  # requests off each other's lines (no specification governs them: our own
-  # design): every changelog fragment is well formed and every module list is
-  # alphabetical. On a pull request, the change adds a fragment and leaves
-  # [Unreleased] alone (`no-changelog` waives the fragment), and commits no
-  # screenshot unless it is the refresh pull request. Labels are read when
-  # the job runs, and pr-guards.yml re-runs the job when `no-changelog` is
-  # added or removed (#377).
+  # Every guard in one job, so the run pays one runner wait for them (#669).
+  # Each step runs when an earlier one failed, so a run reports every
+  # finding. On a pull request the change adds a changelog fragment and
+  # leaves [Unreleased] alone; `no-changelog` waives the fragment.
   guards:
     name: guards
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: read
       pull-requests: read
     steps:
-      # The whole history of commits and trees, each old blob fetched when a
-      # guard reads it: the screenshots of every release stay on the server (#497).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -95,23 +69,18 @@ jobs:
           bash scripts/checks/changelog-guard.sh --self-test
           bash scripts/checks/changelog-security.sh --self-test
           bash scripts/release/plan.sh --self-test
-          bash scripts/checks/screenshot-paths.sh --self-test
-          bash scripts/checks/mod-order.sh --self-test
+          bash scripts/release/milestone.sh --self-test
+          bash scripts/checks/conflict-markers.sh --self-test
+          bash scripts/checks/readme-badges.sh --self-test
       - name: Every changelog fragment is well formed
         if: ${{ !cancelled() }}
         run: bash scripts/release/changelog.sh --check
       # Regulation (EU) 2024/2847 Annex I Part II(2), (4) and (8), on the
-      # fragments assembled as the next release will carry them: every
-      # Security entry names its GHSA advisory or VEX statement, and a
-      # Security section beside other changes opens with its reason. The
-      # release plan runs the same checks over the section it cuts.
+      # fragments assembled as the next release will carry them.
       - name: The changelog the next release carries holds its structure and Security rules
         if: ${{ !cancelled() }}
         run: bash scripts/checks/changelog-unreleased.sh
-      - name: Every module list is alphabetical
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/mod-order.sh
-      - name: The pull request adds a fragment and commits no screenshot
+      - name: The pull request adds a fragment
         if: ${{ !cancelled() && (github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot') }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,18 +88,12 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          HEAD_REF: ${{ github.head_ref }}
         run: |
           set -euo pipefail
           labels="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
           flag=()
           if grep -qx 'no-changelog' <<<"$labels"; then flag=(--no-changelog); fi
           bash scripts/checks/changelog-guard.sh "${flag[@]}" "$BASE" "$HEAD"
-          if [ "$HEAD_REF" = "chore/screenshots" ] || grep -qx 'screenshots' <<<"$labels"; then
-            echo "the refresh pull request: the screenshot guard runs in the test job"
-          else
-            bash scripts/checks/screenshot-paths.sh "$BASE" "$HEAD"
-          fi
       - name: zizmor audits .github
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
         # GH_TOKEN enables the online audits (impostor-commit verifies every
@@ -152,523 +115,114 @@ jobs:
       - name: Every tracked shell program is clean at severity=style
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
         run: git ls-files -z '*.sh' | xargs -0 -r shellcheck --severity=style
-      - name: The release milestone script refuses open items and closes only after every leg
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: bash scripts/release/milestone.sh --self-test
-      - name: The crate version guard reads files past the pipe buffer and refuses a missing section
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: bash scripts/checks/crate-version-guard.sh --self-test
-      - name: The change classifier, the local gate and the Chrome lock pass their self-tests
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: |
-          bash scripts/checks/affected.sh --self-test
-          bash scripts/fast.sh --self-test
-          bash scripts/chrome-lock.sh --self-test
-      # Every README badge shows a logo and a label (owner 2026-12-09). No
-      # specification governs the badges: our own design.
+      # Every README badge shows a logo and a label (owner 2026-12-09).
       - name: Every README badge carries a logo and a label
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: |
-          bash scripts/checks/readme-badges.sh --self-test
-          bash scripts/checks/readme-badges.sh
-      - name: Comment style
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: bash scripts/checks/comment-style.sh --all
-      # No string a reader sees in a component outside the catalogs, in the
-      # Rust and in the templates.
-      - name: No stray literal
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/stray-literals.sh crates/ferrohealth-ui/src crates/ferrohealth-ui/templates app/ferrohealth-ui-gallery/src
-      # The markup keeps a console's policy at script-src 'self' and
-      # style-src 'self': no style attribute or element, no inline script or
-      # handler, no javascript: URL; with its self-test.
-      - name: Markup rules self-test
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/markup-rules.sh --self-test
-      - name: Markup rules
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/markup-rules.sh crates/ferrohealth-ui/src crates/ferrohealth-ui/templates crates/ferrohealth-ui/scripts app/ferrohealth-ui-gallery/src
-      # The script modules within their budget, with no eval, no absolute URL
-      # and no fetch outside the three documented wires; with its self-test.
-      - name: Script budget self-test
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/script-budget.sh --self-test
-      - name: Script budget
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/script-budget.sh
-      # Code is written once (.claude/rules/rust-style.md, #536): the duplicated
-      # lines jscpd measures in the Rust, the script modules and the templates
-      # may fall and never rise. jscpd runs from its official image, pinned by
-      # digest in docs/VERSIONS.md, and the count and the key of every counted
-      # block are committed beside the guard. A rise fails and names the new
-      # blocks by both places; a fall passes with a note, and
-      # ratchet-tighten.yml lowers the count on main (#566).
-      - name: Duplication ratchet self-test
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/duplication.sh --self-test
-      - name: The duplicated lines have not risen
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/duplication.sh
-      # A hand-written Rust file carries at most 800 lines, its inline tests
-      # included (#536). A file over it on the day the guard landed stands in
-      # scripts/checks/file-size.list with its length and may shrink and never
-      # grow; a shrink passes with a note, and ratchet-tighten.yml lowers the
-      # entry on main (#566).
-      - name: File-size ratchet self-test
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/file-size.sh --self-test
-      - name: No file over the budget or past its entry
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/file-size.sh
-      # Every TODO(#N) names an open issue.
+        run: bash scripts/checks/readme-badges.sh
       - name: Every pending-work pointer names an open issue
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: bash scripts/checks/todo-issues.sh
-      # The published Rust advisory VEX is exactly what deny.toml and
-      # security/vex/rust-advisories.toml generate, and every hand-written
-      # OpenVEX document is well formed. No specification governs the gate: our
-      # own design, the one FerroEHR and FerroFED run.
-      # deny.toml and the prose file are TOML, which jq cannot read. Pinned by
-      # version and verified by checksum: this binary decides whether the gate
-      # passes.
-      - name: Install yq
-        if: ${{ !cancelled() }}
-        env:
-          YQ_VERSION: v4.53.3
-          YQ_SHA256: fa52a4e758c63d38299163fbdd1edfb4c4963247918bf9c1c5d31d84789eded4
-        run: |
-          set -euo pipefail
-          curl --proto =https -fsSL --retry 3 --retry-delay 2 --retry-all-errors -o "$RUNNER_TEMP/yq" "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
-          echo "${YQ_SHA256}  $RUNNER_TEMP/yq" | sha256sum -c -
-          sudo install -m 0755 "$RUNNER_TEMP/yq" /usr/local/bin/yq
-          yq --version
-      - name: Every accepted advisory has a published VEX justification
-        if: ${{ !cancelled() }}
-        run: |
-          bash scripts/checks/vex-advisories.sh --self-test
-          bash scripts/checks/vex-advisories.sh
-      # The vendored Lucide set is whole: every listed icon and its licence, and
-      # no file the list does not name.
-      - name: The vendored Lucide set is whole
+      - name: Every first-party file carries the SPDX lines
         if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: bash scripts/vendor/lucide.sh --check
-      # Every first-party file of the design library carries the SPDX lines.
-      - name: Every design file carries the SPDX lines
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: bash scripts/checks/spdx.sh design scripts/checks/spdx.sh
-      # No tracked file keeps an unresolved merge conflict (#610; no
-      # specification governs the guard: our own design).
-      - name: The guard refuses each marker and skips the vendored trees
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/conflict-markers.sh --self-test
+        run: >-
+          bash scripts/checks/spdx.sh src/components/*.tsx src/hooks/use-session-watch.ts src/i18n src/styles/*.css
+          src/styles/*.ts src/styles/themes src/index.ts src/test-setup.ts gallery registry tests scripts .claude/hooks
+          .github vite.config.ts playwright.config.ts
       - name: No tracked file keeps a conflict marker
         if: ${{ !cancelled() }}
         run: bash scripts/checks/conflict-markers.sh
-      - name: The version, the lock and the changelog agree
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: bash scripts/checks/crate-version-guard.sh "$BASE" "$HEAD"
       - name: Dependency review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
-      # No function only forwards to another (.claude/rules/rust-style.md,
-      # #578): tools/forwarders lists the functions whose whole body is one
-      # call, and their number may fall and never rise. A rise fails and names
-      # each new forwarder with its target; a fall passes, and
-      # ratchet-tighten.yml lowers the count on main. No rust-cache: the tool
-      # builds proc-macro2, quote, syn and anyhow alone.
-      # The dry run restores no cache either: it checks the bytes a publish
-      # would upload.
-      - uses: ./.github/actions/setup-rust
-        if: ${{ !cancelled() }}
-        with:
-          cache: "false"
-      - name: Forwarder ratchet self-test
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/forwarders.sh --self-test
-      - name: The forwarders have not risen
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/forwarders.sh
-      - name: Publish dry run
-        if: ${{ !cancelled() }}
-        run: cargo publish -p ferrohealth-ui --dry-run --locked
 
-  detect:
-    name: detect
+  frontend:
+    name: frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read # the labels when the step runs
-    outputs:
-      cargo: ${{ steps.find.outputs.cargo }}
-      gallery: ${{ steps.find.outputs.gallery }}
-      capture: ${{ steps.find.outputs.capture }}
-      states: ${{ steps.find.outputs.states }}
-      gallery-matrix: ${{ steps.find.outputs.gallery-matrix }}
-      design: ${{ steps.find.outputs.design }}
-    steps:
-      # Two commits: a pull request's checkout is its merge commit, whose
-      # first parent is the base it merges into.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - id: find
-        env:
-          EVENT: ${{ github.event_name }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
-          QUEUE_HEAD: ${{ github.event.merge_group.head_sha }}
-          HEAD_REF: ${{ github.head_ref }}
-          PR: ${{ github.event.pull_request.number }}
-          # One capture job per brand, in Brand::ALL's order; the gallery's
-          # tests hold this list to the brands (the_ci_capture_runs_one_job_per_brand).
-          CAPTURE_BRANDS: "ferrobridge ferrofed ferroehr ferroterm ferropix ferrosmart ferrotask"
-          JOURNEY_PARTS: "2"
-        run: |
-          set -euo pipefail
-          case "$EVENT" in
-            pull_request)
-              git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed"
-              ;;
-            merge_group)
-              # The compare API lists at most 300 files; a longer list reaches everything.
-              gh api "repos/$GH_REPO/compare/$QUEUE_BASE...$QUEUE_HEAD" --jq '.files[].filename' > "$RUNNER_TEMP/changed"
-              ;;
-            *) ;; # a push or a manual run reaches everything
-          esac
-          if [ -f "$RUNNER_TEMP/changed" ] && [ "$(wc -l < "$RUNNER_TEMP/changed")" -lt 300 ]; then
-            echo "changed paths:"
-            sed 's/^/  /' "$RUNNER_TEMP/changed"
-            plan="$(bash scripts/checks/affected.sh < "$RUNNER_TEMP/changed")"
-          else
-            plan="$(bash scripts/checks/affected.sh --all)"
-          fi
-          echo "$plan"
-          get() {
-            local key="$1"
-            printf '%s\n' "$plan" | sed -n "s/^${key}=//p"
-          }
-          # The refresh and the release pull request, a pull request with the
-          # `screenshots` label (which commits images, as the screenshot-path
-          # guard allows it) and a manual run capture every page and state and
-          # compare them with the committed images by their pixels, whatever
-          # paths they touch.
-          refresh=false
-          case "$HEAD_REF" in
-            chore/screenshots | release/*) refresh=true ;;
-            *) ;;
-          esac
-          # The labels are read when the step runs: `gh pr create --label`
-          # adds them after the `opened` event, whose payload carries none,
-          # and pr-guards.yml re-runs this job when the label comes later (#481).
-          if [ "$EVENT" = pull_request ]; then
-            labels="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
-            if grep -qx 'screenshots' <<<"$labels"; then refresh=true; fi
-          fi
-          if [ "$EVENT" = workflow_dispatch ]; then refresh=true; fi
-          gallery=false capture=false
-          if [ -f app/ferrohealth-ui-gallery/Cargo.toml ]; then
-            if [ "$(get gallery)" = true ] || [ "$refresh" = true ]; then gallery=true; fi
-            if [ "$(get capture)" = true ] || [ "$refresh" = true ]; then capture=true; fi
-          fi
-          design_sets="$(get design)"
-          # The merge queue proves the merged tree builds and passes its
-          # tests; the browser journeys, the capture and the design sweeps
-          # ran on the pull request and run again on the push to main.
-          if [ "$EVENT" = merge_group ]; then
-            gallery=false capture=false design_sets=""
-            {
-              echo "### The browser gates leave out the merge queue"
-              echo
-              echo "The gallery journeys, the screenshot capture and the design sets ran on the pull request and run again on the push to main over the merged tree. The queue runs the guards, clippy, rustdoc, cargo-deny, nextest and the publish dry run."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          {
-            if [ -f Cargo.toml ]; then echo "cargo=true"; else echo "cargo=false"; fi
-            echo "gallery=$gallery"
-            echo "capture=$capture"
-            echo "states=$refresh"
-            jq -nr --arg parts "$JOURNEY_PARTS" --arg brands "$CAPTURE_BRANDS" --argjson capture "$capture" '
-              ($parts | tonumber) as $n
-              | [range(1; $n + 1) | {name: "journeys \(.)/\($n)", part: "journeys", partition: "\(.)/\($n)", brand: ""}]
-                + (if $capture then [$brands | split(" ")[] | {name: "capture \(.)", part: "capture", partition: "", brand: .}] else [] end)
-              | "gallery-matrix=" + tojson'
-            # GitHub runs at most five macOS jobs at once on this plan, so a
-            # change that reaches one or two sets runs each console in two
-            # jobs (every other page in one), and a wider change one job per set.
-            printf '%s\n' "$design_sets" | tr ' ' '\n' | jq -nRr '
-              [inputs | select(length > 0)]
-              | (length <= 2) as $halve
-              | map(if $halve and . != "templates" then {set: ., part: "1/2"}, {set: ., part: "2/2"} else {set: ., part: ""} end)
-              | "design=" + tojson'
-          } | tee -a "$GITHUB_OUTPUT"
-
-  # ---- Rust ------------------------------------------------------------------
-  lint:
-    name: lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    env:
-      RUSTDOCFLAGS: -D warnings
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-rust
-        with:
-          components: rustfmt,clippy
-          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
-        with:
-          tool: cargo-deny
-      - name: rustfmt
-        if: ${{ !cancelled() && github.event_name != 'merge_group' }}
-        run: cargo fmt --all --check
-      - name: clippy
-        if: ${{ !cancelled() }}
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      # A console that serves the assets itself builds the library without
-      # its axum feature.
-      - name: clippy without the axum feature
-        if: ${{ !cancelled() }}
-        run: cargo clippy -p ferrohealth-ui --all-targets --locked --no-default-features -- -D warnings
-      - name: rustdoc
-        if: ${{ !cancelled() }}
-        run: cargo doc --locked --workspace --no-deps --document-private-items
-      - name: cargo-deny
-        if: ${{ !cancelled() }}
-        run: cargo deny check
-      # An `ignore` entry that outlived its finding: cargo-deny reports it as a
-      # warning, so the step above stays green on one; this promotes it to an
-      # error. Here because cargo-deny and the toolchain are installed.
-      - name: No exception for an advisory that no longer fires
-        if: ${{ !cancelled() }}
-        run: bash scripts/checks/advisory-exceptions.sh
-      # A VEX statement whose published argument names the wrong dependency
-      # path: compared with the graph cargo resolves, in both directions.
-      - name: Every VEX statement names the real dependency path
-        if: ${{ !cancelled() }}
-        run: |
-          bash scripts/checks/vex-reachability.sh --self-test
-          bash scripts/checks/vex-reachability.sh
-
-  test:
-    name: nextest (with the contrast test)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-rust
-        with:
-          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
-        with:
-          tool: cargo-nextest
-      - run: cargo nextest run --workspace --locked
-      - run: cargo test --doc --workspace --locked
+      - uses: ./.github/actions/setup-node
+      - name: The vendored shadcn stylesheet is the pinned release's
+        if: ${{ !cancelled() }}
+        run: bash scripts/vendor/shadcn-css.sh --check
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: npm run types:check
+      - name: Lint and format
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Vitest, the contrast test among them
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Build the package
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Build the registry
+        if: ${{ !cancelled() }}
+        run: npm run registry:build
+      - name: The package packs
+        if: ${{ !cancelled() }}
+        run: npm pack --dry-run --ignore-scripts
+      - name: No known high or critical advisory in the tree
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high
+      - name: The registry signatures and provenance of the installed tree verify
+        if: ${{ !cancelled() }}
+        run: npm audit signatures
 
-  # ---- Tier 3 ---------------------------------------------------------------
-  # The gallery in headless Chrome for Testing at the pinned release, in
-  # parallel jobs that each build the gallery: the journeys in two parts,
-  # and, when the change can move a pixel (the `capture` output of
-  # detect), the screenshot capture in one job per brand. A journey or a shot
-  # fails on any error the browser logs. Each capture job uploads its brand's
-  # screenshots, and gallery-screenshots merges them into one artifact.
+  # The gallery in Chromium: axe (WCAG 2.2 A and AA) on every page in every
+  # brand, light and dark, at desktop and phone width, and the screenshots
+  # for the reviewer. Browsers run in CI only (.claude/rules/ci-cd.md).
   gallery:
-    name: gallery (${{ matrix.name }})
-    needs: detect
-    if: needs.detect.outputs.gallery == 'true'
+    name: gallery
+    if: github.event_name != 'merge_group'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.detect.outputs.gallery-matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/setup-node
+      - name: Install Chromium for the pinned Playwright
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Build the gallery
+        run: npm run gallery:build
+      - name: Playwright with axe over every page
+        run: npm run test:e2e
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
-        with:
-          tool: cargo-nextest
-      - name: Install Chrome and chromedriver
-        id: chrome
-        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
-        with:
-          chrome-version: 157.0.8103.38
-          install-chromedriver: true
-      # The gallery is a server and its pages' script modules are the
-      # library's: a cargo build is the whole build.
-      - run: cargo build --locked -p ferrohealth-ui-gallery
-      # Every page and state has both images, and no other image is kept:
-      # on the runs that capture the states (the refresh pull request, a
-      # release pull request, the `screenshots` label and a manual run, the
-      # `detect` job's `states`), since a feature pull request commits no
-      # screenshot. The first journeys part runs it, since a run that
-      # captures the states always runs the journeys.
-      - name: The screenshot set is whole
-        if: matrix.part == 'journeys' && matrix.partition == '1/2' && needs.detect.outputs.states == 'true'
-        env:
-          FERROUI_SCREENSHOT_GUARD: "1"
-        run: cargo nextest run --locked -p ferrohealth-ui-gallery -E 'test(every_shot_has_its_light_and_dark_image)'
-      # Every test of the gallery's package, split by count into the parts
-      # (nextest, --partition), so each part opens its share of the browsers.
-      - name: Run the journeys
-        if: matrix.part == 'journeys'
-        env:
-          FERROUI_JOURNEYS: "1"
-          FERROUI_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-          FERROUI_CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
-          FERROUI_DRIVER_LOGS: ${{ github.workspace }}/target/driver-logs
-          PARTITION: ${{ matrix.partition }}
-        run: cargo nextest run --locked -p ferrohealth-ui-gallery --partition "count:$PARTITION"
-      - name: Capture the screenshots
-        if: matrix.part == 'capture'
-        env:
-          FERROUI_SCREENSHOTS: "1"
-          FERROUI_SCREENSHOT_BRAND: ${{ matrix.brand }}
-          FERROUI_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-          FERROUI_CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
-          FERROUI_DRIVER_LOGS: ${{ github.workspace }}/target/driver-logs
-        run: cargo nextest run --locked -p ferrohealth-ui-gallery -E 'test(every_page_is_captured)'
-      # On the refresh and the release pull request and a manual run the states are captured
-      # too, so the artifact holds the whole set the pull request commits,
-      # and every committed page and state image is compared with its fresh
-      # capture by its pixels, so neither commits images that no longer show
-      # the gallery (FerroUI #428; no specification governs this: our own
-      # design).
-      - name: Capture the states
-        if: matrix.part == 'capture' && needs.detect.outputs.states == 'true'
-        env:
-          FERROUI_SCREENSHOTS: "1"
-          FERROUI_SCREENSHOT_BRAND: ${{ matrix.brand }}
-          FERROUI_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-          FERROUI_CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
-          FERROUI_DRIVER_LOGS: ${{ github.workspace }}/target/driver-logs
-        run: cargo nextest run --locked -p ferrohealth-ui-gallery -E 'test(every_state_is_captured)'
-      - name: The committed screenshots show what the gallery draws
-        if: matrix.part == 'capture' && needs.detect.outputs.states == 'true'
-        env:
-          FERROUI_SCREENSHOT_PIXELS: "1"
-          FERROUI_SCREENSHOT_BRAND: ${{ matrix.brand }}
-        run: cargo nextest run --locked -p ferrohealth-ui-gallery -E 'test(every_committed_screenshot_shows_what_a_fresh_capture_draws)'
-      # The chromedriver log of every journey that failed, which names the
-      # command each step sent and what the browser did meanwhile (#659); a
-      # journey that passes deletes its log.
+          name: gallery-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: chromedriver-logs-${{ matrix.part }}-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
-          path: target/driver-logs/
-          if-no-files-found: ignore
-          retention-days: 14
-      # The artifact is kept when the pixel check fails too: it holds the
-      # captures the refresh and the release pull request commit, since a
-      # capture is compared only with one made on the same runner image. Each
-      # job uploads its own brand's images; the first brand's job also the
-      # images of no brand.
-      - if: always() && matrix.part == 'capture'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gallery-screenshots-${{ matrix.brand }}
+          name: playwright-report-attempt-${{ github.run_attempt }}
           path: |
-            docs/screenshots/${{ matrix.brand }}/
-            docs/screenshots/states/${{ matrix.brand }}/
-            ${{ matrix.brand == 'ferrobridge' && 'docs/screenshots/*.png' || '!docs/screenshots/*.png' }}
-          retention-days: 1
-
-  # The brands' screenshots as the one `gallery-screenshots` artifact the
-  # refresh and the release pull request download (docs/release.md). It
-  # keeps the brands' artifacts, which expire after a day: a re-run of the
-  # run's failed jobs runs this job again and not the captures that passed,
-  # so it merges them again (#651).
-  gallery-screenshots:
-    name: gallery-screenshots
-    needs: [detect, gallery]
-    if: always() && needs.detect.outputs.capture == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gallery-screenshots
-          pattern: gallery-screenshots-*
+            playwright-report/
+            test-results/
           retention-days: 14
-
-  # The design pages of each set the change reaches, built and checked:
-  # links, the BSN eleven-proof, plurals and one-sentence intros, then
-  # overflow and broken words, hover stability, contrast, selects, popups
-  # and forms, all read from one render of each page in headless Chrome at
-  # the gallery's pinned release. macOS, because the approved renders and
-  # every baseline.tsv were drawn with its system font, which the overflow
-  # and broken-word checks measure.
-  design:
-    name: design (${{ matrix.set }}${{ matrix.part && format(' {0}', matrix.part) || '' }})
-    needs: detect
-    if: needs.detect.outputs.design != '[]'
-    runs-on: macos-15
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.detect.outputs.design) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14.8"
-      - name: Install Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
-        with:
-          chrome-version: 157.0.8103.38
-      - name: Build the pages and run every check
-        env:
-          FERROUI_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-          DESIGN_SET: ${{ matrix.set }}
-          FERROUI_DESIGN_PART: ${{ matrix.part }}
-        run: bash design/tools/check.sh "$DESIGN_SET"
 
   # ---- The single required check --------------------------------------------
   # It needs every other job and runs on always(), so it reports even when a
-  # gated tier is skipped; it fails when a needed job failed or was cancelled.
+  # job is skipped; it fails when a needed job failed or was cancelled.
   conclusion:
     name: conclusion
-    needs:
-      - guards
-      - detect
-      - lint
-      - test
-      - gallery
-      - gallery-screenshots
-      - design
+    needs: [guards, frontend, gallery]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
