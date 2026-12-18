@@ -68,6 +68,7 @@ the skip link and the toaster.
 | `commandQuery`, `onCommandQueryChange` | Give both to search on the server; without them the menu filters its own entries. |
 | `shortcuts` | `ShortcutGroup[]` `{ heading, shortcuts: [{ label, keys }] }` for the dialog `?` opens. |
 | `singleKeyShortcuts` | Whether `?` and the other single keys act. Defaults to true. |
+| `goTo` | `{ key, href, label }[]`: `g` then `key` visits `href` through `onNavigate`, never while typing and only while `singleKeyShortcuts` is on; the shortcuts dialog lists them under "Go to". |
 | `onNavigate` | Called with an entry's `href`. |
 
 Below 768 px the top bar holds the menu button, the logo, the page and the
@@ -109,11 +110,12 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `TableSkeleton({ label?, rows?, columns? })`: a list while it loads.
 - `EmptyState({ icon, title, description?, action?, children? })`: an empty
   list or a first run.
-- `PreferencesPage({ initial, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, children? })`:
-  theme, density, the product's own choices (`children`), language, date
-  format (the three `DateFormat`s, each shown on a sample day), time zone
-  and single-key shortcuts. `initial` and the value
-  `onSubmit` gets are `PreferenceValues`.
+- `PreferencesPage({ initial, onSubmit, cancelHref, languages, timeZones, shortcuts, processing?, sections? })`:
+  theme, density, language, date format (the three `DateFormat`s, each
+  shown on a sample day), time zone, the product's own sections and
+  single-key shortcuts. `sections` is `{ id, legend, content }[]`, each
+  drawn as a fieldset with its legend. `initial` and the value `onSubmit`
+  gets are `PreferenceValues`.
 - `HelpPage({ docsSearch, tasks, guides, shortcuts, release, diagnostic, about })`:
   the documentation search (`docsSearch` is `{ action, param }`, the
   book's search address and the query parameter it reads, `search` for an

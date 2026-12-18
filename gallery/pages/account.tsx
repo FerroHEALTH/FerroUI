@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { GitCompareIcon, SearchIcon, Undo2Icon } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { SwitchField } from '@/components/form-fields';
 import { HelpPage } from '@/components/help-page';
 import { PreferencesPage } from '@/components/preferences-page';
 import { StatusBadge } from '@/components/status-badge';
@@ -13,9 +15,10 @@ import { languages, shortcuts } from '../fixtures';
 
 const firstShortcuts = shortcuts[0]?.shortcuts.slice(0, 4) ?? [];
 
-/** The Preferences page with the product's own choice in its slot. */
+/** The Preferences page with a section of the product's own choices. */
 export function PreferencesExample() {
     const locale = useLocale();
+    const [scores, setScores] = useState(true);
     return (
         <PreferencesPage
             initial={{
@@ -35,6 +38,20 @@ export function PreferencesExample() {
                 { value: 'UTC', label: 'UTC' },
             ]}
             shortcuts={firstShortcuts}
+            sections={[
+                {
+                    id: 'matching',
+                    legend: 'Matching',
+                    content: (
+                        <SwitchField
+                            label="Show match scores in the review queue"
+                            name="showScores"
+                            checked={scores}
+                            onChange={setScores}
+                        />
+                    ),
+                },
+            ]}
         />
     );
 }
