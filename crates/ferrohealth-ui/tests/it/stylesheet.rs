@@ -937,3 +937,20 @@ fn a_copy_buttons_glyph_and_words_are_spaced_as_any_buttons_in_both_states() {
         );
     }
 }
+
+#[test]
+fn no_rule_fills_a_plan_graph_icon() {
+    // FerroHEALTH Task Planning 2.0.0 draft, Visual notation appendix: a node's icon is an
+    // outline glyph; a `fill` on its `svg` overrides `fill="none"` and paints it solid.
+    let filled: Vec<&str> = STYLESHEET
+        .split('}')
+        .filter_map(|chunk| chunk.rsplit_once('{'))
+        .filter_map(|(head, body)| {
+            let selector = head.rsplit('{').next().unwrap_or_default();
+            (selector.contains("fui-plangraph-glyph")
+                && body.lines().any(|line| line.trim_start().starts_with("fill:")))
+            .then_some(selector.trim())
+        })
+        .collect();
+    assert!(filled.is_empty(), "rules that fill an icon: {filled:?}");
+}

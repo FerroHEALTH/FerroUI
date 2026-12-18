@@ -12856,15 +12856,15 @@
     stroke-width: 1.5;
   }
 
-  .fui-plangraph-node.is-not-reached text.fui-plangraph-name,
-  .fui-plangraph-node.is-not-reached text.fui-plangraph-kind,
-  .fui-plangraph-node.is-not-reached .fui-plangraph-state,
-  .fui-plangraph-node.is-not-reached .fui-plangraph-glyph,
-  .fui-plangraph-node.is-cancelled text.fui-plangraph-name,
-  .fui-plangraph-node.is-cancelled text.fui-plangraph-kind,
-  .fui-plangraph-node.is-cancelled .fui-plangraph-state,
-  .fui-plangraph-node.is-cancelled .fui-plangraph-glyph {
+  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) text.fui-plangraph-name,
+  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) text.fui-plangraph-kind,
+  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) .fui-plangraph-state {
     fill: var(--muted);
+  }
+
+  /* A muted icon keeps its outline: it takes the muted colour its strokes
+     draw in, never a fill, which would paint the outline glyph solid. */
+  .fui-plangraph-node:is(.is-not-reached, .is-cancelled) .fui-plangraph-glyph {
     color: var(--muted);
   }
 
