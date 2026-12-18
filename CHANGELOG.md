@@ -11,6 +11,25 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+### Added
+
+- `@ferrohealth/ui/flow` is the flow layer on React Flow and elkjs. It draws a work plan, an execution, a mapping flow or a federation topology as the approved flow screens draw them, and `@ferrohealth/ui/flow.css` themes it. (#778, #788)
+  - `FlowView` shows a flow as a graph or as its outline, and only the outline below 40 rem. A `legend` sits above the graph and a `detail` (`FlowDetailPanel`) sits beside it.
+  - `FlowCanvas` has read and edit modes, in the family theme, with the zoom controls, a 132 × 84 minimap and React Flow's attribution.
+  - `useElkLayout` has the `pipeline`, `nested` and `hub` presets and keeps each layout by the graph's shape. A graph may name lanes, which are drawn as bands behind it.
+  - The node types are `StatusNode`, `ContainerNode`, `GatewayNode`, `EventNode` and `LaneNode`, with `RepeatStack`, `StateLine` and `pickedNode`. A step shows its state as a dot and a word. A step that is planned or not reached is dashed and faded.
+  - The edge types are `StateEdge` and `BranchEdge`, both curves. An edge is dashed for an exception or for a path not taken. A console passes its own node and edge types beside these.
+  - `FlowOutline` is a WAI-ARIA tree, and `FlowLegend` draws the states. Every node is named and reachable by Tab.
+  - `scripts/checks/licences.sh` holds every package of the lockfile to the licence policy, which records elkjs under EPL-2.0.
+- `ProductMark` and `familyProducts` draw the seven marks of the family's products for the product switcher. Each mark comes in its light and dark form, taken from the product's own icon (#791).
+- `SignInStoppedPage` draws a sign-in that `ferrohealth-session` stopped. It gives the reason in English or Dutch, with one code for each `Stopped` reason (`signInStops`), and offers "Try again" only where `retry` says a fresh sign-in may help (#792).
+
+### Changed
+
+- `AccountMenu.signOut` (`{ action, fields? }`) replaces `onSignOut`. Log out, in the user menu and on the phone menu sheet, submits a real POST form to `action` carrying `fields` such as the CSRF token, so the browser follows the session's redirect to the provider's end-session endpoint (#793).
+
 ## [0.8.0] - 2026-12-18
 
 ### Added
@@ -3317,7 +3336,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...v0.7.0
 [0.6.14]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.13...v0.6.14
