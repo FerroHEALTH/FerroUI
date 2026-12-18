@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { useId, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { Fragment, useId, useState, type ReactNode, type SyntheticEvent } from 'react';
 
 import { ChoiceField, SwitchField } from '@/components/form-fields';
 import type { Language } from '@/components/language-select';
@@ -30,6 +30,9 @@ export type PreferenceValues = {
 
 // The day each date format is shown on, so a reader sees the form they choose.
 const SAMPLE_DATE = new Date('2026-12-18T12:00:00Z');
+
+/** A group of the product's own choices on Preferences, drawn as a fieldset with its legend. */
+export type PreferenceSection = { id: string; legend: string; content: ReactNode };
 
 /** One option of a select: its value and what the reader sees. */
 export type SelectOption = { value: string; label: string };
@@ -61,8 +64,8 @@ function Choose({
 }
 
 /**
- * The Preferences page every product has: theme and density, the product's own choices, language,
- * date format and time zone, and the keyboard. Saved per person through `onSubmit`.
+ * The Preferences page every product has: theme and density, language, date format and time zone,
+ * the product's own sections, and the keyboard. Saved per person through `onSubmit`.
  */
 export function PreferencesPage({
     initial,
@@ -72,7 +75,7 @@ export function PreferencesPage({
     timeZones,
     shortcuts,
     processing,
-    children,
+    sections = [],
 }: Readonly<{
     initial: PreferenceValues;
     onSubmit: (values: PreferenceValues) => void;
@@ -81,7 +84,7 @@ export function PreferencesPage({
     timeZones: readonly SelectOption[];
     shortcuts: readonly Shortcut[];
     processing?: boolean;
-    children?: ReactNode;
+    sections?: readonly PreferenceSection[];
 }>) {
     const t = useMessages();
     const { setTheme } = useTheme();
@@ -135,7 +138,6 @@ export function PreferencesPage({
                             value={values.density}
                             onChange={(next) => set('density', next === 'compact' ? 'compact' : 'comfortable')}
                         />
-                        {children}
                     </FieldSet>
                     <FieldSeparator />
                     <FieldSet>
@@ -162,6 +164,15 @@ export function PreferencesPage({
                         />
                     </FieldSet>
                     <FieldSeparator />
+                    {sections.map((section) => (
+                        <Fragment key={section.id}>
+                            <FieldSet>
+                                <FieldLegend>{section.legend}</FieldLegend>
+                                {section.content}
+                            </FieldSet>
+                            <FieldSeparator />
+                        </Fragment>
+                    ))}
                     <FieldSet>
                         <FieldLegend>{t.preferences.keyboard}</FieldLegend>
                         <SwitchField
