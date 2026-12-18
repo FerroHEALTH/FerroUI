@@ -69,7 +69,6 @@ function useSignOutForm(signOut: SignOut): { form: ReactNode; submit: () => void
     return { form, submit: () => ref.current?.requestSubmit() };
 }
 
-
 /** The two letters of a name the avatar shows. */
 export function initials(name: string): string {
     return name
