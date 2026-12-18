@@ -1,5 +1,0 @@
-- The flow layer draws what the approved flow screens draw:
-  - **Nodes:** a step shows its state as a dot and a word (`StateLine`), and only a late or failed state colours the word. A step that is planned or not reached is dashed and faded. The picked node takes the accent border and ring. A gateway takes the tone of the branch taken.
-  - **Edges:** curved, and dashed for an exception or a path not taken.
-  - **Lanes:** a graph can name lanes (`FlowGraph.lanes`, `FlowNodeSpec.lane`), drawn as bands behind the graph by `LaneNode`.
-  - **Around the graph:** `FlowView` takes a `legend` for above the graph and a `detail` for beside it, filled by `FlowDetailPanel`. `FlowLegend` draws the dots and a dashed swatch, and every graph shows the minimap.

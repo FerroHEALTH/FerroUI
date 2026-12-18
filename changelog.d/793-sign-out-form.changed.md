@@ -1,1 +1,0 @@
-- `AccountMenu.signOut` (`{ action, fields? }`) replaces `onSignOut`. Log out, in the user menu and on the phone menu sheet, submits a real POST form to `action` carrying `fields` such as the CSRF token, so the browser follows the session's redirect to the provider's end-session endpoint.
