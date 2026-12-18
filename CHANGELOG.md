@@ -11,6 +11,69 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
+### Added
+
+- The agent kit for Laravel for Rust consoles under `agent-kit/`, which a
+  product copies into its repository when its console moves: Laravel for
+  Rust's eight skills verbatim at `laravel-rust` 0.4.0 with their provenance
+  and a drift guard, the console playbook as a rule, the family skills
+  (components, words, the privacy of props, sign-in, screens in CI), the
+  `ui-implementer` and `ui-reviewer` agents, and the hooks that guard the
+  skills, run `vp check --fix` and hold the pins. Nothing in the npm package
+  changes (#779).
+- `ThemeProvider` takes the person's `density` (`comfortable`, the default, or
+  `compact`) and writes it as `data-density` on `<html>`; under `compact` the
+  stylesheet tightens table rows, table headers and items, and every control
+  keeps its size. `Density` moves to the theme provider. The registry's
+  console layout reads `density` from the shared props. A console passes the
+  saved choice to `ThemeProvider` and shares it with every page (#807).
+- `AppShell` takes `goTo: { key, href, label }[]`: `g` then a listed key visits
+  its page, under `singleKeyShortcuts` and never while typing, and the
+  shortcuts dialog lists every go-to key under "Go to", so the keys and the
+  dialog are one list. A console moves its own `g` sequence into `goTo` and
+  drops it from `shortcuts`. Breaking: the exported `isShortcutsKey` gives way
+  to `isSingleKey`, which tests for a plain key press outside a field; a
+  console that called `isShortcutsKey(event)` writes
+  `event.key === '?' && isSingleKey(event)` (#808).
+
+### Changed
+
+- Breaking: `HelpPage` takes `docsSearch: { action, param }` in place of
+  `docsSearchAction`, and its search field carries the query parameter the
+  console names, so a search from Help reaches an mdBook, which reads
+  `?search=`. A console replaces `docsSearchAction={url}` with
+  `docsSearch={{ action: url, param: 'search' }}` (#805).
+- Breaking: `I18nProvider` takes the person's `timeZone` (an IANA name) and
+  `dateFormat` (`medium`, `short` or `iso`) beside `locale`, and `useFormat`
+  writes dates and moments in them, so the server render and the browser
+  render agree and the choice on Preferences takes effect. `PreferencesPage`
+  offers the three formats in the package's words, each shown on a sample
+  day, and drops its `dateFormats` prop; `PreferenceValues.dateFormat` is a
+  `DateFormat`. A console shares `timeZone` and `dateFormat` with every page,
+  passes them to `I18nProvider`, removes `dateFormats`, and maps a saved
+  pattern to one of the three formats (#806).
+- Breaking: `PreferencesPage` takes `sections: { id, legend, content }[]` in
+  place of `children`, and draws each as a fieldset of its own with its
+  legend, after Language and region, so a product's choices are a named
+  group rather than part of Appearance. A console moves its `children` into a
+  section with the legend its canvas gives (#809).
+- Breaking: `useRecentRequests(requestId)` keeps the last five request ids of
+  the tab in `sessionStorage`, newest first and once each, and returns the
+  page's id alone when the storage refuses. `HelpPage`'s `Diagnostic` takes
+  `requestIds` and prints them after the text as "Last requests". A console
+  passes `requestIds: useRecentRequests(requestId)` and drops the request ids
+  it wrote into `text` (#810).
+
+### Fixed
+
+- A `Table` wider than its card scrolls inside a container that takes a tab
+  stop and is a region named by its `TableCaption`, so a keyboard user can
+  reach and scroll it (WCAG 2.2 SC 2.1.1); a table that fits adds no tab
+  stop. `DataTable` names it with its caption. A console with a scrolling
+  `Table` gives it a `TableCaption` (it may be `sr-only`) (#804).
+
 ## [0.9.0] - 2026-12-18
 
 ### Added
@@ -3336,7 +3399,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.6.14...v0.7.0
