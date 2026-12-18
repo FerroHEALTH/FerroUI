@@ -73,7 +73,7 @@ export function ChartCard({
             </CardHeader>
             <CardContent className="px-2 sm:px-6">
                 <ChartContainer config={config} className="aspect-auto h-60 w-full" aria-hidden="true">
-                    <AreaChart data={[...data]} margin={{ left: 4, right: 4 }}>
+                    <AreaChart data={[...data]} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
                         <CartesianGrid vertical={false} />
                         <XAxis
                             dataKey={xKey}

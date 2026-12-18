@@ -9,11 +9,11 @@ export type LinkProps = { href: string; className?: string; children?: ReactNode
 const LinkContext = createContext<ComponentType<LinkProps> | 'a'>('a');
 
 /** Gives the shell the console's link component, so a navigation is an Inertia visit. */
-export function LinkProvider({ link, children }: { link: ComponentType<LinkProps>; children: ReactNode }) {
+export function LinkProvider({ link, children }: Readonly<{ link: ComponentType<LinkProps>; children: ReactNode }>) {
     return <LinkContext value={link}>{children}</LinkContext>;
 }
 
 /** A link drawn by the console's link component, or a plain `<a>` with no provider. */
-export function AppLink(props: LinkProps) {
+export function AppLink(props: Readonly<LinkProps>) {
     return createElement(use(LinkContext), props);
 }

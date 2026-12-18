@@ -27,9 +27,9 @@ if (!('matchMedia' in window)) {
 if (!('ResizeObserver' in window)) {
     Object.defineProperty(window, 'ResizeObserver', {
         value: class {
-            observe() {}
-            unobserve() {}
-            disconnect() {}
+            observe = () => undefined;
+            unobserve = () => undefined;
+            disconnect = () => undefined;
         },
     });
 }

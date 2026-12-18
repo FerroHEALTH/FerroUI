@@ -31,7 +31,11 @@ const look: Record<Tone, { icon: LucideIcon; className: string }> = {
  * A state drawn as a shape, an icon and a word together, so it never rests on colour alone
  * (WCAG 2.2 SC 1.4.1). The console maps its lifecycle states to tones.
  */
-export function StatusBadge({ tone, children, className }: { tone: Tone; children: string; className?: string }) {
+export function StatusBadge({
+    tone,
+    children,
+    className,
+}: Readonly<{ tone: Tone; children: string; className?: string }>) {
     const { icon: Icon, className: toneClass } = look[tone];
     return (
         <Badge variant="outline" data-tone={tone} className={cn(toneClass, className)}>

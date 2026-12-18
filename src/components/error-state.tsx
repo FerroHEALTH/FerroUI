@@ -16,12 +16,12 @@ export function ErrorState({
     title,
     description,
     onRetry,
-}: {
+}: Readonly<{
     status?: number;
     title: string;
     description?: string;
     onRetry?: () => void;
-}) {
+}>) {
     const t = useMessages();
     return (
         <Empty role="alert">
