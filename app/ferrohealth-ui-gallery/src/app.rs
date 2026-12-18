@@ -20,7 +20,7 @@ use ferrohealth_ui::tone::Tone;
 use ferrohealth_ui::view::menu::{Choice, Choices, ThemeChoice, UserLink, UserMenu, user_menu};
 use ferrohealth_ui::view::nav::{Count, Entry, Group, Rail, Sidebar, sidebar};
 use ferrohealth_ui::view::shell::{
-    Document, Shell, TopBar, centred, document, lockup, mark, shell, topbar,
+    Area, Document, Shell, TopBar, centred, document, lockup, mark, shell, topbar,
 };
 use ferrohealth_ui::view::status::{Reach, StatusPill, banner, status_pill};
 use ferrohealth_ui::view::toast::toast_region;
@@ -276,6 +276,34 @@ fn fhir_version(visit: &Visit) -> Option<VersionSelect> {
     })
 }
 
+/// The areas the top bar of the visit's page carries: a planning console's
+/// four, on the four pages they lead to alone, the page's own current.
+fn areas(visit: &Visit) -> Vec<Area> {
+    let key = visit.brand.key();
+    let page = visit
+        .path
+        .strip_prefix(&format!("/{key}"))
+        .unwrap_or_default();
+    let pages = [
+        ("/forms/table", Msg::AreaDefinitions),
+        ("/charts", Msg::AreaExecutions),
+        ("/operations", Msg::AreaOperations),
+        ("/configuration", Msg::AreaSettings),
+    ];
+    let within = |area: &str| page == area || page.starts_with(&format!("{area}/"));
+    if !pages.iter().any(|(area, _)| within(area)) {
+        return Vec::new();
+    }
+    pages
+        .into_iter()
+        .map(|(area, msg)| Area {
+            words: visit.tr(msg),
+            href: format!("/{key}{area}"),
+            current: within(area),
+        })
+        .collect()
+}
+
 /// The user menu of the visit's brand.
 fn operator_menu(visit: &Visit, version: Option<&VersionSelect>) -> Html {
     let brand = visit.brand;
@@ -365,6 +393,7 @@ fn brand_shell(visit: &Visit, content: Html, toasts: Html) -> Html {
                 TopBar {
                     sidebar: SIDEBAR_ID,
                     lockup,
+                    areas: areas(visit),
                     search: Some(search),
                     end,
                 },

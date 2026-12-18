@@ -20,10 +20,11 @@ use std::borrow::Cow;
 use askama::Template;
 
 use crate::html::{Html, Render as _};
-use crate::i18n::{Locale, Text, Word, tr};
-use crate::icon::{Glyph, icon};
+use crate::i18n::{Arg, Locale, Text, Word, tr, tr_with};
+use crate::icon::{Glyph, icon, icon_classed};
 use crate::serve::Assets;
 use crate::theme::Preferences;
+use crate::view::action_menu::{MenuButton, Trigger, menu_button};
 
 /// The maker every FerroHEALTH console's footer names.
 pub const MAKER: &str = "Cadasto B.V.";
@@ -353,6 +354,21 @@ pub fn lockup_plain(mark: Html, name: impl AsRef<str>, word: impl AsRef<str>) ->
     .html()
 }
 
+/// The id of the top bar's area menu, which its button opens below 64 rem.
+pub const AREAS_ID: &str = "areas-menu";
+
+/// One area of a console in the top bar: a part a person moves between,
+/// such as Definitions or Settings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Area {
+    /// Its words, such as "Definitions".
+    pub words: String,
+    /// Where it leads.
+    pub href: String,
+    /// Whether the page is in this area, marked `aria-current="page"`.
+    pub current: bool,
+}
+
 /// What the top bar holds, start to end.
 #[derive(Debug)]
 pub struct TopBar {
@@ -360,6 +376,10 @@ pub struct TopBar {
     pub sidebar: &'static str,
     /// The lockup, from [`lockup`].
     pub lockup: Html,
+    /// The console's areas after the lockup, in order, or none: from 64 rem
+    /// up a row of links, below it one menu button that shows the current
+    /// area.
+    pub areas: Vec<Area>,
     /// The search box in the free width between the two ends, from
     /// [`crate::view::search::search_box`], if the console has one.
     pub search: Option<Html>,
@@ -373,21 +393,89 @@ pub struct TopBar {
 struct TopBarView {
     drawer: Html,
     lockup: Html,
+    areas: Option<Html>,
     search: Option<Html>,
     end: Html,
 }
 
-/// Returns the top bar: the drawer button, the lockup, the search box and,
-/// at the far end, the status pill and the user menu.
+#[derive(Template)]
+#[template(path = "shell/parts.html", block = "areas")]
+struct AreasView<'a> {
+    label: Word,
+    entries: &'a [Area],
+    fold: Html,
+}
+
+/// Returns the menu item of `area`: the check on the current one, which
+/// the others keep room for, and its words.
+fn area_item(area: &Area) -> Html {
+    let current = if area.current {
+        " aria-current=\"page\""
+    } else {
+        ""
+    };
+    Html::raw(format!(
+        "<a role=\"menuitem\" href=\"{}\"{current} class=\"fui-menu-item fui-area-item\">{}<span class=\"fui-menu-item-text\"><span class=\"fui-menu-item-label\">{}</span></span></a>",
+        Html::text(&area.href),
+        icon_classed(Glyph::CHECK, "16", "fui-area-check"),
+        Html::text(&area.words)
+    ))
+}
+
+/// Returns the areas `areas` of the top bar: the row of links from 64 rem
+/// up and the menu button that folds them below it; nothing for no area.
+fn areas(locale: &Locale, areas: &[Area]) -> Option<Html> {
+    if areas.is_empty() {
+        return None;
+    }
+    let label = tr(locale, Text::Areas);
+    let value = areas
+        .iter()
+        .find(|area| area.current)
+        .map_or_else(|| label.clone(), |area| Word::new(&area.words));
+    let name = tr_with(
+        locale,
+        Text::SelectName,
+        &[
+            ("label", Arg::from(label.clone())),
+            ("value", Arg::from(value.clone())),
+        ],
+    );
+    let fold = menu_button(
+        locale,
+        MenuButton {
+            id: String::from(AREAS_ID),
+            label: label.text().to_owned(),
+            name: name.into(),
+            trigger: Trigger::Area { value },
+            copies: false,
+        },
+        areas.iter().map(area_item).collect(),
+    );
+    Some(
+        AreasView {
+            label,
+            entries: areas,
+            fold,
+        }
+        .html(),
+    )
+}
+
+/// Returns the top bar: the drawer button, the lockup, the console's
+/// areas, the search box and, at the far end, the status pill and the user
+/// menu.
 ///
-/// It carries no theme
-/// control (family rule 5). Below 48 rem the search wraps onto its own row
-/// under the lockup (WCAG 2.2 SC 1.4.10).
+/// It carries no theme control (family rule 5). Below 48 rem the search
+/// wraps onto its own row under the lockup (WCAG 2.2 SC 1.4.10), and below
+/// 64 rem the areas fold into one menu button; the sidebar stays the one
+/// vertical navigation (family rule 2).
 #[must_use]
 pub fn topbar(locale: &Locale, bar: TopBar) -> Html {
     TopBarView {
         drawer: drawer_button(locale, bar.sidebar),
         lockup: bar.lockup,
+        areas: areas(locale, &bar.areas),
         search: bar.search,
         end: bar.end,
     }
@@ -460,6 +548,7 @@ mod tests {
             TopBar {
                 sidebar: "nav",
                 lockup: lockup("/", mark(Glyph::LAYERS), "Ferro", "Test"),
+                areas: Vec::new(),
                 search: None,
                 end: Html::text("end"),
             },

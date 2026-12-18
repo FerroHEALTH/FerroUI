@@ -80,7 +80,10 @@ decision, is [`docs/rendering-model.md`](rendering-model.md). Moving from
    `data-density`, `data-motion`, `data-hints`), the stylesheet, the theme
    and the loader. A signed-in page puts `view::shell::shell` in its body,
    with the top bar, the sidebar, the page and the toast region; a sign-in
-   or error page puts `view::shell::centred` there.
+   or error page puts `view::shell::centred` there. A console with a few
+   parts a person moves between names them in `TopBar::areas`, the one the
+   page is in marked current; the sidebar then lists the pages of that
+   part.
 3. **The request's state.** Read the locale (`Locale::negotiate` over
    `Accept-Language`, or your configuration) and the preferences
    (`theme::Preferences::read` over the `Cookie` header) once per request,

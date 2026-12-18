@@ -7,6 +7,10 @@
 actions = Actions
 actions-for = Actions for { $name }
 another-canonical = Another canonical
+area-definitions = Definitions
+area-executions = Executions
+area-operations = Operations
+area-settings = Settings
 back-gallery = Back to the gallery
 base-url = Base URL
 basic-sign = Basic sign-in
