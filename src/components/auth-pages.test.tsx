@@ -184,3 +184,29 @@ describe('AuthLayout', () => {
         expect(container.querySelector('[data-size]')).toHaveClass('max-w-md');
     });
 });
+
+describe('AuthLayout above', () => {
+    it('draws its content between the product and the card', () => {
+        const { container } = render(
+            <AuthLayout product={product} language={language} above={<p>Steps of the launch</p>}>
+                <p>Card</p>
+            </AuthLayout>,
+        );
+        const column = container.querySelector('[data-size]');
+        const order = [...(column?.children ?? [])].map((child) => child.textContent);
+        expect(order.slice(0, 3)).toEqual(['FerroTEST', 'Steps of the launch', 'Card']);
+    });
+
+    it('draws nothing between them without it', () => {
+        const { container } = render(
+            <AuthLayout product={product} language={language}>
+                <p>Card</p>
+            </AuthLayout>,
+        );
+        const column = container.querySelector('[data-size]');
+        expect([...(column?.children ?? [])].map((child) => child.textContent).slice(0, 2)).toEqual([
+            'FerroTEST',
+            'Card',
+        ]);
+    });
+});

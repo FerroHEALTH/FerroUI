@@ -28,19 +28,22 @@ export type AuthLanguage = {
 
 /**
  * The frame of login-03 for every page without a signed-in user: the product above one card, a
- * short line under it, and the language choice, in a column as wide as `size`.
+ * short line under it, and the language choice, in a column as wide as `size`; `above` sits between
+ * the product and the card, such as the steps of a launch.
  */
 export function AuthLayout({
     product,
     hint,
     language,
     size = 'sm',
+    above,
     children,
 }: Readonly<{
     product: AuthProduct;
     hint?: string;
     language: AuthLanguage;
     size?: AuthSize;
+    above?: ReactNode;
     children: ReactNode;
 }>) {
     return (
@@ -52,6 +55,7 @@ export function AuthLayout({
                     </span>
                     {product.name}
                 </div>
+                {above}
                 <Card>
                     <CardContent className="flex flex-col gap-6">{children}</CardContent>
                 </Card>
