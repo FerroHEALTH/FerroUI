@@ -195,6 +195,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date` and
   `moment` in the provider's language, time zone and date format;
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
+  `useFormat().duration(seconds)` (and `durationWriter(locale)`) writes a
+  lag or a wait as one unit, the largest that is at least one, rounded
+  down, in the language's short form ("4 min", "2 sec", "3 hr"); a
+  negative or non-finite value throws a `RangeError`.
 
 ## Styles
 

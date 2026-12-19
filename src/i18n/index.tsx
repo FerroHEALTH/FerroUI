@@ -96,14 +96,41 @@ export function dateWriter(locale: string, timeZone: string, dateFormat: DateFor
     return { date: (value: Date) => date.format(value), moment: (value: Date) => moment.format(value) };
 }
 
-/** Formatters for numbers, dates and moments in the page's language, time zone and date format. */
+const largerUnits = [
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
+] as const;
+
+/**
+ * Writes a duration given in seconds as one unit, the largest that is at least one, rounded down,
+ * in a language's short unit form ("4 min", "2 sec").
+ *
+ * @throws RangeError when the duration is negative or not finite.
+ */
+export function durationWriter(locale: string) {
+    const short = (unit: string) => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' });
+    const larger = largerUnits.map(([unit, size]) => [short(unit), size] as const);
+    const second = short('second');
+    return (seconds: number) => {
+        if (!Number.isFinite(seconds) || seconds < 0) {
+            throw new RangeError('a duration is a finite number of seconds, zero or more');
+        }
+        const unit = larger.find(([, size]) => seconds >= size);
+        return unit ? unit[0].format(Math.floor(seconds / unit[1])) : second.format(Math.floor(seconds));
+    };
+}
+
+/** Formatters for numbers, durations, dates and moments in the page's language, time zone and date format. */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
         const number = new Intl.NumberFormat(locale);
+        const duration = durationWriter(locale);
         const writer = dateWriter(locale, timeZone, dateFormat);
         return {
             number: (value: number) => number.format(value),
+            duration,
             date: (iso: string) => writer.date(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
         };
