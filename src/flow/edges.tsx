@@ -33,12 +33,13 @@ export function edgeStyle(data: { tone?: Tone; reached?: boolean } | undefined):
     return undefined;
 }
 
+// React Flow lifts a picked node and its edges to z-index 1000, so the word sits above that, over its edge.
 function Word({ x, y, children }: Readonly<{ x: number; y: number; children: ReactNode }>) {
     return (
         <EdgeLabelRenderer>
             <span
                 className="nodrag nopan pointer-events-none absolute rounded-sm bg-card px-1 text-xs whitespace-nowrap text-muted-foreground"
-                style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}
+                style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`, zIndex: 1001 }}
             >
                 {children}
             </span>
