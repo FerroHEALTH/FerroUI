@@ -235,6 +235,8 @@ export function AppShell({
                         onOpenChange={setSearching}
                         sections={commands}
                         onNavigate={onNavigate}
+                        onShortcuts={actions.showShortcuts}
+                        singleKey={singleKeyShortcuts}
                         query={commandQuery}
                         onQueryChange={onCommandQueryChange}
                     />

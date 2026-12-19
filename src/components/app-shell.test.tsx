@@ -106,6 +106,16 @@ describe('AppShell on a desktop', () => {
         expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeVisible();
     });
 
+    it('opens the shortcuts dialog from the command menu', () => {
+        shell({
+            commands: [{ heading: 'Actions', entries: [{ id: 'keys', action: 'shortcuts' }] }],
+        });
+        fireEvent.keyDown(document, { key: 'k', metaKey: true });
+        fireEvent.click(screen.getByRole('option', { name: /Keyboard shortcuts/ }));
+        expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull();
+        expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+    });
+
     it('opens the shortcuts on ? only while single-key shortcuts are on', () => {
         shell({ singleKeyShortcuts: false });
         fireEvent.keyDown(document, { key: '?' });

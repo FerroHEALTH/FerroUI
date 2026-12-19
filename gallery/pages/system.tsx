@@ -63,6 +63,7 @@ function entries(page: DataTablePage): AuditEntry[] {
             actor: n % 3 === 0 ? 'Ava Steward' : 'Sam Example',
             action: actions[n % actions.length] ?? 'Viewed person',
             subject: `0193f2${String(n % 90).padStart(2, '0')}…`,
+            subjectHref: '?page=detail',
             reason: n % 2 === 0 ? 'Duplicate check' : '',
             requestId: `req-8f${(4000 + n).toString(16)}`,
             details: [{ id: 'client', label: 'Client', value: 'Console' }],

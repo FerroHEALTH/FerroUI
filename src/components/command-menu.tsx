@@ -13,17 +13,24 @@ import {
     CommandInput,
     CommandItem,
     CommandList,
+    CommandShortcut,
 } from '@/components/ui/command';
 import { useMessages } from '@/i18n';
 
-/** One entry of the command menu: a page or a record to open, or an action to run. */
-export type CommandEntry = {
-    id: string;
-    title: string;
-    description?: string;
-    icon?: ReactNode;
-    keywords?: string[];
-} & ({ href: string; onSelect?: undefined } | { href?: undefined; onSelect: () => void });
+/**
+ * One entry of the command menu: a page or a record to open, an action to run, or the shell's
+ * keyboard shortcuts dialog (`action: 'shortcuts'`, titled in the package's words).
+ */
+export type CommandEntry =
+    | ({
+          id: string;
+          title: string;
+          description?: string;
+          icon?: ReactNode;
+          keywords?: string[];
+          action?: undefined;
+      } & ({ href: string; onSelect?: undefined } | { href?: undefined; onSelect: () => void }))
+    | { id: string; action: 'shortcuts'; icon?: ReactNode; keywords?: string[] };
 
 /** A titled group of entries; `note` is one muted line under them, such as that opening a record is logged. */
 export type CommandSection = { heading: string; entries: readonly CommandEntry[]; note?: string };
@@ -45,13 +52,16 @@ export function useCommandShortcut(setOpen: (change: (was: boolean) => boolean) 
 /**
  * The ⌘K menu, shadcn's command dialog: pages, actions and records in sections the console passes.
  * With `onQueryChange` the console searches its records on the server and the menu shows what it
- * sends back as it is; without it the menu filters its entries itself.
+ * sends back as it is; without it the menu filters its entries itself. An entry of
+ * `action: 'shortcuts'` calls `onShortcuts` and shows the `?` key while `singleKey` is on.
  */
 export function CommandMenu({
     open,
     onOpenChange,
     sections,
     onNavigate,
+    onShortcuts,
+    singleKey,
     query,
     onQueryChange,
 }: Readonly<{
@@ -59,13 +69,16 @@ export function CommandMenu({
     onOpenChange: (open: boolean) => void;
     sections: readonly CommandSection[];
     onNavigate: (href: string) => void;
+    onShortcuts: () => void;
+    singleKey: boolean;
     query?: string;
     onQueryChange?: (query: string) => void;
 }>) {
     const t = useMessages();
     const run = (entry: CommandEntry) => {
         onOpenChange(false);
-        if (entry.href === undefined) entry.onSelect();
+        if (entry.action === 'shortcuts') onShortcuts();
+        else if (entry.href === undefined) entry.onSelect();
         else onNavigate(entry.href);
     };
     return (
@@ -81,24 +94,30 @@ export function CommandMenu({
                     <CommandEmpty>{t.command.nothing}</CommandEmpty>
                     {sections.map((section) => (
                         <CommandGroup key={section.heading} heading={section.heading}>
-                            {section.entries.map((entry) => (
-                                <CommandItem
-                                    key={entry.id}
-                                    value={`${section.heading} ${entry.title} ${entry.id}`}
-                                    keywords={entry.keywords}
-                                    onSelect={() => run(entry)}
-                                >
-                                    {entry.icon}
-                                    <span className="flex min-w-0 flex-col">
-                                        <span className="truncate">{entry.title}</span>
-                                        {entry.description ? (
-                                            <span className="truncate text-xs text-muted-foreground">
-                                                {entry.description}
-                                            </span>
+                            {section.entries.map((entry) => {
+                                const title = entry.action === 'shortcuts' ? t.shortcuts.title : entry.title;
+                                return (
+                                    <CommandItem
+                                        key={entry.id}
+                                        value={`${section.heading} ${title} ${entry.id}`}
+                                        keywords={entry.keywords}
+                                        onSelect={() => run(entry)}
+                                    >
+                                        {entry.icon}
+                                        <span className="flex min-w-0 flex-col">
+                                            <span className="truncate">{title}</span>
+                                            {entry.action === undefined && entry.description ? (
+                                                <span className="truncate text-xs text-muted-foreground">
+                                                    {entry.description}
+                                                </span>
+                                            ) : null}
+                                        </span>
+                                        {entry.action === 'shortcuts' && singleKey ? (
+                                            <CommandShortcut>?</CommandShortcut>
                                         ) : null}
-                                    </span>
-                                </CommandItem>
-                            ))}
+                                    </CommandItem>
+                                );
+                            })}
                             {section.note ? (
                                 <p className="flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
                                     <EyeIcon aria-hidden="true" className="size-3.5" />

@@ -157,6 +157,42 @@ describe('AuditTrail', () => {
         expect(time).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByText('Console')).toBeVisible();
     });
+
+    it('links a subject that names where it lives, in the table and the record', () => {
+        render(
+            <AuditTrail
+                entries={[
+                    {
+                        id: 'a',
+                        at: '18 Dec 14:03',
+                        actor: 'Sam Example',
+                        action: 'Viewed person',
+                        subject: '0193',
+                        subjectHref: '/persons/0193',
+                        requestId: 'req-1',
+                    },
+                    {
+                        id: 'b',
+                        at: '18 Dec 14:02',
+                        actor: 'Sam Example',
+                        action: 'Signed in',
+                        subject: 'sam',
+                        requestId: 'req-2',
+                    },
+                ]}
+                page={{ index: 0, size: 25, total: 2 }}
+                sorting={[]}
+                onPageChange={() => undefined}
+                onSortingChange={() => undefined}
+                empty="Nothing yet"
+            />,
+        );
+        expect(screen.getByRole('link', { name: '0193' })).toHaveAttribute('href', '/persons/0193');
+        expect(screen.queryByRole('link', { name: 'sam' })).toBeNull();
+        expect(screen.getByText('sam')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: '18 Dec 14:03' }));
+        expect(screen.getAllByRole('link', { name: '0193' })).toHaveLength(2);
+    });
 });
 
 type Row = { id: string; name: string; note: string };
@@ -222,6 +258,8 @@ describe('CommandMenu', () => {
                 onOpenChange={() => undefined}
                 sections={[{ heading: 'Persons', note: 'Opening a person is logged', entries: [] }]}
                 onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey
                 query=""
                 onQueryChange={onQueryChange}
             />,
@@ -240,11 +278,47 @@ describe('CommandMenu', () => {
                 onOpenChange={onOpenChange}
                 sections={[{ heading: 'Actions', entries: [{ id: 'x', title: 'Export', onSelect }] }]}
                 onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey
             />,
         );
         fireEvent.click(screen.getByRole('option', { name: 'Export' }));
         expect(onSelect).toHaveBeenCalledOnce();
         expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('opens the shortcuts from their entry, titled in the package words with the ? key', () => {
+        const onShortcuts = vi.fn<() => void>();
+        const onOpenChange = vi.fn<(open: boolean) => void>();
+        render(
+            <CommandMenu
+                open
+                onOpenChange={onOpenChange}
+                sections={[{ heading: 'Actions', entries: [{ id: 'keys', action: 'shortcuts' }] }]}
+                onNavigate={() => undefined}
+                onShortcuts={onShortcuts}
+                singleKey
+            />,
+        );
+        const entry = screen.getByRole('option', { name: /Keyboard shortcuts/ });
+        expect(entry).toHaveTextContent('?');
+        fireEvent.click(entry);
+        expect(onShortcuts).toHaveBeenCalledOnce();
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('shows no ? key on the shortcuts entry while single-key shortcuts are off', () => {
+        render(
+            <CommandMenu
+                open
+                onOpenChange={() => undefined}
+                sections={[{ heading: 'Actions', entries: [{ id: 'keys', action: 'shortcuts' }] }]}
+                onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey={false}
+            />,
+        );
+        expect(screen.getByRole('option', { name: 'Keyboard shortcuts' })).not.toHaveTextContent('?');
     });
 });
 
