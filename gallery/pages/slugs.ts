@@ -8,6 +8,7 @@ export const slugs = [
     'empty',
     'flow-execution',
     'flow-hub',
+    'flow-mapping',
     'flow-pipeline',
     'flow-plan',
     'forbidden',

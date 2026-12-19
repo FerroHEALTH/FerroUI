@@ -176,7 +176,7 @@ test('the data table asks for the next window', async ({ page }) => {
 
 // The flow layer: each preset in edit mode as well, every node reachable by Tab and named, and
 // the outline listing the same nodes as the graph.
-for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub']) {
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping']) {
     for (const theme of themes) {
         test(`${slug} in edit mode ${theme} passes axe`, async ({ page, isMobile }, info) => {
             await open(page, slug, theme);
@@ -209,6 +209,32 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub'])
             .getByRole('treeitem')
             .evaluateAll((rows) => rows.map((row) => row.textContent).toSorted());
         expect(items).toEqual(names);
+    });
+}
+
+// The layout keeps room for the word on every edge, so no word lies under a node it joins.
+for (const [slug, words] of [
+    ['flow-mapping', 5],
+    ['flow-pipeline', 1],
+] as const) {
+    test(`${slug}: every edge's word lies clear of the nodes`, async ({ page, isMobile }) => {
+        test.skip(isMobile, 'a phone draws the outline, not the graph');
+        await open(page, slug, 'light');
+        const labels = page.locator('.react-flow__edgelabel-renderer span');
+        await expect(labels).toHaveCount(words);
+        const nodes = await page
+            .locator('.react-flow__node:not(.react-flow__node-lane)')
+            .evaluateAll((all) => all.map((node) => node.getBoundingClientRect().toJSON() as DOMRect));
+        const boxes = await labels.evaluateAll((all) =>
+            all.map((label) => ({ text: label.textContent, box: label.getBoundingClientRect().toJSON() as DOMRect })),
+        );
+        const under = boxes.filter(({ box }) =>
+            nodes.some(
+                (node) =>
+                    box.left < node.right && box.right > node.left && box.top < node.bottom && box.bottom > node.top,
+            ),
+        );
+        expect(under.map(({ text }) => text)).toEqual([]);
     });
 }
 
