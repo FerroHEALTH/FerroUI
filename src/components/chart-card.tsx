@@ -92,6 +92,22 @@ function seriesColours(kind: ChartKind, count: number): string[] {
     );
 }
 
+/** What a `ChartCard` draws: its title, its data and series, its text alternative and its periods. */
+export type ChartCardProps = {
+    title: string;
+    description?: string;
+    kind?: ChartKind;
+    data: readonly ChartPoint[];
+    xKey: string;
+    series: readonly ChartSeries[];
+    summary: string;
+    periods?: readonly ChartPeriod[];
+    period?: string;
+    onPeriodChange?: (period: string) => void;
+    formatX?: (value: string) => string;
+    failed?: ChartFailed;
+};
+
 /**
  * The one chart of an overview, after dashboard-01's interactive chart with flat fills: up to five
  * series, as areas over time or as stacked bars per interval, the periods as a toggle group, a
@@ -111,20 +127,7 @@ export function ChartCard({
     onPeriodChange,
     formatX,
     failed,
-}: Readonly<{
-    title: string;
-    description?: string;
-    kind?: ChartKind;
-    data: readonly ChartPoint[];
-    xKey: string;
-    series: readonly ChartSeries[];
-    summary: string;
-    periods?: readonly ChartPeriod[];
-    period?: string;
-    onPeriodChange?: (period: string) => void;
-    formatX?: (value: string) => string;
-    failed?: ChartFailed;
-}>) {
+}: Readonly<ChartCardProps>) {
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
     const config: ChartConfig = Object.fromEntries(
