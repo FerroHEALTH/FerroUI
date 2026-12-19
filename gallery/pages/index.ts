@@ -10,6 +10,7 @@ import type { Slug } from './slugs';
 
 import { HelpExample, PreferencesExample } from './account';
 import { ConsentExample, SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
+import { ConnectedAppsExample } from './connected-apps';
 import { DetailExample } from './detail';
 import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
@@ -33,12 +34,13 @@ import { TreeExample } from './tree';
 
 /**
  * One gallery page: its address, its title, its breadcrumb, and whether it sits in the console
- * frame (`shell`) or stands alone as a page without a signed-in user (`auth`).
+ * frame (`shell`), stands alone as a page without a signed-in user (`auth`), or stands alone as a
+ * page a signed-in person reaches outside a console (`open`).
  */
 export type GalleryPage = {
     slug: Slug;
     title: string;
-    frame: 'shell' | 'auth';
+    frame: 'shell' | 'auth' | 'open';
     crumbs: Crumb[];
     Page: ComponentType<{ brand?: Brand }>;
 };
@@ -54,6 +56,7 @@ export const pages: GalleryPage[] = [
         crumbs: [{ title: 'Audit trail' }],
         Page: AuditTrailExample,
     },
+    { slug: 'connected-apps', title: 'Connected apps', frame: 'open', crumbs: [], Page: ConnectedAppsExample },
     { slug: 'consent', title: 'Consent', frame: 'auth', crumbs: [], Page: ConsentExample },
     {
         slug: 'detail',

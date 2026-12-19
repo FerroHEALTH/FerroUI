@@ -4,6 +4,7 @@
 /** The address of every gallery page, in alphabetical order, one per line; Playwright reads it too. */
 export const slugs = [
     'audit-trail',
+    'connected-apps',
     'consent',
     'detail',
     'empty',
