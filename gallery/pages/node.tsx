@@ -39,7 +39,7 @@ export function NodeExample() {
                 }
             />
             <Alert>
-                <TriangleAlertIcon aria-hidden="true" className="text-destructive" />
+                <TriangleAlertIcon aria-hidden="true" className="text-destructive!" />
                 <AlertTitle>No answer since 09:41</AlertTitle>
                 <AlertDescription>
                     The last 11 probes ran out of the 2,000 ms per-node budget. Queries leave this node out and say so
@@ -51,7 +51,7 @@ export function NodeExample() {
                     </AppLink>
                 </div>
             </Alert>
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
                 <ChartCard
                     kind="stacked-bars"
                     title="Probes, last 2 hours"
