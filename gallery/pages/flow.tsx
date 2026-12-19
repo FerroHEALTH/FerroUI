@@ -137,7 +137,7 @@ const pipeline: FlowGraph = {
     ],
 };
 
-// A concept map from one code system to another, each relationship drawn on its edge.
+// A concept map from one code system to another, each relationship drawn on its edge; the nodes are as wide as the canvas draws them.
 const sources = [
     ['T90', 'Diabetes non-insulin dependent'],
     ['T89', 'Diabetes insulin dependent'],
@@ -160,8 +160,14 @@ const relationships: [number, number, string][] = [
 ];
 const mapping: FlowGraph = {
     nodes: [
-        ...sources.map(([code = '', title = '']) => step(`source-${code}`, `ICPC-2 ${code}`, title)),
-        ...targets.map(([code = '', title = '']) => step(`target-${code}`, `SNOMED CT ${code}`, title)),
+        ...sources.map(([code = '', title = '']) => ({
+            ...step(`source-${code}`, `ICPC-2 ${code}`, title),
+            width: 210,
+        })),
+        ...targets.map(([code = '', title = '']) => ({
+            ...step(`target-${code}`, `SNOMED CT ${code}`, title),
+            width: 210,
+        })),
     ],
     edges: relationships.map(([from, to, relationship]) => ({
         id: `map-${from}-${to}`,
