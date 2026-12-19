@@ -172,6 +172,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `page.total` at most 25) draws no pager.
 - `DataTableFacet({ title, options, selected, onChange, clearLabel })`: a
   filter for the table's `filters` slot.
+- `DataTableDateRange({ title, value, onChange, clearLabel })`: a filter of
+  the `filters` slot by a range of days, a dashed button that names the
+  chosen days and opens `Calendar` in range mode. `value` is a `DayRange`
+  `{ from, to }` of ISO days (`YYYY-MM-DD`, both included, one day when they
+  are equal) or `null`; `clearLabel` empties it.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
 - `ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, destructive?, typeToConfirm?, processing?, children? })`:
   with `typeToConfirm` the button acts once the reader typed that word.
@@ -234,6 +239,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `Sheet` for a side sheet, whose `SheetContent` takes `size` (`sm`, the
   default and the width shadcn ships, `md`, `lg` or `xl`) for the width of
   a left or right sheet; `Chart` for a console's own chart.
+  `Calendar`, shadcn's calendar over `react-day-picker`.
   `Table`'s container, once its table is wider than it, takes the tab
   stop and becomes a region named by the `TableCaption`, so a keyboard user
   can scroll it; `DataTable` names it with its caption.
@@ -250,6 +256,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `useFormat().duration(seconds)` (and `durationWriter(locale)`) writes a
   lag or a wait as one unit, the largest that is at least one, rounded
   down, in the language's short form ("4 min", "2 sec", "3 hr"); a
+  `useFormat().dayRange(from, to)` (and `dayRangeWriter(locale, dateFormat)`)
+  writes a range of ISO days in the language's range form ("Dec 1 – 18,
+  2026"), or "2026-12-01 to 2026-12-18" under `iso`; `utcDay(day)` reads an
+  ISO day as midnight UTC, and both throw a `RangeError` on anything else.
   negative or non-finite value throws a `RangeError`.
 
 ## Styles

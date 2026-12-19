@@ -112,6 +112,40 @@ export function dateWriter(locale: string, timeZone: string, dateFormat: DateFor
     };
 }
 
+const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * The calendar day an ISO day (`YYYY-MM-DD`) names, as midnight UTC.
+ *
+ * @throws RangeError when the text is not an ISO day.
+ */
+export function utcDay(day: string): Date {
+    const match = isoDay.exec(day);
+    if (!match) throw new RangeError('a day is written YYYY-MM-DD');
+    const [, year, month, date] = match.map(Number);
+    return new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, date ?? 1));
+}
+
+/**
+ * Writes a range of calendar days given as ISO days in a language and a date format: the language's
+ * own range form ("Dec 1 – 18, 2026"), or both ISO days under the `iso` format. A day has no time
+ * zone, so none applies.
+ *
+ * @throws RangeError when either end is not an ISO day.
+ */
+export function dayRangeWriter(locale: string, dateFormat: DateFormat) {
+    if (dateFormat === 'iso') {
+        const words = catalogFor(locale).dataTable.dayRange;
+        return (from: string, to: string) => {
+            utcDay(from);
+            utcDay(to);
+            return from === to ? from : words(from, to);
+        };
+    }
+    const range = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: dateFormat });
+    return (from: string, to: string) => range.formatRange(utcDay(from), utcDay(to));
+}
+
 const largerUnits = [
     ['day', 86_400],
     ['hour', 3_600],
@@ -167,7 +201,10 @@ export function bytesWriter(locale: string) {
     };
 }
 
-/** Formatters for numbers, durations, sizes in bytes, dates, moments and times of day in the page's language, time zone and date format. */
+/**
+ * Formatters for numbers, durations, sizes in bytes, dates, moments, times of day and ranges of days
+ * in the page's language, time zone and date format.
+ */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
@@ -175,6 +212,7 @@ export function useFormat() {
         const duration = durationWriter(locale);
         const bytes = bytesWriter(locale);
         const writer = dateWriter(locale, timeZone, dateFormat);
+        const dayRange = dayRangeWriter(locale, dateFormat);
         return {
             number: (value: number) => number.format(value),
             duration,
@@ -182,6 +220,7 @@ export function useFormat() {
             date: (iso: string) => writer.date(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
             time: (iso: string) => writer.time(new Date(iso)),
+            dayRange,
         };
     }, [locale, timeZone, dateFormat]);
 }

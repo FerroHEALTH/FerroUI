@@ -181,6 +181,20 @@ for (const theme of themes) {
         await expect(sheet.getByRole('button', { name: 'Start build' })).toBeDisabled();
         await check(page, info, `${theme}/open-import-sheet-uploading`);
     });
+
+    // The day-range filter opens its calendar, moves by day with the arrows and picks with Enter.
+    test(`the day-range filter ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'audit-trail', theme);
+        await page.getByRole('button', { name: /^Date/ }).click();
+        const picker = page.getByRole('dialog', { name: 'Date' });
+        await expect(picker).toBeVisible();
+        await check(page, info, `${theme}/open-date-range`);
+        await picker.getByRole('button', { name: /Tuesday, 1 December 2026/ }).focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(picker.getByRole('button', { name: /Wednesday, 2 December 2026/ })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('button', { name: /^Date/ })).toContainText(/Dec 1\s–\s2, 2026/);
+    });
 }
 
 // Compact density on the pages with tables and items, light and dark.

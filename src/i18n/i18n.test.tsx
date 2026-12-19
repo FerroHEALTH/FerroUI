@@ -8,12 +8,14 @@ import {
     I18nProvider,
     bytesWriter,
     dateWriter,
+    dayRangeWriter,
     durationWriter,
     isDateFormat,
     isLocale,
     locales,
     useFormat,
     useMessages,
+    utcDay,
 } from '.';
 import { en } from './en';
 import { nl } from './nl';
@@ -194,5 +196,31 @@ describe('useFormat duration', () => {
             </I18nProvider>,
         );
         expect(screen.getByText('2 uur')).toBeVisible();
+    });
+});
+
+describe('dayRangeWriter', () => {
+    it('writes a range of days in the language own range form', () => {
+        expect(dayRangeWriter('en', 'medium')('2026-12-01', '2026-12-18')).toMatch(/^Dec 1\s–\s18, 2026$/);
+        expect(dayRangeWriter('nl', 'medium')('2026-12-01', '2026-12-18')).toBe('1–18 dec 2026');
+    });
+
+    it('writes one day once', () => {
+        expect(dayRangeWriter('en', 'medium')('2026-12-18', '2026-12-18')).toBe('Dec 18, 2026');
+    });
+
+    it('writes both ISO days under the iso format', () => {
+        expect(dayRangeWriter('en', 'iso')('2026-12-01', '2026-12-18')).toBe('2026-12-01 to 2026-12-18');
+        expect(dayRangeWriter('nl', 'iso')('2026-12-01', '2026-12-18')).toBe('2026-12-01 t/m 2026-12-18');
+        expect(dayRangeWriter('en', 'iso')('2026-12-18', '2026-12-18')).toBe('2026-12-18');
+    });
+
+    it('refuses an end that is not an ISO day', () => {
+        expect(() => dayRangeWriter('en', 'medium')('18 Dec', '2026-12-18')).toThrow(RangeError);
+        expect(() => dayRangeWriter('en', 'iso')('2026-12-01', '2026-12-1')).toThrow(RangeError);
+    });
+
+    it('reads an ISO day as midnight UTC', () => {
+        expect(utcDay('2026-12-01').toISOString()).toBe('2026-12-01T00:00:00.000Z');
     });
 });

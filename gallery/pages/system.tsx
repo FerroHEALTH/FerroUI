@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { AuditTrail, type AuditEntry } from '@/components/audit-trail';
 import { CopyButton } from '@/components/copy-button';
+import { DataTableDateRange, type DayRange } from '@/components/data-table-date-range';
 import type { DataTablePage } from '@/components/data-table-pager';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
@@ -74,6 +75,7 @@ export function AuditTrailExample() {
     const [page, setPage] = useState<DataTablePage>({ index: 0, size: 25, total: 1208 });
     const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([{ id: 'at', desc: true }]);
     const [query, setQuery] = useState('');
+    const [days, setDays] = useState<DayRange | null>({ from: '2026-12-01', to: '2026-12-18' });
     return (
         <>
             <PageHeader title="Audit trail" description="Every steward action, newest first." />
@@ -85,6 +87,7 @@ export function AuditTrailExample() {
                 onSortingChange={setSorting}
                 subjectLabel="Person"
                 search={{ value: query, onChange: setQuery, placeholder: 'Filter by person id' }}
+                filters={<DataTableDateRange title="Date" value={days} onChange={setDays} clearLabel="Clear dates" />}
                 empty={<EmptyState icon={<ClockIcon aria-hidden="true" />} title="Nothing recorded yet" />}
             />
         </>

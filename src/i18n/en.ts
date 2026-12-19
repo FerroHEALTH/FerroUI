@@ -34,6 +34,7 @@ export const en = {
         rows: (n: number) => plural('en', n, { one: '1 row', other: `${grouped('en', n)} rows` }),
         view: 'View',
         columns: 'Columns',
+        dayRange: (from: string, to: string) => `${from} to ${to}`,
     },
     errorState: {
         status: (code: number) => `Error ${code}`,
