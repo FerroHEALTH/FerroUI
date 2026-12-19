@@ -3,6 +3,7 @@
 
 import {
     BanIcon,
+    CheckIcon,
     CircleCheckIcon,
     CircleDashedIcon,
     LoaderCircleIcon,
@@ -43,10 +44,10 @@ function RowMark({ step, n }: Readonly<{ step: Step; n: number }>) {
     const round = 'flex size-5 shrink-0 items-center justify-center rounded-full text-[0.6875rem] tabular-nums';
     if (step.state === 'current') return <span className={cn(round, 'bg-primary text-primary-foreground')}>{n}</span>;
     if (step.state === 'todo') return <span className={cn(round, 'border')}>{n}</span>;
-    const { icon: Icon, mark } = look[step.state];
+    const Icon = step.state === 'done' ? CheckIcon : look[step.state].icon;
     return (
         <span className={cn(round, 'bg-muted')}>
-            <Icon className={cn('size-3', step.state === 'done' ? undefined : mark)} />
+            <Icon className={cn('size-3', step.state === 'done' ? undefined : look[step.state].mark)} />
         </span>
     );
 }

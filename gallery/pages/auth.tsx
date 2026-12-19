@@ -100,16 +100,18 @@ export function ConsentExample({ brand = defaultBrand }: Readonly<{ brand?: Bran
             hint="We log every access in the patient's audit trail."
             language={useAuthLanguage()}
             size="lg"
+            above={
+                <Stepper
+                    label="Steps"
+                    orientation="horizontal"
+                    steps={[
+                        { id: 'patient', title: 'Patient', state: 'done' },
+                        { id: 'encounter', title: 'Encounter', state: 'done' },
+                        { id: 'allow', title: 'Allow', state: 'current' },
+                    ]}
+                />
+            }
         >
-            <Stepper
-                label="Steps"
-                orientation="horizontal"
-                steps={[
-                    { id: 'patient', title: 'Patient', state: 'done' },
-                    { id: 'encounter', title: 'Encounter', state: 'done' },
-                    { id: 'allow', title: 'Allow', state: 'current' },
-                ]}
-            />
             <div className="flex flex-col gap-1">
                 <h1 className="text-lg font-semibold">Allow Ward Board to use your data?</h1>
                 <p className="text-sm text-muted-foreground">Signed in as Sam Example · Acme Hospital</p>
