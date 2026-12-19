@@ -1,1 +1,0 @@
-- A `ChartCard` legend lists its series in the order of `series`, where it sorted them by key.

@@ -1,1 +1,0 @@
-- `ChartCard failed={{ label, at }}` marks the intervals of a stacked-bars chart that failed, by their `xKey` value: each draws as a bar at full height in the destructive colour, with `label` ("No answer") in its tooltip and in the legend, as the canvas FED-Node draws the hours a node gave no answer. The gallery's new Node page shows it.
