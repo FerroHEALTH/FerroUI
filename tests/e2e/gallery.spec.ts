@@ -238,3 +238,17 @@ test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
     await page.keyboard.press('ArrowRight');
     await expect(current).toHaveAttribute('aria-expanded', 'true');
 });
+
+// A list that fits on the first page at the smallest size draws no pager.
+for (const theme of themes) {
+    test(`a short list draws no pager ${theme}`, async ({ page }, info) => {
+        await open(page, 'list', theme);
+        await expect(page.getByText('Rows per page')).toBeVisible();
+        await page.getByRole('button', { name: 'State' }).click();
+        await page.getByRole('option', { name: /^Merged/ }).click();
+        await page.keyboard.press('Escape');
+        await expect(page.getByText('Rows per page')).toHaveCount(0);
+        await expect(page.getByRole('row')).toHaveCount(3);
+        await check(page, info, `${theme}/list-short`);
+    });
+}
