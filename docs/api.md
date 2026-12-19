@@ -15,6 +15,14 @@ choice per person, and its `density` (`comfortable`, the default, or
 `compact`, the person's saved choice) sets `data-density` on `<html>`, which
 tightens table rows and items.
 
+A brand theme sets five tokens over the defaults: `--fh-accent` (links, the
+focus ring), `--fh-accent-tint`, `--fh-fill` (the primary button and the
+active item), `--fh-fill-hover` (the primary under the pointer, opaque and
+moved away from the text) and `--fh-fill-ink` (the text on both). Draw text in
+the brand colour with `text-link`, never `text-primary`: a fill need not be a
+text colour. The contrast test holds every pair, at rest and under the
+pointer, to 4.5:1 in every brand, light and dark.
+
 No component reads data on its own: every value arrives as a prop from the
 server's view model, so the server decides what a page may show.
 
