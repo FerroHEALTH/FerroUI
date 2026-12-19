@@ -4,7 +4,17 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { I18nProvider, dateWriter, durationWriter, isDateFormat, isLocale, locales, useFormat, useMessages } from '.';
+import {
+    I18nProvider,
+    bytesWriter,
+    dateWriter,
+    durationWriter,
+    isDateFormat,
+    isLocale,
+    locales,
+    useFormat,
+    useMessages,
+} from '.';
 import { en } from './en';
 import { nl } from './nl';
 
@@ -145,6 +155,30 @@ describe('durationWriter', () => {
         expect(() => durationWriter('en')(-1)).toThrow(RangeError);
         expect(() => durationWriter('en')(Number.NaN)).toThrow(RangeError);
         expect(() => durationWriter('en')(Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    });
+});
+
+describe('bytesWriter', () => {
+    it('writes bytes below a kilobyte', () => {
+        expect(bytesWriter('en')(0)).toBe('0 byte');
+        expect(bytesWriter('en')(999)).toBe('999 byte');
+    });
+
+    it('writes the largest decimal unit reached, one decimal under ten, rounded down', () => {
+        expect(bytesWriter('en')(48_000)).toBe('48 kB');
+        expect(bytesWriter('en')(612_400_000)).toBe('612 MB');
+        expect(bytesWriter('en')(3_190_000_000)).toBe('3.1 GB');
+        expect(bytesWriter('en')(1_000_000_000_000)).toBe('1 TB');
+    });
+
+    it('writes a decimal comma in Dutch', () => {
+        expect(bytesWriter('nl')(3_190_000_000)).toBe('3,1 GB');
+    });
+
+    it('refuses a negative or non-finite size', () => {
+        expect(() => bytesWriter('en')(-1)).toThrow(RangeError);
+        expect(() => bytesWriter('en')(Number.NaN)).toThrow(RangeError);
+        expect(() => bytesWriter('en')(Number.POSITIVE_INFINITY)).toThrow(RangeError);
     });
 });
 
