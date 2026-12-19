@@ -217,6 +217,11 @@ export const en = {
             cancelled: (step: number, steps: number) => `Cancelled at step ${step} of ${steps}`,
         },
     },
+    fileDropzone: {
+        drop: 'Drop the file here, or choose one',
+        choose: 'Choose file',
+        remove: (name: string) => `Remove ${name}`,
+    },
 };
 
 /** The shape every catalog of the package has. */

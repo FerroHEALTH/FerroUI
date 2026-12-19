@@ -18,6 +18,7 @@ export * from './components/data-table';
 export * from './components/definition-list';
 export * from './components/empty-state';
 export * from './components/error-state';
+export * from './components/file-dropzone';
 export * from './components/form-fields';
 export * from './components/help-about';
 export * from './components/help-page';

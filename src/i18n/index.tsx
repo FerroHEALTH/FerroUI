@@ -137,16 +137,48 @@ export function durationWriter(locale: string) {
     };
 }
 
-/** Formatters for numbers, durations, dates, moments and times of day in the page's language, time zone and date format. */
+const byteUnits = [
+    ['terabyte', 1e12],
+    ['gigabyte', 1e9],
+    ['megabyte', 1e6],
+    ['kilobyte', 1e3],
+] as const;
+
+/**
+ * Writes a size given in bytes in the largest decimal unit it reaches, with at most one decimal
+ * under 10 and none above, in a language's short unit form ("612 MB", "3.1 GB", "48 kB").
+ *
+ * @throws RangeError when the size is negative or not finite.
+ */
+export function bytesWriter(locale: string) {
+    const short = (unit: string, digits: number) =>
+        new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: digits });
+    const larger = byteUnits.map(([unit, size]) => [short(unit, 1), short(unit, 0), size] as const);
+    const byte = short('byte', 0);
+    return (bytes: number) => {
+        if (!Number.isFinite(bytes) || bytes < 0) {
+            throw new RangeError('a size is a finite number of bytes, zero or more');
+        }
+        const unit = larger.find(([, , size]) => bytes >= size);
+        if (!unit) return byte.format(Math.floor(bytes));
+        const [tenths, whole, size] = unit;
+        const value = bytes / size;
+        return value < 10 ? tenths.format(Math.floor(value * 10) / 10) : whole.format(Math.floor(value));
+    };
+}
+
+/** Formatters for numbers, durations, sizes in bytes, dates, moments and times of day in the page's language, time zone and date format. */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
         const number = new Intl.NumberFormat(locale);
         const duration = durationWriter(locale);
+        const bytes = bytesWriter(locale);
         const writer = dateWriter(locale, timeZone, dateFormat);
         return {
             number: (value: number) => number.format(value),
             duration,
+            bytes,
             date: (iso: string) => writer.date(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
             time: (iso: string) => writer.time(new Date(iso)),
