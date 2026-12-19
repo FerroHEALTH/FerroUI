@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { I18nProvider } from '@/i18n';
 
+import { AuthLayout } from './auth-layout';
 import {
     SessionExpiredPage,
     SignedOutPage,
@@ -146,5 +147,40 @@ describe('SignInStoppedPage', () => {
         );
         expect(screen.getByRole('heading', { level: 1, name: 'Het aanmelden is gestopt' })).toBeVisible();
         expect(screen.getByRole('link', { name: 'Probeer het opnieuw' })).toBeVisible();
+    });
+});
+
+describe('AuthLayout', () => {
+    it('draws the column at login-03 width by default', () => {
+        const { container } = render(
+            <AuthLayout product={product} language={language}>
+                <p>Card</p>
+            </AuthLayout>,
+        );
+        const column = container.querySelector('[data-size]');
+        expect(column).toHaveAttribute('data-size', 'sm');
+        expect(column).toHaveClass('max-w-sm');
+    });
+
+    it.each([
+        ['md', 'max-w-md'],
+        ['lg', 'max-w-lg'],
+    ] as const)('draws the %s column at %s', (size, width) => {
+        const { container } = render(
+            <AuthLayout product={product} language={language} size={size}>
+                <p>Card</p>
+            </AuthLayout>,
+        );
+        const column = container.querySelector('[data-size]');
+        expect(column).toHaveAttribute('data-size', size);
+        expect(column).toHaveClass(width);
+        expect(column).not.toHaveClass('max-w-sm');
+    });
+
+    it('takes the size a page passes on', () => {
+        const { container } = render(
+            <SignedOutPage product={product} language={language} line="Signed out." signInHref="/sign-in" size="md" />,
+        );
+        expect(container.querySelector('[data-size]')).toHaveClass('max-w-md');
     });
 });

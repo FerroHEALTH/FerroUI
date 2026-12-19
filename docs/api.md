@@ -109,7 +109,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   in English and Dutch. With `retry` (the session's `Stopped::retry`) it
   offers "Try again" to `signInHref`.
 - `language` is `AuthLanguage` `{ languages, language, onLanguageChange }`.
-  `AuthLayout` and `AuthHeading` draw a console's own page of this kind.
+  `AuthLayout({ product, language, hint?, size?, children })` and
+  `AuthHeading({ icon?, title, line? })` draw a console's own page of this
+  kind.
+- `size` is `AuthSize`: `sm` (24 rem, the default), `md` (28 rem) or `lg`
+  (32 rem, a consent or a launch picker). Every page above takes it too.
 
 ## Pages inside the shell
 
