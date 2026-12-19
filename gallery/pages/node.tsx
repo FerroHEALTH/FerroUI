@@ -38,15 +38,20 @@ export function NodeExample() {
                     </Button>
                 }
             />
-            <Alert variant="destructive">
-                <TriangleAlertIcon aria-hidden="true" />
+            <Alert>
+                <TriangleAlertIcon aria-hidden="true" className="text-destructive" />
                 <AlertTitle>No answer since 09:41</AlertTitle>
                 <AlertDescription>
                     The last 11 probes ran out of the 2,000 ms per-node budget. Queries leave this node out and say so
                     in each answer.
                 </AlertDescription>
+                <div className="col-start-2 mt-2 text-foreground">
+                    <AppLink href="?page=list" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                        Affected queries
+                    </AppLink>
+                </div>
             </Alert>
-            <div className="grid items-start gap-4 xl:grid-cols-[3fr_1fr]">
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
                 <ChartCard
                     kind="stacked-bars"
                     title="Probes, last 2 hours"
