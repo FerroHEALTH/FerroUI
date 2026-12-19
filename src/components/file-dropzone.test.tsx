@@ -75,6 +75,10 @@ describe('FileDropzone', () => {
         render(<Controlled error="The archive is not a release this server reads." />);
         const input = screen.getByLabelText('Release file');
         expect(input).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByText('Drop the file here, or choose one').parentElement).toHaveClass(
+            'text-foreground',
+            'border-destructive',
+        );
         expect(input).toHaveAccessibleDescription(
             'A release archive or FHIR resources as NDJSON. The archive is not a release this server reads.',
         );
