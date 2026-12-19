@@ -146,7 +146,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   table and in the record.
 - `SettingsSection({ title, section?, settings })`: read-only settings, each
   `{ id, label, value, source }` with a `SettingSourceBadge` saying whether
-  the value is from the file, the environment, the default or live.
+  the value is from the file (`file`), the environment (`environment`), a
+  `--set` argument (`set`), an operator in the console (`runtime`), the
+  default (`default`) or a measurement now (`live`).
 
 ## Building blocks
 
