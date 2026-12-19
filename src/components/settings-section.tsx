@@ -7,8 +7,11 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMessages } from '@/i18n';
 
-/** Where a setting's value comes from. */
-export type SettingSource = 'file' | 'environment' | 'default' | 'live';
+/**
+ * Where a setting's value comes from: the configuration file, the environment, a `--set`
+ * argument, an operator in the console, the default, or a measurement now.
+ */
+export type SettingSource = 'file' | 'environment' | 'set' | 'runtime' | 'default' | 'live';
 
 /** One system setting: its name, its value and where the value comes from. */
 export type Setting = { id: string; label: string; value: string; source: SettingSource };
@@ -19,6 +22,8 @@ export function SettingSourceBadge({ source }: Readonly<{ source: SettingSource 
     const [word, hint] = {
         file: [t.settings.file, t.settings.fileHint],
         environment: [t.settings.environment, t.settings.environmentHint],
+        set: [t.settings.set, t.settings.setHint],
+        runtime: [t.settings.runtime, t.settings.runtimeHint],
         default: [t.settings.default, t.settings.defaultHint],
         live: [t.settings.live, t.settings.liveHint],
     }[source];

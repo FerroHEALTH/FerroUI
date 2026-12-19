@@ -166,6 +166,10 @@ export const nl: Messages = {
         defaultHint: 'Door niets ingesteld',
         live: 'Live',
         liveHint: 'Nu gemeten',
+        set: 'Via de opdrachtregel',
+        setHint: 'Ingesteld met een --set-argument',
+        runtime: 'Hier gewijzigd',
+        runtimeHint: 'Ingesteld door een beheerder in de console',
     },
     identifier: {
         reveal: 'Tonen',
