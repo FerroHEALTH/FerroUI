@@ -90,3 +90,67 @@ describe('ChartCard with failed intervals', () => {
         expect(screen.getByText('No answer at 09:00.')).toBeVisible();
     });
 });
+
+function Budget({ kind }: Readonly<{ kind: 'area' | 'stacked-bars' }>) {
+    return (
+        <ChartCard
+            kind={kind}
+            title="Probes against the budget"
+            data={data}
+            xKey="hour"
+            series={[{ key: 'ms', label: 'Answer time' }]}
+            summary="Every answer under half the 2,000 ms budget."
+            failed={kind === 'stacked-bars' ? { label: 'No answer', at: ['09:00'] } : undefined}
+            max={2000}
+            reference={{ value: 1000, label: '1,000 ms' }}
+        />
+    );
+}
+
+function referenceLine(container: HTMLElement) {
+    const line = container.querySelector('.recharts-reference-line line');
+    return { y: Number(line?.getAttribute('y1')), dash: line?.getAttribute('stroke-dasharray') };
+}
+
+describe('ChartCard on a fixed scale with a reference line', () => {
+    it('draws a failed interval up to max and the answers on that scale', () => {
+        const { container } = render(<Budget kind="stacked-bars" />);
+        const [failed] = bars(container, 'failed-interval');
+        expect(failed?.y).toBe(0);
+        const plot = failed?.height ?? 0;
+        const heights = bars(container, 'ms').map((bar) => bar.height);
+        expect(heights).toHaveLength(2);
+        expect(heights[0]).toBeCloseTo((plot * 400) / 2000, 0);
+        expect(heights[1]).toBeCloseTo((plot * 600) / 2000, 0);
+    });
+
+    it('draws the reference as a dashed line at its value, with its label', () => {
+        const { container } = render(<Budget kind="stacked-bars" />);
+        const [failed] = bars(container, 'failed-interval');
+        const line = referenceLine(container);
+        expect(line.dash).toBe('4 4');
+        expect(line.y).toBeCloseTo((failed?.height ?? 0) / 2, 0);
+        expect([...container.querySelectorAll('text')].map((text) => text.textContent)).toContain('1,000 ms');
+    });
+
+    it('draws the reference line on an area chart too', () => {
+        const { container } = render(<Budget kind="area" />);
+        expect(referenceLine(container).dash).toBe('4 4');
+        expect([...container.querySelectorAll('text')].map((text) => text.textContent)).toContain('1,000 ms');
+    });
+
+    it('keeps the scale at max when the data stays far below it', () => {
+        const { container } = render(<Budget kind="area" />);
+        const grid = [...container.querySelectorAll('.recharts-cartesian-grid-horizontal line')].map((line) =>
+            Number(line.getAttribute('y1')),
+        );
+        const top = Math.min(...grid);
+        const bottom = Math.max(...grid);
+        expect(referenceLine(container).y).toBeCloseTo((top + bottom) / 2, 0);
+    });
+
+    it('draws no reference line without one', () => {
+        const { container } = render(<Probes at={['09:00']} />);
+        expect(container.querySelector('.recharts-reference-line')).toBeNull();
+    });
+});

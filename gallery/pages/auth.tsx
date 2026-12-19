@@ -36,6 +36,20 @@ export function SignInExample({ brand = defaultBrand }: Readonly<{ brand?: Brand
     );
 }
 
+/** The sign-in page of a product configured with the basic form alone, without a provider. */
+export function SignInBasicExample({ brand = defaultBrand }: Readonly<{ brand?: Brand }>) {
+    const [error, setError] = useState<string>();
+    return (
+        <SignInPage
+            product={galleryProduct(brand)}
+            organisation="Acme Hospital"
+            basic={{ onSubmit: () => setError('Wrong username or password'), error }}
+            hint={hint}
+            language={useAuthLanguage()}
+        />
+    );
+}
+
 /** The page after sign-out. */
 export function SignedOutExample({ brand = defaultBrand }: Readonly<{ brand?: Brand }>) {
     return (

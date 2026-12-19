@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
 import type { ComponentProps, ReactNode } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
 
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -31,16 +31,20 @@ export type ChartKind = 'area' | 'stacked-bars';
 /** The intervals of a stacked-bars chart that failed, by their `xKey` value, and the word for them. */
 export type ChartFailed = { label: string; at: readonly string[] };
 
+/** A value the chart marks with a dashed line across the plot, such as a budget, and its label. */
+export type ChartReference = { value: number; label: string };
+
 type ChartRow = Record<string, string | number | null>;
 
 const FAILED = 'failed-interval';
 
-// A failed interval reaches the top of the plot, a quarter above the tallest answered one.
+// A failed interval reaches the top of the plot: `max`, or a quarter above the tallest answered one.
 function markFailed(
     data: readonly ChartPoint[],
     xKey: string,
     series: readonly ChartSeries[],
     at: ReadonlySet<string>,
+    max: number | undefined,
 ) {
     const total = (point: ChartPoint) =>
         series.reduce((sum, one) => {
@@ -49,7 +53,7 @@ function markFailed(
         }, 0);
     const answered = data.filter((point) => !at.has(String(point[xKey])));
     const tallest = answered.reduce((most, point) => Math.max(most, total(point)), 0);
-    const top = tallest > 0 ? tallest * 1.25 : 1;
+    const top = max ?? (tallest > 0 ? tallest * 1.25 : 1);
     const rows = data.map((point): ChartRow => {
         if (!at.has(String(point[xKey]))) return { ...point, [FAILED]: null };
         return {
@@ -106,6 +110,8 @@ export type ChartCardProps = {
     onPeriodChange?: (period: string) => void;
     formatX?: (value: string) => string;
     failed?: ChartFailed;
+    max?: number;
+    reference?: ChartReference;
 };
 
 /**
@@ -113,6 +119,7 @@ export type ChartCardProps = {
  * series, as areas over time or as stacked bars per interval, the periods as a toggle group, a
  * legend when there is more than one series, and `summary` as its text alternative under it. A
  * stacked-bars chart draws each `failed` interval as a bar at full height in the destructive colour.
+ * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
  */
 export function ChartCard({
     title,
@@ -127,6 +134,8 @@ export function ChartCard({
     onPeriodChange,
     formatX,
     failed,
+    max,
+    reference,
 }: Readonly<ChartCardProps>) {
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
@@ -134,8 +143,24 @@ export function ChartCard({
         shown.map((one, index) => [one.key, { label: one.label, color: colours[index] }]),
     );
     const failedAt = new Set(kind === 'stacked-bars' && failed ? failed.at : []);
-    const marked = failed && failedAt.size > 0 ? markFailed(data, xKey, shown, failedAt) : null;
+    const marked = failed && failedAt.size > 0 ? markFailed(data, xKey, shown, failedAt, max) : null;
     if (failed && marked) config[FAILED] = { label: failed.label, color: 'var(--destructive)' };
+    // The value axis is fixed at `max`, or at the top a failed interval needs, and hidden either way.
+    const top = max ?? marked?.top;
+    const scale = top === undefined ? null : <YAxis hide domain={[0, top]} allowDataOverflow />;
+    const line = reference ? (
+        <ReferenceLine
+            y={reference.value}
+            stroke="var(--muted-foreground)"
+            strokeDasharray="4 4"
+            label={{
+                value: reference.label,
+                position: 'insideBottomLeft',
+                fill: 'var(--muted-foreground)',
+                fontSize: 11,
+            }}
+        />
+    ) : null;
     const axis = (
         <XAxis
             dataKey={xKey}
@@ -187,7 +212,7 @@ export function ChartCard({
                         >
                             <CartesianGrid vertical={false} />
                             {axis}
-                            {marked ? <YAxis hide domain={[0, marked.top]} /> : null}
+                            {scale}
                             <ChartTooltip
                                 cursor={false}
                                 content={
@@ -215,11 +240,13 @@ export function ChartCard({
                                     isAnimationActive={false}
                                 />
                             ) : null}
+                            {line}
                         </BarChart>
                     ) : (
                         <AreaChart data={[...data]} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
                             <CartesianGrid vertical={false} />
                             {axis}
+                            {scale}
                             <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
                             {legend}
                             {shown.map((one) => (
@@ -234,6 +261,7 @@ export function ChartCard({
                                     isAnimationActive={false}
                                 />
                             ))}
+                            {line}
                         </AreaChart>
                     )}
                 </ChartContainer>

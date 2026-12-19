@@ -9,7 +9,14 @@ import type { Brand } from '../brands';
 import type { Slug } from './slugs';
 
 import { HelpExample, PreferencesExample } from './account';
-import { ConsentExample, SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
+import {
+    ConsentExample,
+    SessionExpiredExample,
+    SignedOutExample,
+    SignInBasicExample,
+    SignInExample,
+    SignInStoppedExample,
+} from './auth';
 import { ConnectedAppsExample } from './connected-apps';
 import { DetailExample } from './detail';
 import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
@@ -165,6 +172,13 @@ export const pages: GalleryPage[] = [
     { slug: 'session-expired', title: 'Session expired', frame: 'auth', crumbs: [], Page: SessionExpiredExample },
     { slug: 'settings', title: 'Settings', frame: 'shell', crumbs: [{ title: 'Settings' }], Page: SettingsExample },
     { slug: 'sign-in', title: 'Sign in', frame: 'auth', crumbs: [], Page: SignInExample },
+    {
+        slug: 'sign-in-basic',
+        title: 'Sign in with the basic form',
+        frame: 'auth',
+        crumbs: [],
+        Page: SignInBasicExample,
+    },
     {
         slug: 'sign-in-stopped',
         title: 'Sign-in stopped',

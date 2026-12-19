@@ -77,6 +77,39 @@ describe('SignInPage', () => {
         expect(secret).toHaveAccessibleDescription('Wrong username or password');
     });
 
+    it('draws the basic form alone, its button the primary one, without a provider', () => {
+        const onSubmit = vi.fn<(values: SignInValues) => void>();
+        render(<SignInPage product={product} organisation="Acme" language={language} basic={{ onSubmit }} />);
+        expect(screen.queryByRole('link', { name: /Continue with/ })).toBeNull();
+        expect(screen.queryByText('or')).toBeNull();
+        const submit = screen.getByRole('button', { name: 'Sign in' });
+        expect(submit).toHaveClass('bg-primary');
+        fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'invented.user' } });
+        fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'invented-words' } });
+        fireEvent.click(submit);
+        expect(onSubmit).toHaveBeenCalledWith({ username: 'invented.user', secret: 'invented-words' });
+    });
+
+    it('keeps the basic button quiet beside a provider', () => {
+        render(
+            <SignInPage
+                product={product}
+                organisation="Acme"
+                provider={provider}
+                language={language}
+                basic={{ onSubmit: vi.fn<(values: SignInValues) => void>() }}
+            />,
+        );
+        expect(screen.getByText('or')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Sign in' })).not.toHaveClass('bg-primary');
+    });
+
+    it('refuses a page with no way to sign in at the type level', () => {
+        // @ts-expect-error a sign-in page needs a provider, the basic form or both
+        const none = <SignInPage product={product} organisation="Acme" language={language} />;
+        expect(none).toBeTruthy();
+    });
+
     it('draws its words in Dutch', () => {
         render(
             <I18nProvider locale="nl-NL" timeZone="Europe/Amsterdam" dateFormat="medium">
