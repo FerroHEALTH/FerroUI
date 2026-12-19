@@ -24,6 +24,7 @@ export const slugs = [
     'sign-in-stopped',
     'signed-out',
     'states',
+    'tree',
     'unavailable',
 ] as const;
 

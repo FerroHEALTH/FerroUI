@@ -221,3 +221,20 @@ test('the stacked bar chart draws every segment and its legend', async ({ page }
         await expect(chart.locator('.recharts-legend-wrapper').getByText(channel, { exact: true })).toBeVisible();
     }
 });
+
+// The tree takes one tab stop on the current page, then moves and opens with the arrow keys.
+test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
+    await open(page, 'tree', 'light');
+    const tree = page.getByRole('tree', { name: 'Hierarchy' });
+    const current = tree.getByRole('treeitem', { name: 'Diabetes mellitus 5', exact: true });
+    await current.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(tree.getByRole('treeitem', { name: /^Type 1 diabetes/ })).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(current).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(current).toHaveAttribute('aria-expanded', 'false');
+    await expect(tree.getByRole('treeitem', { name: /^Type 1 diabetes/ })).toHaveCount(0);
+    await page.keyboard.press('ArrowRight');
+    await expect(current).toHaveAttribute('aria-expanded', 'true');
+});
