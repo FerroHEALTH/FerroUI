@@ -260,7 +260,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`
   keeps the last five request ids of the tab in `sessionStorage`, newest first,
   and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date`,
-  `moment` and `time` (the time of day with seconds, `HH:MM:SS` under `iso`)
+  `moment`, `time` (the time of day with seconds, `HH:MM:SS` under `iso`) and
+  `shortTime` (to the minute, `HH:MM` under `iso`, for a chart's `formatX` or
+  "No answer since 09:41")
   in the provider's language, time zone and date format;
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
   `useFormat().bytes(n)` (and `bytesWriter(locale)`) writes a size in the

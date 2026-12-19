@@ -33,7 +33,7 @@ vp="$console/node_modules/.bin/vp"
 [[ -x "$vp" ]] || exit 0
 
 if ! out="$(cd "$console" && "$vp" check --fix "$file" 2>&1)"; then
-  printf '%s\n' "$out" | head -n 80 >&2
+  head -n 80 <<<"$out" >&2
   echo "format_edit: fix the diagnostics above in $file (.claude/rules/console-laravel.md); a suppression needs a written reason." >&2
   exit 2
 fi

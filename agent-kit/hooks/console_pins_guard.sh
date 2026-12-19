@@ -119,7 +119,8 @@ check_console() {
   if [[ ! "$req" =~ ^=[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     findings+=$'\n'"  $source requires laravel-rust \"$req\"; pin it as \"=X.Y.Z\""
   fi
-  want="$(sed -nE 's/.*laravel-rust ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$provenance" 2>/dev/null | head -n 1)"
+  want="$(sed -nE 's/.*laravel-rust ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$provenance" 2>/dev/null)"
+  want="${want%%$'\n'*}"
   if [[ -z "$want" ]]; then
     findings+=$'\n'"  $provenance is missing or names no laravel-rust version; copy the skills from FerroUI's agent kit"
   elif [[ "${req#=}" != "$want" ]]; then
