@@ -66,6 +66,19 @@ describe('dateWriter', () => {
         expect(dateWriter('nl', 'Asia/Tokyo', 'short').date(moment)).toBe('19-12-2026');
     });
 
+    it('writes the time of day with seconds on a 24-hour clock under ISO 8601', () => {
+        const seconds = new Date('2026-12-18T23:30:07Z');
+        expect(dateWriter('en', 'UTC', 'iso').time(seconds)).toBe('23:30:07');
+        expect(dateWriter('en', 'Europe/Amsterdam', 'iso').time(seconds)).toBe('00:30:07');
+    });
+
+    it('writes the time of day with seconds in the language and the time zone', () => {
+        const seconds = new Date('2026-12-18T12:58:02Z');
+        expect(dateWriter('nl', 'Europe/Amsterdam', 'medium').time(seconds)).toBe('13:58:02');
+        expect(dateWriter('en-GB', 'UTC', 'short').time(seconds)).toBe('12:58:02');
+        expect(dateWriter('en-US', 'UTC', 'medium').time(seconds)).toMatch(/^12:58:02\sPM$/u);
+    });
+
     it('knows the three date formats and nothing else', () => {
         expect(['medium', 'short', 'iso'].every(isDateFormat)).toBe(true);
         expect(isDateFormat('d MMM y')).toBe(false);
@@ -76,6 +89,10 @@ function When({ iso }: { iso: string }) {
     return <p>{useFormat().moment(iso)}</p>;
 }
 
+function Time({ iso }: { iso: string }) {
+    return <p>{useFormat().time(iso)}</p>;
+}
+
 describe('useFormat', () => {
     it('follows the time zone and the date format the provider names', () => {
         render(
@@ -84,6 +101,15 @@ describe('useFormat', () => {
             </I18nProvider>,
         );
         expect(screen.getByText('2026-12-18 18:30')).toBeVisible();
+    });
+
+    it('writes the time of day in the time zone the provider names', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <Time iso="2026-12-18T12:58:02Z" />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('13:58:02')).toBeVisible();
     });
 
     it('writes in UTC with the medium form when no provider names them', () => {

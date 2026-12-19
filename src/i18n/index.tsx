@@ -69,34 +69,50 @@ export function useMessages(): Messages {
     return catalogFor(useLocale());
 }
 
-function isoWriter(timeZone: string, withTime: boolean) {
+type Written = 'date' | 'moment' | 'time';
+
+function isoWriter(timeZone: string, written: Written) {
     const parts = new Intl.DateTimeFormat('en-US', {
         timeZone,
         numberingSystem: 'latn',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
-        ...(withTime ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : {}),
-    } as const);
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+    });
     return (value: Date) => {
-        const part = (type: Intl.DateTimeFormatPartTypes) =>
-            parts.formatToParts(value).find((entry) => entry.type === type)?.value ?? '';
+        const all = parts.formatToParts(value);
+        const part = (type: Intl.DateTimeFormatPartTypes) => all.find((entry) => entry.type === type)?.value ?? '';
         const day = `${part('year')}-${part('month')}-${part('day')}`;
-        return withTime ? `${day} ${part('hour')}:${part('minute')}` : day;
+        if (written === 'date') return day;
+        if (written === 'moment') return `${day} ${part('hour')}:${part('minute')}`;
+        return `${part('hour')}:${part('minute')}:${part('second')}`;
     };
 }
 
-/** Writes dates and moments in a language, a time zone and a date format. */
+/** Writes dates, moments and times of day in a language, a time zone and a date format. */
 export function dateWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
     if (dateFormat === 'iso') {
-        return { date: isoWriter(timeZone, false), moment: isoWriter(timeZone, true) };
+        return {
+            date: isoWriter(timeZone, 'date'),
+            moment: isoWriter(timeZone, 'moment'),
+            time: isoWriter(timeZone, 'time'),
+        };
     }
     const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat });
     const moment = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
-    return { date: (value: Date) => date.format(value), moment: (value: Date) => moment.format(value) };
+    const time = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'medium' });
+    return {
+        date: (value: Date) => date.format(value),
+        moment: (value: Date) => moment.format(value),
+        time: (value: Date) => time.format(value),
+    };
 }
 
-/** Formatters for numbers, dates and moments in the page's language, time zone and date format. */
+/** Formatters for numbers, dates, moments and times of day in the page's language, time zone and date format. */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
@@ -106,6 +122,7 @@ export function useFormat() {
             number: (value: number) => number.format(value),
             date: (iso: string) => writer.date(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
+            time: (iso: string) => writer.time(new Date(iso)),
         };
     }, [locale, timeZone, dateFormat]);
 }
