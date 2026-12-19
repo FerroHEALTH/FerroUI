@@ -66,7 +66,7 @@ export function FileDropzone({
                 onDragLeave={(event) => drag(event, false)}
                 onDrop={drop}
                 className={cn(
-                    'flex flex-col items-center gap-2 rounded-lg border border-dashed border-input p-5 text-center',
+                    'flex flex-col items-center gap-2 rounded-lg border border-dashed border-input p-5 text-center text-foreground',
                     'has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50',
                     'data-over:border-ring data-over:bg-muted/50',
                     error && 'border-destructive',
