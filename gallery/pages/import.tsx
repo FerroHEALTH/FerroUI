@@ -4,6 +4,7 @@
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
+import { FileDropzone } from '@/components/file-dropzone';
 import { ChoiceField } from '@/components/form-fields';
 import { AppLink } from '@/components/link';
 import { PageHeader } from '@/components/page-header';
@@ -27,8 +28,12 @@ export function ImportExample() {
     const [open, setOpen] = useState(false);
     const [lane, setLane] = useState('rf2');
     const [when, setWhen] = useState('stage');
+    const [file, setFile] = useState<File | null>(null);
+    const [refused, setRefused] = useState(false);
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        setRefused(file === null);
+        if (file === null) return;
         setOpen(false);
         toast.success('Build started', { description: 'Readers keep the current release until it is served.' });
     };
@@ -94,10 +99,22 @@ export function ImportExample() {
                                     { value: 'fhir', title: 'FHIR resources', description: 'NDJSON, one per line.' },
                                 ]}
                             />
-                            <Field>
-                                <FieldLabel htmlFor="import-file">Release file</FieldLabel>
-                                <Input id="import-file" type="file" accept=".zip,application/zip" />
-                            </Field>
+                            <FileDropzone
+                                label="Release file"
+                                description={
+                                    lane === 'fhir'
+                                        ? 'FHIR resources as NDJSON, one per line.'
+                                        : 'SNOMED CT RF2 snapshot, LOINC, ICD-10, ICD-11, ATC or G-Standaard.'
+                                }
+                                accept={lane === 'fhir' ? '.ndjson,.json' : '.zip,application/zip'}
+                                name="file"
+                                file={file}
+                                onChange={(next) => {
+                                    setFile(next);
+                                    setRefused(false);
+                                }}
+                                error={refused ? 'Choose the release file.' : undefined}
+                            />
                             <Field>
                                 <FieldLabel htmlFor="import-sha256">Expected sha256</FieldLabel>
                                 <Input
