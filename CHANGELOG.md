@@ -11,6 +11,55 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-19
+
+### Added
+
+- `AuthLayout size` (`'sm'`, the default at login-03's 24 rem, `'md'` at
+  28 rem or `'lg'` at 32 rem) sets the width of a page without a signed-in
+  user, for a card that holds more than a sign-in: a consent or a launch
+  picker draws at `lg`, and FerroSMART's sign-in, signed-out,
+  session-expired and step-up pages at `md`. `SignInPage`, `SignedOutPage`,
+  `SessionExpiredPage` and `SignInStoppedPage` take `size` and pass it on (#872).
+- A command entry `{ id, action: 'shortcuts', icon?, keywords? }` opens the
+  shell's keyboard shortcuts dialog from the ⌘K menu. The entry is titled
+  "Keyboard shortcuts" in the package's words and shows `?` while
+  single-key shortcuts are on. Put it last in your Actions section, as the
+  canvas does, and remove any component that handed `useShellActions()` to
+  a command entry (#873).
+- `AuditEntry.subjectHref`: the subject of an audit record links to what it
+  names, through the console's `LinkProvider`, in the table and in the
+  picked record. The record draws its subject as code, as the table does (#874).
+- `SettingSource` gains `set` ("From the command line", a value a
+  `--set key=value` argument fixed) and `runtime` ("Changed here", a value
+  an operator set in the console), and `SettingSourceBadge` draws both with
+  their hints in English and Dutch. A console that drew these two as its
+  own outline `Badge` passes the source instead (#875).
+- `DataTableDateRange({ title, value, onChange, clearLabel })` filters a
+  data table by a range of days. It is a dashed toolbar button in the
+  facet's look that names the chosen days and opens shadcn's `Calendar` in
+  range mode, with Monday first and the calendar in Dutch on a Dutch page.
+  `value` is a `DayRange` `{ from, to }` of ISO days or `null`. Replace a
+  pair of native From and To date inputs with it (#876).
+- `Calendar`, shadcn's calendar over `react-day-picker` 10.0.3 (MIT), a new
+  dependency of the package (#876).
+- `useFormat().dayRange(from, to)`, `dayRangeWriter(locale, dateFormat)` and
+  `utcDay(day)` write and read ranges of ISO days (#876).
+- `Stepper orientation="horizontal"` draws a short flow's steps in one
+  centred row of numbered circles ("1 Patient · 2 Encounter · 3 Allow"),
+  as the launch picker and the consent page draw them. The current step's
+  number is filled in the accent, a done step shows a check, and the
+  "Step 3 of 3" line describes the list for a screen reader alone (#881).
+- `AuthLayout above` draws content between the product and the card, such
+  as the steps of a launch (`Stepper orientation="horizontal"`), where the
+  canvas consent and launch picker pages put them (#882).
+
+### Changed
+
+- Breaking: `CommandMenu` takes `onShortcuts` and `singleKey` (both
+  required). `AppShell` passes them, so only a console that renders
+  `CommandMenu` by itself has to change (#873).
+
 ## [0.15.0] - 2026-12-19
 
 ### Added
@@ -3526,7 +3575,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...v0.13.0
