@@ -243,7 +243,7 @@ test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
 for (const theme of themes) {
     test(`a run's JSON opens and passes axe ${theme}`, async ({ page }, info) => {
         await open(page, 'operation', theme);
-        const toggle = page.getByRole('button', { name: 'Parameters JSON' });
+        const toggle = page.getByRole('button', { name: 'Parameters JSON', exact: true });
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
