@@ -34,6 +34,7 @@ export const nl: Messages = {
         rows: (n) => plural('nl', n, { one: '1 rij', other: `${grouped('nl', n)} rijen` }),
         view: 'Weergave',
         columns: 'Kolommen',
+        dayRange: (from: string, to: string) => `${from} t/m ${to}`,
     },
     errorState: {
         status: (code) => `Fout ${code}`,
