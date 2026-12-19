@@ -22,6 +22,7 @@ export const slugs = [
     'operation',
     'overview',
     'preferences',
+    'run',
     'session-expired',
     'settings',
     'sign-in',

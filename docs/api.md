@@ -203,6 +203,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `rows` (`Definition`s in a card) or as `children` (a table of matches), a
   `CopyButton` for `request` and a disclosure that opens a `JsonBlock` of
   `json`, closed at first.
+- `Stepper({ label, steps })`: the steps of a run in order, an `ol` named
+  by `label`, each step `{ id, title, state, detail? }` with `state` one of
+  `done`, `current`, `todo`, `failed` and `cancelled` (`StepState`). Each
+  step draws its mark, its word (a done step's word is for a screen reader
+  only) and `detail`, such as a duration; the current step carries
+  `aria-current="step"`. A line above the list says where the run stands
+  ("Step 3 of 5", "Failed at step 3 of 5") and describes the list.
 - The shadcn components as shadcn ships them, from `Alert` to `Tooltip`,
   `Alert` (`variant="destructive"`) for a refusal inside a form, with
   `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;
