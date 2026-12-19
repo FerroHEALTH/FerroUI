@@ -11,6 +11,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-19
+
+### Added
+
+- `Stepper({ label, steps })`: the steps of a run in order, each `{ id, title, state, detail? }` with `state` one of `done`, `current`, `todo`, `failed` and `cancelled`, drawn as a mark, a word and the title, the current step with `aria-current="step"`, and a line that says where the run stands ("Step 3 of 5"). FerroTERM's import steps (`ImportSteps`) move onto it: `now` is `current` (#861).
+- `Progress`, `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue`: shadcn's `progress` for an upload's or a build's percentage, a `progressbar` named by its `ProgressLabel`. The indicator is drawn in the link colour (`bg-link`), which keeps 3:1 on its track in every brand; the stock `bg-primary` falls to 1.5:1 in the FerroSMART light theme (#862).
+- `FileDropzone({ label, description?, accept?, name?, file, onChange, error? })`: a file field that takes a dropped or a chosen file, after TERM-ImportSheet. The native file input carries the label, the description and the error; a chosen file shows its name and size with Remove. Replace a plain `Input type="file"` in an import form with it (#863).
+- `useFormat().bytes(n)` and `bytesWriter(locale)`: a size in bytes in the largest decimal unit it reaches ("612 MB", "3.1 GB") (#863).
+- `SheetContent size`: `sm` (the default, the width shadcn ships), `md`, `lg` or `xl` sets the width of a left or right sheet from the `sm` breakpoint on. Replace a `data-[side=right]:sm:max-w-*` override with `size` (#864).
+
+### Changed
+
+- `ChoiceField` lays its cards out by its own width, a container query: side by side, each an equal share, once the field is 32 rem wide, and stacked below that, so in a sheet each card keeps its words and its radio. Before, the cards sat three to a row from the viewport's `sm` breakpoint on. No prop changes (#864).
+
+### Fixed
+
+- `FileDropzone` under a field error keeps its own words in the ink colour; the label, the error and the dashed border carry the refusal (#868).
+
 ## [0.14.0] - 2026-12-19
 
 ### Changed
@@ -3508,7 +3526,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...v0.12.0

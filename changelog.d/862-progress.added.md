@@ -1,1 +1,0 @@
-- `Progress`, `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue`: shadcn's `progress` for an upload's or a build's percentage, a `progressbar` named by its `ProgressLabel`. The indicator is drawn in the link colour (`bg-link`), which keeps 3:1 on its track in every brand; the stock `bg-primary` falls to 1.5:1 in the FerroSMART light theme.

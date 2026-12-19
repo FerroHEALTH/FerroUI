@@ -1,1 +1,0 @@
-- `ChoiceField` lays its cards out by its own width, a container query: side by side, each an equal share, once the field is 32 rem wide, and stacked below that, so in a sheet each card keeps its words and its radio. Before, the cards sat three to a row from the viewport's `sm` breakpoint on. No prop changes.
