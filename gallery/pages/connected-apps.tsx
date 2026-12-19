@@ -70,11 +70,11 @@ export function ConnectedAppsExample({ brand = defaultBrand }: Readonly<{ brand?
                     {apps.map((app, index) => (
                         <li key={app.id}>
                             {index > 0 ? <ItemSeparator className="my-0" /> : null}
-                            <Item className="flex-nowrap rounded-none">
+                            <Item className="rounded-none sm:flex-nowrap">
                                 <ItemMedia variant="icon">
                                     <LayoutGridIcon aria-hidden="true" />
                                 </ItemMedia>
-                                <ItemContent className="min-w-0">
+                                <ItemContent className="min-w-0 basis-full sm:basis-auto">
                                     <ItemTitle>{app.name}</ItemTitle>
                                     <p className="text-sm">{app.what}</p>
                                     <ItemDescription className="line-clamp-none">{app.meta}</ItemDescription>
