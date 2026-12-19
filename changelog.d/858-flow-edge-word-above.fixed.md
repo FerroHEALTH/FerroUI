@@ -1,1 +1,0 @@
-- An edge's word stays above its edge when a node it joins is picked: React Flow lifts a picked node's edges to z-index 1000, which drew the line through the word.

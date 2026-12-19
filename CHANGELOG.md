@@ -11,6 +11,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-19
+
+### Changed
+
+- The flow layout makes room for the word on an edge: every gap between two columns fits the widest edge `label` with 16 px on each side (at least the 40 px it kept before), in every preset, so a relationship in a concept map or a word on a pipeline step no longer lies under the nodes it joins. Breaking: `FlowEdgeSpec.label` is the word an edge draws as well as its accessible name, and the new `ariaLabel` names it when a reader needs more than the word. `StateEdgeData.word` and `BranchEdgeData.answer` are removed: move each into the edge's `label`. The gallery adds a concept map with long relationships (`flow-mapping`) (#855).
+
+### Fixed
+
+- The primary `Button` and the default `Badge` link keep 4.5:1 under the pointer in every brand, light and dark: each theme sets an opaque `--fh-fill-hover` (`bg-primary-hover`) in place of the fill at 80 percent, which fell to 3.73:1 in FerroEHR and FerroTERM and to 4.17:1 in the default palette. The link variants and the link hovers of `Empty`, `Field` and `Item` draw in `text-link`, and a checked `Switch` draws its thumb in `--fh-fill-ink`, so FerroSMART's amber fill is never a text colour. The contrast test checks every interactive state in every palette and refuses `text-primary` and a translucent primary hover in `src/`. A console with its own theme file adds `--fh-fill-hover` (#854).
+- An edge's word stays above its edge when a node it joins is picked: React Flow lifts a picked node's edges to z-index 1000, which drew the line through the word (#858).
+
 ## [0.13.0] - 2026-12-19
 
 ### Added
@@ -3497,7 +3508,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...v0.11.0
