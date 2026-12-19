@@ -1,0 +1,1 @@
+- `SheetContent size`: `sm` (the default, the width shadcn ships), `md`, `lg` or `xl` sets the width of a left or right sheet from the `sm` breakpoint on. Replace a `data-[side=right]:sm:max-w-*` override with `size`.
