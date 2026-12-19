@@ -52,7 +52,7 @@ and `queues-and-workflows`; a console that gets a database copies them too.
 Then, in the same pull request:
 
 1. Append `AGENTS.md`'s section to the product's `AGENTS.md`, with the
-   product's name, and make sure `CLAUDE.md` imports or points to it.
+   console's folder name, and make sure `CLAUDE.md` imports or points to it.
 2. Register the hooks in `.claude/settings.json`: `framework_skills_guard.sh`
    under `PreToolUse` with the matcher `Edit|Write`, and `format_edit.sh`
    and `console_pins_guard.sh` under `PostToolUse` with the matcher
@@ -68,6 +68,21 @@ Then, in the same pull request:
 
 The product's own guards (SPDX, writing style, comments) leave
 `.agents/skills/` alone: it is vendored, under its upstream licence.
+
+## How the kit finds a console
+
+A console is an `app/<name>/` folder that holds a `package.json` and a
+`Cargo.toml` requiring `laravel-rust` (written, inherited from the
+workspace, or in a form the pin guard refuses), whatever the folder is
+called: `app/ferropix-console` and FerroEHR's `app/ferroehr-viewer` alike.
+`console_pins_guard.sh` checks every such folder (`--all`) or the one an
+edit touches, and `format_edit.sh` formats an edit inside one. An app
+without a `package.json`, or whose `Cargo.toml` names no `laravel-rust`,
+is left alone, so a product's server crates beside its console never
+meet the console's checks. The playbook loads for every file of an
+`app/*-console/` folder and for the `resources/`, `package.json` and
+`vite.config.ts` of an app of any name. Each hook proves this in its
+`--self-test`, which FerroUI's CI runs.
 
 ## The kit's hooks beside a product's own
 

@@ -141,9 +141,12 @@ jobs:
       - name: The Laravel for Rust skills of the agent kit are the pinned starter kit's
         if: ${{ !cancelled() }}
         run: bash scripts/vendor/laravel-skills.sh --check
-      - name: The agent kit's pin guard reads a written and an inherited laravel-rust pin
+      - name: The agent kit's pin guard finds a console by what it holds and reads its laravel-rust pin
         if: ${{ !cancelled() }}
         run: bash agent-kit/hooks/console_pins_guard.sh --self-test
+      - name: The agent kit's format hook finds a console by what it holds
+        if: ${{ !cancelled() }}
+        run: bash agent-kit/hooks/format_edit.sh --self-test
       - name: No tracked file keeps a conflict marker
         if: ${{ !cancelled() }}
         run: bash scripts/checks/conflict-markers.sh
