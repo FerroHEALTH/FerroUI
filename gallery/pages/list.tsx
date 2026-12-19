@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/empty-state';
 import { AppLink } from '@/components/link';
 import { PageHeader } from '@/components/page-header';
 import { PersonSummary } from '@/components/person-summary';
+import { SegmentedChoice } from '@/components/segmented-choice';
 import { StatusBadge } from '@/components/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 
@@ -52,6 +53,7 @@ export function ListExample() {
     const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([]);
     const [query, setQuery] = useState('');
     const [states, setStates] = useState<string[]>([]);
+    const [searchBy, setSearchBy] = useState('name');
     return (
         <>
             <PageHeader
@@ -76,19 +78,35 @@ export function ListExample() {
                 sorting={sorting}
                 onPageChange={(next) => setPage({ ...page, ...next })}
                 onSortingChange={setSorting}
-                search={{ value: query, onChange: setQuery, placeholder: 'Filter by name or person id' }}
+                search={{
+                    value: query,
+                    onChange: setQuery,
+                    placeholder: searchBy === 'name' ? 'Filter by name' : 'Filter by person id',
+                }}
                 filters={
-                    <DataTableFacet
-                        title="State"
-                        clearLabel="Clear filter"
-                        options={[
-                            { value: 'active', label: 'Active', count: 301 },
-                            { value: 'review', label: 'Needs review', count: 9 },
-                            { value: 'merged', label: 'Merged', count: 2 },
-                        ]}
-                        selected={states}
-                        onChange={setStates}
-                    />
+                    <>
+                        <SegmentedChoice
+                            label="Search by"
+                            name="search-by"
+                            choices={[
+                                { value: 'name', label: 'Name' },
+                                { value: 'id', label: 'Person id' },
+                            ]}
+                            value={searchBy}
+                            onChange={setSearchBy}
+                        />
+                        <DataTableFacet
+                            title="State"
+                            clearLabel="Clear filter"
+                            options={[
+                                { value: 'active', label: 'Active', count: 301 },
+                                { value: 'review', label: 'Needs review', count: 9 },
+                                { value: 'merged', label: 'Merged', count: 2 },
+                            ]}
+                            selected={states}
+                            onChange={setStates}
+                        />
+                    </>
                 }
                 optionalColumns={['sources', 'updated']}
                 rowActions={() => [
