@@ -132,6 +132,18 @@ for (const theme of themes) {
         await expect(page.getByRole('dialog', { name: 'Merge Jordan Sample' })).toBeVisible();
         await check(page, info, `${theme}/open-sheet`);
     });
+
+    // A sheet of size md whose choice cards stack, as its width is under the cards' container query.
+    test(`the import sheet ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'import', theme);
+        await page.getByRole('button', { name: 'Import a release' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Import a release' });
+        await expect(sheet).toBeVisible();
+        const cards = sheet.getByRole('radiogroup', { name: 'Kind of file' }).locator('label');
+        const [first, second] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+        expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+        await check(page, info, `${theme}/open-import-sheet`);
+    });
 }
 
 // Compact density on the pages with tables and items, light and dark.

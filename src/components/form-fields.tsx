@@ -19,7 +19,11 @@ import { Switch } from '@/components/ui/switch';
 /** One choice of a set: its value, its name and one line on what it means. */
 export type Choice = { value: string; title: string; description?: string };
 
-/** A set of exclusive choices drawn as shadcn's choice cards, each with its one line. */
+/**
+ * A set of exclusive choices drawn as shadcn's choice cards, each with its one line. The cards sit
+ * side by side, each an equal share, only when the field itself is at least 32 rem wide (a container
+ * query), so in a sheet or a narrow column they stack.
+ */
 export function ChoiceField({
     legend,
     name,
@@ -39,25 +43,29 @@ export function ChoiceField({
             <FieldLegend id={`${id}-legend`} variant="label">
                 {legend}
             </FieldLegend>
-            <RadioGroup
-                aria-labelledby={`${id}-legend`}
-                name={name}
-                value={value}
-                onValueChange={(next: unknown) => typeof next === 'string' && onChange(next)}
-                className="grid gap-3 sm:grid-cols-3"
-            >
-                {choices.map((choice) => (
-                    <FieldLabel key={choice.value} htmlFor={`${id}-${choice.value}`}>
-                        <Field orientation="horizontal">
-                            <FieldContent>
-                                <FieldTitle>{choice.title}</FieldTitle>
-                                {choice.description ? <FieldDescription>{choice.description}</FieldDescription> : null}
-                            </FieldContent>
-                            <RadioGroupItem value={choice.value} id={`${id}-${choice.value}`} />
-                        </Field>
-                    </FieldLabel>
-                ))}
-            </RadioGroup>
+            <div className="@container/choice">
+                <RadioGroup
+                    aria-labelledby={`${id}-legend`}
+                    name={name}
+                    value={value}
+                    onValueChange={(next: unknown) => typeof next === 'string' && onChange(next)}
+                    className="grid gap-3 @lg/choice:grid-flow-col @lg/choice:auto-cols-fr"
+                >
+                    {choices.map((choice) => (
+                        <FieldLabel key={choice.value} htmlFor={`${id}-${choice.value}`}>
+                            <Field orientation="horizontal">
+                                <FieldContent>
+                                    <FieldTitle>{choice.title}</FieldTitle>
+                                    {choice.description ? (
+                                        <FieldDescription>{choice.description}</FieldDescription>
+                                    ) : null}
+                                </FieldContent>
+                                <RadioGroupItem value={choice.value} id={`${id}-${choice.value}`} />
+                            </Field>
+                        </FieldLabel>
+                    ))}
+                </RadioGroup>
+            </div>
         </FieldSet>
     );
 }
