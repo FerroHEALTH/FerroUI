@@ -181,7 +181,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX?, failed? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX?, failed?, max?, reference? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
@@ -191,6 +191,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `xKey` values of the intervals that failed: each draws as a bar at full
   height in the destructive colour, a quarter above the tallest answered
   one, with `label` in its tooltip and in the legend. Say so in `summary`.
+  `max` fixes the top of the value axis (FED-Node: the 2,000 ms budget);
+  a failed interval then reaches it. `reference` (`ChartReference`,
+  `{ value, label }`) draws a dashed line across the plot at `value` with
+  `label` at its left, in both kinds; say what it marks in `summary`.
 - `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions? })`:
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu

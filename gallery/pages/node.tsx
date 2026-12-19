@@ -59,7 +59,9 @@ export function NodeExample() {
                     xKey="hour"
                     series={[{ key: 'ms', label: 'Answer time (ms)' }]}
                     failed={{ label: 'No answer', at: unanswered }}
-                    summary="Answers took 380 to 664 ms until 09:41; the 11 probes since got no answer."
+                    max={2000}
+                    reference={{ value: 1000, label: '1,000 ms' }}
+                    summary="Answers took 380 to 664 ms of the 2,000 ms budget until 09:41; the 11 probes since got no answer."
                 />
                 <Card>
                     <CardContent>
