@@ -192,8 +192,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useRecentRequests`,
   `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`
   keeps the last five request ids of the tab in `sessionStorage`, newest first,
-  and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date` and
-  `moment` in the provider's language, time zone and date format;
+  and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date`,
+  `moment` and `time` (the time of day with seconds, `HH:MM:SS` under `iso`)
+  in the provider's language, time zone and date format;
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
   `useFormat().duration(seconds)` (and `durationWriter(locale)`) writes a
   lag or a wait as one unit, the largest that is at least one, rounded
