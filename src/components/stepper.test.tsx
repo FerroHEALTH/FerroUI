@@ -76,3 +76,46 @@ describe('Stepper', () => {
         expect(screen.getAllByText('Klaar')).toHaveLength(2);
     });
 });
+
+const launch: Step[] = [
+    { id: 'patient', title: 'Patient', state: 'done' },
+    { id: 'encounter', title: 'Encounter', state: 'done' },
+    { id: 'allow', title: 'Allow', state: 'current' },
+];
+
+describe('Stepper in a row', () => {
+    it('is an ordered list named by its label, with the current step marked', () => {
+        render(<Stepper label="Steps" steps={launch} orientation="horizontal" />);
+        const list = screen.getByRole('list', { name: 'Steps' });
+        expect(list.tagName).toBe('OL');
+        const items = within(list).getAllByRole('listitem');
+        expect(items.map((item) => item.textContent)).toEqual(['PatientDone', '·EncounterDone', '·3Allow']);
+        expect(items[2]).toHaveAttribute('aria-current', 'step');
+        expect(items[0]).not.toHaveAttribute('aria-current');
+    });
+
+    it('describes the list with the place of the current step, out of sight', () => {
+        render(<Stepper label="Steps" steps={launch} orientation="horizontal" />);
+        expect(screen.getByRole('list', { name: 'Steps' })).toHaveAccessibleDescription('Step 3 of 3');
+        expect(screen.getByText('Step 3 of 3')).toHaveClass('sr-only');
+    });
+
+    it('numbers a step still to do and keeps its word for a screen reader', () => {
+        const first: Step[] = launch.map((step, index) => ({
+            ...step,
+            state: index === 0 ? ('current' as const) : ('todo' as const),
+        }));
+        render(<Stepper label="Steps" steps={first} orientation="horizontal" />);
+        const items = screen.getAllByRole('listitem');
+        expect(items.map((item) => item.textContent)).toEqual(['1Patient', '·2EncounterTo do', '·3AllowTo do']);
+    });
+
+    it('speaks Dutch on a Dutch page', () => {
+        render(
+            <I18nProvider locale="nl-NL" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <Stepper label="Stappen" steps={launch} orientation="horizontal" />
+            </I18nProvider>,
+        );
+        expect(screen.getByRole('list', { name: 'Stappen' })).toHaveAccessibleDescription('Stap 3 van 3');
+    });
+});
