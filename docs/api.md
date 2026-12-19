@@ -159,6 +159,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
 - `ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, destructive?, typeToConfirm?, processing?, children? })`:
   with `typeToConfirm` the button acts once the reader typed that word.
+- `SegmentedChoice({ label, name, choices, value, onChange })`: a compact
+  one-of choice beside a search field, a radio group named by `label` and
+  drawn as shadcn's tabs list; `choices` are `{ value, label }`.
 - `ChoiceField({ legend, name, choices, value, onChange })` and
   `SwitchField({ label, name, checked, onChange, description? })`. The
   rest of a form is shadcn's `Field`, with `FieldError` for the server's

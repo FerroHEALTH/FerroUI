@@ -36,6 +36,7 @@ export * from './components/person-summary';
 export * from './components/preferences-page';
 export * from './components/product-mark';
 export * from './components/product-switcher';
+export * from './components/segmented-choice';
 export * from './components/settings-section';
 export * from './components/shell-context';
 export * from './components/shortcut-keys';
