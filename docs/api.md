@@ -159,6 +159,12 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
 - `ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, destructive?, typeToConfirm?, processing?, children? })`:
   with `typeToConfirm` the button acts once the reader typed that word.
+- `TreeNav({ label, rows, onToggle })`: a tree of links after the WAI-ARIA
+  navigation treeview. `rows` are the visible rows in order,
+  `{ id, label, href, depth, open?, current?, count? }`, with `open` absent
+  on a leaf; Right and Left (or a click on the arrow) call `onToggle(id)`
+  and the console sends the new rows. `LinkProps` carries the treeitem
+  attributes, which Inertia's `Link` passes to its `<a>`.
 - `ChoiceField({ legend, name, choices, value, onChange })` and
   `SwitchField({ label, name, checked, onChange, description? })`. The
   rest of a form is shadcn's `Field`, with `FieldError` for the server's

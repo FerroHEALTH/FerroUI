@@ -24,6 +24,7 @@ import {
     UnavailableExample,
 } from './states';
 import { AuditTrailExample, SettingsExample } from './system';
+import { TreeExample } from './tree';
 
 /**
  * One gallery page: its address, its title, its breadcrumb, and whether it sits in the console
@@ -127,6 +128,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [{ title: 'States' }],
         Page: StatesExample,
+    },
+    {
+        slug: 'tree',
+        title: 'Tree',
+        frame: 'shell',
+        crumbs: [{ title: 'Concepts', href: '?page=list' }, { title: 'Diabetes mellitus' }],
+        Page: TreeExample,
     },
     {
         slug: 'unavailable',

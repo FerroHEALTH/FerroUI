@@ -1,10 +1,23 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { createContext, createElement, use, type ComponentType, type ReactNode } from 'react';
+import { createContext, createElement, use, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 
 /** The props a link component takes: Inertia's `Link` fits, as does a plain `<a>`. */
-export type LinkProps = { href: string; className?: string; children?: ReactNode; 'aria-current'?: 'page' };
+export type LinkProps = {
+    href: string;
+    className?: string;
+    children?: ReactNode;
+    'aria-current'?: 'page';
+    id?: string;
+    role?: 'treeitem';
+    tabIndex?: number;
+    style?: CSSProperties;
+    'aria-level'?: number;
+    'aria-expanded'?: boolean;
+    'aria-setsize'?: number;
+    'aria-posinset'?: number;
+};
 
 const LinkContext = createContext<ComponentType<LinkProps> | 'a'>('a');
 
