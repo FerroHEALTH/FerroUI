@@ -1,0 +1,1 @@
+- `FileDropzone` under a field error keeps its own words in the ink colour; the label, the error and the dashed border carry the refusal.
