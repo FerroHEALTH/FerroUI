@@ -209,4 +209,12 @@ export const nl: Messages = {
         edge: 'Druk op Enter of spatie om een verbinding te kiezen.',
         moved: (direction: string, x: number, y: number) => `${direction} verplaatst naar ${x}, ${y}`,
     },
+    stepper: {
+        states: { done: 'Klaar', current: 'Bezig', todo: 'Nog te doen', failed: 'Mislukt', cancelled: 'Geannuleerd' },
+        place: {
+            current: (step: number, steps: number) => `Stap ${step} van ${steps}`,
+            failed: (step: number, steps: number) => `Mislukt bij stap ${step} van ${steps}`,
+            cancelled: (step: number, steps: number) => `Geannuleerd bij stap ${step} van ${steps}`,
+        },
+    },
 };

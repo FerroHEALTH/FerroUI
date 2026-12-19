@@ -17,6 +17,7 @@ import { JsonExample } from './json';
 import { ListExample } from './list';
 import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
+import { RunExample } from './run';
 import {
     EmptyExample,
     ForbiddenExample,
@@ -133,6 +134,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [{ title: 'Preferences' }],
         Page: PreferencesExample,
+    },
+    {
+        slug: 'run',
+        title: 'Run',
+        frame: 'shell',
+        crumbs: [{ title: 'Sync runs', href: '?page=list' }, { title: '18 Dec 2026, 09:12' }],
+        Page: RunExample,
     },
     { slug: 'session-expired', title: 'Session expired', frame: 'auth', crumbs: [], Page: SessionExpiredExample },
     { slug: 'settings', title: 'Settings', frame: 'shell', crumbs: [{ title: 'Settings' }], Page: SettingsExample },

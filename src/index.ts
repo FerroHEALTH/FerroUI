@@ -46,6 +46,7 @@ export * from './components/shortcuts-dialog';
 export * from './components/stat-cards';
 export * from './components/status-badge';
 export * from './components/status-pages';
+export * from './components/stepper';
 export * from './components/theme-provider';
 export * from './components/tree-nav';
 export * from './components/ui/alert';
