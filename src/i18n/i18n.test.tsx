@@ -4,7 +4,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { I18nProvider, dateWriter, isDateFormat, isLocale, locales, useFormat, useMessages } from '.';
+import { I18nProvider, dateWriter, durationWriter, isDateFormat, isLocale, locales, useFormat, useMessages } from '.';
 import { en } from './en';
 import { nl } from './nl';
 
@@ -115,5 +115,50 @@ describe('useFormat', () => {
     it('writes in UTC with the medium form when no provider names them', () => {
         render(<When iso="2026-12-18T23:30:00Z" />);
         expect(screen.getByText(/18, 2026/)).toBeVisible();
+    });
+});
+
+describe('durationWriter', () => {
+    it('writes seconds below a minute', () => {
+        expect(durationWriter('en')(0)).toBe('0 sec');
+        expect(durationWriter('en')(59.9)).toBe('59 sec');
+    });
+
+    it('writes whole minutes from a minute up', () => {
+        expect(durationWriter('en')(60)).toBe('1 min');
+        expect(durationWriter('en')(270)).toBe('4 min');
+    });
+
+    it('writes whole hours from an hour up and whole days from a day up', () => {
+        expect(durationWriter('en')(3_600)).toBe('1 hr');
+        expect(durationWriter('en')(86_399)).toBe('23 hr');
+        expect(durationWriter('en')(86_400)).toBe('1 day');
+    });
+
+    it('writes the units in Dutch', () => {
+        expect(durationWriter('nl')(2)).toBe('2 sec');
+        expect(durationWriter('nl')(7_200)).toBe('2 uur');
+        expect(durationWriter('nl')(259_200)).toBe('3 dagen');
+    });
+
+    it('refuses a negative or non-finite duration', () => {
+        expect(() => durationWriter('en')(-1)).toThrow(RangeError);
+        expect(() => durationWriter('en')(Number.NaN)).toThrow(RangeError);
+        expect(() => durationWriter('en')(Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    });
+});
+
+function Lag({ seconds }: { seconds: number }) {
+    return <p>{useFormat().duration(seconds)}</p>;
+}
+
+describe('useFormat duration', () => {
+    it('writes a lag in the language the provider names', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="UTC" dateFormat="medium">
+                <Lag seconds={7_200} />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('2 uur')).toBeVisible();
     });
 });
