@@ -144,6 +144,26 @@ for (const theme of themes) {
         expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
         await check(page, info, `${theme}/open-import-sheet`);
     });
+
+    // The file field refuses an empty submit, then takes a file through its native input and shows it.
+    test(`the import sheet's file field ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'import', theme);
+        await page.getByRole('button', { name: 'Import a release' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Import a release' });
+        await sheet.getByRole('button', { name: 'Start build' }).click();
+        const field = sheet.getByLabel('Release file');
+        await expect(field).toHaveAttribute('aria-invalid', 'true');
+        await check(page, info, `${theme}/open-import-sheet-refused`);
+        await field.setInputFiles({
+            name: 'Invented_2.82.zip',
+            mimeType: 'application/zip',
+            buffer: Buffer.alloc(4_096),
+        });
+        await expect(sheet.getByRole('button', { name: 'Remove Invented_2.82.zip' })).toBeVisible();
+        await check(page, info, `${theme}/open-import-sheet-file`);
+        await sheet.getByRole('button', { name: 'Remove Invented_2.82.zip' }).click();
+        await expect(field).toBeFocused();
+    });
 }
 
 // Compact density on the pages with tables and items, light and dark.

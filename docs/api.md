@@ -203,6 +203,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `rows` (`Definition`s in a card) or as `children` (a table of matches), a
   `CopyButton` for `request` and a disclosure that opens a `JsonBlock` of
   `json`, closed at first.
+- `FileDropzone({ label, description?, accept?, name?, file, onChange, error? })`:
+  a file field that takes a dropped or a chosen file. The native file input
+  is the field, named by `label`, described by `description` and `error`,
+  so the keyboard and a screen reader reach it as one; the dashed area
+  around it takes a drop. `file` is the chosen `File` or `null`; a chosen
+  file shows its name and size with a Remove button that calls
+  `onChange(null)` and hands focus back to the input.
 - `Stepper({ label, steps })`: the steps of a run in order, an `ol` named
   by `label`, each step `{ id, title, state, detail? }` with `state` one of
   `done`, `current`, `todo`, `failed` and `cancelled` (`StepState`). Each
@@ -227,6 +234,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `moment` and `time` (the time of day with seconds, `HH:MM:SS` under `iso`)
   in the provider's language, time zone and date format;
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
+  `useFormat().bytes(n)` (and `bytesWriter(locale)`) writes a size in the
+  largest decimal unit it reaches, one decimal under ten, rounded down
+  ("612 MB", "3.1 GB"); a negative or non-finite value throws a `RangeError`.
   `useFormat().duration(seconds)` (and `durationWriter(locale)`) writes a
   lag or a wait as one unit, the largest that is at least one, rounded
   down, in the language's short form ("4 min", "2 sec", "3 hr"); a

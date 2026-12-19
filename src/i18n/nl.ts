@@ -217,4 +217,9 @@ export const nl: Messages = {
             cancelled: (step: number, steps: number) => `Geannuleerd bij stap ${step} van ${steps}`,
         },
     },
+    fileDropzone: {
+        drop: 'Sleep het bestand hierheen, of kies er een',
+        choose: 'Bestand kiezen',
+        remove: (name: string) => `${name} verwijderen`,
+    },
 };
