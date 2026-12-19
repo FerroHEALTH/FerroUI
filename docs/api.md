@@ -154,6 +154,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
   shows, hidden at first; `rowActions(row)` gives each row's menu.
+  A list that fits on the first page at the smallest size (`page.index` 0,
+  `page.total` at most 25) draws no pager.
 - `DataTableFacet({ title, options, selected, onChange, clearLabel })`: a
   filter for the table's `filters` slot.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
