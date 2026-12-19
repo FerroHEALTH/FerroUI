@@ -28,6 +28,7 @@ export function SettingsExample() {
                         { id: 'profile', label: 'Profile', value: 'production', source: 'file' },
                         { id: 'address', label: 'Public address', value: 'https://pix.acme.example', source: 'file' },
                         { id: 'listen', label: 'Listens on', value: '0.0.0.0:8080', source: 'environment' },
+                        { id: 'log', label: 'Log level', value: 'info', source: 'set' },
                     ]}
                 />
                 <SettingsSection
@@ -41,6 +42,7 @@ export function SettingsExample() {
                             source: 'file',
                         },
                         { id: 'spool', label: 'Spool now', value: '0 records', source: 'live' },
+                        { id: 'retention', label: 'Keep records', value: '90 days', source: 'runtime' },
                         { id: 'cap', label: 'Reveal cap', value: '30 seconds', source: 'default' },
                     ]}
                 />

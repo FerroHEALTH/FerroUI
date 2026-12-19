@@ -166,6 +166,10 @@ export const en = {
         defaultHint: 'Nothing set it',
         live: 'Live',
         liveHint: 'Measured now',
+        set: 'From the command line',
+        setHint: 'Set by a --set argument',
+        runtime: 'Changed here',
+        runtimeHint: 'Set by an operator in the console',
     },
     identifier: {
         reveal: 'Reveal',

@@ -20,6 +20,7 @@ import { PersonSummary } from './person-summary';
 import { SettingsSection } from './settings-section';
 import { StatCards } from './stat-cards';
 import { ForbiddenPage, NotFoundPage, UnavailablePage } from './status-pages';
+import { I18nProvider } from '@/i18n';
 
 afterEach(() => {
     vi.useRealTimers();
@@ -105,6 +106,36 @@ describe('SettingsSection', () => {
         expect(screen.getByText('production')).toBeVisible();
         expect(screen.getByRole('button', { name: 'From file' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'From environment' })).toBeVisible();
+    });
+
+    it('names a command-line value and a value set in the console', () => {
+        render(
+            <SettingsSection
+                title="Sync"
+                settings={[
+                    { id: 'a', label: 'Log level', value: 'info', source: 'set' },
+                    { id: 'b', label: 'Keep records', value: '90 days', source: 'runtime' },
+                ]}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'From the command line' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Changed here' })).toBeVisible();
+    });
+
+    it('names them in Dutch on a Dutch page', () => {
+        render(
+            <I18nProvider locale="nl-NL" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <SettingsSection
+                    title="Sync"
+                    settings={[
+                        { id: 'a', label: 'Log level', value: 'info', source: 'set' },
+                        { id: 'b', label: 'Keep records', value: '90 days', source: 'runtime' },
+                    ]}
+                />
+            </I18nProvider>,
+        );
+        expect(screen.getByRole('button', { name: 'Via de opdrachtregel' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Hier gewijzigd' })).toBeVisible();
     });
 });
 
