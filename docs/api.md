@@ -178,8 +178,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `SegmentedChoice({ label, name, choices, value, onChange })`: a compact
   one-of choice beside a search field, a radio group named by `label` and
   drawn as shadcn's tabs list; `choices` are `{ value, label }`.
-- `ChoiceField({ legend, name, choices, value, onChange })` and
-  `SwitchField({ label, name, checked, onChange, description? })`. The
+- `ChoiceField({ legend, name, choices, value, onChange })`, for two to
+  four choices: the cards sit side by side, each an equal share, once the
+  field itself is 32 rem wide (a container query), and stack below that,
+  in a sheet or a narrow column. `SwitchField({ label, name, checked,
+  onChange, description? })`. The
   rest of a form is shadcn's `Field`, with `FieldError` for the server's
   refusal of a field.
 - `MaskedIdentifier({ masked, label, reveal, seconds? })`: `reveal()` asks
@@ -211,7 +214,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `Alert` (`variant="destructive"`) for a refusal inside a form, with
   `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;
   a labelled action goes in a `col-start-2` cell under the description.
-  `Sheet` for a side sheet and `Chart` for a console's own chart.
+  `Sheet` for a side sheet, whose `SheetContent` takes `size` (`sm`, the
+  default and the width shadcn ships, `md`, `lg` or `xl`) for the width of
+  a left or right sheet; `Chart` for a console's own chart.
   `Table`'s container, once its table is wider than it, takes the tab
   stop and becomes a region named by the `TableCaption`, so a keyboard user
   can scroll it; `DataTable` names it with its caption.

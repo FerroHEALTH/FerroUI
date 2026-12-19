@@ -205,6 +205,25 @@ describe('the form fields', () => {
         expect(onChange).toHaveBeenCalledWith('b');
     });
 
+    it('lays its cards out by its own width, a container query, never by the viewport', () => {
+        render(
+            <ChoiceField
+                legend="Kind"
+                name="kind"
+                value="a"
+                onChange={() => {}}
+                choices={[
+                    { value: 'a', title: 'Local' },
+                    { value: 'b', title: 'National' },
+                ]}
+            />,
+        );
+        const group = screen.getByRole('radiogroup', { name: 'Kind' });
+        expect(group.parentElement).toHaveClass('@container/choice');
+        expect(group).toHaveClass('grid', '@lg/choice:grid-flow-col', '@lg/choice:auto-cols-fr');
+        expect(group.className).not.toMatch(/(^| )sm:/);
+    });
+
     it('turns a switch on', () => {
         const onChange = vi.fn<(checked: boolean) => void>();
         render(<SwitchField label="Sensitive" name="sensitive" checked={false} onChange={onChange} />);

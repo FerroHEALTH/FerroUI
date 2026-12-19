@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: Cadasto B.V.
+// SPDX-License-Identifier: BUSL-1.1
+
+import { useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
+
+import { ChoiceField } from '@/components/form-fields';
+import { AppLink } from '@/components/link';
+import { PageHeader } from '@/components/page-header';
+import { StatusBadge, type Tone } from '@/components/status-badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+const releases: { name: string; system: string; built: string; size: string; state: [Tone, string] }[] = [
+    { name: 'LOINC 2.82', system: 'LOINC', built: 'Now', size: '612 MB', state: ['info', 'Building'] },
+    { name: 'NL edition 2026-11-30', system: 'SNOMED CT', built: '17 Dec', size: '3.1 GB', state: ['warn', 'Staged'] },
+    { name: 'G-Standaard 2026-12', system: 'G-Standaard', built: '1 Dec', size: '220 MB', state: ['bad', 'Failed'] },
+    { name: 'NL edition 2026-09-30', system: 'SNOMED CT', built: '2 Oct', size: '3.0 GB', state: ['ok', 'Served'] },
+    { name: 'LOINC 2.81', system: 'LOINC', built: '12 Aug', size: '410 MB', state: ['ok', 'Served'] },
+];
+
+/** The releases of a terminology server and the import of a new one in a side sheet, after TERM-ImportSheet. */
+export function ImportExample() {
+    const [open, setOpen] = useState(false);
+    const [lane, setLane] = useState('rf2');
+    const [when, setWhen] = useState('stage');
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        setOpen(false);
+        toast.success('Build started', { description: 'Readers keep the current release until it is served.' });
+    };
+    return (
+        <>
+            <PageHeader
+                title="Releases"
+                description="Code system releases built into indexes on this server."
+                secondary={
+                    <AppLink href="?page=run" className={buttonVariants({ variant: 'outline' })}>
+                        Sync runs
+                    </AppLink>
+                }
+                primary={<Button onClick={() => setOpen(true)}>Import a release</Button>}
+            />
+            <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                    <TableHeader className="bg-muted">
+                        <TableRow>
+                            <TableHead>Release</TableHead>
+                            <TableHead>Code system</TableHead>
+                            <TableHead>Built</TableHead>
+                            <TableHead className="text-right">Size</TableHead>
+                            <TableHead>State</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {releases.map((release) => (
+                            <TableRow key={release.name}>
+                                <TableCell className="font-medium">{release.name}</TableCell>
+                                <TableCell className="text-muted-foreground">{release.system}</TableCell>
+                                <TableCell className="text-muted-foreground">{release.built}</TableCell>
+                                <TableCell className="text-right tabular-nums">{release.size}</TableCell>
+                                <TableCell>
+                                    <StatusBadge tone={release.state[0]}>{release.state[1]}</StatusBadge>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+            <Sheet open={open} onOpenChange={setOpen}>
+                <SheetContent size="md" className="overflow-y-auto">
+                    <form onSubmit={submit} className="flex min-h-full flex-col" noValidate>
+                        <SheetHeader>
+                            <SheetTitle>Import a release</SheetTitle>
+                            <SheetDescription>
+                                The build runs on the server. Readers keep the current release until it is served.
+                            </SheetDescription>
+                        </SheetHeader>
+                        <div className="flex flex-col gap-6 px-4">
+                            <ChoiceField
+                                legend="Kind of file"
+                                name="lane"
+                                value={lane}
+                                onChange={setLane}
+                                choices={[
+                                    {
+                                        value: 'rf2',
+                                        title: 'Release archive',
+                                        description: 'SNOMED CT RF2, LOINC or ICD.',
+                                    },
+                                    { value: 'fhir', title: 'FHIR resources', description: 'NDJSON, one per line.' },
+                                ]}
+                            />
+                            <Field>
+                                <FieldLabel htmlFor="import-file">Release file</FieldLabel>
+                                <Input id="import-file" type="file" accept=".zip,application/zip" />
+                            </Field>
+                            <Field>
+                                <FieldLabel htmlFor="import-sha256">Expected sha256</FieldLabel>
+                                <Input
+                                    id="import-sha256"
+                                    className="font-mono"
+                                    spellCheck={false}
+                                    autoComplete="off"
+                                    defaultValue="9f2c8e41ab"
+                                />
+                                <FieldDescription>From the publisher, to check the download.</FieldDescription>
+                            </Field>
+                            <ChoiceField
+                                legend="When the build is ready"
+                                name="when"
+                                value={when}
+                                onChange={setWhen}
+                                choices={[
+                                    { value: 'stage', title: 'Stage it', description: 'You activate it.' },
+                                    { value: 'serve', title: 'Serve it right away' },
+                                ]}
+                            />
+                        </div>
+                        <SheetFooter className="mt-auto flex-row items-center gap-2">
+                            <Button type="submit">Start build</Button>
+                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                                Cancel
+                            </Button>
+                        </SheetFooter>
+                    </form>
+                </SheetContent>
+            </Sheet>
+        </>
+    );
+}
