@@ -1,1 +1,0 @@
-- The agent kit's `console_pins_guard.sh` and `format_edit.sh` read their whole input before they keep its first line or first 80 lines, so no hook ends a pipe in `head`. A product copies the hooks again and drops any exclusion of them from its own pipe guard.

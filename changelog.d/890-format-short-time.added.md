@@ -1,1 +1,0 @@
-- `useFormat().shortTime(iso)` (and `dateWriter(...).shortTime`) writes the time of day to the minute in the page's language and time zone ("09:41" in Dutch, "8:41 AM" in American English), `HH:MM` under the `iso` date format. Pass it as a `ChartCard`'s `formatX` for hourly ticks, where `time` wrote seconds on every tick.

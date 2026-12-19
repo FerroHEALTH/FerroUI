@@ -11,6 +11,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-19
+
+### Added
+
+- `ChartCard failed={{ label, at }}` marks the intervals of a stacked-bars chart that failed, by their `xKey` value: each draws as a bar at full height in the destructive colour, with `label` ("No answer") in its tooltip and in the legend, as the canvas FED-Node draws the hours a node gave no answer. The gallery's new Node page shows it (#889).
+- `useFormat().shortTime(iso)` (and `dateWriter(...).shortTime`) writes the time of day to the minute in the page's language and time zone ("09:41" in Dutch, "8:41 AM" in American English), `HH:MM` under the `iso` date format. Pass it as a `ChartCard`'s `formatX` for hourly ticks, where `time` wrote seconds on every tick (#890).
+
+### Changed
+
+- The agent kit finds a console by what it holds, not by its folder name: an `app/<name>/` folder with a `package.json` and a `Cargo.toml` requiring `laravel-rust`. `console_pins_guard.sh` (`--all` and the hook) and `format_edit.sh` now reach FerroEHR's `app/ferroehr-viewer` as they reach every `app/<product>-console`, and leave alone an app that lacks either file or names no `laravel-rust`, a `-console` folder included. The playbook also loads for the `resources/`, `package.json` and `vite.config.ts` of an app of any name, `format_edit.sh` gains a `--self-test`, and the `AGENTS.md` section takes the console's folder as `<console>`. Copy the hooks, the playbook, the agents, the skills and the section again (#888).
+- A `ChartCard` legend lists its series in the order of `series`, where it sorted them by key (#889).
+
+### Fixed
+
+- The agent kit's `console_pins_guard.sh` and `format_edit.sh` read their whole input before they keep its first line or first 80 lines, so no hook ends a pipe in `head`. A product copies the hooks again and drops any exclusion of them from its own pipe guard (#887).
+
 ## [0.16.0] - 2026-12-19
 
 ### Added
@@ -3575,7 +3591,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...v0.14.0
