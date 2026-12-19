@@ -21,9 +21,21 @@ function text(value: FormDataEntryValue | null): string {
     return typeof value === 'string' ? value : '';
 }
 
+/** The provider a sign-in page offers: OpenID Connect through FerroSMART, its name and where it starts. */
+export type SignInProvider = { name: string; href: string };
+
+/** The basic form of a sign-in page: what it does with the values, its refusal and whether it is busy. */
+export type BasicSignIn = { onSubmit: (values: SignInValues) => void; error?: string; processing?: boolean };
+
+/** How a person can sign in: the provider, the basic form, or both, never neither. */
+export type SignInMethods =
+    | { provider: SignInProvider; basic?: BasicSignIn }
+    | { provider?: undefined; basic: BasicSignIn };
+
 /**
  * The sign-in page of shadcn's login-03 block: one provider button (OpenID Connect through
- * FerroSMART) and, where a product's configuration asks for it, the basic form below an "or".
+ * FerroSMART) and, where a product's configuration asks for it, the basic form below an "or". A
+ * product configured with the basic form alone draws only the form, its button the primary one.
  */
 export function SignInPage({
     product,
@@ -36,9 +48,7 @@ export function SignInPage({
 }: Readonly<
     AuthPageProps & {
         organisation: string;
-        provider: { name: string; href: string };
-        basic?: { onSubmit: (values: SignInValues) => void; error?: string; processing?: boolean };
-    }
+    } & SignInMethods
 >) {
     const t = useMessages();
     const id = useId();
@@ -51,14 +61,18 @@ export function SignInPage({
         <AuthLayout product={product} language={language} hint={hint} size={size}>
             <AuthHeading title={t.auth.signInTitle} line={t.auth.accountLine(organisation)} />
             <FieldGroup>
-                <a href={provider.href} className={buttonVariants()}>
-                    {t.auth.continueWith(provider.name)}
-                </a>
+                {provider ? (
+                    <a href={provider.href} className={buttonVariants()}>
+                        {t.auth.continueWith(provider.name)}
+                    </a>
+                ) : null}
                 {basic ? (
                     <>
-                        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                            {t.auth.or}
-                        </FieldSeparator>
+                        {provider ? (
+                            <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+                                {t.auth.or}
+                            </FieldSeparator>
+                        ) : null}
                         <form onSubmit={submit} noValidate>
                             <FieldGroup>
                                 <Field>
@@ -78,7 +92,11 @@ export function SignInPage({
                                     />
                                     {basic.error ? <FieldError id={`${id}-error`}>{basic.error}</FieldError> : null}
                                 </Field>
-                                <Button type="submit" variant="outline" disabled={basic.processing}>
+                                <Button
+                                    type="submit"
+                                    variant={provider ? 'outline' : 'default'}
+                                    disabled={basic.processing}
+                                >
                                     {t.auth.submit}
                                 </Button>
                             </FieldGroup>

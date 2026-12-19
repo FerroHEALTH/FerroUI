@@ -95,10 +95,12 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 
 ## Pages without a signed-in user
 
-- `SignInPage({ product, organisation, provider, language, hint?, basic? })`:
-  one button for the provider (`{ name, href }`), and the basic form where
-  `basic` (`{ onSubmit(values), error? }`) is given. `values` is
-  `SignInValues` `{ username, secret }`.
+- `SignInPage({ product, organisation, language, provider?, basic?, hint? })`:
+  one button for the provider (`SignInProvider`, `{ name, href }`), and the
+  basic form where `basic` (`BasicSignIn`, `{ onSubmit(values), error?, processing? }`)
+  is given, below an "or". Without `provider` the page draws the basic form
+  alone, its button the primary one; the props (`SignInMethods`) require
+  `provider`, `basic` or both. `values` is `SignInValues` `{ username, secret }`.
 - `SignedOutPage({ product, line, signInHref, language, hint? })` and
   `SessionExpiredPage` with the same props.
 - `SignInStoppedPage({ product, language, code, retry, signInHref, hint? })`:
