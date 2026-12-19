@@ -6,18 +6,23 @@ import { createContext, use, useMemo, useState, type ReactNode } from 'react';
 
 import { DataTable, type DataTableColumn, type DataTableSearch } from '@/components/data-table';
 import { type DataTablePage, type PageSize } from '@/components/data-table-pager';
+import { AppLink } from '@/components/link';
 import { DefinitionList, type Definition } from '@/components/definition-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useMessages, type Messages } from '@/i18n';
 
-/** One record of the audit trail as the server words it, with the details shown when it is picked. */
+/**
+ * One record of the audit trail as the server words it, with the details shown when it is picked.
+ * `subjectHref` makes the subject a link to what it names.
+ */
 export type AuditEntry = {
     id: string;
     at: string;
     actor: string;
     action: string;
     subject?: string;
+    subjectHref?: string;
     reason?: string;
     requestId: string;
     details?: readonly Definition[];
@@ -28,6 +33,18 @@ const Picked = createContext<{ picked: string | null; onPick: (id: string) => vo
     picked: null,
     onPick: () => undefined,
 });
+
+// The subject as code, a link through the console's link component when the entry names where it lives.
+function Subject({ entry }: Readonly<{ entry: AuditEntry }>) {
+    const code = <code className="text-xs">{entry.subject}</code>;
+    return entry.subjectHref ? (
+        <AppLink href={entry.subjectHref} className="text-link underline-offset-4 hover:underline">
+            {code}
+        </AppLink>
+    ) : (
+        code
+    );
+}
 
 function PickTime({ entry }: Readonly<{ entry: AuditEntry }>) {
     const { picked, onPick } = use(Picked);
@@ -58,7 +75,7 @@ function auditColumns(t: Messages, subjectLabel: string | undefined): DataTableC
             accessorKey: 'subject',
             header: subjectLabel ?? t.audit.subject,
             enableSorting: false,
-            cell: ({ row }) => <code className="text-xs">{row.original.subject}</code>,
+            cell: ({ row }) => <Subject entry={row.original} />,
         },
         {
             accessorKey: 'reason',
@@ -141,7 +158,7 @@ export function AuditTrail({
                                               {
                                                   id: 'subject',
                                                   label: subjectLabel ?? t.audit.subject,
-                                                  value: chosen.subject,
+                                                  value: <Subject entry={chosen} />,
                                               },
                                           ]
                                         : []),

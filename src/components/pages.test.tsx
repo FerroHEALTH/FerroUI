@@ -157,6 +157,42 @@ describe('AuditTrail', () => {
         expect(time).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByText('Console')).toBeVisible();
     });
+
+    it('links a subject that names where it lives, in the table and the record', () => {
+        render(
+            <AuditTrail
+                entries={[
+                    {
+                        id: 'a',
+                        at: '18 Dec 14:03',
+                        actor: 'Sam Example',
+                        action: 'Viewed person',
+                        subject: '0193',
+                        subjectHref: '/persons/0193',
+                        requestId: 'req-1',
+                    },
+                    {
+                        id: 'b',
+                        at: '18 Dec 14:02',
+                        actor: 'Sam Example',
+                        action: 'Signed in',
+                        subject: 'sam',
+                        requestId: 'req-2',
+                    },
+                ]}
+                page={{ index: 0, size: 25, total: 2 }}
+                sorting={[]}
+                onPageChange={() => undefined}
+                onSortingChange={() => undefined}
+                empty="Nothing yet"
+            />,
+        );
+        expect(screen.getByRole('link', { name: '0193' })).toHaveAttribute('href', '/persons/0193');
+        expect(screen.queryByRole('link', { name: 'sam' })).toBeNull();
+        expect(screen.getByText('sam')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: '18 Dec 14:03' }));
+        expect(screen.getAllByRole('link', { name: '0193' })).toHaveLength(2);
+    });
 });
 
 type Row = { id: string; name: string; note: string };
