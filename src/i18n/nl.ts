@@ -11,6 +11,7 @@ export const nl: Messages = {
         cancel: 'Annuleren',
         close: 'Sluiten',
         copy: 'Kopiëren',
+        copyNamed: (what) => `${what} kopiëren`,
         copied: 'Gekopieerd',
         save: 'Opslaan',
         more: 'Meer acties',

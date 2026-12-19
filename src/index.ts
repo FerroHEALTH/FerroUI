@@ -21,6 +21,7 @@ export * from './components/error-state';
 export * from './components/form-fields';
 export * from './components/help-about';
 export * from './components/help-page';
+export * from './components/json-block';
 export * from './components/language-select';
 export * from './components/link';
 export * from './components/logged-note';
