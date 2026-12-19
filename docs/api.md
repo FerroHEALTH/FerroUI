@@ -184,6 +184,12 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `JsonBlock({ label, text, maxHeight? })`: a JSON document as text in a
   block that scrolls, a focusable region named by `label` with an icon-only
   "Copy <label>" button; `maxHeight` is a CSS length that caps the height.
+- `RunResult({ title, verdict?, meta?, rows?, children?, request, copyLabel, json, jsonLabel })`:
+  the answer to a run (an operation, a query): an `h2` with a `StatusBadge`
+  for `verdict` (`{ tone, label }`) and the status line `meta`, the answer as
+  `rows` (`Definition`s in a card) or as `children` (a table of matches), a
+  `CopyButton` for `request` and a disclosure that opens a `JsonBlock` of
+  `json`, closed at first.
 - The shadcn components as shadcn ships them, from `Alert` to `Tooltip`,
   `Alert` (`variant="destructive"`) for a refusal inside a form, with
   `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;
