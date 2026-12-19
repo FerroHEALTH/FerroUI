@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
+import { cn } from 'cn';
 import type { ReactNode } from 'react';
 
 import { LanguageSelect, type Language } from '@/components/language-select';
@@ -9,6 +10,14 @@ import { Card, CardContent } from '@/components/ui/card';
 
 /** The product a page without a signed-in user names: its name and its mark. */
 export type AuthProduct = { name: string; logo: ReactNode };
+
+/**
+ * The width of the column on a page without a signed-in user: `sm` is login-03's 24 rem, `md`
+ * 28 rem and `lg` 32 rem, for a card that holds more than a sign-in (a consent, a picker).
+ */
+export type AuthSize = 'sm' | 'md' | 'lg';
+
+const widths: Record<AuthSize, string> = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg' };
 
 /** The language choice of a page without a signed-in user. */
 export type AuthLanguage = {
@@ -19,17 +28,24 @@ export type AuthLanguage = {
 
 /**
  * The frame of login-03 for every page without a signed-in user: the product above one card, a
- * short line under it, and the language choice.
+ * short line under it, and the language choice, in a column as wide as `size`.
  */
 export function AuthLayout({
     product,
     hint,
     language,
+    size = 'sm',
     children,
-}: Readonly<{ product: AuthProduct; hint?: string; language: AuthLanguage; children: ReactNode }>) {
+}: Readonly<{
+    product: AuthProduct;
+    hint?: string;
+    language: AuthLanguage;
+    size?: AuthSize;
+    children: ReactNode;
+}>) {
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-            <div className="flex w-full max-w-sm flex-col gap-6">
+            <div data-size={size} className={cn('flex w-full flex-col gap-6', widths[size])}>
                 <div className="flex items-center gap-2 self-center font-medium">
                     <span className="flex size-6 items-center justify-center overflow-hidden rounded-md [&_img]:size-full">
                         {product.logo}

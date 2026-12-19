@@ -9,7 +9,7 @@ import type { Brand } from '../brands';
 import type { Slug } from './slugs';
 
 import { HelpExample, PreferencesExample } from './account';
-import { SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
+import { ConsentExample, SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
 import { DetailExample } from './detail';
 import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
@@ -53,6 +53,7 @@ export const pages: GalleryPage[] = [
         crumbs: [{ title: 'Audit trail' }],
         Page: AuditTrailExample,
     },
+    { slug: 'consent', title: 'Consent', frame: 'auth', crumbs: [], Page: ConsentExample },
     {
         slug: 'detail',
         title: 'Detail page',

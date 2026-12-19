@@ -5,7 +5,7 @@
 import { CircleAlertIcon, ClockIcon, LogOutIcon } from 'lucide-react';
 import { useId, type ReactNode, type SyntheticEvent } from 'react';
 
-import { AuthHeading, AuthLayout, type AuthLanguage, type AuthProduct } from '@/components/auth-layout';
+import { AuthHeading, AuthLayout, type AuthLanguage, type AuthProduct, type AuthSize } from '@/components/auth-layout';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -15,7 +15,7 @@ import { useMessages } from '@/i18n';
 export type SignInValues = { username: string; secret: string };
 
 /** What every page without a signed-in user shares. */
-type AuthPageProps = { product: AuthProduct; language: AuthLanguage; hint?: string };
+type AuthPageProps = { product: AuthProduct; language: AuthLanguage; hint?: string; size?: AuthSize };
 
 function text(value: FormDataEntryValue | null): string {
     return typeof value === 'string' ? value : '';
@@ -29,6 +29,7 @@ export function SignInPage({
     product,
     language,
     hint,
+    size,
     organisation,
     provider,
     basic,
@@ -47,7 +48,7 @@ export function SignInPage({
         basic?.onSubmit({ username: text(data.get('username')), secret: text(data.get('secret')) });
     };
     return (
-        <AuthLayout product={product} language={language} hint={hint}>
+        <AuthLayout product={product} language={language} hint={hint} size={size}>
             <AuthHeading title={t.auth.signInTitle} line={t.auth.accountLine(organisation)} />
             <FieldGroup>
                 <a href={provider.href} className={buttonVariants()}>
@@ -98,12 +99,13 @@ function Notice({
     product,
     language,
     hint,
+    size,
     line,
     signInHref,
 }: Readonly<NoticeProps & { icon: ReactNode; title: string }>) {
     const t = useMessages();
     return (
-        <AuthLayout product={product} language={language} hint={hint}>
+        <AuthLayout product={product} language={language} hint={hint} size={size}>
             <AuthHeading icon={icon} title={title} line={line} />
             <a href={signInHref} className={buttonVariants()}>
                 {t.auth.signInAgain}
@@ -152,13 +154,14 @@ export function SignInStoppedPage({
     product,
     language,
     hint,
+    size,
     code,
     retry,
     signInHref,
 }: Readonly<AuthPageProps & { code: SignInStop; retry: boolean; signInHref: string }>) {
     const t = useMessages();
     return (
-        <AuthLayout product={product} language={language} hint={hint}>
+        <AuthLayout product={product} language={language} hint={hint} size={size}>
             <AuthHeading
                 icon={<CircleAlertIcon aria-hidden="true" />}
                 title={t.auth.stoppedTitle}
