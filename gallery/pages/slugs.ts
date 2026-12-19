@@ -4,6 +4,7 @@
 /** The address of every gallery page, in alphabetical order, one per line; Playwright reads it too. */
 export const slugs = [
     'audit-trail',
+    'consent',
     'detail',
     'empty',
     'flow-execution',
@@ -37,4 +38,4 @@ export const slugs = [
 export type Slug = (typeof slugs)[number];
 
 /** The pages drawn without a signed-in user, outside the console frame. */
-export const authSlugs: readonly Slug[] = ['session-expired', 'sign-in', 'sign-in-stopped', 'signed-out'];
+export const authSlugs: readonly Slug[] = ['consent', 'session-expired', 'sign-in', 'sign-in-stopped', 'signed-out'];
