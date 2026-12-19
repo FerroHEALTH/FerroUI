@@ -11,6 +11,56 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-19
+
+### Added
+
+- `ChartCard` takes `kind="stacked-bars"`: one bar per interval with a
+  segment per series, drawn in the product accent at falling strength, for a
+  count per interval split by category (FerroPIX's records fed per hour, by
+  channel). `kind` defaults to `area`, so a console changes nothing for the
+  charts it draws today (#829).
+- shadcn's `Alert`, `AlertTitle`, `AlertDescription` and `AlertAction`, as
+  shadcn ships them, for a refusal inside a form (a save conflict) drawn as a
+  banner the screen reader announces. A console that composed one from
+  `Item` uses `Alert variant="destructive"` instead (#834).
+- `TreeNav({ label, rows, onToggle })`: a tree of links after the WAI-ARIA
+  navigation treeview, for a hierarchy beside a page (a concept's ancestors
+  and children). The console sends the visible rows with their depth and
+  state and answers `onToggle(id)`. `LinkProps` gains `id`, `role`,
+  `tabIndex`, `style` and the treeitem's `aria-*` attributes, so a
+  console's link component passes them to its `<a>` (Inertia's `Link`
+  does); a console with its own link wrapper forwards them (#835).
+- `SegmentedChoice({ label, name, choices, value, onChange })`: a one-of
+  choice compact enough to sit beside a search field (Words, Code or ECL),
+  a radio group with the arrow keys of the WAI-ARIA radio group pattern,
+  drawn as shadcn's tabs list. A console that used `ToggleGroup` for a
+  one-of choice uses it instead, since a toggle button is the wrong role (#836).
+- `useFormat().time(iso)` and `dateWriter(...).time` write the time of day
+  with seconds in the page's language and time zone, `HH:MM:SS` under the
+  `iso` date format, for a list of one day's events. No console change (#840).
+- `useFormat().duration(seconds)` and `durationWriter(locale)` write a lag
+  or a wait as one unit, the largest that is at least one, rounded down, in
+  the page's language ("4 min", "2 sec", "3 hr"). A console that wrote
+  its own duration words uses it instead (#841).
+
+### Changed
+
+- `ChartCard` draws a legend under the chart whenever it has more than one
+  series, in both kinds, so the series are told apart without hovering. A
+  console changes nothing; its multi-series charts gain the legend (#829).
+
+### Fixed
+
+- The agent kit's `versions_guard.sh` checks a `laravel-rust` requirement the
+  console inherits from its workspace (`laravel-rust.workspace = true`)
+  against `[workspace.dependencies]` of the root `Cargo.toml`, and fails when
+  the root names none; an edit of the root `Cargo.toml` runs it too. A
+  console copies the new `versions_guard.sh` into `.claude/hooks/`; nothing
+  else changes (#828).
+- A stacked bar of `ChartCard` takes about two thirds of its interval, as
+  the canvas draws it. No console change (#832).
+
 ## [0.11.0] - 2026-12-18
 
 ### Added
@@ -3414,7 +3464,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.8.0...v0.9.0
