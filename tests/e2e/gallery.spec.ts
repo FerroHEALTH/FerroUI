@@ -226,7 +226,7 @@ test('the stacked bar chart draws every segment and its legend', async ({ page }
 test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
     await open(page, 'tree', 'light');
     const tree = page.getByRole('tree', { name: 'Hierarchy' });
-    const current = tree.getByRole('treeitem', { name: /^Diabetes mellitus/ });
+    const current = tree.getByRole('treeitem', { name: 'Diabetes mellitus 5', exact: true });
     await current.focus();
     await page.keyboard.press('ArrowDown');
     await expect(tree.getByRole('treeitem', { name: /^Type 1 diabetes/ })).toBeFocused();
