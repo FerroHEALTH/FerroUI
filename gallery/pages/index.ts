@@ -16,6 +16,7 @@ import { FormExample } from './form';
 import { ImportExample } from './import';
 import { JsonExample } from './json';
 import { ListExample } from './list';
+import { NodeExample } from './node';
 import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
 import { RunExample } from './run';
@@ -122,6 +123,13 @@ export const pages: GalleryPage[] = [
     },
     { slug: 'list', title: 'List page', frame: 'shell', crumbs: [{ title: 'Persons' }], Page: ListExample },
     { slug: 'loading', title: 'Loading', frame: 'shell', crumbs: [{ title: 'Review queue' }], Page: LoadingExample },
+    {
+        slug: 'node',
+        title: 'Node',
+        frame: 'shell',
+        crumbs: [{ title: 'Nodes', href: '?page=list' }, { title: 'eastgate-ehr-1' }],
+        Page: NodeExample,
+    },
     {
         slug: 'not-found',
         title: 'Not found (404)',

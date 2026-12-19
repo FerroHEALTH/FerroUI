@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
+import type { ComponentProps, ReactNode } from 'react';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -27,6 +28,54 @@ export type ChartPoint = Record<string, string | number>;
 /** How the chart draws: a line over time, or one bar per interval split by category. */
 export type ChartKind = 'area' | 'stacked-bars';
 
+/** The intervals of a stacked-bars chart that failed, by their `xKey` value, and the word for them. */
+export type ChartFailed = { label: string; at: readonly string[] };
+
+type ChartRow = Record<string, string | number | null>;
+
+const FAILED = 'failed-interval';
+
+// A failed interval reaches the top of the plot, a quarter above the tallest answered one.
+function markFailed(
+    data: readonly ChartPoint[],
+    xKey: string,
+    series: readonly ChartSeries[],
+    at: ReadonlySet<string>,
+) {
+    const total = (point: ChartPoint) =>
+        series.reduce((sum, one) => {
+            const value = point[one.key];
+            return typeof value === 'number' ? sum + value : sum;
+        }, 0);
+    const answered = data.filter((point) => !at.has(String(point[xKey])));
+    const tallest = answered.reduce((most, point) => Math.max(most, total(point)), 0);
+    const top = tallest > 0 ? tallest * 1.25 : 1;
+    const rows = data.map((point): ChartRow => {
+        if (!at.has(String(point[xKey]))) return { ...point, [FAILED]: null };
+        return {
+            ...Object.fromEntries(series.map((one) => [one.key, null])),
+            [xKey]: point[xKey] ?? null,
+            [FAILED]: top,
+        };
+    });
+    return { rows, top };
+}
+
+// One row of the tooltip of a chart with failed intervals, in the look of shadcn's ChartTooltipContent.
+function TooltipRow({ colour, label, value }: Readonly<{ colour?: string; label: ReactNode; value?: ReactNode }>) {
+    return (
+        <>
+            <div className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: colour }} />
+            <div className="flex flex-1 items-center justify-between leading-none">
+                <span className="text-muted-foreground">{label}</span>
+                {value === undefined ? null : (
+                    <span className="font-mono font-medium text-foreground tabular-nums">{value}</span>
+                )}
+            </div>
+        </>
+    );
+}
+
 // The segments of a stacked bar are one hue at falling strength, mixed into the card so they stay opaque.
 const STACK_STRENGTH: Readonly<Record<number, readonly number[]>> = {
     1: [100],
@@ -46,7 +95,8 @@ function seriesColours(kind: ChartKind, count: number): string[] {
 /**
  * The one chart of an overview, after dashboard-01's interactive chart with flat fills: up to five
  * series, as areas over time or as stacked bars per interval, the periods as a toggle group, a
- * legend when there is more than one series, and `summary` as its text alternative under it.
+ * legend when there is more than one series, and `summary` as its text alternative under it. A
+ * stacked-bars chart draws each `failed` interval as a bar at full height in the destructive colour.
  */
 export function ChartCard({
     title,
@@ -60,6 +110,7 @@ export function ChartCard({
     period,
     onPeriodChange,
     formatX,
+    failed,
 }: Readonly<{
     title: string;
     description?: string;
@@ -72,12 +123,16 @@ export function ChartCard({
     period?: string;
     onPeriodChange?: (period: string) => void;
     formatX?: (value: string) => string;
+    failed?: ChartFailed;
 }>) {
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
     const config: ChartConfig = Object.fromEntries(
         shown.map((one, index) => [one.key, { label: one.label, color: colours[index] }]),
     );
+    const failedAt = new Set(kind === 'stacked-bars' && failed ? failed.at : []);
+    const marked = failed && failedAt.size > 0 ? markFailed(data, xKey, shown, failedAt) : null;
+    if (failed && marked) config[FAILED] = { label: failed.label, color: 'var(--destructive)' };
     const axis = (
         <XAxis
             dataKey={xKey}
@@ -88,7 +143,12 @@ export function ChartCard({
             tickFormatter={formatX}
         />
     );
-    const legend = shown.length > 1 ? <ChartLegend content={<ChartLegendContent />} /> : null;
+    // The legend keeps the order of `series`, with failed intervals last.
+    const order = [...shown.map((one) => one.key), FAILED];
+    const legend =
+        shown.length > 1 || marked ? (
+            <ChartLegend content={<ChartLegendContent />} itemSorter={(item) => order.indexOf(String(item.dataKey))} />
+        ) : null;
     return (
         <Card>
             <CardHeader>
@@ -117,14 +177,23 @@ export function ChartCard({
                 <ChartContainer config={config} className="aspect-auto h-60 w-full" aria-hidden="true">
                     {kind === 'stacked-bars' ? (
                         <BarChart
-                            data={[...data]}
+                            data={marked ? marked.rows : [...data]}
                             margin={{ left: 4, right: 4 }}
                             barCategoryGap="15%"
                             accessibilityLayer={false}
                         >
                             <CartesianGrid vertical={false} />
                             {axis}
-                            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                            {marked ? <YAxis hide domain={[0, marked.top]} /> : null}
+                            <ChartTooltip
+                                cursor={false}
+                                content={
+                                    <ChartTooltipContent
+                                        indicator="dot"
+                                        formatter={marked ? failedTooltip(config) : undefined}
+                                    />
+                                }
+                            />
                             {legend}
                             {shown.map((one) => (
                                 <Bar
@@ -135,6 +204,14 @@ export function ChartCard({
                                     isAnimationActive={false}
                                 />
                             ))}
+                            {marked ? (
+                                <Bar
+                                    dataKey={FAILED}
+                                    stackId="total"
+                                    fill={`var(--color-${FAILED})`}
+                                    isAnimationActive={false}
+                                />
+                            ) : null}
                         </BarChart>
                     ) : (
                         <AreaChart data={[...data]} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
@@ -160,5 +237,18 @@ export function ChartCard({
             </CardContent>
             <CardFooter className="text-sm text-muted-foreground">{summary}</CardFooter>
         </Card>
+    );
+}
+
+type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
+
+// A failed interval's tooltip row names it without the height it is drawn at.
+function failedTooltip(config: ChartConfig): TooltipFormatter {
+    return (value, name, item) => (
+        <TooltipRow
+            colour={item.color}
+            label={config[String(name)]?.label ?? name}
+            value={name === FAILED || typeof value !== 'number' ? undefined : value.toLocaleString()}
+        />
     );
 }

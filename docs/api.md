@@ -164,11 +164,15 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `NeedsAttention({ items, title?, viewAllHref? })`: each item
   `{ id, title, meta?, tone, state, href }`.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX?, failed? })`:
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
   `stacked-bars` (a bar per interval with a segment per series, in the
-  accent at falling strength). More than one series draws a legend.
+  accent at falling strength). More than one series draws a legend, in the
+  order of `series`. `failed` (`{ label, at }`, stacked-bars only) names the
+  `xKey` values of the intervals that failed: each draws as a bar at full
+  height in the destructive colour, a quarter above the tallest answered
+  one, with `label` in its tooltip and in the legend. Say so in `summary`.
 - `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions? })`:
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu

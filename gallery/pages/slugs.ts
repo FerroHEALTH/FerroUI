@@ -19,6 +19,7 @@ export const slugs = [
     'json',
     'list',
     'loading',
+    'node',
     'not-found',
     'operation',
     'overview',
