@@ -194,6 +194,10 @@ export const en = {
     attention: {
         title: 'Needs attention',
         viewAll: 'View all',
+        none: 'Nothing needs attention.',
+    },
+    overview: {
+        title: 'Overview',
     },
     flow: {
         graph: 'Graph',

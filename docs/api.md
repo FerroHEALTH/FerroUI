@@ -121,6 +121,19 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 
 - `ForbiddenPage({ title, description, back, requestId?, at? })`: 403, with
   the line that the refusal is logged. `back` is `{ label, href }`.
+- `OverviewPage({ description, primary, stats, attention, charts, details? })`:
+  the first page of every console, top to bottom: the title "Overview"
+  from the catalog with `description` and the one `primary` action;
+  exactly four `stats` (`OverviewStat`, a `Stat` whose `line` is
+  required); `attention` (`{ items, viewAllHref?, empty? }`), the Needs
+  attention list, or its heading and one quiet line ("Nothing needs
+  attention." unless `empty` says otherwise); `charts`, one or two
+  `ChartCardProps`, two side by side; and `details`
+  (`{ status?, table? }`, each `{ title, link?, children }` with `link`
+  as `{ label, href }`), the status card and the table card side by side
+  at 2 to 3. The types refuse three or five stats, a stat without a line,
+  a third chart and a third card. On a phone every part stacks in the same
+  order. Everything else lives on its own page, linked from these.
 - `NotFoundPage({ title, description, links, requestId?, at? })`: 404.
 - `UnavailablePage({ title, description, onRetry, code?, statusHref?, requestId?, at? })`:
   500, 502, 503 (the default) or 504.
@@ -161,10 +174,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   destructive ones come last.
 - `PageTabs({ label, tabs })`: tabs that are pages, each
   `{ title, href, isActive?, count? }`. shadcn `Tabs` are for tabs within a page.
-- `NeedsAttention({ items, title?, viewAllHref? })`: each item
-  `{ id, title, meta?, tone, state, href }`.
-- `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`.
+- `NeedsAttention({ items, title?, viewAllHref?, empty? })`: each item
+  `{ id, title, meta?, tone, state, href }`. With no items it draws its
+  heading and the quiet line `empty`, or nothing without one.
+- `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
+  on a phone a compact list, each label with its `line` beside the value.
 - `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX?, failed? })`:
+  (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
   `stacked-bars` (a bar per interval with a segment per series, in the

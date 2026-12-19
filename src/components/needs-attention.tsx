@@ -13,16 +13,18 @@ import { useMessages } from '@/i18n';
 export type AttentionItem = { id: string; title: string; meta?: string; tone: Tone; state: string; href: string };
 
 /**
- * The "Needs attention" list an overview opens with: each row a link to the page that deals with it,
- * with its state as a badge. It shows nothing when nothing needs attention.
+ * The "Needs attention" list of an overview: each row a link to the page that deals with it, with
+ * its state as a badge. When nothing needs attention it draws its heading and the quiet line
+ * `empty`, or nothing at all without one.
  */
 export function NeedsAttention({
     items,
     title,
     viewAllHref,
-}: Readonly<{ items: readonly AttentionItem[]; title?: string; viewAllHref?: string }>) {
+    empty,
+}: Readonly<{ items: readonly AttentionItem[]; title?: string; viewAllHref?: string; empty?: string }>) {
     const t = useMessages();
-    if (items.length === 0) return null;
+    if (items.length === 0 && !empty) return null;
     return (
         <section className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
@@ -33,25 +35,29 @@ export function NeedsAttention({
                     </AppLink>
                 ) : null}
             </div>
-            <Card className="py-0">
-                <ul className="flex w-full flex-col">
-                    {items.map((item, index) => (
-                        <li key={item.id}>
-                            {index > 0 ? <ItemSeparator className="my-0" /> : null}
-                            <Item render={<AppLink href={item.href} />} className="rounded-none">
-                                <ItemContent className="min-w-0">
-                                    <ItemTitle>{item.title}</ItemTitle>
-                                    {item.meta ? <ItemDescription>{item.meta}</ItemDescription> : null}
-                                </ItemContent>
-                                <ItemActions>
-                                    <StatusBadge tone={item.tone}>{item.state}</StatusBadge>
-                                    <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-                                </ItemActions>
-                            </Item>
-                        </li>
-                    ))}
-                </ul>
-            </Card>
+            {items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{empty}</p>
+            ) : (
+                <Card className="py-0">
+                    <ul className="flex w-full flex-col">
+                        {items.map((item, index) => (
+                            <li key={item.id}>
+                                {index > 0 ? <ItemSeparator className="my-0" /> : null}
+                                <Item render={<AppLink href={item.href} />} className="rounded-none">
+                                    <ItemContent className="min-w-0">
+                                        <ItemTitle>{item.title}</ItemTitle>
+                                        {item.meta ? <ItemDescription>{item.meta}</ItemDescription> : null}
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <StatusBadge tone={item.tone}>{item.state}</StatusBadge>
+                                        <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+                                    </ItemActions>
+                                </Item>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
         </section>
     );
 }
