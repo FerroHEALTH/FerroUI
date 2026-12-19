@@ -17,6 +17,7 @@ export const slugs = [
     'list',
     'loading',
     'not-found',
+    'operation',
     'overview',
     'preferences',
     'session-expired',

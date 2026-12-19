@@ -15,6 +15,7 @@ import { FlowExecutionExample, FlowHubExample, FlowPipelineExample, FlowPlanExam
 import { FormExample } from './form';
 import { JsonExample } from './json';
 import { ListExample } from './list';
+import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
 import {
     EmptyExample,
@@ -110,6 +111,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [home, { title: 'Not found' }],
         Page: NotFoundExample,
+    },
+    {
+        slug: 'operation',
+        title: 'Operation',
+        frame: 'shell',
+        crumbs: [{ title: 'Operations' }, { title: '$validate-code' }],
+        Page: OperationExample,
     },
     { slug: 'overview', title: 'Overview', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: OverviewExample },
     {

@@ -239,6 +239,19 @@ test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
     await expect(current).toHaveAttribute('aria-expanded', 'true');
 });
 
+// A run's result opens its JSON, which scrolls inside a named region on a phone.
+for (const theme of themes) {
+    test(`a run's JSON opens and passes axe ${theme}`, async ({ page }, info) => {
+        await open(page, 'operation', theme);
+        const toggle = page.getByRole('button', { name: 'Parameters JSON', exact: true });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('button', { name: 'Copy Parameters JSON' })).toBeVisible();
+        await check(page, info, `${theme}/operation-json`);
+    });
+}
+
 // A list that fits on the first page at the smallest size draws no pager.
 for (const theme of themes) {
     test(`a short list draws no pager ${theme}`, async ({ page }, info) => {
