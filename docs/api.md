@@ -119,6 +119,17 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `above` is drawn between the product and the card, such as a launch's
   `Stepper orientation="horizontal"`.
 
+## Pages outside a console
+
+- `OpenPageLayout({ product, language, organisation?, signOut?, children })`:
+  a page a signed-in person reaches without a console, such as the apps
+  connected to their account (canvas SMART-ConnectedApps). A header row
+  holds the product (`AuthProduct`), " · organisation" from 40 rem up, the
+  language choice (`AuthLanguage`) and, with `signOut` (the shell's
+  `SignOut`, `{ action, fields? }`), Log out as a real POST form. The page
+  sits in `main`, one column of 45 rem (720 px) on the muted background;
+  start it with `PageHeader` and put its parts in cards.
+
 ## Pages inside the shell
 
 - `ForbiddenPage({ title, description, back, requestId?, at? })`: 403, with

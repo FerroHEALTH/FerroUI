@@ -63,7 +63,7 @@ function Index({ settings }: Readonly<{ settings: Settings }>) {
 export function Gallery({ settings }: Readonly<{ settings: Settings }>) {
     const current = pages.find((page) => page.slug === settings.page);
     if (!current) return <Index settings={settings} />;
-    if (current.frame === 'auth') return <current.Page brand={settings.brand} />;
+    if (current.frame !== 'shell') return <current.Page brand={settings.brand} />;
     return (
         <GalleryShell brand={settings.brand} visitor={settings.visitor} crumbs={current.crumbs} slug={current.slug}>
             <current.Page brand={settings.brand} />
