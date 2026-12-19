@@ -46,7 +46,8 @@ and no library that needs `eval` or `new Function` enters the tree.
 ## 2. Components
 
 - `src/components/ui/` holds the shadcn primitives (style `base-vega`, on
-  Base UI) as `shadcn add` writes them. `src/components/` holds the family
+  Base UI) as `shadcn add` writes them, with the family's token classes where a stock class
+  fails contrast (the primary hover, text in the link colour). `src/components/` holds the family
   components built from them. Each is a named export of the package root.
 - A component takes its data as typed props and its words from the i18n
   provider. It keeps no state the server must know.
