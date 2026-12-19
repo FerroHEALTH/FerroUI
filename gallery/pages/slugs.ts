@@ -13,6 +13,7 @@ export const slugs = [
     'forbidden',
     'form',
     'help',
+    'json',
     'list',
     'loading',
     'not-found',

@@ -154,6 +154,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
   shows, hidden at first; `rowActions(row)` gives each row's menu.
+  A list that fits on the first page at the smallest size (`page.index` 0,
+  `page.total` at most 25) draws no pager.
 - `DataTableFacet({ title, options, selected, onChange, clearLabel })`: a
   filter for the table's `filters` slot.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
@@ -181,6 +183,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `info` and `neutral`; `ErrorState` for a refusal inside a page;
   `CopyButton({ text, label, iconOnly? })`, which with `iconOnly` draws the
   icon alone, named by `label`, with `label` in a tooltip; `LanguageSelect`.
+- `JsonBlock({ label, text, maxHeight? })`: a JSON document as text in a
+  block that scrolls, a focusable region named by `label` with an icon-only
+  "Copy <label>" button; `maxHeight` is a CSS length that caps the height.
 - The shadcn components as shadcn ships them, from `Alert` to `Tooltip`,
   `Alert` (`variant="destructive"`) for a refusal inside a form, with
   `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;

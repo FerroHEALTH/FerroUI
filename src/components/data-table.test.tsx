@@ -54,9 +54,27 @@ describe('DataTable', () => {
         expect(onSortingChange).toHaveBeenCalledWith([{ id: 'name', desc: true }]);
     });
 
-    it('draws the empty state when the window holds no row', () => {
+    it('draws the empty state when the window holds no row, with no pager', () => {
         table({ rows: [], page: { index: 0, size: 25, total: 0 } });
         expect(screen.getByText('Nothing here')).toBeVisible();
-        expect(screen.getByText('0 to 0 of 0')).toBeVisible();
+        expect(screen.queryByText('Rows per page')).toBeNull();
+    });
+
+    it('draws no pager when the whole list fits on the first page at the smallest size', () => {
+        table({ page: { index: 0, size: 50, total: 25 } });
+        expect(screen.getByText('Invented one')).toBeVisible();
+        expect(screen.queryByText('Rows per page')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+    });
+
+    it('draws the pager when the list is one row longer than the smallest size', () => {
+        table({ page: { index: 0, size: 50, total: 26 } });
+        expect(screen.getByText('1 to 2 of 26')).toBeVisible();
+        expect(screen.getByText('Page 1 of 1')).toBeVisible();
+    });
+
+    it('keeps the pager on a later page, so the reader can go back', () => {
+        table({ rows: [], page: { index: 1, size: 25, total: 20 } });
+        expect(screen.getByRole('button', { name: 'First page' })).toBeEnabled();
     });
 });

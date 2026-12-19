@@ -13,6 +13,7 @@ import { SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedEx
 import { DetailExample } from './detail';
 import { FlowExecutionExample, FlowHubExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
+import { JsonExample } from './json';
 import { ListExample } from './list';
 import { OverviewExample } from './overview';
 import {
@@ -94,6 +95,13 @@ export const pages: GalleryPage[] = [
         Page: FormExample,
     },
     { slug: 'help', title: 'Help', frame: 'shell', crumbs: [{ title: 'Help' }], Page: HelpExample },
+    {
+        slug: 'json',
+        title: 'JSON',
+        frame: 'shell',
+        crumbs: [{ title: 'Concept maps', href: '?page=list' }, { title: 'ICPC-2 to SNOMED CT' }],
+        Page: JsonExample,
+    },
     { slug: 'list', title: 'List page', frame: 'shell', crumbs: [{ title: 'Persons' }], Page: ListExample },
     { slug: 'loading', title: 'Loading', frame: 'shell', crumbs: [{ title: 'Review queue' }], Page: LoadingExample },
     {
