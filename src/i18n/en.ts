@@ -10,6 +10,7 @@ export const en = {
         cancel: 'Cancel',
         close: 'Close',
         copy: 'Copy',
+        copyNamed: (what: string) => `Copy ${what}`,
         copied: 'Copied',
         save: 'Save',
         more: 'More actions',
