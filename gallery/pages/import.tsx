@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { useState, type FormEvent } from 'react';
-import { toast } from 'sonner';
 
 import { FileDropzone } from '@/components/file-dropzone';
 import { ChoiceField } from '@/components/form-fields';
@@ -12,6 +11,7 @@ import { StatusBadge, type Tone } from '@/components/status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -30,12 +30,13 @@ export function ImportExample() {
     const [when, setWhen] = useState('stage');
     const [file, setFile] = useState<File | null>(null);
     const [refused, setRefused] = useState(false);
+    // The share of the file sent so far; the gallery holds it still so the capture is the same each run.
+    const [sent, setSent] = useState<number | null>(null);
     const submit = (event: FormEvent) => {
         event.preventDefault();
         setRefused(file === null);
         if (file === null) return;
-        setOpen(false);
-        toast.success('Build started', { description: 'Readers keep the current release until it is served.' });
+        setSent(42);
     };
     return (
         <>
@@ -112,6 +113,7 @@ export function ImportExample() {
                                 onChange={(next) => {
                                     setFile(next);
                                     setRefused(false);
+                                    setSent(null);
                                 }}
                                 error={refused ? 'Choose the release file.' : undefined}
                             />
@@ -137,11 +139,21 @@ export function ImportExample() {
                                 ]}
                             />
                         </div>
-                        <SheetFooter className="mt-auto flex-row items-center gap-2">
-                            <Button type="submit">Start build</Button>
-                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                                Cancel
-                            </Button>
+                        <SheetFooter className="mt-auto gap-4">
+                            {sent !== null && file !== null ? (
+                                <Progress value={sent}>
+                                    <ProgressLabel>Uploading {file.name}</ProgressLabel>
+                                    <ProgressValue />
+                                </Progress>
+                            ) : null}
+                            <div className="flex flex-row items-center gap-2">
+                                <Button type="submit" disabled={sent !== null}>
+                                    Start build
+                                </Button>
+                                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                                    Cancel
+                                </Button>
+                            </div>
                         </SheetFooter>
                     </form>
                 </SheetContent>

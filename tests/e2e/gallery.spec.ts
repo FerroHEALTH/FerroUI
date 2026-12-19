@@ -164,6 +164,23 @@ for (const theme of themes) {
         await sheet.getByRole('button', { name: 'Remove Invented_2.82.zip' }).click();
         await expect(field).toBeFocused();
     });
+
+    // A started import shows its upload as a progressbar named by the file it sends.
+    test(`the import sheet's upload ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'import', theme);
+        await page.getByRole('button', { name: 'Import a release' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Import a release' });
+        await sheet.getByLabel('Release file').setInputFiles({
+            name: 'Invented_2.82.zip',
+            mimeType: 'application/zip',
+            buffer: Buffer.alloc(4_096),
+        });
+        await sheet.getByRole('button', { name: 'Start build' }).click();
+        const bar = sheet.getByRole('progressbar', { name: 'Uploading Invented_2.82.zip' });
+        await expect(bar).toHaveAttribute('aria-valuenow', '42');
+        await expect(sheet.getByRole('button', { name: 'Start build' })).toBeDisabled();
+        await check(page, info, `${theme}/open-import-sheet-uploading`);
+    });
 }
 
 // Compact density on the pages with tables and items, light and dark.

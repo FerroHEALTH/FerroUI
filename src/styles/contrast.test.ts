@@ -77,6 +77,8 @@ const edges: [string, string][] = [
     ['--fh-edge-control', '--fh-surface'],
     ['--fh-accent', '--fh-surface'],
     ['--fh-accent', '--fh-surface-alt'],
+    // A progress bar's indicator on its track (shadcn's progress, drawn in the link colour on bg-muted).
+    ['--fh-accent', '--fh-sunken'],
 ];
 
 describe('every brand meets WCAG 2.2 AA in light and dark', () => {
