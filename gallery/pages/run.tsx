@@ -44,7 +44,7 @@ export function RunExample() {
                 }
             />
             <Alert>
-                <TriangleAlertIcon aria-hidden="true" className="text-warn" />
+                <TriangleAlertIcon aria-hidden="true" className="text-warn!" />
                 <AlertTitle className="font-normal">
                     The release being built changes 3 codes your own value sets name. You decide what to change.
                 </AlertTitle>
