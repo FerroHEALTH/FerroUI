@@ -1,2 +1,0 @@
-- `FileDropzone({ label, description?, accept?, name?, file, onChange, error? })`: a file field that takes a dropped or a chosen file, after TERM-ImportSheet. The native file input carries the label, the description and the error; a chosen file shows its name and size with Remove. Replace a plain `Input type="file"` in an import form with it.
-- `useFormat().bytes(n)` and `bytesWriter(locale)`: a size in bytes in the largest decimal unit it reaches ("612 MB", "3.1 GB").
