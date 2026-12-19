@@ -172,7 +172,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `info` and `neutral`; `ErrorState` for a refusal inside a page;
   `CopyButton({ text, label, iconOnly? })`, which with `iconOnly` draws the
   icon alone, named by `label`, with `label` in a tooltip; `LanguageSelect`.
-- The shadcn components as shadcn ships them, from `Avatar` to `Tooltip`,
+- The shadcn components as shadcn ships them, from `Alert` to `Tooltip`,
+  `Alert` (`variant="destructive"`) for a refusal inside a form, with
+  `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;
+  a labelled action goes in a `col-start-2` cell under the description.
   `Sheet` for a side sheet and `Chart` for a console's own chart.
   `Table`'s container, once its table is wider than it, takes the tab
   stop and becomes a region named by the `TableCaption`, so a keyboard user

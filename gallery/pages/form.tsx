@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
+import { TriangleAlertIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { toast } from 'sonner';
 
 import { ChoiceField, SwitchField } from '@/components/form-fields';
 import { AppLink } from '@/components/link';
 import { PageHeader } from '@/components/page-header';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -17,7 +19,7 @@ function submit(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
     toast.success('Domain created', { description: 'Radiology' });
 }
 
-/** A single-column form with a field error the server sent, choices, switches and a toast on save. */
+/** A single-column form with a refusal the server sent, a field error, choices, switches and a toast on save. */
 export function FormExample() {
     const [kind, setKind] = useState('local');
     const [sensitive, setSensitive] = useState(false);
@@ -27,6 +29,18 @@ export function FormExample() {
             <PageHeader title="New identifier domain" description="Needs the Administrator role." />
             <form onSubmit={submit} className="max-w-xl" noValidate>
                 <FieldGroup>
+                    <Alert variant="destructive">
+                        <TriangleAlertIcon aria-hidden="true" />
+                        <AlertTitle>Radiology already exists</AlertTitle>
+                        <AlertDescription>
+                            Another steward created it while you were editing. Your entries are kept.
+                        </AlertDescription>
+                        <div className="col-start-2 mt-2 text-foreground">
+                            <AppLink href="?page=detail" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                                Open Radiology
+                            </AppLink>
+                        </div>
+                    </Alert>
                     <Field>
                         <FieldLabel htmlFor="name">Name</FieldLabel>
                         <Input id="name" name="name" defaultValue="Radiology" />
