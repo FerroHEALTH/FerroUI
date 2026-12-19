@@ -209,6 +209,14 @@ export const en = {
         edge: 'Press Enter or Space to select a connection.',
         moved: (direction: string, x: number, y: number) => `Moved ${direction} to ${x}, ${y}`,
     },
+    stepper: {
+        states: { done: 'Done', current: 'Running', todo: 'To do', failed: 'Failed', cancelled: 'Cancelled' },
+        place: {
+            current: (step: number, steps: number) => `Step ${step} of ${steps}`,
+            failed: (step: number, steps: number) => `Failed at step ${step} of ${steps}`,
+            cancelled: (step: number, steps: number) => `Cancelled at step ${step} of ${steps}`,
+        },
+    },
 };
 
 /** The shape every catalog of the package has. */
