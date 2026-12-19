@@ -214,6 +214,10 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `Alert` (`variant="destructive"`) for a refusal inside a form, with
   `AlertTitle`, `AlertDescription` and `AlertAction` for a short action;
   a labelled action goes in a `col-start-2` cell under the description.
+  `Progress` with `ProgressLabel` and `ProgressValue` for an upload's or a
+  build's percentage (`value` from 0 to 100, `null` while unknown), a
+  `progressbar` named by its label; the indicator is drawn in the link
+  colour, which keeps 3:1 on its track in every brand.
   `Sheet` for a side sheet, whose `SheetContent` takes `size` (`sm`, the
   default and the width shadcn ships, `md`, `lg` or `xl`) for the width of
   a left or right sheet; `Chart` for a console's own chart.
