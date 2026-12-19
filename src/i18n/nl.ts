@@ -194,6 +194,10 @@ export const nl: Messages = {
     attention: {
         title: 'Vraagt aandacht',
         viewAll: 'Alles bekijken',
+        none: 'Niets vraagt aandacht.',
+    },
+    overview: {
+        title: 'Overzicht',
     },
     flow: {
         graph: 'Diagram',

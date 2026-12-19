@@ -19,7 +19,7 @@ export type Stat = {
 /** At most four figures in a row, dashboard-01's SectionCards. More than four is a table. */
 export function StatCards({ stats }: Readonly<{ stats: readonly Stat[] }>) {
     const shown = stats.slice(0, 4);
-    // On a phone the figures are one compact list, each label beside its value.
+    // On a phone the figures are one compact list, each label and its line beside its value.
     return (
         <>
             <Card className="py-1 sm:hidden">
@@ -29,8 +29,11 @@ export function StatCards({ stats }: Readonly<{ stats: readonly Stat[] }>) {
                             key={stat.id}
                             className="col-span-2 grid grid-cols-subgrid border-b py-2.5 last:border-b-0"
                         >
-                            <dt className="text-muted-foreground">{stat.label}</dt>
-                            <dd className="font-semibold tabular-nums">{stat.value}</dd>
+                            <dt className="flex flex-col text-muted-foreground">
+                                {stat.label}
+                                {stat.line ? <span className="text-xs">{stat.line}</span> : null}
+                            </dt>
+                            <dd className="self-center font-semibold tabular-nums">{stat.value}</dd>
                         </div>
                     ))}
                 </dl>

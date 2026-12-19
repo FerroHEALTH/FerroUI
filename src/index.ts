@@ -32,6 +32,7 @@ export * from './components/nav-main';
 export * from './components/nav-secondary';
 export * from './components/nav-user';
 export * from './components/needs-attention';
+export * from './components/overview-page';
 export * from './components/page-header';
 export * from './components/page-skeleton';
 export * from './components/page-tabs';
