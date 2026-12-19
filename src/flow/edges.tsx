@@ -3,18 +3,18 @@
 
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type Edge, type EdgeProps, type EdgeTypes } from '@xyflow/react';
 import { cn } from 'cn';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import type { Tone } from '@/components/status-badge';
 
 /**
- * The data of a connection: its tone when it carries an exception, an optional short word, and
- * `reached: false` for a path no run has taken.
+ * The data of a connection: its tone when it carries an exception, and `reached: false` for a path
+ * no run has taken. The word it draws is the edge's `label`.
  */
-export type StateEdgeData = { tone?: Tone; word?: string; reached?: boolean };
+export type StateEdgeData = { tone?: Tone; reached?: boolean };
 
-/** The data of one branch out of a gateway: the answer it stands for, such as "Yes", and whether it was taken. */
-export type BranchEdgeData = { answer: string; reached?: boolean };
+/** The data of one branch out of a gateway: whether it was taken. The answer it draws, such as "Yes", is its `label`. */
+export type BranchEdgeData = { reached?: boolean };
 
 /** A connection between two nodes. */
 export type StateEdgeType = Edge<StateEdgeData, 'state'>;
@@ -33,11 +33,11 @@ export function edgeStyle(data: { tone?: Tone; reached?: boolean } | undefined):
     return undefined;
 }
 
-function Word({ x, y, children }: Readonly<{ x: number; y: number; children: string }>) {
+function Word({ x, y, children }: Readonly<{ x: number; y: number; children: ReactNode }>) {
     return (
         <EdgeLabelRenderer>
             <span
-                className="nodrag nopan pointer-events-none absolute rounded-sm bg-card px-1 text-xs text-muted-foreground"
+                className="nodrag nopan pointer-events-none absolute rounded-sm bg-card px-1 text-xs whitespace-nowrap text-muted-foreground"
                 style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}
             >
                 {children}
@@ -46,8 +46,8 @@ function Word({ x, y, children }: Readonly<{ x: number; y: number; children: str
     );
 }
 
-/** A connection: a muted curve, dashed for an exception (in its colour) or a path not taken. */
-export function StateEdge({ id, data, selected, markerEnd, ...geometry }: EdgeProps<StateEdgeType>) {
+/** A connection: a muted curve with its label, dashed for an exception (in its colour) or a path not taken. */
+export function StateEdge({ id, data, label, selected, markerEnd, ...geometry }: EdgeProps<StateEdgeType>) {
     const [path, x, y] = getBezierPath(geometry);
     return (
         <>
@@ -58,17 +58,17 @@ export function StateEdge({ id, data, selected, markerEnd, ...geometry }: EdgePr
                 className={cn(selected && '!stroke-primary')}
                 style={edgeStyle(data)}
             />
-            {data?.word ? (
+            {label ? (
                 <Word x={x} y={y}>
-                    {data.word}
+                    {label}
                 </Word>
             ) : null}
         </>
     );
 }
 
-/** A branch out of a gateway, with its answer beside it. */
-export function BranchEdge({ id, data, selected, markerEnd, ...geometry }: EdgeProps<BranchEdgeType>) {
+/** A branch out of a gateway, with its answer, its label, beside it. */
+export function BranchEdge({ id, data, label, selected, markerEnd, ...geometry }: EdgeProps<BranchEdgeType>) {
     const [path, x, y] = getBezierPath(geometry);
     return (
         <>
@@ -79,9 +79,9 @@ export function BranchEdge({ id, data, selected, markerEnd, ...geometry }: EdgeP
                 className={cn(selected && '!stroke-primary')}
                 style={edgeStyle(data)}
             />
-            {data ? (
+            {label ? (
                 <Word x={x} y={y}>
-                    {data.answer}
+                    {label}
                 </Word>
             ) : null}
         </>

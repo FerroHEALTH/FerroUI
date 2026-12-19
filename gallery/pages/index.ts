@@ -11,7 +11,7 @@ import type { Slug } from './slugs';
 import { HelpExample, PreferencesExample } from './account';
 import { SessionExpiredExample, SignedOutExample, SignInExample, SignInStoppedExample } from './auth';
 import { DetailExample } from './detail';
-import { FlowExecutionExample, FlowHubExample, FlowPipelineExample, FlowPlanExample } from './flow';
+import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
 import { JsonExample } from './json';
 import { ListExample } from './list';
@@ -67,6 +67,13 @@ export const pages: GalleryPage[] = [
         Page: FlowExecutionExample,
     },
     { slug: 'flow-hub', title: 'Flow: hub', frame: 'shell', crumbs: [{ title: 'Federation' }], Page: FlowHubExample },
+    {
+        slug: 'flow-mapping',
+        title: 'Flow: concept map',
+        frame: 'shell',
+        crumbs: [{ title: 'Concept maps', href: '?page=list' }, { title: 'ICPC-2 to SNOMED CT' }],
+        Page: FlowMappingExample,
+    },
     {
         slug: 'flow-pipeline',
         title: 'Flow: pipeline',

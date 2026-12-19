@@ -11,6 +11,16 @@ export const nodeSize = { width: 156, height: 68 } as const;
 // The space between two nodes of one column, and between two rows of a lane.
 const rowGap = 20;
 
+// The least space between two columns, and the room an edge's word keeps from the nodes on each side.
+const columnGap = 40;
+const labelClearance = 16;
+
+// The width of an edge's word as `Word` draws it, 12 px text with 4 px on each side: 7 px a
+// character is wider than the sans faces' average at that size, so the estimate never clips.
+function labelWidth(label: string): number {
+    return label.length * 7 + 8;
+}
+
 /**
  * One node as the console describes it. `label` is its accessible name, read by a screen reader
  * and listed by the outline; `type` names one of the canvas's node types; `parentId` puts it in a
@@ -29,13 +39,18 @@ export type FlowNodeSpec<Data extends Record<string, unknown> = Record<string, u
     lane?: string;
 };
 
-/** One edge as the console describes it; `label` names it for a screen reader. */
+/**
+ * One edge as the console describes it. `label` is the word it draws, such as a branch's answer or
+ * a mapping's relationship, which the layout makes room for and which names the edge for a screen
+ * reader; `ariaLabel` names it instead when the reader needs more than the word.
+ */
 export type FlowEdgeSpec<Data extends Record<string, unknown> = Record<string, unknown>> = {
     id: string;
     source: string;
     target: string;
     type?: string;
     label?: string;
+    ariaLabel?: string;
     data?: Data;
 };
 
@@ -66,7 +81,7 @@ const spacing: LayoutOptions = {
     'elk.algorithm': 'layered',
     'elk.direction': 'RIGHT',
     'elk.spacing.nodeNode': String(rowGap),
-    'elk.layered.spacing.nodeNodeBetweenLayers': '40',
+    'elk.layered.spacing.nodeNodeBetweenLayers': String(columnGap),
     'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
 };
 
@@ -89,11 +104,17 @@ function shapeKey(graph: FlowGraph, preset: LayoutPreset): string {
     return JSON.stringify([
         preset,
         graph.nodes.map((node) => [node.id, node.parentId, node.width, node.height, node.partition]),
-        graph.edges.map((edge) => [edge.id, edge.source, edge.target]),
+        graph.edges.map((edge) => [edge.id, edge.source, edge.target, edge.label]),
     ]);
 }
 
 function elkTree(graph: FlowGraph, preset: LayoutPreset): ElkNode {
+    // Every column gap fits the widest word, so a word sits whole between the two nodes it joins.
+    const widest = Math.max(0, ...graph.edges.map((edge) => (edge.label ? labelWidth(edge.label) : 0)));
+    const options: LayoutOptions = {
+        ...presets[preset],
+        'elk.layered.spacing.nodeNodeBetweenLayers': String(Math.max(columnGap, widest + 2 * labelClearance)),
+    };
     const children = new Map<string | undefined, FlowNodeSpec[]>();
     for (const node of graph.nodes) {
         const siblings = children.get(node.parentId) ?? [];
@@ -103,7 +124,7 @@ function elkTree(graph: FlowGraph, preset: LayoutPreset): ElkNode {
     const toElk = (node: FlowNodeSpec): ElkNode => {
         const inner = children.get(node.id);
         const layoutOptions: LayoutOptions = {
-            ...(inner ? presets[preset] : {}),
+            ...(inner ? options : {}),
             ...(node.partition === undefined ? {} : { 'elk.partitioning.partition': String(node.partition) }),
         };
         return inner
@@ -117,7 +138,7 @@ function elkTree(graph: FlowGraph, preset: LayoutPreset): ElkNode {
     };
     return {
         id: 'root',
-        layoutOptions: presets[preset],
+        layoutOptions: options,
         children: (children.get(undefined) ?? []).map(toElk),
         edges: graph.edges.map((edge) => ({ id: edge.id, sources: [edge.source], targets: [edge.target] })),
     };
@@ -241,14 +262,18 @@ export function placed(graph: FlowGraph, laid: Map<string, Box>): { nodes: Node[
                 };
             }),
         ],
-        edges: graph.edges.map((edge) => ({
-            id: edge.id,
-            source: edge.source,
-            target: edge.target,
-            type: edge.type ?? 'state',
-            data: edge.data ?? {},
-            ...(edge.label ? { ariaLabel: edge.label } : {}),
-        })),
+        edges: graph.edges.map((edge) => {
+            const name = edge.ariaLabel ?? edge.label;
+            return {
+                id: edge.id,
+                source: edge.source,
+                target: edge.target,
+                type: edge.type ?? 'state',
+                data: edge.data ?? {},
+                ...(edge.label ? { label: edge.label } : {}),
+                ...(name ? { ariaLabel: name } : {}),
+            };
+        }),
     };
 }
 

@@ -86,6 +86,52 @@ describe('the layout', () => {
         expect(again).toBe(first);
     });
 
+    it('keeps every column gap wide enough for the longest word on an edge', async () => {
+        const word = 'source is narrower than target';
+        const mapping: FlowGraph = {
+            nodes: [step('s0'), step('s1'), step('t0'), step('t1')],
+            edges: [
+                { id: 's0-t0', source: 's0', target: 't0', label: 'equivalent' },
+                { id: 's1-t1', source: 's1', target: 't1', label: word },
+            ],
+        };
+        const laid = await layoutGraph(mapping, 'pipeline');
+        const right = (id: string) => (laid.get(id)?.x ?? 0) + (laid.get(id)?.width ?? 0);
+        const left = (id: string) => laid.get(id)?.x ?? 0;
+        // 7 px a character and 4 px on each side, then 16 px from each node.
+        expect(left('t1') - right('s1')).toBeGreaterThanOrEqual(word.length * 7 + 8 + 2 * 16);
+        expect(left('t0')).toBe(left('t1'));
+    });
+
+    it('keeps the plain gap when no edge carries a word', async () => {
+        const laid = await layoutGraph(pipeline, 'pipeline');
+        const a = laid.get('a');
+        expect((laid.get('b')?.x ?? 0) - (a?.x ?? 0) - (a?.width ?? 0)).toBe(40);
+    });
+
+    it('lays the same graph out again when an edge gains a word', async () => {
+        const worded: FlowGraph = {
+            ...pipeline,
+            edges: pipeline.edges.map((edge) => ({ ...edge, label: 'retrying' })),
+        };
+        expect(layoutGraph(worded, 'pipeline')).not.toBe(layoutGraph(pipeline, 'pipeline'));
+    });
+
+    it("draws an edge's word and names it, or names it by its own name", async () => {
+        const graph: FlowGraph = {
+            nodes: [step('a'), step('b'), step('c')],
+            edges: [
+                { id: 'a-b', source: 'a', target: 'b', label: 'No', ariaLabel: 'No, not taken' },
+                { id: 'b-c', source: 'b', target: 'c', label: 'retrying' },
+            ],
+        };
+        const { edges } = placed(graph, await layoutGraph(graph, 'pipeline'));
+        expect(edges.map((edge) => [edge.label, edge.ariaLabel])).toEqual([
+            ['No', 'No, not taken'],
+            ['retrying', 'retrying'],
+        ]);
+    });
+
     it('refuses an edge to a node the graph does not hold', async () => {
         await expect(
             layoutGraph({ nodes: [step('a')], edges: [{ id: 'a-z', source: 'a', target: 'z' }] }, 'pipeline'),
@@ -427,8 +473,8 @@ describe('the edges', () => {
         const { container } = render(
             <ReactFlowProvider>
                 <svg>
-                    <StateEdge id="s" {...geometry} data={{ tone: 'warn', word: 'overdue' }} selected />
-                    <BranchEdge id="b" {...geometry} data={{ answer: 'Yes', reached: false }} />
+                    <StateEdge id="s" {...geometry} label="overdue" data={{ tone: 'warn' }} selected />
+                    <BranchEdge id="b" {...geometry} label="Yes" data={{ reached: false }} />
                 </svg>
             </ReactFlowProvider>,
         );

@@ -68,9 +68,9 @@ const plan: FlowGraph = {
         { id: 'e1', source: 'start', target: 'triage' },
         { id: 'e2', source: 'triage', target: 'score' },
         { id: 'e3', source: 'score', target: 'qsofa' },
-        { id: 'e4', source: 'qsofa', target: 'lactate', type: 'branch', data: { answer: 'Yes' }, label: 'Yes' },
-        { id: 'e5', source: 'qsofa', target: 'cultures', type: 'branch', data: { answer: 'Yes' }, label: 'Yes' },
-        { id: 'e6', source: 'qsofa', target: 'reassess', type: 'branch', data: { answer: 'No' }, label: 'No' },
+        { id: 'e4', source: 'qsofa', target: 'lactate', type: 'branch', label: 'Yes' },
+        { id: 'e5', source: 'qsofa', target: 'cultures', type: 'branch', label: 'Yes' },
+        { id: 'e6', source: 'qsofa', target: 'reassess', type: 'branch', label: 'No' },
         { id: 'e7', source: 'cultures', target: 'fluids' },
         { id: 'e8', source: 'lactate', target: 'end' },
         { id: 'e9', source: 'fluids', target: 'end' },
@@ -104,15 +104,16 @@ const execution: FlowGraph = {
         { id: 'x1', source: 'start', target: 'triage' },
         { id: 'x2', source: 'triage', target: 'score' },
         { id: 'x3', source: 'score', target: 'qsofa' },
-        { id: 'x4', source: 'qsofa', target: 'lactate', type: 'branch', data: { answer: 'Yes' }, label: 'Yes' },
-        { id: 'x5', source: 'qsofa', target: 'antibiotics', type: 'branch', data: { answer: 'Yes' }, label: 'Yes' },
+        { id: 'x4', source: 'qsofa', target: 'lactate', type: 'branch', label: 'Yes' },
+        { id: 'x5', source: 'qsofa', target: 'antibiotics', type: 'branch', label: 'Yes' },
         {
             id: 'x6',
             source: 'qsofa',
             target: 'reassess',
             type: 'branch',
-            data: { answer: 'No', reached: false },
-            label: 'No, not taken',
+            data: { reached: false },
+            label: 'No',
+            ariaLabel: 'No, not taken',
         },
         { id: 'x7', source: 'lactate', target: 'review', data: { reached: false } },
         { id: 'x8', source: 'antibiotics', target: 'end', data: { reached: false } },
@@ -132,8 +133,42 @@ const pipeline: FlowGraph = {
         { id: 'p1', source: 'in', target: 'parse' },
         { id: 'p2', source: 'parse', target: 'map' },
         { id: 'p3', source: 'map', target: 'term' },
-        { id: 'p4', source: 'term', target: 'commit', data: { tone: 'bad', word: 'retrying' } },
+        { id: 'p4', source: 'term', target: 'commit', label: 'retrying', data: { tone: 'bad' } },
     ],
+};
+
+// A concept map from one code system to another, each relationship drawn on its edge.
+const sources = [
+    ['T90', 'Diabetes non-insulin dependent'],
+    ['T89', 'Diabetes insulin dependent'],
+    ['K86', 'Hypertension uncomplicated'],
+    ['R96', 'Asthma'],
+];
+const targets = [
+    ['44054006', 'Type 2 diabetes mellitus'],
+    ['46635009', 'Type 1 diabetes mellitus'],
+    ['38341003', 'Hypertensive disorder'],
+    ['59621000', 'Essential hypertension'],
+    ['195967001', 'Asthma'],
+];
+const relationships: [number, number, string][] = [
+    [0, 0, 'Equivalent'],
+    [1, 1, 'Equivalent'],
+    [2, 2, 'Source is narrower than target'],
+    [2, 3, 'Source is broader than target'],
+    [3, 4, 'Related to'],
+];
+const mapping: FlowGraph = {
+    nodes: [
+        ...sources.map(([code = '', title = '']) => step(`source-${code}`, `ICPC-2 ${code}`, title)),
+        ...targets.map(([code = '', title = '']) => step(`target-${code}`, `SNOMED CT ${code}`, title)),
+    ],
+    edges: relationships.map(([from, to, relationship]) => ({
+        id: `map-${from}-${to}`,
+        source: `source-${sources[from]?.[0] ?? ''}`,
+        target: `target-${targets[to]?.[0] ?? ''}`,
+        label: relationship,
+    })),
 };
 
 const peers = ['Hospital A', 'Hospital B', 'GP network', 'Laboratory', 'Pharmacy', 'Registry'];
@@ -193,6 +228,13 @@ const examples = {
             { tone: 'ok', word: 'Running' },
             { tone: 'bad', word: 'Refusing' },
         ],
+    },
+    mapping: {
+        title: 'ICPC-2 to SNOMED CT',
+        label: 'Concept map: ICPC-2 to SNOMED CT',
+        preset: 'pipeline',
+        graph: mapping,
+        legend: [],
     },
     hub: {
         title: 'Federation',
@@ -287,6 +329,11 @@ export function FlowExecutionExample() {
 /** A mapping pipeline. */
 export function FlowPipelineExample() {
     return <FlowExample example={examples.pipeline} />;
+}
+
+/** A concept map, two columns with the relationship on every edge. */
+export function FlowMappingExample() {
+    return <FlowExample example={examples.mapping} />;
 }
 
 /** A federation hub. */

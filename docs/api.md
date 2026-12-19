@@ -258,9 +258,12 @@ const layout = useElkLayout(graph, 'nested');
     - `partition` (0, 1 or 2) places it left, centre or right in the `hub` preset.
     - `lane` puts a top-level node in one of the graph's lanes. A node that names no lane lies in the first.
   - A `FlowLane` is `{ id, label }`. Lanes are bands across the graph, in the order given.
-  - A `FlowEdgeSpec` is `{ id, source, target, type?, label?, data? }`.
+  - A `FlowEdgeSpec` is `{ id, source, target, type?, label?, ariaLabel?, data? }`:
+    - `label` is the word the edge draws, such as a branch's answer or a relationship, and its accessible name.
+    - `ariaLabel` names the edge instead when a reader needs more than the word (`No, not taken`).
 - **The layout:** `useElkLayout(graph, preset)` lays the graph out off the render and answers `{ nodes, edges, ready, error? }`.
   - The presets are `pipeline`, `nested` and `hub`, all left to right.
+  - Every gap between two columns fits the widest edge `label` with 16 px on each side, at least 40 px, so a word never lies under a node.
   - `layoutGraph` and `placed` are the same steps outside React.
   - `isLane(node)` tells a lane's band from a node of the flow.
 - **`FlowView(props)`:** shows the flow as a graph or as its outline. Below 40 rem it shows only the outline.
@@ -283,8 +286,8 @@ const layout = useElkLayout(graph, 'nested');
     - `pickedNode` is the class list of a picked node.
     - `StateLine({ tone?, children })` draws a state.
 - **Edge types (`flowEdgeTypes`):** curves.
-  - `state` (`StateEdge`), with data `{ tone?, word?, reached? }`.
-  - `branch` (`BranchEdge`), with data `{ answer, reached? }`.
+  - `state` (`StateEdge`), with data `{ tone?, reached? }`, drawing its `label` on the curve.
+  - `branch` (`BranchEdge`), with data `{ reached? }`, drawing its `label` (the answer).
   - `edgeStyle(data)` gives the stroke: an edge with the tone `bad` or `warn` is dashed in that colour, and one with `reached: false` is dashed and faded.
 - **The parts around the graph:**
   - `FlowOutline({ label, items, selected?, onSelect? })` with `outlineFrom(nodes)`.
