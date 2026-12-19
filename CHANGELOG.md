@@ -11,6 +11,39 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19
+
+### Added
+
+- `JsonBlock({ label, text, maxHeight? })` draws a JSON document as text in
+  a block that scrolls: a focusable region named by `label`, so axe's
+  `scrollable-region-focusable` passes on a phone, with an icon-only Copy
+  button named "Copy <label>". A console replaces its own scrolled `pre`
+  with it. The catalog gains `common.copyNamed` (#845).
+- `RunResult({ title, verdict?, meta?, rows?, children?, request, copyLabel, json, jsonLabel })`
+  draws the answer to a run, as the canvas's operation and translate pages
+  end: the heading with a verdict badge and a status line, the answer as
+  key and value rows or as the console's own table, a Copy request button
+  and a disclosure that opens the response's JSON in a `JsonBlock`. A
+  console replaces its own result card with it (#846).
+
+### Changed
+
+- `DataTable` (and with it `AuditTrail`) draws no pager when the whole list
+  fits on the first page at the smallest page size: `page.index` is 0 and
+  `page.total` is at most 25. A longer list keeps the pager at every size,
+  so a reader can move back to a smaller page. A console that hid the pager
+  of a short list itself drops that code; nothing else changes (#847).
+- The agent kit's pin guard is `console_pins_guard.sh` (it was
+  `versions_guard.sh`), a name no product guard uses, so a product copies
+  it verbatim beside its own guards. A console deletes
+  `.claude/hooks/versions_guard.sh` if it is the kit's copy, copies
+  `console_pins_guard.sh`, and renames the hook entry in
+  `.claude/settings.json` and the `--all` step of CI. A product whose own
+  `versions_guard.sh` merged the kit's checks (FerroTERM) drops them from
+  its file and registers the kit's file as a second hook, or calls it from
+  its own hook (`agent-kit/README.md`) (#848).
+
 ## [0.12.0] - 2026-12-19
 
 ### Added
@@ -3464,7 +3497,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.9.0...v0.10.0
