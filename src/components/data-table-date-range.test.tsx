@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -68,5 +68,17 @@ describe('DataTableDateRange', () => {
         expect(screen.getByRole('button', { name: /1–18 dec 2026/ })).toBeVisible();
         fireEvent.click(screen.getByRole('button', { name: /Date/ }));
         expect(within(screen.getByRole('dialog', { name: 'Date' })).getByText('december 2026')).toBeInTheDocument();
+    });
+});
+
+describe('DataTableDateRange by keyboard', () => {
+    it('moves to the next day with the right arrow (WAI-ARIA APG, date picker dialog grid)', () => {
+        render(<Controlled initial={{ from: '2026-12-01', to: '2026-12-18' }} />);
+        fireEvent.click(screen.getByRole('button', { name: /Date/ }));
+        const picker = screen.getByRole('dialog', { name: 'Date' });
+        const first = within(picker).getByRole('button', { name: /Tuesday, 1 December 2026/ });
+        act(() => first.focus());
+        fireEvent.keyDown(first, { key: 'ArrowRight' });
+        expect(within(picker).getByRole('button', { name: /Wednesday, 2 December 2026/ })).toHaveFocus();
     });
 });

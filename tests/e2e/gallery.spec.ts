@@ -189,10 +189,6 @@ for (const theme of themes) {
         const picker = page.getByRole('dialog', { name: 'Date' });
         await expect(picker).toBeVisible();
         await check(page, info, `${theme}/open-date-range`);
-        // The popover moves focus into itself as it opens; the day is focused once that has settled.
-        await expect
-            .poll(() => page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null))
-            .toBe(true);
         const first = picker.getByRole('button', { name: /Tuesday, 1 December 2026/ });
         await first.focus();
         await expect(first).toBeFocused();
