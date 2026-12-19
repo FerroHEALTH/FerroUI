@@ -6,6 +6,7 @@
   --fh-accent: #78350f;
   --fh-accent-tint: #fef5dc;
   --fh-fill: #fbbf24;
+  --fh-fill-hover: #fcc945;
   --fh-fill-ink: #0f172a;
 }
 
@@ -13,5 +14,6 @@
   --fh-accent: #fbbf24;
   --fh-accent-tint: #302f29;
   --fh-fill: #fbbf24;
+  --fh-fill-hover: #fccc50;
   --fh-fill-ink: #0f172a;
 }

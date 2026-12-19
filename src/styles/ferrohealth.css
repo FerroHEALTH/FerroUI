@@ -25,6 +25,7 @@
   --fh-accent: #3f6070;
   --fh-accent-tint: #eceff1;
   --fh-fill: #3f6070;
+  --fh-fill-hover: #36525f;
   --fh-fill-ink: #ffffff;
   --fh-ok: #047857;
   --fh-ok-ground: #ecfdf5;
@@ -49,6 +50,7 @@
   --fh-accent: #93b4c4;
   --fh-accent-tint: #212d40;
   --fh-fill: #93b4c4;
+  --fh-fill-hover: #a9c3d0;
   --fh-fill-ink: #0f172a;
   --fh-ok: #6ee7b7;
   --fh-ok-ground: #12302f;
@@ -71,6 +73,7 @@
   --popover: var(--fh-surface);
   --popover-foreground: var(--fh-ink);
   --primary: var(--fh-fill);
+  --primary-hover: var(--fh-fill-hover);
   --primary-foreground: var(--fh-fill-ink);
   --secondary: var(--fh-sunken);
   --secondary-foreground: var(--fh-ink);
@@ -107,6 +110,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
