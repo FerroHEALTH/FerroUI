@@ -11,6 +11,46 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-19
+
+### Added
+
+- `OverviewPage({ description, primary, stats, attention, charts, details? })`
+  draws the first page of every console in one shape, after FerroPIX's:
+  the title "Overview" from the catalog with one line and one primary
+  action, exactly four stat cards each with a required context line, Needs
+  attention (one quiet line when nothing needs it), one or two charts side
+  by side, and at most a status card and a table card. Its types refuse
+  any other shape. Replace a console's own overview grid with it, rename a
+  "Dashboard" page to the overview, and move every other section to its
+  own page. `ChartCardProps` is exported for its `charts`. The agent kit's
+  playbook and `console-components` skill name it; copy them again (#899).
+- `ChartCard max` fixes the top of the value axis, whatever the data
+  holds, and a failed interval of a stacked-bars chart reaches it.
+  `ChartCard reference={{ value, label }}` draws a dashed line across the
+  plot at `value` with `label` at its left, in both kinds. FED-Node draws
+  its probes on the 2,000 ms budget with a line at 1,000 ms; say what the
+  line marks in `summary`. The gallery's Node page shows both (#900).
+- `OpenPageLayout({ product, language, organisation?, signOut?, children })`
+  frames a page a signed-in person reaches outside a console, after the
+  canvas SMART-ConnectedApps: a header row with the product, the
+  organisation, the language choice and Log out (a real POST form from
+  `signOut`), then the page in one 45 rem (720 px) column. FerroSMART's
+  connected apps page moves from `AuthLayout size="lg"` to it. The
+  gallery's `connected-apps` page shows it (#901).
+
+### Changed
+
+- `NeedsAttention empty`: with no items it draws its heading and this one
+  quiet line; without `empty` it still draws nothing. `StatCards` on a
+  phone shows each stat's `line` under its label, so no figure stands bare (#899).
+- `SignInPage provider` is optional. Without it the page draws the basic
+  form alone, with no provider button and no "or", and its Sign in button
+  is the primary one. The props (`SignInMethods`) require `provider`,
+  `basic` or both. A product configured with the basic form and no OpenID
+  provider passes `basic` alone. `SignInProvider` and `BasicSignIn` name
+  the two. The agent kit's `console-sign-in` skill says so; copy it again (#902).
+
 ## [0.17.0] - 2026-12-19
 
 ### Added
@@ -3591,7 +3631,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.14.0...v0.15.0
