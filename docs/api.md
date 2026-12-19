@@ -75,7 +75,7 @@ the skip link and the toaster.
 | `account` | `{ viewer, preferencesHref, languages, language, onLanguageChange }` for the user menu: Profile, Preferences, Language, Theme (Light, Dark, System), Keyboard shortcuts and Log out. `viewer` is a signed-in person, `{ kind: 'person', user, profileHref, signOut }` with `user` a `ShellUser` `{ name, email?, role? }`, or a visitor of a console that reads without a session, `{ kind: 'visitor', signInHref }`, whose menu has no Profile and ends in Sign in, a full page load to `signInHref`. `signOut` is `{ action, fields? }`: Log out submits a real POST form to `action` with `fields` (such as the CSRF token) as hidden inputs, so the browser follows the session's redirect to the provider's end-session endpoint. |
 | `crumbs` | `Crumb[]` `{ title, href? }`; the last one is the page. |
 | `status` | Optional `{ tone, label }` pill in the top bar. |
-| `commands` | `CommandSection[]` `{ heading, entries, note? }`; an entry is `{ id, title, description?, icon?, keywords? }` with `href` or `onSelect`. |
+| `commands` | `CommandSection[]` `{ heading, entries, note? }`; an entry is `{ id, title, description?, icon?, keywords? }` with `href` or `onSelect`, or `{ id, action: 'shortcuts', icon?, keywords? }`, which the shell answers with its keyboard shortcuts dialog, titled "Keyboard shortcuts" and showing `?` while single-key shortcuts are on. |
 | `commandQuery`, `onCommandQueryChange` | Give both to search on the server; without them the menu filters its own entries. |
 | `shortcuts` | `ShortcutGroup[]` `{ heading, shortcuts: [{ label, keys }] }` for the dialog `?` opens. |
 | `singleKeyShortcuts` | Whether `?` and the other single keys act. Defaults to true. |
