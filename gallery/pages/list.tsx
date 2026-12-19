@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { DataTableFacet } from '@/components/data-table-facet';
-import type { DataTablePage } from '@/components/data-table-pager';
+import type { DataTablePage, PageSize } from '@/components/data-table-pager';
 import { EmptyState } from '@/components/empty-state';
 import { AppLink } from '@/components/link';
 import { PageHeader } from '@/components/page-header';
@@ -47,13 +47,27 @@ const columns: DataTableColumn<DemoRow>[] = [
     { accessorKey: 'updated', header: 'Last change' },
 ];
 
+const stateFilters = [
+    { value: 'active', label: 'Active', count: 301, tone: 'ok' },
+    { value: 'review', label: 'Needs review', count: 9, tone: 'warn' },
+    { value: 'merged', label: 'Merged', count: 2, tone: 'info' },
+] as const;
+
 /** A list page: the header with its More menu, the toolbar, the table with a row menu, and paging. */
 export function ListExample() {
-    const [page, setPage] = useState<DataTablePage>({ index: 0, size: 25, total: 312 });
+    const [view, setView] = useState<{ index: number; size: PageSize }>({ index: 0, size: 25 });
     const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([]);
     const [query, setQuery] = useState('');
     const [states, setStates] = useState<string[]>([]);
     const [searchBy, setSearchBy] = useState('name');
+    // The gallery filters in memory; a console asks its server for the window and the total.
+    const picked = stateFilters.filter((filter) => states.includes(filter.value));
+    const total = picked.length > 0 ? picked.reduce((sum, filter) => sum + filter.count, 0) : 312;
+    const page: DataTablePage = { ...view, total };
+    const rows = demoRows(page.index, page.size, total).map((row, n) => {
+        const filter = picked[n % Math.max(1, picked.length)];
+        return filter ? { ...row, state: filter.label, tone: filter.tone } : row;
+    });
     return (
         <>
             <PageHeader
@@ -72,11 +86,11 @@ export function ListExample() {
             <DataTable<DemoRow>
                 caption="Persons"
                 columns={columns}
-                rows={demoRows(page.index, page.size)}
+                rows={rows}
                 rowId={(row) => row.id}
                 page={page}
                 sorting={sorting}
-                onPageChange={(next) => setPage({ ...page, ...next })}
+                onPageChange={setView}
                 onSortingChange={setSorting}
                 search={{
                     value: query,
@@ -98,13 +112,12 @@ export function ListExample() {
                         <DataTableFacet
                             title="State"
                             clearLabel="Clear filter"
-                            options={[
-                                { value: 'active', label: 'Active', count: 301 },
-                                { value: 'review', label: 'Needs review', count: 9 },
-                                { value: 'merged', label: 'Merged', count: 2 },
-                            ]}
+                            options={stateFilters}
                             selected={states}
-                            onChange={setStates}
+                            onChange={(next) => {
+                                setStates(next);
+                                setView({ index: 0, size: view.size });
+                            }}
                         />
                     </>
                 }

@@ -20,7 +20,7 @@ import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, SearchIcon }
 import { useState, type ReactNode } from 'react';
 
 import { ActionMenu, type MenuAction } from '@/components/action-menu';
-import { DataTablePager, type DataTablePage, type PageSize } from '@/components/data-table-pager';
+import { DataTablePager, pageSizes, type DataTablePage, type PageSize } from '@/components/data-table-pager';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -90,7 +90,8 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * shadcn's data table over TanStack Table with paging, sorting and filtering on the server: the
  * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
  * holds the search, the console's filters and the View menu of optional columns; `rowActions`
- * adds each row's ⋯ menu.
+ * adds each row's ⋯ menu. A list that fits on the first page at the smallest page size draws no
+ * pager, since its size choice and page buttons would change nothing.
  */
 export function DataTable<TData extends RowData>({
     caption,
@@ -236,7 +237,9 @@ export function DataTable<TData extends RowData>({
                     </TableBody>
                 </Table>
             </div>
-            <DataTablePager page={page} shown={rows.length} onPageChange={onPageChange} />
+            {page.index > 0 || page.total > pageSizes[0] ? (
+                <DataTablePager page={page} shown={rows.length} onPageChange={onPageChange} />
+            ) : null}
         </div>
     );
 }
