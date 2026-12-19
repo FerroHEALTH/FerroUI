@@ -69,7 +69,7 @@ export function useMessages(): Messages {
     return catalogFor(useLocale());
 }
 
-type Written = 'date' | 'moment' | 'time';
+type Written = 'date' | 'moment' | 'time' | 'shortTime';
 
 function isoWriter(timeZone: string, written: Written) {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -89,26 +89,30 @@ function isoWriter(timeZone: string, written: Written) {
         const day = `${part('year')}-${part('month')}-${part('day')}`;
         if (written === 'date') return day;
         if (written === 'moment') return `${day} ${part('hour')}:${part('minute')}`;
+        if (written === 'shortTime') return `${part('hour')}:${part('minute')}`;
         return `${part('hour')}:${part('minute')}:${part('second')}`;
     };
 }
 
-/** Writes dates, moments and times of day in a language, a time zone and a date format. */
+/** Writes dates, moments and times of day, with or without seconds, in a language, a time zone and a date format. */
 export function dateWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
     if (dateFormat === 'iso') {
         return {
             date: isoWriter(timeZone, 'date'),
             moment: isoWriter(timeZone, 'moment'),
             time: isoWriter(timeZone, 'time'),
+            shortTime: isoWriter(timeZone, 'shortTime'),
         };
     }
     const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat });
     const moment = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
     const time = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'medium' });
+    const shortTime = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' });
     return {
         date: (value: Date) => date.format(value),
         moment: (value: Date) => moment.format(value),
         time: (value: Date) => time.format(value),
+        shortTime: (value: Date) => shortTime.format(value),
     };
 }
 
@@ -220,6 +224,7 @@ export function useFormat() {
             date: (iso: string) => writer.date(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
             time: (iso: string) => writer.time(new Date(iso)),
+            shortTime: (iso: string) => writer.shortTime(new Date(iso)),
             dayRange,
         };
     }, [locale, timeZone, dateFormat]);
