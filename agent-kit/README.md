@@ -22,7 +22,7 @@ No specification governs the kit: our own design.
 | `rules/console-laravel.md` | The playbook: the framework, the family's choices and their traps, with citations | `.claude/rules/console-laravel.md` |
 | `skills/` | The family skills: `console-components`, `console-i18n`, `console-props-privacy`, `console-sign-in`, `console-screens-in-ci` | `.claude/skills/` |
 | `agents/` | `ui-implementer` and `ui-reviewer`, on Opus | `.claude/agents/` |
-| `hooks/` | `framework_skills_guard.sh`, `format_edit.sh`, `versions_guard.sh` | `.claude/hooks/` |
+| `hooks/` | `framework_skills_guard.sh`, `format_edit.sh`, `console_pins_guard.sh` | `.claude/hooks/` |
 | `AGENTS.md` | The section on the console for the product's `AGENTS.md` | appended to the product's `AGENTS.md` |
 
 ## Adopting it
@@ -55,11 +55,11 @@ Then, in the same pull request:
    product's name, and make sure `CLAUDE.md` imports or points to it.
 2. Register the hooks in `.claude/settings.json`: `framework_skills_guard.sh`
    under `PreToolUse` with the matcher `Edit|Write`, and `format_edit.sh`
-   and `versions_guard.sh` under `PostToolUse` with the matcher
+   and `console_pins_guard.sh` under `PostToolUse` with the matcher
    `Edit|Write`, each as
    `"command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh\""`.
-3. Add `bash .claude/hooks/versions_guard.sh --all` to the guards of CI,
-   so the pins hold beyond the editor.
+3. Add `bash .claude/hooks/console_pins_guard.sh --all` to the guards of
+   CI, so the pins hold beyond the editor.
 4. Point the product's `console-ui.md` at the playbook and FerroUI's
    component rules, keeping only what is particular to the product.
 5. Leave out a Playwright MCP server. Context7 may serve the docs of
@@ -69,6 +69,28 @@ Then, in the same pull request:
 The product's own guards (SPDX, writing style, comments) leave
 `.agents/skills/` alone: it is vendored, under its upstream licence.
 
+## The kit's hooks beside a product's own
+
+Every file of `hooks/` is copied verbatim, so a kit release reaches the
+product with a plain copy. No product guard takes a kit file name, so a
+product's own guard (a pin matrix guard named `versions_guard.sh`, for
+one) keeps its file and its checks. Claude Code runs every hook whose
+matcher fits an edit, so the kit's guard is a second entry under the same
+`PostToolUse` matcher. A product that wants one hook per event calls the
+kit's guard from its own, with the payload on stdin, and passes a finding
+on:
+
+```sh
+payload="$(cat)"
+"$CLAUDE_PROJECT_DIR/.claude/hooks/console_pins_guard.sh" <<<"$payload" || exit 2
+# the product's own checks follow
+```
+
+CI runs `console_pins_guard.sh --all` as its own step beside the product's
+own guards. A product that merged the kit's checks into its own guard
+splits them back out: it takes the kit's file and keeps only its own
+checks in its own.
+
 ## The pin and its drift guard
 
 The row "Laravel for Rust" of `docs/VERSIONS.md` names the framework
@@ -77,7 +99,7 @@ copies the skills from that commit, and `--check`, in the `guards` job of
 CI, fails when a file differs from it or `PROVENANCE.md` records another
 pin. To move the pin, change the row, run the script, read the diff of
 every skill against the playbook, and release FerroUI. In a product,
-`versions_guard.sh` fails when the console's `laravel-rust` requirement
+`console_pins_guard.sh` fails when the console's `laravel-rust` requirement
 and the copied skills name different versions. A console that inherits
 the requirement (`laravel-rust.workspace = true`) is held to the entry
 under `[workspace.dependencies]` of the root `Cargo.toml`, and fails when
