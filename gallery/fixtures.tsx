@@ -6,6 +6,7 @@ import {
     ClockIcon,
     GitCompareIcon,
     GitMergeIcon,
+    KeyboardIcon,
     LayoutGridIcon,
     NetworkIcon,
     SearchIcon,
@@ -129,6 +130,7 @@ export const commands: CommandSection[] = [
                 href: '?page=preferences',
                 icon: <SlidersHorizontalIcon aria-hidden="true" />,
             },
+            { id: 'shortcuts', action: 'shortcuts', icon: <KeyboardIcon aria-hidden="true" /> },
         ],
     },
 ];

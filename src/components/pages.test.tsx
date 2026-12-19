@@ -222,6 +222,8 @@ describe('CommandMenu', () => {
                 onOpenChange={() => undefined}
                 sections={[{ heading: 'Persons', note: 'Opening a person is logged', entries: [] }]}
                 onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey
                 query=""
                 onQueryChange={onQueryChange}
             />,
@@ -240,11 +242,47 @@ describe('CommandMenu', () => {
                 onOpenChange={onOpenChange}
                 sections={[{ heading: 'Actions', entries: [{ id: 'x', title: 'Export', onSelect }] }]}
                 onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey
             />,
         );
         fireEvent.click(screen.getByRole('option', { name: 'Export' }));
         expect(onSelect).toHaveBeenCalledOnce();
         expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('opens the shortcuts from their entry, titled in the package words with the ? key', () => {
+        const onShortcuts = vi.fn<() => void>();
+        const onOpenChange = vi.fn<(open: boolean) => void>();
+        render(
+            <CommandMenu
+                open
+                onOpenChange={onOpenChange}
+                sections={[{ heading: 'Actions', entries: [{ id: 'keys', action: 'shortcuts' }] }]}
+                onNavigate={() => undefined}
+                onShortcuts={onShortcuts}
+                singleKey
+            />,
+        );
+        const entry = screen.getByRole('option', { name: /Keyboard shortcuts/ });
+        expect(entry).toHaveTextContent('?');
+        fireEvent.click(entry);
+        expect(onShortcuts).toHaveBeenCalledOnce();
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('shows no ? key on the shortcuts entry while single-key shortcuts are off', () => {
+        render(
+            <CommandMenu
+                open
+                onOpenChange={() => undefined}
+                sections={[{ heading: 'Actions', entries: [{ id: 'keys', action: 'shortcuts' }] }]}
+                onNavigate={() => undefined}
+                onShortcuts={() => undefined}
+                singleKey={false}
+            />,
+        );
+        expect(screen.getByRole('option', { name: 'Keyboard shortcuts' })).not.toHaveTextContent('?');
     });
 });
 
