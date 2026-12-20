@@ -39,10 +39,11 @@ export function secretDraft(set: boolean, required: boolean): SecretDraft {
 /**
  * A secret the server writes and never shows back: an OAuth client secret, a password, a client
  * certificate with its key. It draws the secret's name and whether it is set, never its value, and
- * a choice of what saving does, drawn as shadcn's choice cards two to a row. A new value goes in a
- * password input (`new-password`), or a textarea for a PEM when `multiline`; leaving Set a value
- * empties the value, so a typed secret does not stay in the draft. `lines` replaces the package's
- * line under a mode where the product says more.
+ * a choice of what saving does, drawn as shadcn's choice cards, two to a row once the field is
+ * 20 rem wide. A new value goes in a password input (`new-password`), or a textarea for a PEM when
+ * `multiline`; leaving Set a value empties the value, so a typed secret does not stay in the
+ * draft. `lines` replaces the package's line under a mode where the product says more. An error
+ * marks the input and keeps the words in ink.
  */
 export function SecretField({
     label,
@@ -80,34 +81,36 @@ export function SecretField({
         onChange({ ...value, mode, value: mode === 'value' ? value.value : '' });
     };
     return (
-        <Field data-slot="secret-field" data-invalid={error ? true : undefined}>
+        <Field data-slot="secret-field">
             <div className="flex flex-wrap items-center gap-2">
                 <span id={`${id}-label`} className="text-sm leading-snug font-medium">
                     {label}
                 </span>
                 <StatusBadge tone={set ? 'ok' : 'neutral'}>{set ? t.set : t.notSet}</StatusBadge>
             </div>
-            <RadioGroup
-                aria-labelledby={`${id}-label`}
-                aria-describedby={described(`${id}-line`, !entry && errorId)}
-                name={`${name}-mode`}
-                value={value.mode}
-                onValueChange={choose}
-                className="grid grid-cols-2 gap-2"
-            >
-                {modes.map((mode) => (
-                    <FieldLabel
-                        key={mode}
-                        htmlFor={`${id}-mode-${mode}`}
-                        className="*:data-[slot=field]:px-3 *:data-[slot=field]:py-2"
-                    >
-                        <Field orientation="horizontal" className="items-center">
-                            <RadioGroupItem value={mode} id={`${id}-mode-${mode}`} />
-                            <FieldTitle>{word(mode)}</FieldTitle>
-                        </Field>
-                    </FieldLabel>
-                ))}
-            </RadioGroup>
+            <div className="@container/secret">
+                <RadioGroup
+                    aria-labelledby={`${id}-label`}
+                    aria-describedby={described(`${id}-line`, !entry && errorId)}
+                    name={`${name}-mode`}
+                    value={value.mode}
+                    onValueChange={choose}
+                    className="grid gap-2 @xs/secret:grid-cols-2"
+                >
+                    {modes.map((mode) => (
+                        <FieldLabel
+                            key={mode}
+                            htmlFor={`${id}-mode-${mode}`}
+                            className="*:data-[slot=field]:px-3 *:data-[slot=field]:py-2"
+                        >
+                            <Field orientation="horizontal" className="items-center">
+                                <RadioGroupItem value={mode} id={`${id}-mode-${mode}`} />
+                                <FieldTitle>{word(mode)}</FieldTitle>
+                            </Field>
+                        </FieldLabel>
+                    ))}
+                </RadioGroup>
+            </div>
             <FieldDescription id={`${id}-line`}>{line}</FieldDescription>
             {value.mode === 'value' ? (
                 <>
