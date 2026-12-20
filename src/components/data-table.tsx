@@ -17,7 +17,7 @@ import {
     type Updater,
 } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, SearchIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { ActionMenu, type MenuAction } from '@/components/action-menu';
 import { DataTablePager, pageSizes, type DataTablePage, type PageSize } from '@/components/data-table-pager';
@@ -56,10 +56,17 @@ export type DataTableSearch =
           placeholder: string;
       };
 
-/** The toolbar's search field, alone for a live search, or in a search form with its button. */
+/**
+ * The toolbar's search field, alone for a live search, or in a search form with its button. From
+ * `sm` up it is as wide as its placeholder in `ch`, at least 16 rem and never wider than its row.
+ */
 function SearchField({ search, label }: Readonly<{ search: DataTableSearch; label: string }>) {
+    const fit = { '--placeholder-length': search.placeholder.length } as CSSProperties;
     const field = (
-        <InputGroup className="h-8 w-full sm:w-64">
+        <InputGroup
+            style={fit}
+            className="h-8 w-full min-w-0 sm:w-[max(16rem,calc(var(--placeholder-length)*1ch+3rem))] sm:max-w-full"
+        >
             <InputGroupInput
                 type="search"
                 aria-label={search.placeholder}
@@ -74,9 +81,9 @@ function SearchField({ search, label }: Readonly<{ search: DataTableSearch; labe
     );
     if (search.kind === 'live') return field;
     return (
-        <search aria-label={search.placeholder} className="w-full sm:w-auto">
+        <search aria-label={search.placeholder} className="w-full min-w-0 sm:w-auto sm:max-w-full">
             <form
-                className="flex items-center gap-2"
+                className="flex min-w-0 items-center gap-2"
                 onSubmit={(event) => {
                     event.preventDefault();
                     search.onSubmit(search.value);

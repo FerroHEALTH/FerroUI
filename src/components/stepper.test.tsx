@@ -23,8 +23,8 @@ describe('Stepper', () => {
         expect(list.tagName).toBe('OL');
         const items = within(list).getAllByRole('listitem');
         expect(items.map((item) => item.textContent)).toEqual([
-            'Read the feedDone38 s',
-            'Download the archiveDone4 min',
+            'Read the feed38 sDone',
+            'Download the archive4 minDone',
             'Build the indexRunning',
             'Reload the serverTo do',
             'Revalidate local resourcesTo do',
@@ -36,6 +36,16 @@ describe('Stepper', () => {
         const current = screen.getAllByRole('listitem').filter((item) => item.getAttribute('aria-current') === 'step');
         expect(current).toHaveLength(1);
         expect(current[0]).toHaveTextContent('Build the index');
+    });
+
+    it("writes a step's detail under its title, apart from its word", () => {
+        const detail = 'The new record opens; the import is in the audit trail.';
+        render(<Stepper label="Steps" steps={[{ id: 'done', title: 'Done', state: 'todo', detail }]} />);
+        const item = screen.getByRole('listitem');
+        const title = within(item).getByText('Done');
+        const content = title.closest('[data-slot="item-content"]');
+        expect(content).toContainElement(within(item).getByText(detail));
+        expect(content).not.toContainElement(within(item).getByText('To do'));
     });
 
     it('states the place of the current step and ties it to the list', () => {

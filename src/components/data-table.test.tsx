@@ -208,6 +208,13 @@ describe('DataTable search', () => {
         expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
+    it('sizes the search field from its placeholder', () => {
+        const placeholder = 'Name, birth date, subject id or record id';
+        table({ search: { kind: 'live', value: '', onChange: vi.fn<(value: string) => void>(), placeholder } });
+        const group = screen.getByRole('searchbox', { name: placeholder }).closest('[data-slot="input-group"]');
+        expect(group).toHaveStyle({ '--placeholder-length': String(placeholder.length) });
+    });
+
     it('names the Search button in Dutch', () => {
         render(
             <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">

@@ -20,7 +20,12 @@ const steps: Step[] = [
     { id: 'read', title: 'Read the feed and FHIR API', state: 'done', detail: '38 s' },
     { id: 'download', title: 'Downloaded, digests checked', state: 'done', detail: '4 min' },
     { id: 'build', title: 'Build the SNOMED CT index', state: 'current', detail: '2 min so far' },
-    { id: 'reload', title: 'Reload the server', state: 'todo' },
+    {
+        id: 'reload',
+        title: 'Reload the server',
+        state: 'todo',
+        detail: 'The new index serves once it loads; the old one answers until then.',
+    },
     { id: 'revalidate', title: 'Revalidate 9 local resources', state: 'todo' },
 ];
 

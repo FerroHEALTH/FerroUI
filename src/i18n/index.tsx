@@ -205,7 +205,9 @@ const byteUnits = [
 
 /**
  * Writes a size given in bytes in the largest decimal unit it reaches, with at most one decimal
- * under 10 and none above, in a language's short unit form ("612 MB", "3.1 GB", "48 kB").
+ * under 10 and none above, in a language's short unit form ("612 MB", "3.1 GB", "48 kB"). A size
+ * under a kilobyte is written in the long form, whose plural CLDR gives ("1 byte", "19 bytes"),
+ * since the short form is "byte" for every count in English.
  *
  * @throws RangeError when the size is negative or not finite.
  */
@@ -213,7 +215,7 @@ export function bytesWriter(locale: string) {
     const short = (unit: string, digits: number) =>
         new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: digits });
     const larger = byteUnits.map(([unit, size]) => [short(unit, 1), short(unit, 0), size] as const);
-    const byte = short('byte', 0);
+    const byte = new Intl.NumberFormat(locale, { style: 'unit', unit: 'byte', unitDisplay: 'long' });
     return (bytes: number) => {
         if (!Number.isFinite(bytes) || bytes < 0) {
             throw new RangeError('a size is a finite number of bytes, zero or more');
