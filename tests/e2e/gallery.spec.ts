@@ -182,6 +182,20 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-import-sheet-uploading`);
     });
 
+    // The page's checkbox is mixed while some rows are picked, picks the rest with Space, and the bar counts them.
+    test(`the failures' selection ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'failures', theme);
+        const all = page.getByRole('checkbox', { name: 'Select every row on this page' });
+        await expect(all).toHaveAttribute('aria-checked', 'mixed');
+        await all.focus();
+        await page.keyboard.press('Space');
+        await expect(all).toBeChecked();
+        await expect(page.getByText('7 selected')).toBeVisible();
+        await check(page, info, `${theme}/open-failures-all-selected`);
+        await all.click();
+        await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    });
+
     // The day-range filter opens its calendar, moves by day with the arrows and picks with Enter.
     test(`the day-range filter ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'audit-trail', theme);

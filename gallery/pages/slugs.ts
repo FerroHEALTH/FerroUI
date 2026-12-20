@@ -8,6 +8,7 @@ export const slugs = [
     'consent',
     'detail',
     'empty',
+    'failures',
     'flow-execution',
     'flow-hub',
     'flow-mapping',

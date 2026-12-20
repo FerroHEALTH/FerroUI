@@ -35,6 +35,8 @@ export const nl: Messages = {
         view: 'Weergave',
         columns: 'Kolommen',
         dayRange: (from: string, to: string) => `${from} t/m ${to}`,
+        selectPage: 'Selecteer elke rij op deze pagina',
+        selected: (n: number) => `${grouped('nl', n)} geselecteerd`,
     },
     errorState: {
         status: (code) => `Fout ${code}`,
