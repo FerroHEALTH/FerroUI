@@ -13,7 +13,7 @@ import {
 import { useId } from 'react';
 import { cn } from 'cn';
 
-import { Item, ItemContent, ItemTitle } from '@/components/ui/item';
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { useMessages } from '@/i18n';
 
 /** Where a step stands. */
@@ -101,9 +101,10 @@ function StepRow({
 }
 
 /**
- * The steps of a run in order, each with a mark, a word and its title, and a line that says where
- * the run stands ("Step 3 of 5"). The step running now carries `aria-current="step"`. A done step
- * keeps its word for a screen reader and shows the check and its detail, as a finished run reads.
+ * The steps of a run in order, each with a mark, its title with any detail wrapped under it, and its
+ * word, and a line that says where the run stands ("Step 3 of 5"). The step running now carries
+ * `aria-current="step"`. A done step keeps its word for a screen reader and shows the check and its
+ * detail, as a finished run reads.
  * `orientation="horizontal"` draws a short flow's steps in one centred row of numbered circles,
  * with the place line for a screen reader alone.
  */
@@ -138,16 +139,20 @@ export function Stepper({
                             variant={step.state === 'current' ? 'outline' : 'default'}
                             data-state={step.state}
                             aria-current={step.state === 'current' ? 'step' : undefined}
-                            className="flex-nowrap"
+                            className="flex-nowrap items-start"
                         >
-                            <Icon aria-hidden="true" className={cn('size-4 shrink-0', mark)} />
-                            <ItemContent className="min-w-0">
-                                <ItemTitle className="font-normal">{step.title}</ItemTitle>
+                            <Icon aria-hidden="true" className={cn('mt-0.5 size-4 shrink-0', mark)} />
+                            <ItemContent className="min-w-0 gap-0.5">
+                                <ItemTitle className="line-clamp-none w-auto font-normal break-words">
+                                    {step.title}
+                                </ItemTitle>
+                                {step.detail ? (
+                                    <ItemDescription className="line-clamp-none text-xs break-words tabular-nums">
+                                        {step.detail}
+                                    </ItemDescription>
+                                ) : null}
                             </ItemContent>
-                            <span className="flex shrink-0 items-center gap-2 text-xs tabular-nums">
-                                <span className={word}>{t.states[step.state]}</span>
-                                {step.detail ? <span className="text-muted-foreground">{step.detail}</span> : null}
-                            </span>
+                            <span className={cn('mt-0.5 shrink-0 text-xs', word)}>{t.states[step.state]}</span>
                         </Item>
                     );
                 })}

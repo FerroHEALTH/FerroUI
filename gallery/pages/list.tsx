@@ -97,7 +97,8 @@ export function ListExample() {
                     value: query,
                     onChange: setQuery,
                     onSubmit: () => setView({ index: 0, size: view.size }),
-                    placeholder: searchBy === 'name' ? 'Search by name' : 'Search by person id',
+                    placeholder:
+                        searchBy === 'name' ? 'Name and birth date, as written on the card' : 'Search by person id',
                 }}
                 filters={
                     <>

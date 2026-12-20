@@ -67,6 +67,17 @@ export function DetailExample() {
                     { title: 'Identifiers', href: '?page=detail', isActive: true },
                     { title: 'Records', href: '?page=list', count: 4 },
                     { title: 'History', href: '?page=audit-trail' },
+                    { title: 'Links', href: '?page=detail&view=links', count: 2 },
+                    { title: 'Merges', href: '?page=detail&view=merges' },
+                    { title: 'Sources', href: '?page=detail&view=sources' },
+                    { title: 'Consents', href: '?page=detail&view=consents' },
+                    { title: 'Contact points', href: '?page=detail&view=contact-points' },
+                    { title: 'Relationships', href: '?page=detail&view=relationships' },
+                    { title: 'Notes', href: '?page=detail&view=notes' },
+                    { title: 'Legal marks', href: '?page=detail&view=legal-marks' },
+                    { title: 'Access log', href: '?page=detail&view=access-log' },
+                    { title: 'Documents', href: '?page=detail&view=documents', count: 7 },
+                    { title: 'Appointments', href: '?page=detail&view=appointments' },
                 ]}
             />
             <div className="overflow-x-auto rounded-lg border">
