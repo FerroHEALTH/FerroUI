@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 import { brands, defaultBrand } from '../../gallery/brands';
 import { slugs } from '../../gallery/pages/slugs';
@@ -436,3 +436,110 @@ for (const theme of themes) {
         await check(page, info, `${theme}/settings-long-keys`);
     });
 }
+
+// The background a control draws, read in a page that runs script.
+async function background(control: Locator): Promise<string> {
+    return control.evaluate((node) => getComputedStyle(node).backgroundColor);
+}
+
+// Serves `html` to `page`, which runs no script, as a server-rendered console reaches a browser
+// with scripts off, and photographs it once `act` has used it.
+async function still(page: Page, info: TestInfo, html: string, name: string, act: () => Promise<void>) {
+    await page.route('**/still.html', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+    await page.goto('/still.html');
+    await act();
+    await page.screenshot({
+        path: `screenshots/${info.project.name}/${name}.png`,
+        fullPage: true,
+        animations: 'disabled',
+    });
+}
+
+// The scripted gallery's markup of a page, with each native input's state written as its
+// `checked` attribute, as a server renders it.
+async function markup(
+    browser: Browser,
+    info: TestInfo,
+    slug: string,
+    theme: string,
+    before?: (lit: Page) => Promise<void>,
+) {
+    // A context Playwright Test opens takes the test's options, so script is turned back on.
+    const context = await browser.newContext({
+        baseURL: info.project.use.baseURL,
+        viewport: info.project.use.viewport,
+        javaScriptEnabled: true,
+    });
+    const lit = await context.newPage();
+    await open(lit, slug, theme);
+    await before?.(lit);
+    await lit.evaluate(() => {
+        for (const input of document.querySelectorAll('input')) input.toggleAttribute('checked', input.checked);
+    });
+    const html = await lit.content();
+    await context.close();
+    return html;
+}
+
+// With scripts off a choice control draws the state its native input holds (Media Queries
+// Level 5, `scripting`), so a label click on a server-rendered page shows what was chosen.
+test.describe('with scripts off', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const theme of themes) {
+        test(`a switch and a choice redraw on a label click ${theme}`, async ({ page, browser }, info) => {
+            let on = '';
+            let off = '';
+            let chosen = '';
+            let idle = '';
+            const html = await markup(browser, info, 'form', theme, async (lit) => {
+                const switches = lit.locator('[data-slot=switch]');
+                const radios = lit.locator('[data-slot=radio-group-item]');
+                [off, on, chosen, idle] = await Promise.all([
+                    background(switches.nth(0)),
+                    background(switches.nth(1)),
+                    background(radios.nth(0)),
+                    background(radios.nth(1)),
+                ]);
+            });
+            expect(on).not.toBe(off);
+            expect(chosen).not.toBe(idle);
+            await still(page, info, html, `${theme}/form-noscript`, async () => {
+                await page.locator('label', { hasText: /^Sensitive$/ }).click();
+                await page.locator('label', { hasText: /^Match exactly$/ }).click();
+                await page.locator('label', { hasText: 'National identifier' }).click();
+                await expect(page.locator('input[name=sensitive]')).toBeChecked();
+                await expect(page.locator('input[name=exact]')).not.toBeChecked();
+                await expect(page.locator('input[name=kind][value=national]')).toBeChecked();
+                const switches = page.locator('[data-slot=switch]');
+                await expect(switches.nth(0)).toHaveCSS('background-color', on);
+                await expect(switches.nth(1)).toHaveCSS('background-color', off);
+                const radios = page.locator('[data-slot=radio-group-item]');
+                await expect(radios.nth(0)).toHaveCSS('background-color', idle);
+                await expect(radios.nth(1)).toHaveCSS('background-color', chosen);
+                await expect(radios.nth(1).locator('[data-slot=radio-group-indicator]')).toBeVisible();
+                await expect(radios.nth(0).locator('[data-slot=radio-group-indicator]')).toBeHidden();
+            });
+        });
+
+        test(`a checkbox redraws on a label click ${theme}`, async ({ page, browser }, info) => {
+            let ticked = '';
+            let unticked = '';
+            const html = await markup(browser, info, 'consent', theme, async (lit) => {
+                const first = lit.locator('label[for^=consent-]').first();
+                await first.click();
+                const boxes = lit.locator('[data-slot=checkbox]');
+                [unticked, ticked] = await Promise.all([background(boxes.nth(0)), background(boxes.nth(1))]);
+                await first.click();
+            });
+            expect(ticked).not.toBe(unticked);
+            await still(page, info, html, `${theme}/consent-noscript`, async () => {
+                await page.locator('label[for^=consent-]').first().click();
+                const box = page.locator('[data-slot=checkbox]').first();
+                await expect(box).toHaveCSS('background-color', unticked);
+                await expect(box.locator('[data-slot=checkbox-indicator]')).toBeHidden();
+                await expect(page.locator('[data-slot=checkbox]').nth(1)).toHaveCSS('background-color', ticked);
+            });
+        });
+    }
+});
