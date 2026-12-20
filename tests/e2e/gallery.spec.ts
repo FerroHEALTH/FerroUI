@@ -425,6 +425,12 @@ for (const theme of themes) {
             expect(dd).not.toBeNull();
             if (dt && dd) expect(dt.x + dt.width).toBeLessThanOrEqual(dd.x);
             expect(await row.locator('dt').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+            // In a card narrower than 28 rem the source sits under the value, so the value keeps its column.
+            const aside = (await row.locator('dd').count()) > 1 ? await row.locator('dd').nth(1).boundingBox() : null;
+            if (info.project.name === 'phone' && dd && aside) {
+                expect(aside.y).toBeGreaterThanOrEqual(dd.y + dd.height - 1);
+                expect(aside.x).toBe(dd.x);
+            }
         }
         await check(page, info, `${theme}/settings-long-keys`);
     });

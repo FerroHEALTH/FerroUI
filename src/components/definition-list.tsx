@@ -26,17 +26,28 @@ export function KeyText({ text }: Readonly<{ text: string }>) {
     ));
 }
 
-/** Facts as rows of label and value, the shape of a record's details, a health card and About. */
+/**
+ * Facts as rows of label and value, the shape of a record's details, a health card and About.
+ *
+ * Below 28 rem of its own width the list draws an aside under its value, so the value keeps its column.
+ */
 export function DefinitionList({ items }: Readonly<{ items: readonly Definition[] }>) {
     return (
-        <dl className="flex flex-col text-sm">
+        <dl className="@container/definitions flex flex-col text-sm">
             {items.map((item) => (
-                <div key={item.id} className="flex items-baseline gap-3 border-b py-2.5 last:border-b-0">
-                    <dt className="w-2/5 min-w-0 shrink-0 text-muted-foreground [overflow-wrap:anywhere]">
+                <div
+                    key={item.id}
+                    className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-3 gap-y-1 border-b py-2.5 last:border-b-0 @md/definitions:flex"
+                >
+                    <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere] @md/definitions:w-2/5 @md/definitions:shrink-0">
                         <KeyText text={item.label} />
                     </dt>
-                    <dd className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{item.value}</dd>
-                    {item.aside ? <dd className="shrink-0">{item.aside}</dd> : null}
+                    <dd className="min-w-0 font-medium [overflow-wrap:anywhere] @md/definitions:flex-1">
+                        {item.value}
+                    </dd>
+                    {item.aside ? (
+                        <dd className="col-start-2 justify-self-start @md/definitions:shrink-0">{item.aside}</dd>
+                    ) : null}
                 </div>
             ))}
         </dl>
