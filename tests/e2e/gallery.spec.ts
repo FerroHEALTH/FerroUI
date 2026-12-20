@@ -629,3 +629,25 @@ test.describe('with scripts off', () => {
         });
     }
 });
+
+// A chart's periods sit beside its title on a desktop and under its description on a phone.
+test("a chart's periods leave its title the width it needs", async ({ page }, info) => {
+    await open(page, 'overview', 'light');
+    const card = page.locator('[data-slot="card"]', { has: page.getByRole('heading', { name: 'Queue depth' }) });
+    const [heading, description, periods] = await Promise.all([
+        card.getByRole('heading', { name: 'Queue depth' }).boundingBox(),
+        card.locator('[data-slot="card-description"]').boundingBox(),
+        card.locator('[data-slot="chart-periods"]').boundingBox(),
+    ]);
+    expect(heading).not.toBeNull();
+    expect(description).not.toBeNull();
+    expect(periods).not.toBeNull();
+    if (!heading || !description || !periods) return;
+    if (info.project.name === 'phone') {
+        expect(periods.y).toBeGreaterThanOrEqual(description.y + description.height);
+        expect(periods.x).toBeCloseTo(heading.x, 0);
+    } else {
+        expect(periods.y).toBeLessThan(description.y + description.height);
+        expect(periods.x).toBeGreaterThanOrEqual(description.x + description.width);
+    }
+});
