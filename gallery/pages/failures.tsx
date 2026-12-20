@@ -3,6 +3,7 @@
 
 import { CircleCheckIcon } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { DataTable, type DataTableColumn } from '@/components/data-table';
 import { DataTableFacet } from '@/components/data-table-facet';
@@ -173,7 +174,21 @@ export function FailuresExample() {
                     label: (row) => `Select failure ${row.id}`,
                     actions: (
                         <>
-                            <Button size="sm">Retry</Button>
+                            <Button
+                                size="sm"
+                                onClick={() => {
+                                    const picked = selected;
+                                    setSelected([]);
+                                    toast(`Retry queued for ${picked.length} failures`, {
+                                        description: 'The lanes try them again within a minute.',
+                                        action: { label: 'Undo', onClick: () => setSelected(picked) },
+                                        // The gallery keeps the notice until it is closed, so a capture never races its timer.
+                                        duration: Number.POSITIVE_INFINITY,
+                                    });
+                                }}
+                            >
+                                Retry
+                            </Button>
                             <Button size="sm" variant="outline">
                                 Assign
                             </Button>
