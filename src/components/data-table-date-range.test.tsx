@@ -35,7 +35,7 @@ describe('DataTableDateRange', () => {
 
     it('names the chosen days in the page language', () => {
         render(<Controlled initial={{ from: '2026-12-01', to: '2026-12-18' }} />);
-        expect(screen.getByRole('button', { name: /Date.*Dec 1\s–\s18, 2026/ })).toBeVisible();
+        expect(screen.getByRole('button', { name: /Date.*1\s–\s18 Dec 2026/ })).toBeVisible();
     });
 
     it('picks a start and an end day as ISO days', () => {

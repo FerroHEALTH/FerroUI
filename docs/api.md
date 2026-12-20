@@ -320,7 +320,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `moment`, `time` (the time of day with seconds, `HH:MM:SS` under `iso`) and
   `shortTime` (to the minute, `HH:MM` under `iso`, for a chart's `formatX` or
   "No answer since 09:41")
-  in the provider's language, time zone and date format;
+  in the provider's language, time zone and date format, every English
+  tag day, month, year on a 24-hour clock ("18 Dec 2026, 10:42");
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
   `useFormat().bytes(n)` (and `bytesWriter(locale)`) writes a size in the
   largest decimal unit it reaches, one decimal under ten, rounded down
@@ -330,7 +331,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   down, in the language's short form ("4 min", "2 sec", "3 hr"); a
   negative or non-finite value throws a `RangeError`.
   `useFormat().dayRange(from, to)` (and `dayRangeWriter(locale, dateFormat)`)
-  writes a range of ISO days in the language's range form ("Dec 1 – 18,
+  writes a range of ISO days in the language's range form ("1 – 18 Dec
   2026"), or "2026-12-01 to 2026-12-18" under `iso`; `utcDay(day)` reads an
   ISO day as midnight UTC, and both throw a `RangeError` on anything else.
   `useFormat().recent(iso, now)` (and `recentWriter(locale, timeZone,
