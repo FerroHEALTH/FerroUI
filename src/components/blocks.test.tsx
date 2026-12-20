@@ -180,8 +180,8 @@ describe('ConfirmDialog', () => {
 describe('MaskedIdentifier', () => {
     it('reveals on request and masks again when the time runs out', async () => {
         vi.useFakeTimers();
-        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => '999123'} seconds={2} />);
-        expect(screen.getByText('••••123')).toBeVisible();
+        render(<MaskedIdentifier last="123" label="National ID" reveal={async () => '999123'} seconds={2} />);
+        expect(screen.getByText('ending in 123')).toBeInTheDocument();
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
         });
@@ -194,20 +194,35 @@ describe('MaskedIdentifier', () => {
         await act(async () => {
             vi.advanceTimersByTime(1000);
         });
-        expect(screen.getByText('••••123')).toBeVisible();
+        expect(screen.getByText('ending in 123')).toBeInTheDocument();
         expect(screen.queryByText('999123')).toBeNull();
     });
 
+    it('draws four dots and the last characters, hidden from a screen reader', () => {
+        render(<MaskedIdentifier last="4821" label="National ID" reveal={async () => null} />);
+        expect(screen.getByText('•••• 4821')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText('ending in 4821')).toHaveClass('sr-only');
+    });
+
+    it('reads the last characters in Dutch', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <MaskedIdentifier last="4821" label="BSN" reveal={async () => null} />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('eindigend op 4821')).toBeInTheDocument();
+    });
+
     it('stays masked when the server refuses', async () => {
-        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => null} />);
+        render(<MaskedIdentifier last="123" label="National ID" reveal={async () => null} />);
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
         });
-        expect(screen.getByText('••••123')).toBeVisible();
+        expect(screen.getByText('ending in 123')).toBeInTheDocument();
     });
 
     it('hides at once on Hide', async () => {
-        render(<MaskedIdentifier masked="••••123" label="National ID" reveal={async () => '999123'} />);
+        render(<MaskedIdentifier last="123" label="National ID" reveal={async () => '999123'} />);
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Reveal National ID' }));
         });

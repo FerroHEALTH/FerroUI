@@ -36,6 +36,8 @@ export const en = {
         columns: 'Columns',
         dayRange: (from: string, to: string) => `${from} to ${to}`,
         search: 'Search',
+        selectPage: 'Select every row on this page',
+        selected: (n: number) => `${grouped('en', n)} selected`,
     },
     errorState: {
         status: (code: number) => `Error ${code}`,
@@ -179,6 +181,7 @@ export const en = {
         hidesIn: (seconds: number) => `hides in ${seconds} s`,
         revealLabel: (label: string) => `Reveal ${label}`,
         hideLabel: (label: string) => `Hide ${label}`,
+        endingIn: (last: string) => `ending in ${last}`,
     },
     confirm: {
         typeToConfirm: (expected: string) => `Type ${expected} to confirm`,

@@ -36,6 +36,8 @@ export const nl: Messages = {
         columns: 'Kolommen',
         dayRange: (from: string, to: string) => `${from} t/m ${to}`,
         search: 'Zoeken',
+        selectPage: 'Selecteer elke rij op deze pagina',
+        selected: (n: number) => `${grouped('nl', n)} geselecteerd`,
     },
     errorState: {
         status: (code) => `Fout ${code}`,
@@ -179,6 +181,7 @@ export const nl: Messages = {
         hidesIn: (seconds) => `verdwijnt over ${seconds} s`,
         revealLabel: (label) => `${label} tonen`,
         hideLabel: (label) => `${label} verbergen`,
+        endingIn: (last) => `eindigend op ${last}`,
     },
     confirm: {
         typeToConfirm: (expected) => `Typ ${expected} om te bevestigen`,

@@ -81,6 +81,94 @@ describe('DataTable', () => {
     });
 });
 
+function selecting(selected: string[]) {
+    const onChange = vi.fn<(selected: string[]) => void>();
+    table({
+        selection: {
+            selected,
+            onChange,
+            label: (row) => `Select ${row.name}`,
+            actions: <button type="button">Retry</button>,
+        },
+    });
+    return onChange;
+}
+
+describe('DataTable selection', () => {
+    it('names each row checkbox by the row and the header checkbox by the page', () => {
+        selecting([]);
+        expect(screen.getByRole('checkbox', { name: 'Select Invented one' })).not.toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'Select every row on this page' })).not.toBeChecked();
+    });
+
+    it('picks a row by its id', () => {
+        const onChange = selecting(['z']);
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Select Invented two' }));
+        expect(onChange).toHaveBeenCalledWith(['z', 'b']);
+    });
+
+    it('lets a picked row go', () => {
+        const onChange = selecting(['a', 'b']);
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Select Invented one' }));
+        expect(onChange).toHaveBeenCalledWith(['b']);
+    });
+
+    it('marks the page mixed while some of its rows are picked, and picks the rest', () => {
+        const onChange = selecting(['a']);
+        const page = screen.getByRole('checkbox', { name: 'Select every row on this page' });
+        expect(page).toHaveAttribute('aria-checked', 'mixed');
+        fireEvent.click(page);
+        expect(onChange).toHaveBeenCalledWith(['a', 'b']);
+    });
+
+    it('clears the page, keeping rows picked on other pages', () => {
+        const onChange = selecting(['z', 'a', 'b']);
+        const page = screen.getByRole('checkbox', { name: 'Select every row on this page' });
+        expect(page).toBeChecked();
+        fireEvent.click(page);
+        expect(onChange).toHaveBeenCalledWith(['z']);
+    });
+
+    it('draws no selection bar while nothing is picked', () => {
+        selecting([]);
+        expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    });
+
+    it('names how many are picked beside the actions, and marks the picked rows', () => {
+        selecting(['z', 'a']);
+        expect(screen.getByText('2 selected')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
+        expect(screen.getByText('Invented one').closest('tr')).toHaveAttribute('data-state', 'selected');
+        expect(screen.getByText('Invented two').closest('tr')).not.toHaveAttribute('data-state');
+    });
+
+    it('speaks Dutch', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <DataTable<Row>
+                    caption="Verzonnen rijen"
+                    columns={columns}
+                    rows={rows}
+                    rowId={(row) => row.id}
+                    page={{ index: 0, size: 25, total: 2 }}
+                    sorting={[]}
+                    onPageChange={vi.fn<(page: { index: number; size: 25 | 50 | 100 }) => void>()}
+                    onSortingChange={vi.fn<(sorting: { id: string; desc: boolean }[]) => void>()}
+                    empty="Niets"
+                    selection={{
+                        selected: ['a'],
+                        onChange: vi.fn<(selected: string[]) => void>(),
+                        label: (row) => row.name,
+                        actions: null,
+                    }}
+                />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('1 geselecteerd')).toBeVisible();
+        expect(screen.getByRole('checkbox', { name: 'Selecteer elke rij op deze pagina' })).toBeVisible();
+    });
+});
+
 describe('DataTable search', () => {
     it('hands every change of a live search to the server, with no search form', () => {
         const onChange = vi.fn<(value: string) => void>();
