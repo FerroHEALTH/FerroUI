@@ -11,6 +11,33 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-20
+
+### Added
+
+- `PageHeader avatar` draws a record's initials in a round avatar before the
+  title, as the record header of the canvas does; the avatar is hidden from a
+  screen reader, which reads the name in the heading (#943).
+- `ConfirmDialog typeToConfirmLabel` says what the reader types ("Type the
+  first 8 characters of the EHR id:"), and the expected text follows it in
+  monospace. Without it the label reads "Type … to confirm" as before (#944).
+
+### Fixed
+
+- `DataTableSearch` sizes its field from its placeholder from `sm` up, at
+  least 16 rem and never wider than its row, so a long placeholder reads whole
+  on a desktop; on a phone the field still fills the row (#940).
+- `PageTabs` keep one row that scrolls inside the page on a phone and wrap
+  onto further rows from `sm` up, so no tab runs past the screen (#941).
+- `Stepper` writes a step's detail under its title, both wrapping, and gives
+  the state word its own column, so the word never draws over the title and a
+  long detail stays inside its card (#942).
+- `useFormat().bytes` (`bytesWriter`) writes a size under a kilobyte with its
+  plural: "1 byte", "19 bytes" ("19 byte" in Dutch); from a kilobyte up it
+  keeps "1.2 kB" and "612 MB" (#945).
+- On a phone `PageHeader avatar` lines up with the name's first line instead of
+  the middle of the title column; from `sm` up it stays centred (#948).
+
 ## [0.21.0] - 2026-12-20
 
 ### Fixed
@@ -3724,7 +3751,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...v0.19.0
