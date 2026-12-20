@@ -208,8 +208,8 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
 /**
  * shadcn's data table over TanStack Table with paging, sorting and filtering on the server: the
  * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
- * holds the search, the console's filters and the View menu of optional columns; `rowActions`
- * adds each row's ⋯ menu. `selection` adds a checkbox per row and for the page, and while any row
+ * holds the search, the console's filters and the View menu of optional columns, of which
+ * `hiddenColumns` start hidden (every optional column when it is not given); `rowActions` adds each row's ⋯ menu. `selection` adds a checkbox per row and for the page, and while any row
  * is picked a bar under the toolbar names how many with the selection's actions. A list that fits
  * on the first page at the smallest page size draws no pager, since its size choice and page
  * buttons would change nothing.
@@ -227,6 +227,7 @@ export function DataTable<TData extends RowData>({
     search,
     filters,
     optionalColumns = [],
+    hiddenColumns = optionalColumns,
     rowActions,
     selection,
 }: Readonly<{
@@ -242,12 +243,15 @@ export function DataTable<TData extends RowData>({
     search?: DataTableSearch;
     filters?: ReactNode;
     optionalColumns?: readonly string[];
+    hiddenColumns?: readonly string[];
     rowActions?: (row: TData) => readonly MenuAction[];
     selection?: DataTableSelection<TData>;
 }>) {
     const t = useMessages();
+    // NOTE: no specification governs this: our own design, only an optional column starts hidden,
+    // since the View menu is the one way to show it again.
     const [visibility, setVisibility] = useState<ColumnVisibilityState>(() =>
-        Object.fromEntries(optionalColumns.map((id) => [id, false])),
+        Object.fromEntries(optionalColumns.filter((id) => hiddenColumns.includes(id)).map((id) => [id, false])),
     );
     const acted = rowActions ? withRowActions(columns, rowActions, t.common.rowActions) : columns;
     const all = selection ? withSelection(acted, selection, rows, rowId, t.dataTable.selectPage) : acted;
