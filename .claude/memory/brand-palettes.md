@@ -1,6 +1,6 @@
 ---
 name: brand-palettes
-description: "Each product keeps its own accent: BRIDGE indigo, FED azure, EHR its viewer teal, TERM teal, PIX plum, SMART its yellow with bronze for text on light, TASK emerald; a shade moves only when it fails WCAG 2.2 AA, and the change says so"
+description: "Each product keeps its own accent: BRIDGE indigo, FED azure, EHR ferro red-brown, TERM teal, PIX plum, SMART its yellow with bronze for text on light, TASK emerald; a shade moves only when it fails WCAG 2.2 AA, and the change says so"
 metadata:
   type: project
 ---
@@ -8,9 +8,12 @@ metadata:
 <!-- SPDX-FileCopyrightText: Cadasto B.V. -->
 <!-- SPDX-License-Identifier: BUSL-1.1 -->
 
-Owner decision, 2026-10-18: FerroEHR keeps its viewer palette (teal), not a
-new one; FerroBRIDGE keeps indigo, FerroFED its azure accent, FerroTERM its
-teal. FerroPIX, the fifth console, takes the plum of its own brand tokens
+Owner decision, 2026-10-18: FerroBRIDGE keeps indigo, FerroFED its azure
+accent, FerroTERM its teal. FerroEHR takes the ferro of its logo and the
+approved canvas (owner, 2026-12-18): ferro `#B7431B` on light and ember
+`#D97742` on dark (`src/styles/themes/ferroehr.css`, FerroHEALTH/FerroEHR
+`assets/brand/tokens.css`, FerroUI #927). Each product's theme matches the
+`accent` of its canvas screens. FerroPIX, the fifth console, takes the plum of its own brand tokens
 (`src/styles/themes/ferropix.css`). FerroSMART takes its own yellow `#FBBF24`, with
 bronze `#78350F` for text, links and the focus on a light ground, where
 the yellow (1.6:1) is only a fill carrying ink (`src/styles/themes/ferrosmart.css`,
@@ -20,11 +23,6 @@ FerroHEALTH/FerroSMART `assets/brand/tokens.css`, FerroUI #686,
 (`src/styles/themes/ferrotask.css`, FerroHEALTH/FerroTASK `assets/brand/tokens.css`,
 FerroUI #726, 2026-12-15). The default theme with no brand is the
 FerroHEALTH steel.
-
-Two shades moved to pass the contrast test, and the theme files say why:
-FerroEHR's light accent is teal 700 (`#0f766e`) because the viewer's teal 600
-fails 4.5:1 as link text, and its dark tint is a translucent teal because the
-viewer's teal 900 ground fails the muted text.
 
 **How to apply:** a theme file under `src/styles/themes/` sets the accent
 tokens for light and dark and nothing else. A palette change that fails
