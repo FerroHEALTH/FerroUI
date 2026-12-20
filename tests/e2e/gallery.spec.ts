@@ -122,7 +122,7 @@ for (const theme of themes) {
         const dialog = page.getByRole('alertdialog');
         await expect(dialog.getByRole('button', { name: 'Undo merge' })).toBeDisabled();
         await check(page, info, `${theme}/open-confirm`);
-        await dialog.getByLabel('Type M-2207 to confirm').fill('M-2207');
+        await dialog.getByLabel('Type the number of the merge: M-2207').fill('M-2207');
         await expect(dialog.getByRole('button', { name: 'Undo merge' })).toBeEnabled();
     });
 

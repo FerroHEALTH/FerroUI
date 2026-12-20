@@ -37,6 +37,7 @@ export function DetailExample() {
         <>
             <PageHeader
                 title="Jordan Sample"
+                avatar="JS"
                 description={
                     <span className="flex flex-wrap items-center gap-2">
                         Born 1 Jan 1980 · Female · <code>0193f2a4-7c1e…</code>
@@ -148,6 +149,7 @@ export function DetailExample() {
                 confirmLabel="Undo merge"
                 destructive
                 typeToConfirm="M-2207"
+                typeToConfirmLabel="Type the number of the merge:"
                 onConfirm={() => {
                     setConfirm(false);
                     toast.success('Merge M-2207 undone');

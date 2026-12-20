@@ -21,6 +21,8 @@ import { useMessages } from '@/i18n';
 /**
  * The confirmation before an action that changes or removes something: what happens, what stays,
  * and, for what cannot be undone, the word the reader types before the button acts.
+ * `typeToConfirmLabel` says what that word is ("Type the first 8 characters of the EHR id:"), and
+ * the expected text follows it in monospace.
  */
 export function ConfirmDialog({
     open,
@@ -31,6 +33,7 @@ export function ConfirmDialog({
     onConfirm,
     destructive,
     typeToConfirm,
+    typeToConfirmLabel,
     processing,
     children,
 }: Readonly<{
@@ -42,6 +45,7 @@ export function ConfirmDialog({
     onConfirm: () => void;
     destructive?: boolean;
     typeToConfirm?: string;
+    typeToConfirmLabel?: string;
     processing?: boolean;
     children?: ReactNode;
 }>) {
@@ -62,7 +66,15 @@ export function ConfirmDialog({
                 </AlertDialogHeader>
                 {typeToConfirm === undefined ? null : (
                     <Field>
-                        <FieldLabel htmlFor={id}>{t.confirm.typeToConfirm(typeToConfirm)}</FieldLabel>
+                        <FieldLabel htmlFor={id}>
+                            {typeToConfirmLabel === undefined ? (
+                                t.confirm.typeToConfirm(typeToConfirm)
+                            ) : (
+                                <span>
+                                    {typeToConfirmLabel} <span className="font-mono">{typeToConfirm}</span>
+                                </span>
+                            )}
+                        </FieldLabel>
                         <Input
                             id={id}
                             value={typed}
