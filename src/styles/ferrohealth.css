@@ -14,6 +14,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * A Base UI checkbox, switch or radio is a span with its native input
+ * after it, and a hidden input between the two when an unchecked value
+ * posts. These read that native input, which the browser toggles with
+ * scripts off; `in-` styles a child of the span.
+ */
+@custom-variant choice-checked (&:has(+ input:checked, + input[type="hidden"] + input:checked));
+@custom-variant choice-unchecked (&:has(+ input:not([type="hidden"], :checked), + input[type="hidden"] + input:not(:checked)));
+@custom-variant in-choice-checked (:has(+ input:checked, + input[type="hidden"] + input:checked) > &);
+@custom-variant in-choice-unchecked (:has(+ input:not([type="hidden"], :checked), + input[type="hidden"] + input:not(:checked)) > &);
+
 :root {
   --fh-surface: #ffffff;
   --fh-surface-alt: #f8fafc;
