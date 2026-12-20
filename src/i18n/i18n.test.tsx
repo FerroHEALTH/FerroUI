@@ -192,9 +192,16 @@ describe('durationWriter', () => {
 });
 
 describe('bytesWriter', () => {
-    it('writes bytes below a kilobyte', () => {
-        expect(bytesWriter('en')(0)).toBe('0 byte');
-        expect(bytesWriter('en')(999)).toBe('999 byte');
+    it('writes bytes below a kilobyte with their plural', () => {
+        expect(bytesWriter('en')(0)).toBe('0 bytes');
+        expect(bytesWriter('en')(1)).toBe('1 byte');
+        expect(bytesWriter('en')(19)).toBe('19 bytes');
+        expect(bytesWriter('en')(999)).toBe('999 bytes');
+    });
+
+    it('writes bytes below a kilobyte in Dutch', () => {
+        expect(bytesWriter('nl')(1)).toBe('1 byte');
+        expect(bytesWriter('nl')(999)).toBe('999 byte');
     });
 
     it('writes the largest decimal unit reached, one decimal under ten, rounded down', () => {

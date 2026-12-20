@@ -10,14 +10,15 @@ export type PageTab = { title: string; href: string; isActive?: boolean; count?:
 
 /**
  * The tabs of a detail page whose views are pages of their own: links drawn as shadcn's tabs, the
- * current one marked with `aria-current`. Tabs inside one page use `Tabs` instead.
+ * current one marked with `aria-current`. On a phone they keep one row that scrolls inside its own
+ * width; from `sm` up they wrap onto further rows. Tabs inside one page use `Tabs` instead.
  */
 export function PageTabs({ label, tabs }: Readonly<{ label: string; tabs: readonly PageTab[] }>) {
     return (
-        <nav aria-label={label} className="max-w-full overflow-x-auto">
-            <ul className={tabsListVariants({ className: 'h-9' })}>
+        <nav aria-label={label} className="max-w-full min-w-0 overflow-x-auto sm:overflow-x-visible">
+            <ul className={tabsListVariants({ className: 'h-auto min-h-9 gap-0.5 sm:flex-wrap sm:justify-start' })}>
                 {tabs.map((tab) => (
-                    <li key={tab.href} className="h-full">
+                    <li key={tab.href} className="h-7.5 shrink-0">
                         <AppLink
                             href={tab.href}
                             aria-current={tab.isActive ? 'page' : undefined}

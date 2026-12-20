@@ -228,8 +228,9 @@ for (const theme of themes) {
     // A logged search is a search landmark that runs on Enter or its button, never while typing.
     test(`the list's submit search ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'list', theme);
-        const search = page.getByRole('search', { name: 'Search by name' });
-        await search.getByRole('searchbox', { name: 'Search by name' }).fill('Invented');
+        const placeholder = 'Name and birth date, as written on the card';
+        const search = page.getByRole('search', { name: placeholder });
+        await search.getByRole('searchbox', { name: placeholder }).fill('Invented');
         await expect(search.getByRole('button', { name: 'Search' })).toBeVisible();
         await page.keyboard.press('Enter');
         await check(page, info, `${theme}/open-list-search`);
@@ -434,6 +435,71 @@ for (const theme of themes) {
             }
         }
         await check(page, info, `${theme}/settings-long-keys`);
+    });
+}
+
+// A long placeholder reads whole on a desktop; on a phone the field fills its row.
+test('a search field fits its placeholder on a desktop', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'on a phone the field fills the row');
+    await open(page, 'list', 'light');
+    const field = page.getByRole('searchbox', { name: 'Name and birth date, as written on the card' });
+    const room = await field.evaluate((input: HTMLInputElement) => {
+        const style = getComputedStyle(input);
+        const context = document.createElement('canvas').getContext('2d');
+        if (!context) return -1;
+        context.font = style.font;
+        const text = context.measureText(input.placeholder).width;
+        return input.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - text;
+    });
+    expect(room).toBeGreaterThanOrEqual(0);
+});
+
+// A record's tabs scroll in one row inside their nav on a phone and wrap on a desktop; the page
+// never scrolls sideways (WCAG 2.2 SC 1.4.10).
+for (const theme of themes) {
+    test(`a record's tabs stay inside the page ${theme}`, async ({ page, isMobile }, info) => {
+        await open(page, 'detail', theme);
+        const nav = page.getByRole('navigation', { name: 'Person' });
+        const links = nav.getByRole('link');
+        await expect(links).toHaveCount(14);
+        const tops = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().top));
+        const overflow = await nav.evaluate((node) => node.scrollWidth - node.clientWidth);
+        if (isMobile) {
+            expect(new Set(tops).size).toBe(1);
+            expect(overflow).toBeGreaterThan(0);
+        } else {
+            expect(new Set(tops).size).toBeGreaterThan(1);
+            expect(overflow).toBe(0);
+        }
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        ).toBe(0);
+        await check(page, info, `${theme}/detail-tabs`);
+    });
+}
+
+// A step's word keeps its own column and its detail wraps under its title, inside the step.
+for (const theme of themes) {
+    test(`a step's word and detail stay clear of its title ${theme}`, async ({ page }) => {
+        await open(page, 'run', theme);
+        const steps = page.getByRole('list', { name: 'Steps of the run' }).getByRole('listitem');
+        await expect(steps).toHaveCount(5);
+        for (const step of await steps.all()) {
+            const box = await step.boundingBox();
+            const title = await step.locator('[data-slot="item-title"]').boundingBox();
+            const word = await step.locator(':scope > span').last().boundingBox();
+            expect(box && title && word).toBeTruthy();
+            if (!box || !title || !word) continue;
+            if (word.width > 1) expect(title.x + title.width).toBeLessThanOrEqual(word.x);
+            const detail = step.locator('[data-slot="item-description"]');
+            if ((await detail.count()) === 1) {
+                const under = await detail.boundingBox();
+                expect(under).not.toBeNull();
+                if (!under) continue;
+                expect(under.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
+                expect(under.x + under.width).toBeLessThanOrEqual(box.x + box.width);
+            }
+        }
     });
 }
 
