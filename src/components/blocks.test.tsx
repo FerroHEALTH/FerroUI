@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmDialog } from './confirm-dialog';
 import { CopyButton } from './copy-button';
-import { DefinitionList } from './definition-list';
+import { DefinitionList, KeyText } from './definition-list';
 import { LanguageSelect } from './language-select';
 import { TableSkeleton } from './page-skeleton';
 import { DataTableFacet } from './data-table-facet';
@@ -407,5 +407,32 @@ describe('the small controls', () => {
         expect(screen.getByText('Version')).toBeVisible();
         expect(screen.getByText('9.9.9')).toBeVisible();
         expect(screen.getByText('new')).toBeVisible();
+    });
+
+    it('lets a one-token term wrap before each dot and underscore, inside its column', () => {
+        const { container } = render(
+            <DefinitionList items={[{ id: 'a', label: 'cdr.endpoint.oauth.client_id', value: 'console' }]} />,
+        );
+        const term = container.querySelector('dt');
+        expect(term).toHaveTextContent('cdr.endpoint.oauth.client_id');
+        expect(term?.innerHTML).toBe('cdr<wbr>.endpoint<wbr>.oauth<wbr>.client<wbr>_id');
+        expect(term).toHaveClass('min-w-0', '[overflow-wrap:anywhere]');
+    });
+
+    it('draws a term with spaces as written', () => {
+        const { container } = render(<KeyText text="Version 1.2 of the_api" />);
+        expect(container.innerHTML).toBe('Version 1.2 of the_api');
+    });
+
+    it('breaks a path before a single slash and never inside a double one', () => {
+        const { container } = render(<KeyText text="https://acme.example/fhir" />);
+        expect(container.innerHTML).toBe('https://acme<wbr>.example<wbr>/fhir');
+    });
+
+    it('lets the section key of a settings card wrap before its dots', () => {
+        const { container } = render(<SettingsSection title="Repository" section="[cdr.endpoint]" settings={[]} />);
+        const key = container.querySelector('code');
+        expect(key?.innerHTML).toBe('[cdr<wbr>.endpoint]');
+        expect(key).toHaveClass('min-w-0', '[overflow-wrap:anywhere]');
     });
 });

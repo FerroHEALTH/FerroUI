@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { DefinitionList } from '@/components/definition-list';
+import { DefinitionList, KeyText } from '@/components/definition-list';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -46,8 +46,12 @@ export function SettingsSection({
     return (
         <Card>
             <CardHeader className="flex items-center gap-2">
-                <h2 className="mr-auto text-base font-medium">{title}</h2>
-                {section ? <code className="text-xs text-muted-foreground">{section}</code> : null}
+                <h2 className="mr-auto min-w-0 text-base font-medium">{title}</h2>
+                {section ? (
+                    <code className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                        <KeyText text={section} />
+                    </code>
+                ) : null}
             </CardHeader>
             <CardContent>
                 <DefinitionList
