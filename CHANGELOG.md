@@ -11,6 +11,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-20
+
+### Changed
+
+- `useFormat` and the date writers write every English tag day, month, year
+  on a 24-hour clock, as the console canvases do: "18 Dec 2026, 10:42",
+  "1 – 18 Dec 2026" and "Today 10:42" where `en` and `en-US` wrote
+  "Dec 18, 2026, 10:42 AM". Dutch and the `iso` format are unchanged (#953).
+
+### Fixed
+
+- `ChartCard` puts its period toggle under the title and description when the card is too narrow for both, so a phone no longer squeezes the description into a narrow column (#951).
+
 ## [0.22.0] - 2026-12-20
 
 ### Added
@@ -3751,7 +3764,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...v0.20.0

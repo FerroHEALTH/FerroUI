@@ -1,1 +1,0 @@
-- `ChartCard` puts its period toggle under the title and description when the card is too narrow for both, so a phone no longer squeezes the description into a narrow column.
