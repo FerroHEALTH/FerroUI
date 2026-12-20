@@ -208,12 +208,18 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   a failed interval then reaches it. `reference` (`ChartReference`,
   `{ value, label }`) draws a dashed line across the plot at `value` with
   `label` at its left, in both kinds; say what it marks in `summary`.
-- `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions? })`:
+- `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions?, selection? })`:
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
   shows, hidden at first; `rowActions(row)` gives each row's menu.
   A list that fits on the first page at the smallest size (`page.index` 0,
   `page.total` at most 25) draws no pager.
+  `selection` (`DataTableSelection`) is `{ selected, onChange, label, actions }`:
+  a checkbox per row named by `label(row)` and one for the page, checked
+  when every row of the page is picked and mixed when some are; `selected`
+  holds row ids (`rowId`), so rows picked on another page stay picked.
+  While any row is picked, a bar under the toolbar shows "3 selected" and
+  `actions` (the selection's primary first, after BRIDGE-Failures).
 - `DataTableFacet({ title, options, selected, onChange, clearLabel })`: a
   filter for the table's `filters` slot.
 - `DataTableDateRange({ title, value, onChange, clearLabel })`: a filter of

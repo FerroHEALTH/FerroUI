@@ -30,6 +30,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Checkbox } from '@/components/ui/checkbox';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useMessages } from '@/i18n';
@@ -42,6 +43,19 @@ export type DataTableColumn<TData extends RowData> = ColumnDef<typeof dataTableF
 
 /** The search box of the toolbar; the server filters on its value. */
 export type DataTableSearch = { value: string; onChange: (value: string) => void; placeholder: string };
+
+/**
+ * Rows the reader picked for one action on all of them: the picked rows' ids (`rowId`), each row's
+ * checkbox name, and the actions the selection bar offers while any row is picked.
+ */
+export type DataTableSelection<TData extends RowData> = {
+    selected: readonly string[];
+    onChange: (selected: string[]) => void;
+    label: (row: TData) => string;
+    actions: ReactNode;
+};
+
+const selectId = 'select';
 
 const rowActionsId = 'row-actions';
 
@@ -74,6 +88,56 @@ function withRowActions<TData extends RowData>(
     ];
 }
 
+/**
+ * The columns with a first one of checkboxes: one per row, and in the header one for the page,
+ * checked when every row of the page is picked and mixed when some are.
+ */
+function withSelection<TData extends RowData>(
+    columns: DataTableColumn<TData>[],
+    selection: DataTableSelection<TData>,
+    rows: readonly TData[],
+    rowId: (row: TData) => string,
+    pageLabel: string,
+): DataTableColumn<TData>[] {
+    const picked = new Set(selection.selected);
+    const page = rows.map(rowId);
+    const onPage = page.filter((id) => picked.has(id)).length;
+    const all = page.length > 0 && onPage === page.length;
+    const togglePage = () =>
+        selection.onChange(
+            all
+                ? selection.selected.filter((id) => !page.includes(id))
+                : [...selection.selected, ...page.filter((id) => !picked.has(id))],
+        );
+    const toggle = (id: string) =>
+        selection.onChange(
+            picked.has(id) ? selection.selected.filter((other) => other !== id) : [...selection.selected, id],
+        );
+    return [
+        {
+            id: selectId,
+            enableSorting: false,
+            header: () => (
+                <Checkbox
+                    aria-label={pageLabel}
+                    checked={all}
+                    indeterminate={onPage > 0 && !all}
+                    disabled={page.length === 0}
+                    onCheckedChange={togglePage}
+                />
+            ),
+            cell: ({ row }) => (
+                <Checkbox
+                    aria-label={selection.label(row.original)}
+                    checked={picked.has(row.id)}
+                    onCheckedChange={() => toggle(row.id)}
+                />
+            ),
+        },
+        ...columns,
+    ];
+}
+
 function SortIcon({ sorted }: Readonly<{ sorted: false | 'asc' | 'desc' }>) {
     if (sorted === 'asc') return <ArrowUpIcon aria-hidden="true" />;
     if (sorted === 'desc') return <ArrowDownIcon aria-hidden="true" />;
@@ -90,8 +154,10 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * shadcn's data table over TanStack Table with paging, sorting and filtering on the server: the
  * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
  * holds the search, the console's filters and the View menu of optional columns; `rowActions`
- * adds each row's ⋯ menu. A list that fits on the first page at the smallest page size draws no
- * pager, since its size choice and page buttons would change nothing.
+ * adds each row's ⋯ menu. `selection` adds a checkbox per row and for the page, and while any row
+ * is picked a bar under the toolbar names how many with the selection's actions. A list that fits
+ * on the first page at the smallest page size draws no pager, since its size choice and page
+ * buttons would change nothing.
  */
 export function DataTable<TData extends RowData>({
     caption,
@@ -107,6 +173,7 @@ export function DataTable<TData extends RowData>({
     filters,
     optionalColumns = [],
     rowActions,
+    selection,
 }: Readonly<{
     caption: string;
     columns: DataTableColumn<TData>[];
@@ -121,12 +188,15 @@ export function DataTable<TData extends RowData>({
     filters?: ReactNode;
     optionalColumns?: readonly string[];
     rowActions?: (row: TData) => readonly MenuAction[];
+    selection?: DataTableSelection<TData>;
 }>) {
     const t = useMessages();
     const [visibility, setVisibility] = useState<ColumnVisibilityState>(() =>
         Object.fromEntries(optionalColumns.map((id) => [id, false])),
     );
-    const all = rowActions ? withRowActions(columns, rowActions, t.common.rowActions) : columns;
+    const acted = rowActions ? withRowActions(columns, rowActions, t.common.rowActions) : columns;
+    const all = selection ? withSelection(acted, selection, rows, rowId, t.dataTable.selectPage) : acted;
+    const picked = new Set(selection?.selected);
     const table = useTable({
         features: dataTableFeatures,
         data: rows,
@@ -187,6 +257,17 @@ export function DataTable<TData extends RowData>({
                     ) : null}
                 </div>
             ) : null}
+            {selection && selection.selected.length > 0 ? (
+                <div
+                    data-slot="data-table-selection"
+                    className="flex flex-wrap items-center gap-2 rounded-lg border py-2 pr-2 pl-4"
+                >
+                    <span className="mr-auto text-sm font-medium">
+                        {t.dataTable.selected(selection.selected.length)}
+                    </span>
+                    {selection.actions}
+                </div>
+            ) : null}
             <div className="overflow-x-auto rounded-lg border">
                 <Table>
                     <TableCaption className="sr-only">{caption}</TableCaption>
@@ -225,7 +306,7 @@ export function DataTable<TData extends RowData>({
                             </TableRow>
                         ) : (
                             table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id}>
+                                <TableRow key={row.id} data-state={picked.has(row.id) ? 'selected' : undefined}>
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>
                                             <FlexRender cell={cell} />
