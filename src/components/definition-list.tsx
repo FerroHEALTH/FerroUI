@@ -39,7 +39,10 @@ export function DefinitionList({ items }: Readonly<{ items: readonly Definition[
             {items.map((item) => (
                 <div
                     key={item.id}
-                    className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-3 gap-y-1 border-b py-2.5 last:border-b-0 @md/definitions:flex"
+                    className={cn(
+                        'grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-3 gap-y-1 border-b py-2.5 last:border-b-0 @md/definitions:flex',
+                        item.aside ? 'grid-rows-[auto_1fr]' : null,
+                    )}
                 >
                     <dt
                         className={cn(
