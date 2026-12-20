@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/i18n';
 import { toast } from 'sonner';
 
 const identifiers = [
@@ -24,10 +25,14 @@ const identifiers = [
     { domain: 'Laboratory', last: '5804', full: 'L-55804', state: 'Active' },
 ];
 
+// The page's now, as a server would send it, so the captures stay the same.
+const now = '2026-12-20T14:00:00Z';
+
 /** A detail page: the header with actions and More, the logged line, page tabs, a masked identifier, a side sheet and a type-to-confirm dialog. */
 export function DetailExample() {
     const [sheet, setSheet] = useState(false);
     const [confirm, setConfirm] = useState(false);
+    const { recent } = useFormat();
     return (
         <>
             <PageHeader
@@ -99,9 +104,17 @@ export function DetailExample() {
                 <CardContent>
                     <DefinitionList
                         items={[
-                            { id: 'c1', label: 'Today 13:58', value: 'Opened by Sam Example' },
-                            { id: 'c2', label: '16 Dec 10:12', value: 'Merged 0193f2a3-d740… into this person' },
-                            { id: 'c3', label: '12 Dec 09:30', value: 'Hospital EHR sent a new version' },
+                            { id: 'c1', label: recent('2026-12-20T12:58:00Z', now), value: 'Opened by Sam Example' },
+                            {
+                                id: 'c2',
+                                label: recent('2026-12-19T09:12:00Z', now),
+                                value: 'Merged 0193f2a3-d740… into this person',
+                            },
+                            {
+                                id: 'c3',
+                                label: recent('2026-12-12T08:30:00Z', now),
+                                value: 'Hospital EHR sent a new version',
+                            },
                         ]}
                     />
                 </CardContent>

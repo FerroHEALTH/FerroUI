@@ -222,6 +222,10 @@ export const nl: Messages = {
         edge: 'Druk op Enter of spatie om een verbinding te kiezen.',
         moved: (direction: string, x: number, y: number) => `${direction} verplaatst naar ${x}, ${y}`,
     },
+    format: {
+        today: (time: string) => `Vandaag ${time}`,
+        yesterday: (time: string) => `Gisteren ${time}`,
+    },
     stepper: {
         states: { done: 'Klaar', current: 'Bezig', todo: 'Nog te doen', failed: 'Mislukt', cancelled: 'Geannuleerd' },
         place: {
