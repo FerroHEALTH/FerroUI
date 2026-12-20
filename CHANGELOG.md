@@ -11,6 +11,62 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-20
+
+### Added
+
+- `SecretField({ label, name, set, required?, multiline?, hint?, lines?,
+  value, onChange, error? })`: a secret the server writes and never shows
+  back. It draws the secret's name with "Set" or "Not set", never its
+  value, and the choice Keep, Set a value (a password input, or a
+  textarea for a PEM), Read from a file (an absolute path) and Clear.
+  Keep reads "Leave unset" for an optional secret that is not set; a
+  required one that is not set offers no Keep, and Clear needs an
+  optional secret that is set (`secretModes`). The draft is
+  `SecretDraft` `{ mode, value, file }`, started with `secretDraft(set,
+  required)`; leaving Set a value empties `value`. `lines` replaces the
+  line under a mode. Replace a secret field composed from
+  `SegmentedChoice`, `Input` and `Textarea` with it (#910).
+- `DataTable selection={{ selected, onChange, label, actions }}`
+  (`DataTableSelection`): a checkbox per row, named by `label(row)`, and
+  one for the page, checked when every row of the page is picked and mixed
+  when some are. `selected` holds row ids, so rows picked on another page
+  stay picked. While any row is picked, a bar under the toolbar shows the
+  count ("3 selected") and `actions`; a picked row is marked. Replace a
+  select column composed from `Checkbox` and selection actions put in
+  `filters` with it (#911).
+
+### Changed
+
+- The `Toaster` draws a notice's `description` in the muted ink and its
+  `action` as shadcn's outline `xs` button, so `toast(title, {
+  description, action: { label, onClick } })` draws the canvas's
+  two-line notice with Undo in every brand, light and dark. Pass the
+  second line and the action instead of a one-line text (#912).
+- Breaking: `DataTableSearch` names its kind. `{ kind: 'live', value,
+  onChange, placeholder }` is the search as it was, handing every change
+  to the server; add `kind: 'live'` to each `search` of a `DataTable` or
+  an `AuditTrail`. `{ kind: 'submit', value, onChange, onSubmit,
+  placeholder }` draws a `search` landmark with a Search button and calls
+  `onSubmit` only on Enter or the button, for a search the server logs as
+  a read. Replace a console's own search form above a table with it (#913).
+- Breaking: `MaskedIdentifier` takes `last`, the identifier's last
+  characters, in place of `masked`, and draws them as the canvas masks
+  every identifier, "•••• 4821", read as "ending in 4821" ("eindigend op
+  4821" in Dutch). Send only the last characters from the server and drop
+  the console's own mask (#914).
+
+### Fixed
+
+- `SecretField` marks only the active input invalid under an error, so
+  the secret's name and the modes keep their colour, and its modes sit two
+  to a row only once the field is 20 rem wide, one per row in a phone's
+  sheet (#916).
+- `Checkbox` draws its mixed state (`indeterminate`) as a filled box with
+  a minus, where it drew an empty box with a check, so a table's page
+  checkbox no longer reads as checked while only part of the page is
+  picked (#919).
+
 ## [0.18.0] - 2026-12-19
 
 ### Added
@@ -3631,7 +3687,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.15.0...v0.16.0
