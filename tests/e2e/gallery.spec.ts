@@ -200,6 +200,16 @@ for (const theme of themes) {
         await expect(sheet.getByLabel('File path')).toBeVisible();
     });
 
+    // A logged search is a search landmark that runs on Enter or its button, never while typing.
+    test(`the list's submit search ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'list', theme);
+        const search = page.getByRole('search', { name: 'Search by name' });
+        await search.getByRole('searchbox', { name: 'Search by name' }).fill('Invented');
+        await expect(search.getByRole('button', { name: 'Search' })).toBeVisible();
+        await page.keyboard.press('Enter');
+        await check(page, info, `${theme}/open-list-search`);
+    });
+
     // The day-range filter opens its calendar, moves by day with the arrows and picks with Enter.
     test(`the day-range filter ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'audit-trail', theme);

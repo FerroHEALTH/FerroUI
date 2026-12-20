@@ -4,6 +4,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { I18nProvider } from '@/i18n';
+
 import { DataTable, type DataTableColumn } from './data-table';
 
 type Row = { id: string; name: string };
@@ -76,5 +78,71 @@ describe('DataTable', () => {
     it('keeps the pager on a later page, so the reader can go back', () => {
         table({ rows: [], page: { index: 1, size: 25, total: 20 } });
         expect(screen.getByRole('button', { name: 'First page' })).toBeEnabled();
+    });
+});
+
+describe('DataTable search', () => {
+    it('hands every change of a live search to the server, with no search form', () => {
+        const onChange = vi.fn<(value: string) => void>();
+        table({ search: { kind: 'live', value: '', onChange, placeholder: 'Filter by name' } });
+        fireEvent.change(screen.getByRole('searchbox', { name: 'Filter by name' }), { target: { value: 'Inv' } });
+        expect(onChange).toHaveBeenCalledWith('Inv');
+        expect(screen.getByRole('searchbox').closest('search')).toBeNull();
+    });
+
+    it('runs a submit search only on its button, inside a search landmark', () => {
+        const onSubmit = vi.fn<(value: string) => void>();
+        const onChange = vi.fn<(value: string) => void>();
+        table({ search: { kind: 'submit', value: 'Invented', onChange, onSubmit, placeholder: 'Search by name' } });
+        // jsdom maps no role to the HTML search element, which browsers expose as the search landmark.
+        const form = screen.getByRole('searchbox', { name: 'Search by name' }).closest('search');
+        expect(form).toHaveAttribute('aria-label', 'Search by name');
+        fireEvent.change(screen.getByRole('searchbox', { name: 'Search by name' }), { target: { value: 'Inv' } });
+        expect(onChange).toHaveBeenCalledWith('Inv');
+        expect(onSubmit).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+        expect(onSubmit).toHaveBeenCalledWith('Invented');
+        expect(form).toContainElement(screen.getByRole('button', { name: 'Search' }));
+    });
+
+    it('runs a submit search on Enter', () => {
+        const onSubmit = vi.fn<(value: string) => void>();
+        table({
+            search: {
+                kind: 'submit',
+                value: 'Invented',
+                onChange: vi.fn<(value: string) => void>(),
+                onSubmit,
+                placeholder: 'Search by name',
+            },
+        });
+        fireEvent.submit(screen.getByRole('button', { name: 'Search' }).closest('form') as HTMLFormElement);
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    it('names the Search button in Dutch', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <DataTable<Row>
+                    caption="Verzonnen rijen"
+                    columns={columns}
+                    rows={rows}
+                    rowId={(row) => row.id}
+                    page={{ index: 0, size: 25, total: 2 }}
+                    sorting={[]}
+                    onPageChange={vi.fn<(page: { index: number; size: 25 | 50 | 100 }) => void>()}
+                    onSortingChange={vi.fn<(sorting: { id: string; desc: boolean }[]) => void>()}
+                    empty="Niets"
+                    search={{
+                        kind: 'submit',
+                        value: '',
+                        onChange: vi.fn<(value: string) => void>(),
+                        onSubmit: vi.fn<(value: string) => void>(),
+                        placeholder: 'Zoeken op naam',
+                    }}
+                />
+            </I18nProvider>,
+        );
+        expect(screen.getByRole('button', { name: 'Zoeken' })).toBeVisible();
     });
 });

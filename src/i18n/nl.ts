@@ -35,6 +35,7 @@ export const nl: Messages = {
         view: 'Weergave',
         columns: 'Kolommen',
         dayRange: (from: string, to: string) => `${from} t/m ${to}`,
+        search: 'Zoeken',
     },
     errorState: {
         status: (code) => `Fout ${code}`,
