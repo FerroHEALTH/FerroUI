@@ -5,7 +5,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
 
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
     ChartContainer,
     ChartLegend,
@@ -179,11 +179,13 @@ export function ChartCard({
         ) : null;
     return (
         <Card>
-            <CardHeader>
-                <h2 className="text-base font-medium">{title}</h2>
-                {description ? <CardDescription>{description}</CardDescription> : null}
+            <CardHeader className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div className="grid min-w-0 flex-[1_1_14rem] gap-1">
+                    <h2 className="text-base font-medium">{title}</h2>
+                    {description ? <CardDescription>{description}</CardDescription> : null}
+                </div>
                 {periods && period && onPeriodChange ? (
-                    <CardAction>
+                    <div data-slot="chart-periods">
                         <ToggleGroup
                             aria-label={title}
                             variant="outline"
@@ -198,7 +200,7 @@ export function ChartCard({
                                 </ToggleGroupItem>
                             ))}
                         </ToggleGroup>
-                    </CardAction>
+                    </div>
                 ) : null}
             </CardHeader>
             <CardContent className="px-2 sm:px-6">

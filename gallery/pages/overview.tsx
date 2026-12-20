@@ -122,6 +122,7 @@ export function OverviewExample() {
             charts={[
                 {
                     title: 'Queue depth',
+                    description: 'Pairs still open for review at the end of each day.',
                     data: period === '7d' ? days.slice(-7) : days,
                     xKey: 'day',
                     series: [{ key: 'open', label: 'Open pairs' }],
