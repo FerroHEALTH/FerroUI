@@ -503,6 +503,26 @@ for (const theme of themes) {
     });
 }
 
+// A record's avatar sits beside the name: level with its first line on a phone, centred on a desktop.
+test("a record header's avatar sits beside the name", async ({ page, isMobile }) => {
+    await open(page, 'detail', 'light');
+    const heading = page.getByRole('heading', { level: 1, name: 'Jordan Sample' });
+    const avatar = page.locator('header [data-slot="avatar"]');
+    const [name, mark, column] = await Promise.all([
+        heading.boundingBox(),
+        avatar.boundingBox(),
+        heading.locator('..').boundingBox(),
+    ]);
+    expect(name && mark && column).toBeTruthy();
+    if (!name || !mark || !column) return;
+    expect(mark.x + mark.width).toBeLessThanOrEqual(name.x);
+    if (isMobile) {
+        expect(Math.abs(mark.y - name.y)).toBeLessThanOrEqual(4);
+    } else {
+        expect(Math.abs(mark.y + mark.height / 2 - (column.y + column.height / 2))).toBeLessThanOrEqual(2);
+    }
+});
+
 // The background a control draws, read in a page that runs script.
 async function background(control: Locator): Promise<string> {
     return control.evaluate((node) => getComputedStyle(node).backgroundColor);
