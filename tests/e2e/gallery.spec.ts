@@ -249,7 +249,7 @@ for (const theme of themes) {
         await page.keyboard.press('ArrowRight');
         await expect(picker.getByRole('button', { name: /Wednesday, 2 December 2026/ })).toBeFocused();
         await page.keyboard.press('Enter');
-        await expect(page.getByRole('button', { name: /^Date/ })).toContainText(/Dec 1\s–\s2, 2026/);
+        await expect(page.getByRole('button', { name: /^Date/ })).toContainText(/1\s–\s2 Dec 2026/);
     });
 }
 
