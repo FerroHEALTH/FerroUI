@@ -178,6 +178,7 @@ export const nl: Messages = {
         hidesIn: (seconds) => `verdwijnt over ${seconds} s`,
         revealLabel: (label) => `${label} tonen`,
         hideLabel: (label) => `${label} verbergen`,
+        endingIn: (last) => `eindigend op ${last}`,
     },
     confirm: {
         typeToConfirm: (expected) => `Typ ${expected} om te bevestigen`,

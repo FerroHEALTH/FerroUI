@@ -19,9 +19,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from 'sonner';
 
 const identifiers = [
-    { domain: 'National ID', masked: '••••••123', full: '999911123', state: 'Active' },
-    { domain: 'Hospital EHR', masked: '••••••471', full: '00004471', state: 'Active' },
-    { domain: 'Laboratory', masked: '••••••804', full: 'L-55804', state: 'Active' },
+    { domain: 'National ID', last: '1123', full: '999911123', state: 'Active' },
+    { domain: 'Hospital EHR', last: '4471', full: '00004471', state: 'Active' },
+    { domain: 'Laboratory', last: '5804', full: 'L-55804', state: 'Active' },
 ];
 
 /** A detail page: the header with actions and More, the logged line, page tabs, a masked identifier, a side sheet and a type-to-confirm dialog. */
@@ -79,7 +79,7 @@ export function DetailExample() {
                                 <TableCell>{identifier.domain}</TableCell>
                                 <TableCell>
                                     <MaskedIdentifier
-                                        masked={identifier.masked}
+                                        last={identifier.last}
                                         label={identifier.domain}
                                         reveal={async () => identifier.full}
                                     />

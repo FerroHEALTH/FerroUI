@@ -247,7 +247,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   onChange, description? })`. The
   rest of a form is shadcn's `Field`, with `FieldError` for the server's
   refusal of a field.
-- `MaskedIdentifier({ masked, label, reveal, seconds? })`: `reveal()` asks
+- `MaskedIdentifier({ last, label, reveal, seconds? })`: draws four dots and
+  `last`, the last characters the server sends ("•••• 4821"), read as
+  "ending in 4821"; send only those characters. `reveal()` asks
   the server, which logs it and answers the value or `null`; the value is
   masked again after `seconds` (15 by default).
 - `LoggedNote({ children? })`: the line that a view is logged.

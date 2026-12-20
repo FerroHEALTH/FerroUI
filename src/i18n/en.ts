@@ -178,6 +178,7 @@ export const en = {
         hidesIn: (seconds: number) => `hides in ${seconds} s`,
         revealLabel: (label: string) => `Reveal ${label}`,
         hideLabel: (label: string) => `Hide ${label}`,
+        endingIn: (last: string) => `ending in ${last}`,
     },
     confirm: {
         typeToConfirm: (expected: string) => `Type ${expected} to confirm`,
