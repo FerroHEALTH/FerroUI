@@ -11,6 +11,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-20
+
+### Added
+
+- `DataTable` takes `hiddenColumns`, the optional columns that start hidden, so an optional
+  column can start visible and still be hidden from the View menu. A table that names none
+  hides every optional column at first, as before (#956).
+
 ## [0.23.0] - 2026-12-20
 
 ### Changed
@@ -3764,7 +3772,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...v0.21.0
