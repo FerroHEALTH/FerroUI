@@ -149,11 +149,12 @@ describe('SecretField', () => {
         });
     });
 
-    it('marks the input invalid and describes it with the error', () => {
+    it('marks the input invalid and describes it with the error, the words staying in ink', () => {
         draw({ set: false, required: true, error: 'Enter the client secret.' });
         const input = screen.getByLabelText('New value');
         expect(input).toHaveAttribute('aria-invalid', 'true');
         expect(input).toHaveAccessibleDescription('Enter the client secret.');
+        expect(input.closest('[data-slot=secret-field]')).not.toHaveAttribute('data-invalid');
     });
 
     it('never draws the value it holds while kept', () => {

@@ -39,6 +39,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // The line under the title in the muted ink, and the action as shadcn's outline xs button.
+          description: "text-muted-foreground!",
+          actionButton:
+            "h-6! rounded-md! border! border-border! bg-background! px-2! text-xs! font-medium! text-foreground! shadow-xs! hover:bg-muted! focus-visible:ring-3! focus-visible:ring-ring/50!",
         },
       }}
       {...props}
