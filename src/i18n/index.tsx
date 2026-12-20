@@ -94,7 +94,19 @@ function isoWriter(timeZone: string, written: Written) {
     };
 }
 
-/** Writes dates, moments and times of day, with or without seconds, in a language, a time zone and a date format. */
+/**
+ * The locale a date is written in: British English for every English tag, so English dates read
+ * day, month, year on a 24-hour clock ("30 Dec 2026, 10:42") as the family's consoles show them, and
+ * the tag itself for every other language. No specification governs this: our own design.
+ */
+function dateLocale(tag: string): string {
+    return tag.split('-')[0]?.toLowerCase() === 'en' ? 'en-GB' : tag;
+}
+
+/**
+ * Writes dates, moments and times of day, with or without seconds, in a language, a time zone and a
+ * date format. English is written day, month, year on a 24-hour clock, whatever its region.
+ */
 export function dateWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
     if (dateFormat === 'iso') {
         return {
@@ -104,10 +116,11 @@ export function dateWriter(locale: string, timeZone: string, dateFormat: DateFor
             shortTime: isoWriter(timeZone, 'shortTime'),
         };
     }
-    const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat });
-    const moment = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
-    const time = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'medium' });
-    const shortTime = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' });
+    const written = dateLocale(locale);
+    const date = new Intl.DateTimeFormat(written, { timeZone, dateStyle: dateFormat });
+    const moment = new Intl.DateTimeFormat(written, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
+    const time = new Intl.DateTimeFormat(written, { timeZone, timeStyle: 'medium' });
+    const shortTime = new Intl.DateTimeFormat(written, { timeZone, timeStyle: 'short' });
     return {
         date: (value: Date) => date.format(value),
         moment: (value: Date) => moment.format(value),
@@ -132,7 +145,7 @@ export function utcDay(day: string): Date {
 
 /**
  * Writes a range of calendar days given as ISO days in a language and a date format: the language's
- * own range form ("Dec 1 – 18, 2026"), or both ISO days under the `iso` format. A day has no time
+ * own range form ("1 – 18 Dec 2026"), or both ISO days under the `iso` format. A day has no time
  * zone, so none applies.
  *
  * @throws RangeError when either end is not an ISO day.
@@ -146,7 +159,7 @@ export function dayRangeWriter(locale: string, dateFormat: DateFormat) {
             return from === to ? from : words(from, to);
         };
     }
-    const range = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: dateFormat });
+    const range = new Intl.DateTimeFormat(dateLocale(locale), { timeZone: 'UTC', dateStyle: dateFormat });
     return (from: string, to: string) => range.formatRange(utcDay(from), utcDay(to));
 }
 

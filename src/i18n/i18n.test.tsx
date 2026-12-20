@@ -79,6 +79,14 @@ describe('dateWriter', () => {
         expect(dateWriter('nl', 'Asia/Tokyo', 'short').date(moment)).toBe('19-12-2026');
     });
 
+    it('writes every English tag day, month, year on a 24-hour clock', () => {
+        expect(dateWriter('en', 'UTC', 'medium').date(moment)).toBe('18 Dec 2026');
+        expect(dateWriter('en-US', 'UTC', 'medium').date(moment)).toBe('18 Dec 2026');
+        expect(dateWriter('en', 'UTC', 'medium').moment(moment)).toBe('18 Dec 2026, 23:30');
+        expect(dateWriter('en', 'UTC', 'short').date(moment)).toBe('18/12/2026');
+        expect(dateWriter('nl', 'UTC', 'medium').date(moment)).toBe('18 dec 2026');
+    });
+
     it('writes the time of day with seconds on a 24-hour clock under ISO 8601', () => {
         const seconds = new Date('2026-12-18T23:30:07Z');
         expect(dateWriter('en', 'UTC', 'iso').time(seconds)).toBe('23:30:07');
@@ -89,7 +97,7 @@ describe('dateWriter', () => {
         const seconds = new Date('2026-12-18T12:58:02Z');
         expect(dateWriter('nl', 'Europe/Amsterdam', 'medium').time(seconds)).toBe('13:58:02');
         expect(dateWriter('en-GB', 'UTC', 'short').time(seconds)).toBe('12:58:02');
-        expect(dateWriter('en-US', 'UTC', 'medium').time(seconds)).toMatch(/^12:58:02\sPM$/u);
+        expect(dateWriter('en-US', 'UTC', 'medium').time(seconds)).toBe('12:58:02');
     });
 
     it('writes the time of day to the minute on a 24-hour clock under ISO 8601', () => {
@@ -102,7 +110,7 @@ describe('dateWriter', () => {
         const seconds = new Date('2026-12-18T08:41:59Z');
         expect(dateWriter('nl', 'Europe/Amsterdam', 'medium').shortTime(seconds)).toBe('09:41');
         expect(dateWriter('en-GB', 'UTC', 'short').shortTime(seconds)).toBe('08:41');
-        expect(dateWriter('en-US', 'UTC', 'medium').shortTime(seconds)).toMatch(/^8:41\sAM$/u);
+        expect(dateWriter('en-US', 'UTC', 'medium').shortTime(seconds)).toBe('08:41');
     });
 
     it('knows the three date formats and nothing else', () => {
@@ -157,7 +165,7 @@ describe('useFormat', () => {
 
     it('writes in UTC with the medium form when no provider names them', () => {
         render(<When iso="2026-12-18T23:30:00Z" />);
-        expect(screen.getByText(/18, 2026/)).toBeVisible();
+        expect(screen.getByText('18 Dec 2026, 23:30')).toBeVisible();
     });
 });
 
@@ -239,12 +247,12 @@ describe('useFormat duration', () => {
 
 describe('dayRangeWriter', () => {
     it('writes a range of days in the language own range form', () => {
-        expect(dayRangeWriter('en', 'medium')('2026-12-01', '2026-12-18')).toMatch(/^Dec 1\s–\s18, 2026$/);
+        expect(dayRangeWriter('en', 'medium')('2026-12-01', '2026-12-18')).toMatch(/^1\s–\s18 Dec 2026$/);
         expect(dayRangeWriter('nl', 'medium')('2026-12-01', '2026-12-18')).toBe('1–18 dec 2026');
     });
 
     it('writes one day once', () => {
-        expect(dayRangeWriter('en', 'medium')('2026-12-18', '2026-12-18')).toBe('Dec 18, 2026');
+        expect(dayRangeWriter('en', 'medium')('2026-12-18', '2026-12-18')).toBe('18 Dec 2026');
     });
 
     it('writes both ISO days under the iso format', () => {
@@ -268,6 +276,9 @@ describe('recentWriter', () => {
 
     it('writes a moment of today as Today and its time', () => {
         expect(recentWriter('en-GB', 'Europe/Amsterdam', 'medium')(new Date('2026-12-20T09:42:00Z'), now)).toBe(
+            'Today 10:42',
+        );
+        expect(recentWriter('en', 'Europe/Amsterdam', 'medium')(new Date('2026-12-20T09:42:00Z'), now)).toBe(
             'Today 10:42',
         );
         expect(recentWriter('nl', 'Europe/Amsterdam', 'medium')(new Date('2026-12-20T09:42:00Z'), now)).toBe(
@@ -312,9 +323,7 @@ describe('recentWriter', () => {
     });
 
     it('writes the time in the language own form', () => {
-        expect(recentWriter('en-US', 'UTC', 'medium')(new Date('2026-12-20T08:41:00Z'), now)).toMatch(
-            /^Today 8:41\sAM$/u,
-        );
+        expect(recentWriter('en-US', 'UTC', 'medium')(new Date('2026-12-20T08:41:00Z'), now)).toBe('Today 08:41');
     });
 
     it('refuses a value that is not a date', () => {
