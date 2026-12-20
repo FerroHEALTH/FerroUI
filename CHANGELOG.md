@@ -11,6 +11,31 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-20
+
+### Added
+
+- `useFormat().recent(iso, now)` and `recentWriter(locale, timeZone, dateFormat)` write a moment
+  against the page's now: "Today 10:42" and "Yesterday 16:05" ("Vandaag", "Gisteren") on those
+  calendar days in the page's time zone, and the date and time otherwise (#928).
+
+### Changed
+
+- The `ferroehr` theme takes the ferro of FerroEHR's logo and canvas: accent and primary fill
+  `#b7431b` with white ink on light, ember `#d97742` with dark ink on dark, each pair at WCAG 2.2 AA (#927).
+
+### Fixed
+
+- `DefinitionList` keeps a long term inside its column: a term that is one token, such as
+  `cdr.endpoint.credentials.oauth.client_id`, wraps before its dots, underscores and single slashes,
+  and any word still too long wraps anywhere, so it never draws over its value. `KeyText({ text })`
+  draws a key that way anywhere else, and the settings card's section key, `ShortcutList` and the
+  phone list of `StatCards` wrap a long word inside their box (#925).
+- In a `DefinitionList` narrower than 28 rem of its own width, an aside such as a setting's source
+  sits under its value, so a value on a phone keeps its column and no longer breaks letter by letter (#929).
+- In a narrow `DefinitionList` the aside follows its value directly: the term spans both rows, so a
+  term that wraps to several lines no longer opens a gap above the badge (#931).
+
 ## [0.19.0] - 2026-12-20
 
 ### Added
@@ -3687,7 +3712,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.16.0...v0.17.0
