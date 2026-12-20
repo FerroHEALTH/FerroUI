@@ -47,6 +47,25 @@ export function SettingsExample() {
                         { id: 'cap', label: 'Reveal cap', value: '30 seconds', source: 'default' },
                     ]}
                 />
+                <SettingsSection
+                    title="Clinical data repository"
+                    section="[cdr.endpoint.credentials]"
+                    settings={[
+                        {
+                            id: 'client',
+                            label: 'cdr.endpoint.credentials.oauth.client_id',
+                            value: 'ferrohealth-console',
+                            source: 'file',
+                        },
+                        {
+                            id: 'token',
+                            label: 'cdr.endpoint.credentials.oauth.token_url',
+                            value: 'https://smart.acme.example/oauth2/token',
+                            source: 'environment',
+                        },
+                        { id: 'connections', label: 'hl7v2.max_connections', value: '64', source: 'default' },
+                    ]}
+                />
             </div>
         </>
     );
