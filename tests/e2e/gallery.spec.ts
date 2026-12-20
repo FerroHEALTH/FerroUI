@@ -409,3 +409,23 @@ for (const theme of themes) {
         await check(page, info, `${theme}/list-short`);
     });
 }
+
+// A long key wraps inside its column and never reaches its value, on a desktop and a phone.
+for (const theme of themes) {
+    test(`a settings key stays in its column ${theme}`, async ({ page }, info) => {
+        await open(page, 'settings', theme);
+        const term = page.locator('dt', { hasText: 'cdr.endpoint.credentials.oauth.client_id' });
+        await expect(term).toBeVisible();
+        for (const row of await page.locator('dl > div').all()) {
+            const [dt, dd] = await Promise.all([
+                row.locator('dt').boundingBox(),
+                row.locator('dd').first().boundingBox(),
+            ]);
+            expect(dt).not.toBeNull();
+            expect(dd).not.toBeNull();
+            if (dt && dd) expect(dt.x + dt.width).toBeLessThanOrEqual(dd.x);
+            expect(await row.locator('dt').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+        }
+        await check(page, info, `${theme}/settings-long-keys`);
+    });
+}

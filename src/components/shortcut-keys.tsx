@@ -26,8 +26,8 @@ export function ShortcutList({ shortcuts }: Readonly<{ shortcuts: readonly Short
         <dl className="flex flex-col">
             {shortcuts.map((shortcut) => (
                 <div key={shortcut.label} className="flex items-center gap-4 border-b py-2 text-sm last:border-b-0">
-                    <dt className="mr-auto">{shortcut.label}</dt>
-                    <dd>
+                    <dt className="mr-auto min-w-0 [overflow-wrap:anywhere]">{shortcut.label}</dt>
+                    <dd className="shrink-0">
                         <ShortcutKeys keys={shortcut.keys} />
                     </dd>
                 </div>

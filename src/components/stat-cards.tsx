@@ -29,7 +29,7 @@ export function StatCards({ stats }: Readonly<{ stats: readonly Stat[] }>) {
                             key={stat.id}
                             className="col-span-2 grid grid-cols-subgrid border-b py-2.5 last:border-b-0"
                         >
-                            <dt className="flex flex-col text-muted-foreground">
+                            <dt className="flex min-w-0 flex-col text-muted-foreground [overflow-wrap:anywhere]">
                                 {stat.label}
                                 {stat.line ? <span className="text-xs">{stat.line}</span> : null}
                             </dt>
