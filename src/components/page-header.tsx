@@ -32,7 +32,7 @@ export function PageHeader({
     const t = useMessages();
     return (
         <header className="flex items-start gap-2 sm:flex-wrap sm:items-end">
-            <div className="mr-auto flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="mr-auto flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
                 {avatar ? (
                     <Avatar aria-hidden="true" className="size-10 sm:size-11">
                         <AvatarFallback className="font-semibold text-foreground">{avatar}</AvatarFallback>
