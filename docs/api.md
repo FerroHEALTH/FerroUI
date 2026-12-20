@@ -208,10 +208,12 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   a failed interval then reaches it. `reference` (`ChartReference`,
   `{ value, label }`) draws a dashed line across the plot at `value` with
   `label` at its left, in both kinds; say what it marks in `summary`.
-- `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, rowActions?, selection? })`:
+- `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, hiddenColumns?, rowActions?, selection? })`:
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
-  shows, hidden at first; `rowActions(row)` gives each row's menu.
+  shows and hides. `hiddenColumns` names those of them that start hidden,
+  every optional column when it is not given; `[]` starts them all shown.
+  `rowActions(row)` gives each row's menu.
   `search` (`DataTableSearch`) names its kind: `{ kind: 'live', value,
   onChange, placeholder }` hands every change to the server, and `{ kind:
   'submit', value, onChange, onSubmit, placeholder }` is a `search` landmark

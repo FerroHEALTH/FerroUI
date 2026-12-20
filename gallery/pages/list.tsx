@@ -125,6 +125,7 @@ export function ListExample() {
                     </>
                 }
                 optionalColumns={['sources', 'updated']}
+                hiddenColumns={['updated']}
                 rowActions={() => [
                     { id: 'open', label: 'Open', href: '?page=detail' },
                     { id: 'history', label: 'History', href: '?page=audit-trail' },

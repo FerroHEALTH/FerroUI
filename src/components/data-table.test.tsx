@@ -241,3 +241,59 @@ describe('DataTable search', () => {
         expect(screen.getByRole('button', { name: 'Zoeken' })).toBeVisible();
     });
 });
+
+type Wide = { id: string; name: string; ward: string; seen: string };
+const wideColumns: DataTableColumn<Wide>[] = [
+    { accessorKey: 'name', header: 'Name' },
+    { accessorKey: 'ward', header: 'Ward' },
+    { accessorKey: 'seen', header: 'Seen' },
+];
+
+function wide(optional: Partial<{ optionalColumns: string[]; hiddenColumns: string[] }>) {
+    render(
+        <DataTable<Wide>
+            caption="Invented wards"
+            columns={wideColumns}
+            rows={[{ id: 'a', name: 'Invented one', ward: 'Invented ward', seen: 'Invented day' }]}
+            rowId={(row) => row.id}
+            page={{ index: 0, size: 25, total: 1 }}
+            sorting={[]}
+            onPageChange={() => undefined}
+            onSortingChange={() => undefined}
+            empty="Nothing here"
+            {...optional}
+        />,
+    );
+}
+
+describe('DataTable optional columns', () => {
+    it('hides every optional column at first when the table names no hidden columns', () => {
+        wide({ optionalColumns: ['ward', 'seen'] });
+        expect(screen.getByRole('columnheader', { name: 'Name' })).toBeVisible();
+        expect(screen.queryByRole('columnheader', { name: 'Ward' })).toBeNull();
+        expect(screen.queryByRole('columnheader', { name: 'Seen' })).toBeNull();
+    });
+
+    it('shows an optional column at first when it is not among the hidden columns', () => {
+        wide({ optionalColumns: ['ward', 'seen'], hiddenColumns: ['seen'] });
+        expect(screen.getByRole('columnheader', { name: 'Ward' })).toBeVisible();
+        expect(screen.queryByRole('columnheader', { name: 'Seen' })).toBeNull();
+    });
+
+    it('lets the View menu hide an optional column that starts visible', () => {
+        wide({ optionalColumns: ['ward', 'seen'], hiddenColumns: [] });
+        expect(screen.getByRole('columnheader', { name: 'Ward' })).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'View' }));
+        const ward = screen.getByRole('menuitemcheckbox', { name: 'Ward' });
+        expect(ward).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(ward);
+        expect(screen.queryByRole('columnheader', { name: 'Ward' })).toBeNull();
+        expect(screen.getByRole('columnheader', { name: 'Seen' })).toBeVisible();
+    });
+
+    it('never hides a column the View menu does not list', () => {
+        wide({ optionalColumns: ['seen'], hiddenColumns: ['ward', 'seen'] });
+        expect(screen.getByRole('columnheader', { name: 'Ward' })).toBeVisible();
+        expect(screen.queryByRole('columnheader', { name: 'Seen' })).toBeNull();
+    });
+});
