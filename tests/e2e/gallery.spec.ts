@@ -464,9 +464,11 @@ async function markup(
     theme: string,
     before?: (lit: Page) => Promise<void>,
 ) {
+    // A context Playwright Test opens takes the test's options, so script is turned back on.
     const context = await browser.newContext({
         baseURL: info.project.use.baseURL,
         viewport: info.project.use.viewport,
+        javaScriptEnabled: true,
     });
     const lit = await context.newPage();
     await open(lit, slug, theme);
