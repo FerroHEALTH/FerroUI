@@ -196,6 +196,17 @@ for (const theme of themes) {
         await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
     });
 
+    // Retry draws BRIDGE-Toast: the title, a muted second line and Undo, which picks the rows again.
+    test(`the failures' retry notice ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'failures', theme);
+        await page.getByRole('button', { name: 'Retry' }).click();
+        await expect(page.getByText('Retry queued for 2 failures')).toBeVisible();
+        await expect(page.getByText('The lanes try them again within a minute.')).toBeVisible();
+        await check(page, info, `${theme}/open-failures-retry-toast`);
+        await page.getByRole('button', { name: 'Undo' }).click();
+        await expect(page.getByText('2 selected')).toBeVisible();
+    });
+
     // A write-only secret shows whether it is set, never its value, and takes a new one in a password input.
     test(`the credentials sheet's secret field ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'credentials', theme);
