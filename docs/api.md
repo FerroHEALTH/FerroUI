@@ -237,6 +237,15 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 - `SegmentedChoice({ label, name, choices, value, onChange })`: a compact
   one-of choice beside a search field, a radio group named by `label` and
   drawn as shadcn's tabs list; `choices` are `{ value, label }`.
+- `SecretField({ label, name, set, required?, multiline?, hint?, lines?, value, onChange, error? })`:
+  a write-only secret. It shows the name and "Set" or "Not set", never the
+  value, and a choice of what saving does: `keep`, `value` (a password
+  input, or a textarea for a PEM when `multiline`), `file` (an absolute
+  path) and `clear`. `secretModes(set, required)` names the modes offered
+  (Keep reads "Leave unset" for an optional secret that is not set; Clear
+  only for an optional secret that is set) and `secretDraft(set, required)`
+  starts the draft, a `SecretDraft` `{ mode, value, file }`. Leaving
+  `value` empties the typed secret. `lines` replaces the line under a mode.
 - `ChoiceField({ legend, name, choices, value, onChange })`, for two to
   four choices: the cards sit side by side, each an equal share, once the
   field itself is 32 rem wide (a container query), and stack below that,

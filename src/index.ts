@@ -42,6 +42,7 @@ export * from './components/preferences-page';
 export * from './components/product-mark';
 export * from './components/product-switcher';
 export * from './components/run-result';
+export * from './components/secret-field';
 export * from './components/segmented-choice';
 export * from './components/settings-section';
 export * from './components/shell-context';

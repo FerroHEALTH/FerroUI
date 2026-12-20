@@ -233,6 +233,22 @@ export const en = {
         choose: 'Choose file',
         remove: (name: string) => `Remove ${name}`,
     },
+    secretField: {
+        set: 'Set',
+        notSet: 'Not set',
+        modes: { keep: 'Keep', value: 'Set a value', file: 'Read from a file', clear: 'Clear' },
+        leaveUnset: 'Leave unset',
+        lines: {
+            keep: 'Write-only: it is never shown. It stays as it is.',
+            unset: 'It stays unset.',
+            value: 'Once saved, nobody can read it back.',
+            file: 'The server reads it from this file.',
+            clear: 'Saving removes it.',
+        },
+        value: 'New value',
+        file: 'File path',
+        fileHint: 'An absolute path on the server.',
+    },
 };
 
 /** The shape every catalog of the package has. */

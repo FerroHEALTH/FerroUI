@@ -233,4 +233,20 @@ export const nl: Messages = {
         choose: 'Bestand kiezen',
         remove: (name: string) => `${name} verwijderen`,
     },
+    secretField: {
+        set: 'Ingesteld',
+        notSet: 'Niet ingesteld',
+        modes: { keep: 'Behouden', value: 'Waarde instellen', file: 'Uit een bestand lezen', clear: 'Wissen' },
+        leaveUnset: 'Leeg laten',
+        lines: {
+            keep: 'Alleen schrijven: het wordt nooit getoond. Het blijft zoals het is.',
+            unset: 'Het blijft leeg.',
+            value: 'Na het opslaan kan niemand het teruglezen.',
+            file: 'De server leest het uit dit bestand.',
+            clear: 'Opslaan verwijdert het.',
+        },
+        value: 'Nieuwe waarde',
+        file: 'Bestandspad',
+        fileHint: 'Een absoluut pad op de server.',
+    },
 };

@@ -18,6 +18,7 @@ import {
     SignInStoppedExample,
 } from './auth';
 import { ConnectedAppsExample } from './connected-apps';
+import { CredentialsExample } from './credentials';
 import { DetailExample } from './detail';
 import { FailuresExample } from './failures';
 import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
@@ -66,6 +67,13 @@ export const pages: GalleryPage[] = [
     },
     { slug: 'connected-apps', title: 'Connected apps', frame: 'open', crumbs: [], Page: ConnectedAppsExample },
     { slug: 'consent', title: 'Consent', frame: 'auth', crumbs: [], Page: ConsentExample },
+    {
+        slug: 'credentials',
+        title: 'Credentials',
+        frame: 'shell',
+        crumbs: [{ title: 'Organisations', href: '?page=list' }, { title: 'Northside GP' }],
+        Page: CredentialsExample,
+    },
     {
         slug: 'detail',
         title: 'Detail page',
