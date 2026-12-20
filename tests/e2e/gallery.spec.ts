@@ -429,6 +429,7 @@ for (const theme of themes) {
             const aside = (await row.locator('dd').count()) > 1 ? await row.locator('dd').nth(1).boundingBox() : null;
             if (info.project.name === 'phone' && dd && aside) {
                 expect(aside.y).toBeGreaterThanOrEqual(dd.y + dd.height - 1);
+                expect(aside.y).toBeLessThanOrEqual(dd.y + dd.height + 8);
                 expect(aside.x).toBe(dd.x);
             }
         }

@@ -3,6 +3,8 @@
 
 import { Fragment, type ReactNode } from 'react';
 
+import { cn } from 'cn';
+
 /** One fact: what it is and its value. */
 export type Definition = { id: string; label: string; value: ReactNode; aside?: ReactNode };
 
@@ -39,7 +41,12 @@ export function DefinitionList({ items }: Readonly<{ items: readonly Definition[
                     key={item.id}
                     className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-3 gap-y-1 border-b py-2.5 last:border-b-0 @md/definitions:flex"
                 >
-                    <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere] @md/definitions:w-2/5 @md/definitions:shrink-0">
+                    <dt
+                        className={cn(
+                            'min-w-0 text-muted-foreground [overflow-wrap:anywhere] @md/definitions:w-2/5 @md/definitions:shrink-0',
+                            item.aside ? 'row-span-2' : null,
+                        )}
+                    >
                         <KeyText text={item.label} />
                     </dt>
                     <dd className="min-w-0 font-medium [overflow-wrap:anywhere] @md/definitions:flex-1">
