@@ -6,6 +6,7 @@ export const slugs = [
     'audit-trail',
     'connected-apps',
     'consent',
+    'credentials',
     'detail',
     'empty',
     'flow-execution',
