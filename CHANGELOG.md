@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-20
+
+### Fixed
+
+- With scripts off, `Checkbox`, `Switch`, `RadioGroupItem` and the `ChoiceField`
+  card draw the state of their native input under `@media (scripting: none)`, so
+  a label click on a server-rendered page shows what was chosen. The
+  `choice-checked`, `choice-unchecked`, `in-choice-checked` and
+  `in-choice-unchecked` variants in `ferrohealth.css` read that input, and the
+  checkbox and radio indicators stay in the markup, hidden while unchecked.
+  With scripts on the controls look and behave as before (#936).
+
 ## [0.20.0] - 2026-12-20
 
 ### Added
@@ -3712,7 +3724,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.17.0...v0.18.0
