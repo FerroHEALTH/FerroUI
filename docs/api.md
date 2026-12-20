@@ -86,7 +86,9 @@ Below 768 px the top bar holds the menu button, the logo, the page and the
 search, and the sidebar opens as a sheet with the account laid out inline.
 `useShellActions()` gives a page inside the shell `{ showShortcuts,
 showCommandMenu }`. `toast` (sonner) is exported; the shell mounts its
-`Toaster`.
+`Toaster`. A notice takes a second line and an action, `toast(title, {
+description, action: { label, onClick } })`: the line in the muted ink and
+the action as an outline `xs` button at the right (BRIDGE-Toast).
 
 `ProductMark({ product })` draws the mark of a product of the family
 (`familyProducts`: `ferrobridge`, `ferroehr`, `ferrofed`, `ferropix`,
