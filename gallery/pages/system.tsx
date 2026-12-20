@@ -87,7 +87,7 @@ export function AuditTrailExample() {
                 onPageChange={(next) => setPage({ ...page, ...next })}
                 onSortingChange={setSorting}
                 subjectLabel="Person"
-                search={{ value: query, onChange: setQuery, placeholder: 'Filter by person id' }}
+                search={{ kind: 'live', value: query, onChange: setQuery, placeholder: 'Filter by person id' }}
                 filters={<DataTableDateRange title="Date" value={days} onChange={setDays} clearLabel="Clear dates" />}
                 empty={<EmptyState icon={<ClockIcon aria-hidden="true" />} title="Nothing recorded yet" />}
             />

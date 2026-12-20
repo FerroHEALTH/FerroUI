@@ -158,7 +158,7 @@ export function FailuresExample() {
                 sorting={sorting}
                 onPageChange={setView}
                 onSortingChange={setSorting}
-                search={{ value: query, onChange: setQuery, placeholder: 'Filter failures' }}
+                search={{ kind: 'live', value: query, onChange: setQuery, placeholder: 'Filter failures' }}
                 filters={
                     <DataTableFacet
                         title="Lane"

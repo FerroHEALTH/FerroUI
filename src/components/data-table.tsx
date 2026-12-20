@@ -41,8 +41,55 @@ export const dataTableFeatures = tableFeatures({ rowPaginationFeature, rowSortin
 /** A column of a data table, as TanStack Table defines it. */
 export type DataTableColumn<TData extends RowData> = ColumnDef<typeof dataTableFeatures, TData>;
 
-/** The search box of the toolbar; the server filters on its value. */
-export type DataTableSearch = { value: string; onChange: (value: string) => void; placeholder: string };
+/**
+ * The search box of the toolbar, of one of two kinds. A `live` search hands every change to
+ * `onChange` and the server filters as the reader types. A `submit` search is a `search` element with a form that
+ * calls `onSubmit` only on Enter or its Search button, for a search the server logs as a read.
+ */
+export type DataTableSearch =
+    | { kind: 'live'; value: string; onChange: (value: string) => void; placeholder: string }
+    | {
+          kind: 'submit';
+          value: string;
+          onChange: (value: string) => void;
+          onSubmit: (value: string) => void;
+          placeholder: string;
+      };
+
+/** The toolbar's search field, alone for a live search, or in a search form with its button. */
+function SearchField({ search, label }: Readonly<{ search: DataTableSearch; label: string }>) {
+    const field = (
+        <InputGroup className="h-8 w-full sm:w-64">
+            <InputGroupInput
+                type="search"
+                aria-label={search.placeholder}
+                placeholder={search.placeholder}
+                value={search.value}
+                onChange={(event) => search.onChange(event.target.value)}
+            />
+            <InputGroupAddon>
+                <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+        </InputGroup>
+    );
+    if (search.kind === 'live') return field;
+    return (
+        <search aria-label={search.placeholder} className="w-full sm:w-auto">
+            <form
+                className="flex items-center gap-2"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    search.onSubmit(search.value);
+                }}
+            >
+                {field}
+                <Button type="submit" variant="outline" size="sm">
+                    {label}
+                </Button>
+            </form>
+        </search>
+    );
+}
 
 /**
  * Rows the reader picked for one action on all of them: the picked rows' ids (`rowId`), each row's
@@ -216,20 +263,7 @@ export function DataTable<TData extends RowData>({
         <div className="flex flex-col gap-4">
             {toolbar ? (
                 <div className="flex flex-wrap items-center gap-2">
-                    {search ? (
-                        <InputGroup className="h-8 w-full sm:w-64">
-                            <InputGroupInput
-                                type="search"
-                                aria-label={search.placeholder}
-                                placeholder={search.placeholder}
-                                value={search.value}
-                                onChange={(event) => search.onChange(event.target.value)}
-                            />
-                            <InputGroupAddon>
-                                <SearchIcon aria-hidden="true" />
-                            </InputGroupAddon>
-                        </InputGroup>
-                    ) : null}
+                    {search ? <SearchField search={search} label={t.dataTable.search} /> : null}
                     {filters}
                     {optional.length > 0 ? (
                         <DropdownMenu>

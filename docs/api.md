@@ -212,6 +212,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
   shows, hidden at first; `rowActions(row)` gives each row's menu.
+  `search` (`DataTableSearch`) names its kind: `{ kind: 'live', value,
+  onChange, placeholder }` hands every change to the server, and `{ kind:
+  'submit', value, onChange, onSubmit, placeholder }` is a `search` landmark
+  with a Search button that calls `onSubmit` only on Enter or the button,
+  for a search the server logs as a read (a patient search).
   A list that fits on the first page at the smallest size (`page.index` 0,
   `page.total` at most 25) draws no pager.
   `selection` (`DataTableSelection`) is `{ selected, onChange, label, actions }`:

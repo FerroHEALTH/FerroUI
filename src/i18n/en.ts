@@ -35,6 +35,7 @@ export const en = {
         view: 'View',
         columns: 'Columns',
         dayRange: (from: string, to: string) => `${from} to ${to}`,
+        search: 'Search',
         selectPage: 'Select every row on this page',
         selected: (n: number) => `${grouped('en', n)} selected`,
     },

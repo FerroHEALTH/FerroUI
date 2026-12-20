@@ -236,7 +236,7 @@ describe('DataTable toolbar and row menu', () => {
                 sorting={[]}
                 onPageChange={() => undefined}
                 onSortingChange={() => undefined}
-                search={{ value: '', onChange, placeholder: 'Filter by name' }}
+                search={{ kind: 'live', value: '', onChange, placeholder: 'Filter by name' }}
                 rowActions={() => [{ id: 'open', label: 'Open', onSelect }]}
                 empty="Nothing"
             />,

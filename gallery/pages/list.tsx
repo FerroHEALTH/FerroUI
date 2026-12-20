@@ -93,9 +93,11 @@ export function ListExample() {
                 onPageChange={setView}
                 onSortingChange={setSorting}
                 search={{
+                    kind: 'submit',
                     value: query,
                     onChange: setQuery,
-                    placeholder: searchBy === 'name' ? 'Filter by name' : 'Filter by person id',
+                    onSubmit: () => setView({ index: 0, size: view.size }),
+                    placeholder: searchBy === 'name' ? 'Search by name' : 'Search by person id',
                 }}
                 filters={
                     <>
