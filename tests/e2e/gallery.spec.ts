@@ -182,6 +182,24 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-import-sheet-uploading`);
     });
 
+    // A write-only secret shows whether it is set, never its value, and takes a new one in a password input.
+    test(`the credentials sheet's secret field ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'credentials', theme);
+        await page.getByRole('button', { name: 'OAuth 2.0, credentials of north-gp-2-q' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Credentials of north-gp-2-q' });
+        const modes = sheet.getByRole('radiogroup', { name: 'Client secret' });
+        await expect(modes.getByRole('radio', { name: 'Keep' })).toBeChecked();
+        await check(page, info, `${theme}/open-credentials-sheet`);
+        await modes.getByRole('radio', { name: 'Set a value' }).click();
+        await sheet.getByRole('button', { name: 'Save as revision' }).click();
+        const value = sheet.getByLabel('New value');
+        await expect(value).toHaveAttribute('type', 'password');
+        await expect(value).toHaveAttribute('aria-invalid', 'true');
+        await check(page, info, `${theme}/open-credentials-sheet-refused`);
+        await modes.getByRole('radio', { name: 'Read from a file' }).click();
+        await expect(sheet.getByLabel('File path')).toBeVisible();
+    });
+
     // The day-range filter opens its calendar, moves by day with the arrows and picks with Enter.
     test(`the day-range filter ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'audit-trail', theme);
