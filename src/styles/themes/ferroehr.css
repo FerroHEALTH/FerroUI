@@ -3,17 +3,17 @@
 
 /* The ferroehr brand: its accent in light and dark, over ferrohealth.css. */
 :root[data-brand="ferroehr"] {
-  --fh-accent: #0f766e;
-  --fh-accent-tint: #e7f1f1;
-  --fh-fill: #0f766e;
-  --fh-fill-hover: #0d645e;
+  --fh-accent: #b7431b;
+  --fh-accent-tint: #f8ece8;
+  --fh-fill: #b7431b;
+  --fh-fill-hover: #9b3917;
   --fh-fill-ink: #ffffff;
 }
 
 :root[data-brand="ferroehr"].dark {
-  --fh-accent: #2dd4bf;
-  --fh-accent-tint: #13313f;
-  --fh-fill: #2dd4bf;
-  --fh-fill-hover: #57ddcc;
-  --fh-fill-ink: #042f2e;
+  --fh-accent: #d97742;
+  --fh-accent-tint: #2d252e;
+  --fh-fill: #d97742;
+  --fh-fill-hover: #e19268;
+  --fh-fill-ink: #0f172a;
 }
