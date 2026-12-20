@@ -47,6 +47,16 @@ describe('PageHeader', () => {
         fireEvent.click(screen.getByRole('menuitem', { name: 'Export' }));
         expect(onSelect).toHaveBeenCalledOnce();
     });
+
+    it('draws the initials before the title, hidden from a screen reader', () => {
+        render(<PageHeader title="Jordan Sample" avatar="JS" />);
+        const initials = screen.getByText('JS');
+        expect(initials.closest('[aria-hidden="true"]')).not.toBeNull();
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Jordan Sample');
+        expect(initials.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+    });
 });
 
 describe('NeedsAttention', () => {
@@ -160,6 +170,26 @@ describe('ConfirmDialog', () => {
         expect(button).toBeEnabled();
         fireEvent.click(button);
         expect(onConfirm).toHaveBeenCalledOnce();
+    });
+
+    it('says what the reader types, with the expected text after it', () => {
+        render(
+            <ConfirmDialog
+                open
+                onOpenChange={() => undefined}
+                title="Delete this record?"
+                description="This cannot be undone."
+                confirmLabel="Delete"
+                destructive
+                typeToConfirm="7d2f9a1c"
+                typeToConfirmLabel="Type the first 8 characters of the record id:"
+                onConfirm={() => undefined}
+            />,
+        );
+        expect(screen.getByRole('textbox')).toHaveAccessibleName(
+            'Type the first 8 characters of the record id: 7d2f9a1c',
+        );
+        expect(screen.getByText('7d2f9a1c')).toHaveClass('font-mono');
     });
 
     it('acts at once when nothing needs typing', () => {

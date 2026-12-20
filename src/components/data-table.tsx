@@ -58,14 +58,15 @@ export type DataTableSearch =
 
 /**
  * The toolbar's search field, alone for a live search, or in a search form with its button. From
- * `sm` up it is as wide as its placeholder in `ch`, at least 16 rem and never wider than its row.
+ * `sm` up it is as wide as its placeholder, three quarters of a `ch` a character since a "0" is wider
+ * than most letters, at least 16 rem and never wider than its row.
  */
 function SearchField({ search, label }: Readonly<{ search: DataTableSearch; label: string }>) {
     const fit = { '--placeholder-length': search.placeholder.length } as CSSProperties;
     const field = (
         <InputGroup
             style={fit}
-            className="h-8 w-full min-w-0 sm:w-[max(16rem,calc(var(--placeholder-length)*1ch+3rem))] sm:max-w-full"
+            className="h-8 w-full min-w-0 sm:w-[max(16rem,calc(var(--placeholder-length)*0.75ch+3rem))] sm:max-w-full"
         >
             <InputGroupInput
                 type="search"
