@@ -222,6 +222,10 @@ export const en = {
         edge: 'Press Enter or Space to select a connection.',
         moved: (direction: string, x: number, y: number) => `Moved ${direction} to ${x}, ${y}`,
     },
+    format: {
+        today: (time: string) => `Today ${time}`,
+        yesterday: (time: string) => `Yesterday ${time}`,
+    },
     stepper: {
         states: { done: 'Done', current: 'Running', todo: 'To do', failed: 'Failed', cancelled: 'Cancelled' },
         place: {

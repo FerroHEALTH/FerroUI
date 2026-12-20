@@ -328,11 +328,17 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `useFormat().duration(seconds)` (and `durationWriter(locale)`) writes a
   lag or a wait as one unit, the largest that is at least one, rounded
   down, in the language's short form ("4 min", "2 sec", "3 hr"); a
+  negative or non-finite value throws a `RangeError`.
   `useFormat().dayRange(from, to)` (and `dayRangeWriter(locale, dateFormat)`)
   writes a range of ISO days in the language's range form ("Dec 1 – 18,
   2026"), or "2026-12-01 to 2026-12-18" under `iso`; `utcDay(day)` reads an
   ISO day as midnight UTC, and both throw a `RangeError` on anything else.
-  negative or non-finite value throws a `RangeError`.
+  `useFormat().recent(iso, now)` (and `recentWriter(locale, timeZone,
+  dateFormat)`, which takes two `Date`s) writes a moment against the page's
+  now, which the server sends: "Today 10:42" ("Vandaag 10:42") and
+  "Yesterday 16:05" ("Gisteren 16:05") when it falls on that calendar day in
+  the time zone, the `moment` otherwise; an invalid date throws a
+  `RangeError`.
 
 ## Styles
 

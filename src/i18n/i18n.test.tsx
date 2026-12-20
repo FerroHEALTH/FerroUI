@@ -13,6 +13,7 @@ import {
     isDateFormat,
     isLocale,
     locales,
+    recentWriter,
     useFormat,
     useMessages,
     utcDay,
@@ -120,6 +121,10 @@ function Time({ iso }: { iso: string }) {
 
 function ShortTime({ iso }: { iso: string }) {
     return <p>{useFormat().shortTime(iso)}</p>;
+}
+
+function Recent({ iso }: { iso: string }) {
+    return <p>{useFormat().recent(iso, '2026-12-20T09:00:00Z')}</p>;
 }
 
 describe('useFormat', () => {
@@ -248,5 +253,73 @@ describe('dayRangeWriter', () => {
 
     it('reads an ISO day as midnight UTC', () => {
         expect(utcDay('2026-12-01').toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    });
+});
+
+describe('recentWriter', () => {
+    const now = new Date('2026-12-20T09:00:00Z');
+
+    it('writes a moment of today as Today and its time', () => {
+        expect(recentWriter('en-GB', 'Europe/Amsterdam', 'medium')(new Date('2026-12-20T09:42:00Z'), now)).toBe(
+            'Today 10:42',
+        );
+        expect(recentWriter('nl', 'Europe/Amsterdam', 'medium')(new Date('2026-12-20T09:42:00Z'), now)).toBe(
+            'Vandaag 10:42',
+        );
+    });
+
+    it('writes a moment of yesterday as Yesterday and its time', () => {
+        expect(recentWriter('en-GB', 'Europe/Amsterdam', 'medium')(new Date('2026-12-19T15:05:00Z'), now)).toBe(
+            'Yesterday 16:05',
+        );
+        expect(recentWriter('nl', 'Europe/Amsterdam', 'medium')(new Date('2026-12-19T15:05:00Z'), now)).toBe(
+            'Gisteren 16:05',
+        );
+    });
+
+    it('writes an older moment with its date and time', () => {
+        expect(recentWriter('en', 'Europe/Amsterdam', 'iso')(new Date('2026-12-18T15:05:00Z'), now)).toBe(
+            '2026-12-18 16:05',
+        );
+        expect(recentWriter('en-GB', 'Europe/Amsterdam', 'medium')(new Date('2026-12-18T15:05:00Z'), now)).toBe(
+            '18 Dec 2026, 16:05',
+        );
+    });
+
+    it('takes the day boundary from the time zone, not UTC', () => {
+        const late = new Date('2026-12-19T23:30:00Z');
+        expect(recentWriter('en', 'Europe/Amsterdam', 'iso')(late, now)).toBe('Today 00:30');
+        expect(recentWriter('en', 'UTC', 'iso')(late, now)).toBe('Yesterday 23:30');
+    });
+
+    it('counts yesterday by the calendar across a month, a year and a short day', () => {
+        const newYear = new Date('2027-01-01T09:00:00Z');
+        expect(recentWriter('en', 'Europe/Amsterdam', 'iso')(new Date('2026-12-31T12:00:00Z'), newYear)).toBe(
+            'Yesterday 13:00',
+        );
+        // The night after the clocks go forward in Amsterdam, 24 hours back is two days back.
+        const afterSpring = new Date('2027-03-28T22:30:00Z');
+        expect(recentWriter('en', 'Europe/Amsterdam', 'iso')(new Date('2027-03-28T10:00:00Z'), afterSpring)).toBe(
+            'Yesterday 12:00',
+        );
+    });
+
+    it('writes the time in the language own form', () => {
+        expect(recentWriter('en-US', 'UTC', 'medium')(new Date('2026-12-20T08:41:00Z'), now)).toMatch(
+            /^Today 8:41\sAM$/u,
+        );
+    });
+
+    it('refuses a value that is not a date', () => {
+        expect(() => recentWriter('en', 'UTC', 'iso')(new Date('yesterday'), now)).toThrow(RangeError);
+    });
+
+    it('is the recent writer of useFormat, against the now the page gives', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <Recent iso="2026-12-19T15:05:00Z" />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('Gisteren 16:05')).toBeVisible();
     });
 });

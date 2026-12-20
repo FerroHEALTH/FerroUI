@@ -150,6 +150,27 @@ export function dayRangeWriter(locale: string, dateFormat: DateFormat) {
     return (from: string, to: string) => range.formatRange(utcDay(from), utcDay(to));
 }
 
+/**
+ * Writes a moment against the page's now: "Today 10:42" or "Yesterday 16:05" when it falls on
+ * that calendar day in the time zone, and the moment's date and time otherwise. The now comes
+ * from the server, so a server render and a browser render agree.
+ *
+ * @throws RangeError when either value is not a valid date.
+ */
+export function recentWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
+    const writer = dateWriter(locale, timeZone, dateFormat);
+    const day = isoWriter(timeZone, 'date');
+    const words = catalogFor(locale).format;
+    return (value: Date, now: Date) => {
+        const on = day(value);
+        const today = day(now);
+        if (on === today) return words.today(writer.shortTime(value));
+        const yesterday = new Date(utcDay(today).getTime() - 86_400_000).toISOString().slice(0, 10);
+        if (on === yesterday) return words.yesterday(writer.shortTime(value));
+        return writer.moment(value);
+    };
+}
+
 const largerUnits = [
     ['day', 86_400],
     ['hour', 3_600],
@@ -206,8 +227,8 @@ export function bytesWriter(locale: string) {
 }
 
 /**
- * Formatters for numbers, durations, sizes in bytes, dates, moments, times of day and ranges of days
- * in the page's language, time zone and date format.
+ * Formatters for numbers, durations, sizes in bytes, dates, moments, recent moments, times of day and
+ * ranges of days in the page's language, time zone and date format.
  */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
@@ -217,6 +238,7 @@ export function useFormat() {
         const bytes = bytesWriter(locale);
         const writer = dateWriter(locale, timeZone, dateFormat);
         const dayRange = dayRangeWriter(locale, dateFormat);
+        const recent = recentWriter(locale, timeZone, dateFormat);
         return {
             number: (value: number) => number.format(value),
             duration,
@@ -226,6 +248,7 @@ export function useFormat() {
             time: (iso: string) => writer.time(new Date(iso)),
             shortTime: (iso: string) => writer.shortTime(new Date(iso)),
             dayRange,
+            recent: (iso: string, now: string) => recent(new Date(iso), new Date(now)),
         };
     }, [locale, timeZone, dateFormat]);
 }
