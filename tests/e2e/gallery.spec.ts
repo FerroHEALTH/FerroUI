@@ -182,6 +182,20 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-import-sheet-uploading`);
     });
 
+    // The page's checkbox is mixed while some rows are picked, picks the rest with Space, and the bar counts them.
+    test(`the failures' selection ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'failures', theme);
+        const all = page.getByRole('checkbox', { name: 'Select every row on this page' });
+        await expect(all).toHaveAttribute('aria-checked', 'mixed');
+        await all.focus();
+        await page.keyboard.press('Space');
+        await expect(all).toBeChecked();
+        await expect(page.getByText('7 selected')).toBeVisible();
+        await check(page, info, `${theme}/open-failures-all-selected`);
+        await all.click();
+        await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    });
+
     // A write-only secret shows whether it is set, never its value, and takes a new one in a password input.
     test(`the credentials sheet's secret field ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'credentials', theme);

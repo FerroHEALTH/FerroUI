@@ -20,6 +20,7 @@ import {
 import { ConnectedAppsExample } from './connected-apps';
 import { CredentialsExample } from './credentials';
 import { DetailExample } from './detail';
+import { FailuresExample } from './failures';
 import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
 import { FormExample } from './form';
 import { ImportExample } from './import';
@@ -81,6 +82,7 @@ export const pages: GalleryPage[] = [
         Page: DetailExample,
     },
     { slug: 'empty', title: 'Empty', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: EmptyExample },
+    { slug: 'failures', title: 'Failures', frame: 'shell', crumbs: [{ title: 'Failures' }], Page: FailuresExample },
     {
         slug: 'flow-execution',
         title: 'Flow: execution',
