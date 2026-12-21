@@ -29,6 +29,7 @@ import { ListExample } from './list';
 import { NodeExample } from './node';
 import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
+import { ResultsExample } from './results';
 import { RunExample } from './run';
 import {
     EmptyExample,
@@ -171,6 +172,17 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [{ title: 'Preferences' }],
         Page: PreferencesExample,
+    },
+    {
+        slug: 'results',
+        title: 'Results',
+        frame: 'shell',
+        crumbs: [
+            { title: 'Records', href: '?page=list' },
+            { title: 'Jordan Sample', href: '?page=detail' },
+            { title: 'Results' },
+        ],
+        Page: ResultsExample,
     },
     {
         slug: 'run',
