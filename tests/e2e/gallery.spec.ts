@@ -709,3 +709,31 @@ test("a chart's periods leave its title the width it needs", async ({ page }, in
         expect(periods.x).toBeGreaterThanOrEqual(description.x + description.width);
     }
 });
+
+// On a phone the primary action sits in a bar at the foot of the screen while the page scrolls,
+// and after the last card when the page ends, so no content lies under it, a full-page capture too.
+test('the phone action bar lies after the last card', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a desktop draws the primary action in the header');
+    await open(page, 'list', 'light');
+    const bar = page.locator('#main > [data-slot="page-actions"]');
+    const last = page.locator('#main > :not([data-slot="page-actions"])').last();
+    await expect(bar).toBeVisible();
+    const screen = page.viewportSize();
+    const pinned = await bar.boundingBox();
+    expect(screen && pinned).toBeTruthy();
+    if (!screen || !pinned) return;
+    expect(Math.abs(pinned.y + pinned.height - screen.height)).toBeLessThanOrEqual(1);
+
+    const end = async () => {
+        const [card, foot] = await Promise.all([last.boundingBox(), bar.boundingBox()]);
+        expect(card && foot).toBeTruthy();
+        if (!card || !foot) return;
+        expect(card.y + card.height).toBeLessThanOrEqual(foot.y);
+    };
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await end();
+    // A full-page capture draws the page in one screen as tall as the page.
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: screen.width, height });
+    await end();
+});
