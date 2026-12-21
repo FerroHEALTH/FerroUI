@@ -17,11 +17,19 @@ async function check(page: Page, info: TestInfo, name: string) {
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
+    // A capture photographs past the screen at scroll 0, where a sticky foot sits on the first
+    // screen's edge, so a page with the phone action bar is laid out in a screen as tall as itself.
+    const screen = page.viewportSize();
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    const stretch =
+        screen !== null && tall > screen.height && (await page.locator('[data-slot="page-actions"]').isVisible());
+    if (stretch && screen) await page.setViewportSize({ width: screen.width, height: tall });
     await page.screenshot({
         path: `screenshots/${info.project.name}/${name}.png`,
         fullPage: true,
         animations: 'disabled',
     });
+    if (stretch && screen) await page.setViewportSize(screen);
     const { violations } = await new AxeBuilder({ page }).withTags(wcag).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

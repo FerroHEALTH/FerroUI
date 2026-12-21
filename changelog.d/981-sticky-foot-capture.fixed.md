@@ -1,0 +1,1 @@
+- A full-page capture of a phone page draws `PageHeader`'s sticky action bar after the last card: the gallery lays such a page out in a screen as tall as the page before it photographs it, and the `console-screens-in-ci` skill tells a console to do the same, where the capture drew the bar across the card that crossed the first screen's edge.
