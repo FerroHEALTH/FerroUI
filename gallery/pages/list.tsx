@@ -129,11 +129,16 @@ export function ListExample() {
                 }
                 optionalColumns={['sources', 'updated']}
                 hiddenColumns={['updated']}
-                rowActions={() => [
-                    { id: 'open', label: 'Open', href: '?page=detail' },
-                    { id: 'history', label: 'History', href: '?page=audit-trail' },
-                    { id: 'unlink', label: 'Unlink records…', destructive: true, onSelect: () => undefined },
-                ]}
+                // A merged person lives on in the person it was merged into, so its row offers no action.
+                rowActions={(row) =>
+                    row.state === 'Merged'
+                        ? []
+                        : [
+                              { id: 'open', label: 'Open', href: '?page=detail' },
+                              { id: 'history', label: 'History', href: '?page=audit-trail' },
+                              { id: 'unlink', label: 'Unlink records…', destructive: true, onSelect: () => undefined },
+                          ]
+                }
                 empty={<EmptyState icon={<UsersIcon aria-hidden="true" />} title="No persons match" />}
             />
         </>

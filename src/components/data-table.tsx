@@ -149,23 +149,35 @@ function phoneOf<TData extends RowData>({ column }: DataTableHeader<TData> | Dat
     return column.columnDef.meta?.phone;
 }
 
-/** The columns with a last one that holds each row's ⋯ menu. */
+/**
+ * The columns with a last one that holds each row's ⋯ menu, or the columns as they are when no row
+ * has an action. A row with none keeps an empty cell the menu button's size, so the rows stay level.
+ */
 function withRowActions<TData extends RowData>(
     columns: DataTableColumn<TData>[],
     rowActions: (row: TData) => readonly MenuAction[],
+    rows: readonly TData[],
     label: string,
 ): DataTableColumn<TData>[] {
+    if (!rows.some((row) => rowActions(row).length > 0)) return columns;
     return [
         ...columns,
         {
             id: rowActionsId,
             header: () => <span className="sr-only">{label}</span>,
             enableSorting: false,
-            cell: ({ row }) => (
-                <div className="flex justify-end">
-                    <ActionMenu actions={rowActions(row.original)} label={label} size="icon-sm" />
-                </div>
-            ),
+            cell: ({ row }) => {
+                const actions = rowActions(row.original);
+                return (
+                    <div className="flex justify-end">
+                        {actions.length > 0 ? (
+                            <ActionMenu actions={actions} label={label} size="icon-sm" />
+                        ) : (
+                            <span data-slot="table-no-actions" aria-hidden="true" className="size-8" />
+                        )}
+                    </div>
+                );
+            },
         },
     ];
 }
@@ -236,11 +248,13 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * shadcn's data table over TanStack Table with paging, sorting and filtering on the server: the
  * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
  * holds the search, the console's filters and the View menu of optional columns, of which
- * `hiddenColumns` start hidden (every optional column when it is not given); `rowActions` adds each row's ⋯ menu. `selection` adds a checkbox per row and for the page, and while any row
- * is picked a bar under the toolbar names how many with the selection's actions. `page` carries the
- * list's `total` when the server reports one, or `more` when it pages by a continuation, and the
- * pager then shows no total. A list that fits on the first page at the smallest page size draws no
- * pager, since its size choice and page buttons would change nothing.
+ * `hiddenColumns` start hidden (every optional column when it is not given); `rowActions` adds
+ * each row's ⋯ menu, with none on a row that has no action and no column when no row has one.
+ * `selection` adds a checkbox per row and for the page, and while any row is picked a bar under the
+ * toolbar names how many with the selection's actions. `page` carries the list's `total` when the
+ * server reports one, or `more` when it pages by a continuation, and the pager then shows no total.
+ * A list that fits on the first page at the smallest page size draws no pager, since its size
+ * choice and page buttons would change nothing.
  * A column's `meta.phone` (`TablePhone`) hides it below `sm` or writes it under the first
  * cell there, so a phone needs no sideways scrolling; the first column, the checkboxes and the
  * row menu always stay.
@@ -286,7 +300,7 @@ export function DataTable<TData extends RowData>({
     const [visibility, setVisibility] = useState<ColumnVisibilityState>(() =>
         Object.fromEntries(optionalColumns.filter((id) => hiddenColumns.includes(id)).map((id) => [id, false])),
     );
-    const acted = rowActions ? withRowActions(columns, rowActions, t.common.rowActions) : columns;
+    const acted = rowActions ? withRowActions(columns, rowActions, rows, t.common.rowActions) : columns;
     const all = selection ? withSelection(acted, selection, rows, rowId, t.dataTable.selectPage) : acted;
     const picked = new Set(selection?.selected);
     const table = useTable({
