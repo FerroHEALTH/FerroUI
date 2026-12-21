@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-21
+
+### Added
+
+- `ChartCard referenceRange` (`ChartReferenceRange`, `{ from, to, label }`) shades a range as a tinted band behind the series, such as a laboratory normal range, in both kinds and beside `reference`. The legend names it after the series, and the value axis reaches the band unless `max` fixes it (#969).
+- `DataTable` columns take `meta: { phone }` (`DataTablePhone`): below `sm`, `hide` leaves a column out and `under` writes its cell as a secondary line under the first cell, named by its header for a screen reader, so a list fits a phone with no sideways scrolling. The first column, the checkboxes and the row menu always stay, and a table that sets none draws as before. The gallery's Persons list uses it (#973).
+
+### Fixed
+
+- `ChartCard` takes a `timeAxis` (`ChartTimeAxis`, `{ tick, point }`) for a series over time: each `xKey` value is an ISO 8601 instant, an area chart places each point at its time, a tick falls on each point whose `tick` label differs from the point before (a day, or the chart's interval), the first and the last are always drawn, and the ticks between thin out to fit the plot's width. `point` writes a point's moment in the tooltip. Several results on one day no longer repeat the day on the axis or push other days out. `formatX` and `timeAxis` exclude each other (`ChartXAxis`) (#968).
+- `ChartCard` writes its x axis labels in the theme's muted ink in every brand, light and dark, where recharts 3.11 left them in its default grey, below the 4.5:1 that WCAG 2.2 SC 1.4.3 asks of text on a dark card (#971).
+
 ## [0.25.0] - 2026-12-21
 
 ### Added
@@ -3784,7 +3796,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...v0.23.0
