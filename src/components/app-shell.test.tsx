@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppShell, type AppShellProps } from './app-shell';
+import { NoticeBand } from './notice-band';
 import { familyProducts, ProductMark } from './product-mark';
 import { ThemeProvider } from './theme-provider';
 
@@ -86,6 +87,19 @@ describe('AppShell on a desktop', () => {
         expect(within(crumbs).getByText('Invented person')).toHaveAttribute('aria-current', 'page');
         expect(screen.getByText('Database up')).toBeVisible();
         expect(screen.getByRole('heading', { name: 'Invented page' })).toBeVisible();
+    });
+
+    it('draws its notice above the page, inside the main area', () => {
+        shell({ notice: <NoticeBand lead="Sandbox:">2 production safeguards are open.</NoticeBand> });
+        const main = document.getElementById('main');
+        const alert = screen.getByRole('alert');
+        expect(main?.firstElementChild).toBe(alert);
+        expect(alert).toHaveTextContent('Sandbox: 2 production safeguards are open.');
+    });
+
+    it('draws no notice when it is given none', () => {
+        shell();
+        expect(screen.queryByText('Sandbox:')).toBeNull();
     });
 
     it('draws the sidebar with counts, sub-items, Settings and Help', () => {

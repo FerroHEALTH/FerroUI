@@ -51,6 +51,7 @@ export type AppShellProps = Omit<AppSidebarProps, 'onShortcuts'> & {
     singleKeyShortcuts?: boolean;
     goTo?: readonly GoTo[];
     onNavigate: (href: string) => void;
+    notice?: ReactNode;
     children: ReactNode;
 };
 
@@ -143,7 +144,7 @@ function SiteHeader({
 /**
  * The console frame: shadcn's sidebar-07 sidebar on dashboard-01's inset, with the top bar, the
  * ⌘K command menu, the `?` shortcuts dialog, a skip link and the toaster. On a phone the sidebar is
- * the menu sheet.
+ * the menu sheet. `notice`, a `NoticeBand`, sits above every page's content.
  */
 export function AppShell({
     crumbs,
@@ -155,6 +156,7 @@ export function AppShell({
     singleKeyShortcuts = true,
     goTo = noGoTo,
     onNavigate,
+    notice,
     children,
     ...sidebar
 }: Readonly<AppShellProps>) {
@@ -223,6 +225,7 @@ export function AppShell({
                             onSearch={actions.showCommandMenu}
                         />
                         <div id="main" tabIndex={-1} className="flex flex-1 flex-col gap-6 p-4 outline-none md:p-6">
+                            {notice}
                             {children}
                         </div>
                     </SidebarInset>

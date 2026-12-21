@@ -81,6 +81,21 @@ the skip link and the toaster.
 | `singleKeyShortcuts` | Whether `?` and the other single keys act. Defaults to true. |
 | `goTo` | `{ key, href, label }[]`: `g` then `key` visits `href` through `onNavigate`, never while typing and only while `singleKeyShortcuts` is on; the shortcuts dialog lists them under "Go to". |
 | `onNavigate` | Called with an entry's `href`. |
+| `notice` | Optional band above every page's content, a `NoticeBand`. |
+
+`NoticeBand({ lead, children, action? })` is the warning band a console raises
+above every page, such as while its server runs as a sandbox: shadcn's `Alert`
+in the warn tone of the status badges (4.5:1 in every brand, light and dark),
+a triangle, the bold `lead`, one line and `action`, an outline button at the
+right that wraps under the line on a phone.
+
+```tsx
+<AppShell {...frame} notice={
+    <NoticeBand lead="Sandbox:" action={<a href="/server" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Review</a>}>
+        2 production safeguards are open.
+    </NoticeBand>
+}>
+```
 
 Below 768 px the top bar holds the menu button, the logo, the page and the
 search, and the sidebar opens as a sheet with the account laid out inline.
