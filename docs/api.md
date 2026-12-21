@@ -248,13 +248,14 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   A list that fits on the first page at the smallest size (`page.index` 0,
   and `page.total` at most 25, or `more` false and at most 25 rows) draws
   no pager.
-  A column's `meta: { phone }` (`DataTablePhone`) sets what it does below
+  A column's `meta: { phone }` (`TablePhone`) sets what it does below
   `sm`: `hide` leaves it out, and `under` writes its cell under the first
   column's cell, after its header for a screen reader, joined by a dot.
   The first column (which takes no phone option, refused with a
   `RangeError`), the checkboxes and the row menu always stay; a column
-  the View menu hides writes no line. A table that sets none draws as on
-  a wider screen.
+  the View menu hides writes no line. When the View menu hides the first
+  column, the line goes in the first cell a phone keeps. A table that
+  sets none draws as on a wider screen.
   `selection` (`DataTableSelection`) is `{ selected, onChange, label, actions }`:
   a checkbox per row named by `label(row)` and one for the page, checked
   when every row of the page is picked and mixed when some are; `selected`
@@ -349,6 +350,14 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `Table`'s container, once its table is wider than it, takes the tab
   stop and becomes a region named by the `TableCaption`, so a keyboard user
   can scroll it; `DataTable` names it with its caption.
+  `TableHead` and `TableCell` take `phone` (`TablePhone`), the option
+  `DataTable` reads from `meta.phone`: below `sm`, `hide` leaves the
+  column out and `under` leaves it out of the row and writes its value
+  in the line that a row's first cell draws from its `under` list of
+  `{ label, value }` (`TableUnder`), each value after its `label` for a
+  screen reader, joined by a dot. A value of `null`, `undefined`, `false`
+  or `""` writes no entry. The cell that holds the line takes no `phone`
+  (a `RangeError`). A table that sets neither draws as on a wider screen.
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useRecentRequests`,
   `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`
   keeps the last five request ids of the tab in `sessionStorage`, newest first,

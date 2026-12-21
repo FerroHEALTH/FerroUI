@@ -55,19 +55,35 @@ export function ImportExample() {
                     <TableHeader className="bg-muted">
                         <TableRow>
                             <TableHead>Release</TableHead>
-                            <TableHead>Code system</TableHead>
-                            <TableHead>Built</TableHead>
-                            <TableHead className="text-right">Size</TableHead>
+                            <TableHead phone="under">Code system</TableHead>
+                            <TableHead phone="under">Built</TableHead>
+                            <TableHead phone="hide" className="text-right">
+                                Size
+                            </TableHead>
                             <TableHead>State</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {releases.map((release) => (
                             <TableRow key={release.name}>
-                                <TableCell className="font-medium">{release.name}</TableCell>
-                                <TableCell className="text-muted-foreground">{release.system}</TableCell>
-                                <TableCell className="text-muted-foreground">{release.built}</TableCell>
-                                <TableCell className="text-right tabular-nums">{release.size}</TableCell>
+                                <TableCell
+                                    className="font-medium"
+                                    under={[
+                                        { label: 'Code system', value: release.system },
+                                        { label: 'Built', value: release.built },
+                                    ]}
+                                >
+                                    {release.name}
+                                </TableCell>
+                                <TableCell phone="under" className="text-muted-foreground">
+                                    {release.system}
+                                </TableCell>
+                                <TableCell phone="under" className="text-muted-foreground">
+                                    {release.built}
+                                </TableCell>
+                                <TableCell phone="hide" className="text-right tabular-nums">
+                                    {release.size}
+                                </TableCell>
                                 <TableCell>
                                     <StatusBadge tone={release.state[0]}>{release.state[1]}</StatusBadge>
                                 </TableCell>
