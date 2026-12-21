@@ -1,0 +1,1 @@
+- `ChartCard` writes its x axis labels in the theme's muted ink in every brand, light and dark, where recharts 3.11 left them in its default grey, below the 4.5:1 that WCAG 2.2 SC 1.4.3 asks of text on a dark card.

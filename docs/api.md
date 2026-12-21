@@ -196,7 +196,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
@@ -210,6 +210,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   a failed interval then reaches it. `reference` (`ChartReference`,
   `{ value, label }`) draws a dashed line across the plot at `value` with
   `label` at its left, in both kinds; say what it marks in `summary`.
+  `referenceRange` (`ChartReferenceRange`, `{ from, to, label }`) shades a
+  band from `from` to `to` behind the series, in both kinds and beside
+  `reference`, and names it with its swatch in the legend, after the
+  series. The value axis reaches the band unless `max` fixes it. Say the
+  range in `summary` (EHR-Results: a laboratory normal range).
   `formatX` writes a category axis's values. A series over time takes
   `timeAxis` (`ChartTimeAxis`, `{ tick, point }`, never beside `formatX`):
   every `xKey` value is an ISO 8601 instant, in time order. An area chart

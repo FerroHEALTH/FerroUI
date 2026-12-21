@@ -3,7 +3,19 @@
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
 import type { ComponentProps, ReactNode } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, usePlotArea, XAxis, YAxis } from 'recharts';
+import {
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    DefaultZIndexes,
+    ReferenceArea,
+    ReferenceLine,
+    usePlotArea,
+    XAxis,
+    YAxis,
+} from 'recharts';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -34,6 +46,9 @@ export type ChartFailed = { label: string; at: readonly string[] };
 /** A value the chart marks with a dashed line across the plot, such as a budget, and its label. */
 export type ChartReference = { value: number; label: string };
 
+/** A range the chart shades as a band across the plot, such as a laboratory normal range, and its label. */
+export type ChartReferenceRange = { from: number; to: number; label: string };
+
 /**
  * A time axis: every `xKey` value is an ISO 8601 instant, `tick` writes the label of a tick (a day,
  * or the chart's interval) and `point` writes a point's moment in the tooltip.
@@ -47,10 +62,15 @@ type ChartRow = Record<string, string | number | null>;
 
 const FAILED = 'failed-interval';
 const TIME = 'time-axis';
+const RANGE = 'reference-range';
+// The band is a tint of the muted ink, so the series and a value outside the range read over it.
+const BAND = 'color-mix(in oklab, var(--muted-foreground) 16%, transparent)';
 
 // A label takes about 7 px a character in the axis's 12 px type, and two labels keep 16 px apart.
 const GLYPH = 7;
 const GAP = 16;
+// shadcn's ChartContainer colours `.recharts-cartesian-axis-tick text`, which recharts 3.11 no longer draws labels in.
+const AXIS_INK = { fill: 'var(--muted-foreground)' };
 
 // A tick candidate: its axis value, its label and its place across the plot, from 0 to 1.
 type Tick = { value: string | number; label: string; place: number };
@@ -112,6 +132,7 @@ function TimeXAxis({
         tickLine: false,
         axisLine: false,
         tickMargin: 8,
+        tick: AXIS_INK,
         interval: 0,
         padding: { left: inset, right: inset },
         ticks: ticks.map((tick) => tick.value),
@@ -122,6 +143,19 @@ function TimeXAxis({
     ) : (
         <XAxis dataKey={xKey} {...shared} />
     );
+}
+
+type LegendContentProps = ComponentProps<typeof ChartLegendContent>;
+
+// The legend of the series, with the entries recharts does not draw a legend item for after them.
+function RangeLegend({
+    payload,
+    verticalAlign,
+    extra,
+}: Readonly<
+    Pick<LegendContentProps, 'payload' | 'verticalAlign'> & { extra: NonNullable<LegendContentProps['payload']> }
+>) {
+    return <ChartLegendContent verticalAlign={verticalAlign} payload={[...(payload ?? []), ...extra]} />;
 }
 
 // A failed interval reaches the top of the plot: `max`, or a quarter above the tallest answered one.
@@ -202,6 +236,7 @@ export type ChartCardProps = {
     failed?: ChartFailed;
     max?: number;
     reference?: ChartReference;
+    referenceRange?: ChartReferenceRange;
 } & ChartXAxis;
 
 /**
@@ -210,6 +245,7 @@ export type ChartCardProps = {
  * legend when there is more than one series, and `summary` as its text alternative under it. A
  * stacked-bars chart draws each `failed` interval as a bar at full height in the destructive colour.
  * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
+ * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
  */
 export function ChartCard({
@@ -228,6 +264,7 @@ export function ChartCard({
     failed,
     max,
     reference,
+    referenceRange,
 }: Readonly<ChartCardProps>) {
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
@@ -253,6 +290,18 @@ export function ChartCard({
             }}
         />
     ) : null;
+    if (referenceRange) config[RANGE] = { label: referenceRange.label, color: BAND };
+    const band = referenceRange ? (
+        <ReferenceArea
+            y1={referenceRange.from}
+            y2={referenceRange.to}
+            fill={BAND}
+            fillOpacity={1}
+            stroke="none"
+            ifOverflow="extendDomain"
+            zIndex={DefaultZIndexes.barBackground}
+        />
+    ) : null;
     // On a time axis an area chart places each point at its time; bars keep one slot per interval.
     const numeric = kind === 'area';
     const axis = timeAxis ? (
@@ -263,6 +312,7 @@ export function ChartCard({
             tickLine={false}
             axisLine={false}
             tickMargin={8}
+            tick={AXIS_INK}
             minTickGap={32}
             tickFormatter={formatX}
         />
@@ -275,11 +325,17 @@ export function ChartCard({
               }))
             : [...data];
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
-    // The legend keeps the order of `series`, with failed intervals last.
+    // The legend keeps the order of `series`, with failed intervals and then the reference range last.
     const order = [...shown.map((one) => one.key), FAILED];
+    const bandItem = referenceRange
+        ? [{ value: referenceRange.label, dataKey: RANGE, color: BAND, type: 'square' as const }]
+        : [];
     const legend =
-        shown.length > 1 || marked ? (
-            <ChartLegend content={<ChartLegendContent />} itemSorter={(item) => order.indexOf(String(item.dataKey))} />
+        shown.length > 1 || marked || referenceRange ? (
+            <ChartLegend
+                content={<RangeLegend extra={bandItem} />}
+                itemSorter={(item) => order.indexOf(String(item.dataKey))}
+            />
         ) : null;
     return (
         <Card>
@@ -317,6 +373,7 @@ export function ChartCard({
                             accessibilityLayer={false}
                         >
                             <CartesianGrid vertical={false} />
+                            {band}
                             {axis}
                             {scale}
                             <ChartTooltip
@@ -352,6 +409,7 @@ export function ChartCard({
                     ) : (
                         <AreaChart data={rows} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
                             <CartesianGrid vertical={false} />
+                            {band}
                             {axis}
                             {scale}
                             <ChartTooltip

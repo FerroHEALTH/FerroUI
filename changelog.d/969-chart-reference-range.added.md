@@ -1,0 +1,1 @@
+- `ChartCard referenceRange` (`ChartReferenceRange`, `{ from, to, label }`) shades a range as a tinted band behind the series, such as a laboratory normal range, in both kinds and beside `reference`. The legend names it after the series, and the value axis reaches the band unless `max` fixes it.

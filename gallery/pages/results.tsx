@@ -23,7 +23,7 @@ const results = [
 ] as const;
 const data = results.map(([when, value]) => ({ when, value }));
 
-/** A record's laboratory results after EHR-Results: one analyte over time on a time axis. */
+/** A record's laboratory results after EHR-Results: one analyte over time on a time axis, with its normal range as a band. */
 export function ResultsExample() {
     const { dayMonth, moment } = useFormat();
     return (
@@ -35,7 +35,8 @@ export function ResultsExample() {
                 xKey="when"
                 series={[{ key: 'value', label: 'Potassium (mmol/L)' }]}
                 timeAxis={{ tick: dayMonth, point: moment }}
-                summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; the latest is 4.3 mmol/L."
+                referenceRange={{ from: 3.5, to: 5, label: 'Normal range (3.5 to 5.0)' }}
+                summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; three above the 3.5 to 5.0 mmol/L range, the latest 4.3 mmol/L inside it."
             />
         </>
     );
