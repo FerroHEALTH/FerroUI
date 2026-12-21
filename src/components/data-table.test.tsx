@@ -240,6 +240,31 @@ describe('DataTable selection', () => {
     });
 });
 
+describe('DataTable row actions', () => {
+    const open = { id: 'open', label: 'Open', onSelect: () => undefined };
+
+    it('draws a menu on each row with an action', () => {
+        table({ rowActions: () => [open] });
+        expect(screen.getAllByRole('button', { name: 'Row actions' })).toHaveLength(2);
+    });
+
+    it('draws no menu on a row whose actions are none, and keeps its cell at the menu button size', () => {
+        table({ rowActions: (row) => (row.id === 'a' ? [open] : []) });
+        expect(screen.getAllByRole('button', { name: 'Row actions' })).toHaveLength(1);
+        const last = screen.getAllByRole('row').at(-1)?.querySelectorAll('td');
+        const cell = last?.[(last?.length ?? 0) - 1];
+        expect(cell?.querySelector('button')).toBeNull();
+        expect(cell?.querySelector('[data-slot="table-no-actions"]')).toHaveClass('size-8');
+    });
+
+    it('draws no actions column when no row has an action', () => {
+        table({ rowActions: () => [] });
+        expect(screen.queryByRole('button', { name: 'Row actions' })).toBeNull();
+        expect(screen.getAllByRole('columnheader')).toHaveLength(1);
+        expect(screen.getAllByRole('row').at(-1)?.querySelectorAll('td')).toHaveLength(1);
+    });
+});
+
 describe('DataTable search', () => {
     it('hands every change of a live search to the server, with no search form', () => {
         const onChange = vi.fn<(value: string) => void>();

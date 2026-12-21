@@ -254,7 +254,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   no range and no First or Last. `optionalColumns` names the columns the View menu
   shows and hides. `hiddenColumns` names those of them that start hidden,
   every optional column when it is not given; `[]` starts them all shown.
-  `rowActions(row)` gives each row's menu.
+  `rowActions(row)` gives each row's menu. A row whose list is empty gets no
+  menu, its cell kept at the menu button's size, and a page where no row has an
+  action gets no actions column.
   `search` (`DataTableSearch`) names its kind: `{ kind: 'live', value,
   onChange, placeholder }` hands every change to the server, and `{ kind:
   'submit', value, onChange, onSubmit, placeholder }` is a `search` landmark

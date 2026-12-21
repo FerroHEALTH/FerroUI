@@ -1,0 +1,1 @@
+- `DataTable` draws no row menu on a row whose `rowActions` are none, and keeps that cell the menu button's size so the rows stay level. A table where no row has an action draws no actions column.
