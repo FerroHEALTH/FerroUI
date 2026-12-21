@@ -16,7 +16,7 @@ import {
     type OnEdgesChange,
     type OnNodesChange,
 } from '@xyflow/react';
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 
 import { flowEdgeTypes } from '@/flow/edges';
 import { flowNodeTypes } from '@/flow/nodes';
@@ -68,6 +68,35 @@ export function FlowCanvas({
     const editing = mode === 'edit';
     const allNodeTypes = useMemo(() => ({ ...flowNodeTypes, ...nodeTypes }), [nodeTypes]);
     const allEdgeTypes = useMemo(() => ({ ...flowEdgeTypes, ...edgeTypes }), [edgeTypes]);
+    // The canvas keeps the pick itself, so a canvas whose console takes no node changes still
+    // marks and reports it; a console that changes which nodes it marks selected sets the pick.
+    const markedKey = nodes
+        .filter((node) => node.selected)
+        .map((node) => node.id)
+        .join('\n');
+    const [pick, setPick] = useState<{ from: string; ids: ReadonlySet<string> }>();
+    const picked = useMemo(
+        () => (pick?.from === markedKey ? pick.ids : new Set(markedKey ? markedKey.split('\n') : [])),
+        [pick, markedKey],
+    );
+    const shown = useMemo(
+        () =>
+            nodes.map((node) =>
+                Boolean(node.selected) === picked.has(node.id) ? node : { ...node, selected: picked.has(node.id) },
+            ),
+        [nodes, picked],
+    );
+    const changeNodes = useCallback<OnNodesChange>(
+        (changes) => {
+            const ids = changes
+                .applyTo(shown)
+                .filter((node) => node.selected)
+                .map((node) => node.id);
+            setPick({ from: markedKey, ids: new Set(ids) });
+            onNodesChange?.(changes);
+        },
+        [shown, markedKey, onNodesChange],
+    );
     const ariaLabelConfig = useMemo(
         () => ({
             'node.a11yDescription.default': editing ? t.flow.nodeEdit : t.flow.nodeRead,
@@ -95,7 +124,7 @@ export function FlowCanvas({
     return (
         <figure aria-label={label} className="ferrohealth-flow m-0 size-full min-h-80">
             <ReactFlow
-                nodes={nodes}
+                nodes={shown}
                 edges={edges}
                 nodeTypes={allNodeTypes}
                 edgeTypes={allEdgeTypes}
@@ -107,10 +136,10 @@ export function FlowCanvas({
                 elementsSelectable
                 nodesFocusable
                 edgesFocusable
-                onNodesChange={onNodesChange}
+                onNodesChange={changeNodes}
                 onEdgesChange={onEdgesChange}
                 onConnect={editing ? onConnect : undefined}
-                onSelectionChange={({ nodes: picked }) => onSelect?.(picked[0]?.id ?? null)}
+                onSelectionChange={({ nodes: chosen }) => onSelect?.(chosen[0]?.id ?? null)}
                 onPaneClick={() => onSelect?.(null)}
                 ariaLabelConfig={ariaLabelConfig}
                 fitView

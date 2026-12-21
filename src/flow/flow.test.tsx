@@ -235,6 +235,20 @@ describe('the canvas', () => {
         expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
     });
 
+    it('reports the picked node of a read-only canvas with controlled nodes', async () => {
+        const graph = placed(pipeline, await layoutGraph(pipeline, 'pipeline'));
+        const onSelect = vi.fn<(id: string | null) => void>();
+        render(
+            <ReactFlowProvider>
+                <div style={{ width: 800, height: 600 }}>
+                    <FlowCanvas label="Invented plan" mode="read" {...graph} onSelect={onSelect} />
+                </div>
+            </ReactFlowProvider>,
+        );
+        fireEvent.click(screen.getByLabelText('Step b'));
+        await waitFor(() => expect(onSelect).toHaveBeenLastCalledWith('b'));
+    });
+
     it('offers the graph and the list, and waits for the layout', () => {
         const { rerender } = render(<FlowView label="Invented plan" mode="read" nodes={[]} edges={[]} ready={false} />);
         expect(screen.getByLabelText('Laying out the graph')).toBeInTheDocument();
