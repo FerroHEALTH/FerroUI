@@ -331,6 +331,41 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
+// The fit keeps a margin, so every node and every connection point lies inside the canvas.
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping']) {
+    test(`${slug}: every node and connection point lies inside the canvas`, async ({ page, isMobile }) => {
+        test.skip(isMobile, 'a phone draws the outline, not the graph');
+        await open(page, slug, 'light');
+        await expect(page.locator('.react-flow__node').first()).toBeVisible();
+        // The fit lands once the nodes are measured, so the check waits for it.
+        await expect
+            .poll(async () => {
+                const pane = await page
+                    .locator('.react-flow')
+                    .evaluate((flow) => flow.getBoundingClientRect().toJSON() as DOMRect);
+                const parts = await page
+                    .locator('.react-flow__node:not(.react-flow__node-lane), .react-flow__handle')
+                    .evaluateAll((all) => all.map((part) => part.getBoundingClientRect().toJSON() as DOMRect));
+                return parts.filter(
+                    (box) =>
+                        box.left < pane.left ||
+                        box.right > pane.right ||
+                        box.top < pane.top ||
+                        box.bottom > pane.bottom,
+                ).length;
+            })
+            .toBe(0);
+    });
+}
+
+// A read-only canvas whose console takes no node changes still reports the node picked on it.
+test('flow-hub: picking a node in read mode shows its details', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone draws the outline, not the graph');
+    await open(page, 'flow-hub', 'light');
+    await page.locator('.react-flow__node[aria-label="Federation: Acme broker"]').click();
+    await expect(page.getByRole('complementary', { name: 'Federation: Acme broker' })).toBeVisible();
+});
+
 // The layout keeps room for the word on every edge, so no word lies under a node it joins.
 for (const [slug, words] of [
     ['flow-mapping', 5],
