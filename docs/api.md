@@ -250,7 +250,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   no pager.
   A column's `meta: { phone }` (`TablePhone`) sets what it does below
   `sm`: `hide` leaves it out, and `under` writes its cell under the first
-  column's cell, after its header for a screen reader, joined by a dot.
+  column's cell, after its header for a screen reader, joined by a dot; a
+  cell that renders nothing shows no entry and no dot.
   The first column (which takes no phone option, refused with a
   `RangeError`), the checkboxes and the row menu always stay; a column
   the View menu hides writes no line. When the View menu hides the first
@@ -356,7 +357,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   in the line that a row's first cell draws from its `under` list of
   `{ label, value }` (`TableUnder`), each value after its `label` for a
   screen reader, joined by a dot. A value of `null`, `undefined`, `false`
-  or `""` writes no entry. The cell that holds the line takes no `phone`
+  or `""` writes no entry, and a value that renders no node shows none on a
+  phone; a dot stands only between two values that show, and a line with
+  none to show is hidden. The cell that holds the line takes no `phone`
   (a `RangeError`). A table that sets neither draws as on a wider screen.
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useRecentRequests`,
   `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`

@@ -760,3 +760,24 @@ test('a long word in the title wraps inside the screen', async ({ page }) => {
     expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
     expect(wide).toBeLessThanOrEqual(screen.width);
 });
+
+// On a phone the line under a person's name shows a dot only between two values it shows, so a person
+// with no source reads its state alone.
+test('the line under the first cell opens and ends on a value', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a desktop shows each value in its column');
+    await open(page, 'list', 'light');
+    const lines = page.locator('[data-slot="table-under"]');
+    await expect(lines.first()).toBeVisible();
+    const shown = await lines.evaluateAll((all) =>
+        all.map((line) =>
+            [...line.querySelectorAll('[data-slot="table-under-entry"]')]
+                .filter((entry) => getComputedStyle(entry).display !== 'none')
+                .map((entry) => {
+                    const dot = entry.querySelector('[data-slot="table-under-dot"]');
+                    return dot !== null && getComputedStyle(dot).display !== 'none';
+                }),
+        ),
+    );
+    expect(shown.some((dots) => dots.length === 1)).toBe(true);
+    for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
+});
