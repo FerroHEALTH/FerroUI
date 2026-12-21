@@ -12,8 +12,8 @@ export type PageTab = { title: string; href: string; isActive?: boolean; count?:
 
 type More = { start: boolean; end: boolean };
 
-// The width of the fade at an edge where more tabs lie.
-const fade = '1.5rem';
+// The width in pixels of the fade at an edge where more tabs lie; the current tab scrolls clear of it.
+const fade = 24;
 
 /** Whether more tabs lie past the start and past the end of the row, kept as the row scrolls or resizes. */
 function useMore(ref: RefObject<HTMLElement | null>): More {
@@ -43,7 +43,7 @@ function useMore(ref: RefObject<HTMLElement | null>): More {
 /** The mask that fades the edges where more tabs lie, or none when every tab shows. */
 function edgeFade({ start, end }: More): CSSProperties | undefined {
     if (!start && !end) return undefined;
-    const image = `linear-gradient(to right, ${start ? 'transparent' : 'black'}, black ${fade}, black calc(100% - ${fade}), ${end ? 'transparent' : 'black'})`;
+    const image = `linear-gradient(to right, ${start ? 'transparent' : 'black'}, black ${fade}px, black calc(100% - ${fade}px), ${end ? 'transparent' : 'black'})`;
     return { maskImage: image };
 }
 
@@ -65,8 +65,9 @@ export function PageTabs({ label, tabs }: Readonly<{ label: string; tabs: readon
         const box = tab.getBoundingClientRect();
         const left = box.left - nav.getBoundingClientRect().left + nav.scrollLeft;
         const right = left + box.width;
-        if (left < nav.scrollLeft) nav.scrollLeft = left;
-        else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
+        if (left < nav.scrollLeft + fade) nav.scrollLeft = Math.floor(left - fade);
+        else if (right > nav.scrollLeft + nav.clientWidth - fade)
+            nav.scrollLeft = Math.ceil(right - nav.clientWidth + fade);
     }, [current]);
     return (
         <nav

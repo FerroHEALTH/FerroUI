@@ -126,10 +126,10 @@ describe('PageTabs', () => {
             vi.restoreAllMocks();
         });
 
-        it('scrolls the current tab into view', () => {
+        it('scrolls the current tab into view, clear of the fade', () => {
             narrow();
             render(<PageTabs label="Settings" tabs={settings} />);
-            expect(screen.getByRole('navigation', { name: 'Settings' }).scrollLeft).toBe(280);
+            expect(screen.getByRole('navigation', { name: 'Settings' }).scrollLeft).toBe(304);
         });
 
         it('fades the edge past which more tabs lie', () => {
@@ -137,12 +137,12 @@ describe('PageTabs', () => {
             render(<PageTabs label="Settings" tabs={settings.map((tab) => ({ ...tab, isActive: false }))} />);
             const row = screen.getByRole('navigation', { name: 'Settings' });
             expect(row.style.maskImage).toBe(
-                'linear-gradient(to right, black, black 1.5rem, black calc(100% - 1.5rem), transparent)',
+                'linear-gradient(to right, black, black 24px, black calc(100% - 24px), transparent)',
             );
             row.scrollLeft = 300;
             fireEvent.scroll(row);
             expect(row.style.maskImage).toBe(
-                'linear-gradient(to right, transparent, black 1.5rem, black calc(100% - 1.5rem), black)',
+                'linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), black)',
             );
         });
 
