@@ -74,6 +74,11 @@ describe('PageHeader', () => {
         const { container } = render(<PageHeader title="Invented list" />);
         expect(container.querySelector('[data-slot="page-actions"]')).toBeNull();
     });
+
+    it('breaks a long word in the title, so a URL wraps', () => {
+        render(<PageHeader title="https://terminology.example.org/fhir/CodeSystem/invented" />);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveClass('wrap-anywhere');
+    });
 });
 
 describe('NeedsAttention', () => {

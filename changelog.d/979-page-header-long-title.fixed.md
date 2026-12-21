@@ -1,0 +1,1 @@
+- `PageHeader` breaks a word of its title that does not fit (`overflow-wrap: anywhere`), so a title that is a URL or a code system identifier wraps inside a phone's screen where it ran past it; prose keeps its normal breaks. The gallery's `release` page is titled by a canonical URL.
