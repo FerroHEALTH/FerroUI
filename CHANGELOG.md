@@ -11,6 +11,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-21
+
+### Fixed
+
+- On a phone `PageHeader` draws its primary action in a bar that is sticky at the foot of `AppShell`'s main area and drawn after the last card, where it was fixed to the screen inside the header: it stays at the foot of the screen while the page scrolls, and no content lies under it when the page ends or in a full-page capture. The main area loses the phone's `pb-24` it kept for the fixed bar (#978).
+- `PageHeader` breaks a word of its title that does not fit (`overflow-wrap: anywhere`), so a title that is a URL or a code system identifier wraps inside a phone's screen where it ran past it; prose keeps its normal breaks. The gallery's `release` page is titled by a canonical URL (#979).
+- A full-page capture of a phone page draws `PageHeader`'s sticky action bar after the last card: the gallery lays such a page out in a screen as tall as the page before it photographs it, and the `console-screens-in-ci` skill tells a console to do the same, where the capture drew the bar across the card that crossed the first screen's edge (#981).
+
 ## [0.26.0] - 2026-12-21
 
 ### Added
@@ -3796,7 +3804,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...v0.24.0
