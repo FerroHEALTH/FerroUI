@@ -392,6 +392,42 @@ function phone(overrides: Partial<Parameters<typeof DataTable<Wide>>[0]> = {}) {
     );
 }
 
+type Empty = 'ward' | 'seen' | 'bed';
+
+// Three under columns of which `empty` renders nothing.
+function threeUnder(empty: Empty): DataTableColumn<Wide & { bed: string }>[] {
+    return [
+        { accessorKey: 'name', header: 'Name' },
+        ...(['ward', 'seen', 'bed'] as const).map((key) => ({
+            accessorKey: key,
+            header: key,
+            meta: { phone: 'under' as const },
+            cell: ({ getValue }: { getValue: () => unknown }) => (key === empty ? null : String(getValue())),
+        })),
+    ];
+}
+
+// The value slots of the line under the first cell, `null` for a slot that holds no node.
+function underValues(empty: Empty) {
+    render(
+        <DataTable<Wide & { bed: string }>
+            caption="Invented wards"
+            columns={threeUnder(empty)}
+            rows={[{ id: 'a', name: 'Invented one', ward: 'Invented ward', seen: 'Invented day', bed: 'Invented bed' }]}
+            rowId={(row) => row.id}
+            page={{ index: 0, size: 25, total: 1 }}
+            sorting={[]}
+            onPageChange={() => undefined}
+            onSortingChange={() => undefined}
+            empty="Nothing here"
+        />,
+    );
+    const line = screen.getAllByRole('cell')[0]?.querySelector('[data-slot="table-under"]');
+    return [...(line?.querySelectorAll('[data-slot="table-under-value"]') ?? [])].map((slot) =>
+        slot.matches(':empty') ? null : slot.textContent,
+    );
+}
+
 // jsdom applies no stylesheet, so a case reads the classes that hide a column below `sm` and show a line there.
 describe('DataTable on a phone', () => {
     it('leaves out a column marked hide below sm, its header and its cells', () => {
@@ -423,6 +459,21 @@ describe('DataTable on a phone', () => {
         const line = screen.getAllByRole('cell')[0]?.querySelector('[data-slot="table-under"]');
         expect(line?.textContent).toBe('Ward: Invented ward · Seen: Invented day');
         expect(line?.querySelector('[aria-hidden="true"]')?.textContent).toBe(' · ');
+    });
+
+    // The table's own tests show that a phone hides an entry whose value slot is empty, with its dot.
+    describe('with a cell that renders nothing', () => {
+        it('leaves the value slot of an empty first value empty', () => {
+            expect(underValues('ward')).toEqual([null, 'Invented day', 'Invented bed']);
+        });
+
+        it('leaves the value slot of an empty middle value empty', () => {
+            expect(underValues('seen')).toEqual(['Invented ward', null, 'Invented bed']);
+        });
+
+        it('leaves the value slot of an empty last value empty', () => {
+            expect(underValues('bed')).toEqual(['Invented ward', 'Invented day', null]);
+        });
     });
 
     it('keeps the first column, the checkboxes and the row menu on a phone', () => {

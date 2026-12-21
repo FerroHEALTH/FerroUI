@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { render, screen } from '@testing-library/react';
+import type * as React from 'react';
+import { compile } from 'tailwindcss';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -158,5 +160,82 @@ describe('Table on a phone', () => {
                 </Table>,
             ),
         ).toThrow(/stays on a phone/);
+    });
+});
+
+// A value whose component renders nothing, as a cell with no data does.
+function Nothing() {
+    return null;
+}
+
+// The words a phone shows on the line under the first cell: jsdom has no media queries, so the line's
+// own Tailwind classes are built and applied as on a phone, and what they hide and the screen-reader
+// names are left out.
+async function phoneLine(under: readonly TableUnder[]) {
+    const { container } = wards({ ward: 'under', seen: 'under' }, under);
+    const line = container.querySelector('[data-slot="table-under"]');
+    if (!(line instanceof HTMLElement)) return null;
+    const classes = [line, ...line.querySelectorAll('*')].flatMap((element) => [...element.classList]);
+    const style = document.createElement('style');
+    style.textContent = (await compile('@tailwind utilities;')).build(classes);
+    document.head.append(style);
+    const shows = (element: Element): boolean =>
+        getComputedStyle(element).display !== 'none' && !element.classList.contains('sr-only');
+    const words = (element: Element): string =>
+        [...element.childNodes]
+            .map((node) => {
+                if (node instanceof Element) return shows(node) ? words(node) : '';
+                return node.textContent ?? '';
+            })
+            .join('');
+    const text = shows(line) ? words(line) : null;
+    style.remove();
+    return text;
+}
+
+describe('Table on a phone with a value that shows nothing', () => {
+    const empties: [string, React.ReactNode][] = [
+        ['null', null],
+        ['undefined', undefined],
+        ['false', false],
+        ['an empty string', ''],
+        ['a component that renders nothing', <Nothing key="nothing" />],
+    ];
+
+    for (const [name, empty] of empties) {
+        it(`leaves out ${name} first, with no dot before the next value`, async () => {
+            const line = await phoneLine([
+                { label: 'Ward', value: empty },
+                { label: 'Seen', value: 'Invented day' },
+                { label: 'Bed', value: 'Invented bed' },
+            ]);
+            expect(line).toBe('Invented day · Invented bed');
+        });
+
+        it(`leaves out ${name} in the middle, with one dot between its neighbours`, async () => {
+            const line = await phoneLine([
+                { label: 'Ward', value: 'Invented ward' },
+                { label: 'Seen', value: empty },
+                { label: 'Bed', value: 'Invented bed' },
+            ]);
+            expect(line).toBe('Invented ward · Invented bed');
+        });
+
+        it(`leaves out ${name} last, with no dot after the value before it`, async () => {
+            const line = await phoneLine([
+                { label: 'Ward', value: 'Invented ward' },
+                { label: 'Seen', value: 'Invented day' },
+                { label: 'Bed', value: empty },
+            ]);
+            expect(line).toBe('Invented ward · Invented day');
+        });
+    }
+
+    it('shows no line when every value renders nothing', async () => {
+        const line = await phoneLine([
+            { label: 'Ward', value: <Nothing /> },
+            { label: 'Seen', value: <Nothing /> },
+        ]);
+        expect(line).toBeNull();
     });
 });

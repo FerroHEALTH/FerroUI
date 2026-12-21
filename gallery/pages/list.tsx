@@ -37,7 +37,8 @@ const columns: DataTableColumn<DemoRow>[] = [
         header: 'Sources',
         enableSorting: false,
         meta: { phone: 'under' },
-        cell: ({ row }) => <span className="text-muted-foreground">{row.original.sources}</span>,
+        cell: ({ row }) =>
+            row.original.sources ? <span className="text-muted-foreground">{row.original.sources}</span> : null,
     },
     {
         accessorKey: 'state',

@@ -133,17 +133,27 @@ function TableHead({
 }
 
 // The values a phone writes under the first cell, each after its column's name for a screen reader.
+// NOTE: no specification governs this: our own design, a value that renders no node hides its entry,
+// and a dot shows only after an entry that shows, so the line never opens or ends on one.
 function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>) {
   return (
     <div
       data-slot="table-under"
-      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden"
+      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden [&:not(:has([data-slot=table-under-value]:not(:empty)))]:hidden"
     >
       {values.map((value, index) => (
-        <span key={value.label}>
-          {index > 0 ? <span aria-hidden="true"> · </span> : null}
+        <span
+          key={value.label}
+          data-slot="table-under-entry"
+          className="[&:has(>[data-slot=table-under-value]:empty)]:hidden"
+        >
+          {index > 0 ? (
+            <span aria-hidden="true" data-slot="table-under-dot" className="hidden [[data-slot=table-under-entry]:has(>[data-slot=table-under-value]:not(:empty))~*>&]:inline">
+              {" · "}
+            </span>
+          ) : null}
           <span className="sr-only">{value.label}: </span>
-          {value.value}
+          <span data-slot="table-under-value">{value.value}</span>
         </span>
       ))}
     </div>
