@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-21
+
+### Added
+
+- `NoticeBand`, the warning band a console raises above every page, such as while its server runs as a sandbox: shadcn's `Alert` in the warn tone of the status badges with a bold lead, one line and an action that wraps under the line on a phone. `AppShell` takes it as `notice` (#995).
+
+### Fixed
+
+- `DataTable` draws no row menu on a row whose `rowActions` are none, and keeps that cell the menu button's size so the rows stay level. A table where no row has an action draws no actions column (#994).
+
 ## [0.30.0] - 2026-12-21
 
 ### Fixed
@@ -3842,7 +3852,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...v0.28.0
