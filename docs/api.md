@@ -397,6 +397,7 @@ const layout = useElkLayout(graph, 'nested');
   - It keeps the picked node itself and reports it through `onSelect`, so a read-only canvas needs no `onNodesChange`. A console that changes which nodes it marks `selected` sets the pick.
   - In `edit` mode the console applies the changes (`changes.applyTo(nodes)`) and the new edges.
   - It draws the zoom controls, the minimap and React Flow's attribution.
+  - It fits the graph with `flowFit`, a margin of 24 pixels on every side and never above the graph's own size; a console that calls `fitView` itself passes the same options.
 - **Node types (`flowNodeTypes`):**
   - `status` (`StatusNode`), with data `{ kind, title, line?, tone?, state?, reached?, badges?, repeat? }`:
     - `state` with its `tone` draws a dot and a word, and only `warn` and `bad` colour the word.
