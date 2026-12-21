@@ -11,6 +11,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-21
+
+### Added
+
+- `DataTable` pages a list whose total the server does not report:
+  `page` is `{ index, size, more }` (`DataTableOpenEndedPage`) beside
+  `{ index, size, total }` (`DataTableCountedPage`), and its pager then
+  shows the size choice, the page number, Previous and Next, with no total,
+  no range and no First or Last. The words are in English and Dutch, and
+  the gallery's Executions page shows it (#985).
+
 ## [0.27.0] - 2026-12-21
 
 ### Fixed
@@ -3804,7 +3815,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...v0.25.0
