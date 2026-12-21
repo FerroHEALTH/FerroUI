@@ -1,0 +1,1 @@
+- `useFormat().dayMonth(iso)` and `dateWriter(...).dayMonth(date)` write a day of the month without its year for a chart's day axis, in the provider's language, time zone and date format: "18 Dec" in English, "18 dec" in Dutch, "18/12" in the short format and "12-18" under `iso`.
