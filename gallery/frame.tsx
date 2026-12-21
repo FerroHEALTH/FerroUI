@@ -7,7 +7,9 @@ import { AppShell, type Crumb } from '@/components/app-shell';
 import type { AuthLanguage } from '@/components/auth-layout';
 import type { LinkProps } from '@/components/link';
 import type { NavGroup } from '@/components/nav-main';
+import { NoticeBand } from '@/components/notice-band';
 import { ProductMark } from '@/components/product-mark';
+import { buttonVariants } from '@/components/ui/button';
 import { useLocale } from '@/i18n';
 
 import { brandNames, type Brand } from './brands';
@@ -89,6 +91,21 @@ export function GalleryShell({
             shortcuts={shortcuts}
             goTo={goTo}
             onNavigate={(href) => window.location.assign(href)}
+            // The overview shows the band a console raises while its server runs as a sandbox.
+            notice={
+                slug === 'overview' ? (
+                    <NoticeBand
+                        lead="Sandbox:"
+                        action={
+                            <a href="?page=settings" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                                Review
+                            </a>
+                        }
+                    >
+                        2 production safeguards are open.
+                    </NoticeBand>
+                ) : undefined
+            }
         >
             {children}
         </AppShell>
