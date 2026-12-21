@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
 import type { ComponentProps, ReactNode } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, usePlotArea, XAxis, YAxis } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -34,9 +34,95 @@ export type ChartFailed = { label: string; at: readonly string[] };
 /** A value the chart marks with a dashed line across the plot, such as a budget, and its label. */
 export type ChartReference = { value: number; label: string };
 
+/**
+ * A time axis: every `xKey` value is an ISO 8601 instant, `tick` writes the label of a tick (a day,
+ * or the chart's interval) and `point` writes a point's moment in the tooltip.
+ */
+export type ChartTimeAxis = {
+    tick: (at: string) => string;
+    point: (at: string) => string;
+};
+
 type ChartRow = Record<string, string | number | null>;
 
 const FAILED = 'failed-interval';
+const TIME = 'time-axis';
+
+// A label takes about 7 px a character in the axis's 12 px type, and two labels keep 16 px apart.
+const GLYPH = 7;
+const GAP = 16;
+
+// A tick candidate: its axis value, its label and its place across the plot, from 0 to 1.
+type Tick = { value: string | number; label: string; place: number };
+
+// The candidates of a time axis: each point whose label differs from the point before it.
+function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: ChartTimeAxis, numeric: boolean): Tick[] {
+    const times = data.map((point, index) => {
+        const at = Date.parse(String(point[xKey]));
+        if (Number.isNaN(at)) throw new RangeError(`ChartCard: point ${index} has no ISO 8601 instant in ${xKey}`);
+        return at;
+    });
+    const low = Math.min(...times);
+    const span = Math.max(...times) - low;
+    const candidates: Tick[] = [];
+    let previous: string | undefined;
+    data.forEach((point, index) => {
+        const at = String(point[xKey]);
+        const label = timeAxis.tick(at);
+        if (label === previous) return;
+        previous = label;
+        const time = times[index] ?? low;
+        candidates.push(
+            numeric
+                ? { value: time, label, place: span > 0 ? (time - low) / span : 0 }
+                : { value: at, label, place: (index + 0.5) / data.length },
+        );
+    });
+    return candidates;
+}
+
+// The first and the last candidate always, and between them each one whose label clears both neighbours.
+function fitTicks(candidates: readonly Tick[], width: number): Tick[] {
+    const first = candidates[0];
+    const last = candidates.at(-1);
+    if (!first || !last || first === last) return first ? [first] : [];
+    const clears = (left: Tick, right: Tick) =>
+        (right.place - left.place) * width >= ((left.label.length + right.label.length) * GLYPH) / 2 + GAP;
+    const kept = [first];
+    for (const tick of candidates.slice(1, -1)) {
+        if (clears(kept.at(-1) ?? first, tick) && clears(tick, last)) kept.push(tick);
+    }
+    kept.push(last);
+    return kept;
+}
+
+// The x axis of a time axis, thinned to the width of the plot it is drawn in. The axis is inset by
+// half its widest end label, so the first and the last label stay inside the card.
+function TimeXAxis({
+    xKey,
+    candidates,
+    numeric,
+}: Readonly<{ xKey: string; candidates: readonly Tick[]; numeric: boolean }>) {
+    const longest = Math.max(candidates[0]?.label.length ?? 0, candidates.at(-1)?.label.length ?? 0);
+    const inset = Math.max(0, Math.ceil((longest * GLYPH) / 2) - 4);
+    const width = Math.max(0, (usePlotArea()?.width ?? 0) - 2 * inset);
+    const ticks = fitTicks(candidates, width);
+    const labels = new Map(ticks.map((tick) => [tick.value, tick.label]));
+    const shared = {
+        tickLine: false,
+        axisLine: false,
+        tickMargin: 8,
+        interval: 0,
+        padding: { left: inset, right: inset },
+        ticks: ticks.map((tick) => tick.value),
+        tickFormatter: (value: string | number) => labels.get(value) ?? '',
+    } as const;
+    return numeric ? (
+        <XAxis dataKey={TIME} type="number" scale="time" domain={['dataMin', 'dataMax']} {...shared} />
+    ) : (
+        <XAxis dataKey={xKey} {...shared} />
+    );
+}
 
 // A failed interval reaches the top of the plot: `max`, or a quarter above the tallest answered one.
 function markFailed(
@@ -96,6 +182,11 @@ function seriesColours(kind: ChartKind, count: number): string[] {
     );
 }
 
+/** How the x axis writes its values: `formatX` on a category axis, or a `timeAxis`, never both. */
+export type ChartXAxis =
+    | { formatX?: (value: string) => string; timeAxis?: never }
+    | { timeAxis: ChartTimeAxis; formatX?: never };
+
 /** What a `ChartCard` draws: its title, its data and series, its text alternative and its periods. */
 export type ChartCardProps = {
     title: string;
@@ -108,11 +199,10 @@ export type ChartCardProps = {
     periods?: readonly ChartPeriod[];
     period?: string;
     onPeriodChange?: (period: string) => void;
-    formatX?: (value: string) => string;
     failed?: ChartFailed;
     max?: number;
     reference?: ChartReference;
-};
+} & ChartXAxis;
 
 /**
  * The one chart of an overview, after dashboard-01's interactive chart with flat fills: up to five
@@ -120,6 +210,7 @@ export type ChartCardProps = {
  * legend when there is more than one series, and `summary` as its text alternative under it. A
  * stacked-bars chart draws each `failed` interval as a bar at full height in the destructive colour.
  * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
+ * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
  */
 export function ChartCard({
     title,
@@ -133,6 +224,7 @@ export function ChartCard({
     period,
     onPeriodChange,
     formatX,
+    timeAxis,
     failed,
     max,
     reference,
@@ -161,7 +253,11 @@ export function ChartCard({
             }}
         />
     ) : null;
-    const axis = (
+    // On a time axis an area chart places each point at its time; bars keep one slot per interval.
+    const numeric = kind === 'area';
+    const axis = timeAxis ? (
+        <TimeXAxis xKey={xKey} candidates={tickCandidates(data, xKey, timeAxis, numeric)} numeric={numeric} />
+    ) : (
         <XAxis
             dataKey={xKey}
             tickLine={false}
@@ -171,6 +267,14 @@ export function ChartCard({
             tickFormatter={formatX}
         />
     );
+    const rows =
+        timeAxis && numeric
+            ? data.map((point) => ({
+                  ...point,
+                  [TIME]: Date.parse(String(point[xKey])),
+              }))
+            : [...data];
+    const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
     // The legend keeps the order of `series`, with failed intervals last.
     const order = [...shown.map((one) => one.key), FAILED];
     const legend =
@@ -207,7 +311,7 @@ export function ChartCard({
                 <ChartContainer config={config} className="aspect-auto h-60 w-full" aria-hidden="true">
                     {kind === 'stacked-bars' ? (
                         <BarChart
-                            data={marked ? marked.rows : [...data]}
+                            data={marked ? marked.rows : rows}
                             margin={{ left: 4, right: 4 }}
                             barCategoryGap="15%"
                             accessibilityLayer={false}
@@ -221,6 +325,7 @@ export function ChartCard({
                                     <ChartTooltipContent
                                         indicator="dot"
                                         formatter={marked ? failedTooltip(config) : undefined}
+                                        labelFormatter={moment}
                                     />
                                 }
                             />
@@ -245,11 +350,14 @@ export function ChartCard({
                             {line}
                         </BarChart>
                     ) : (
-                        <AreaChart data={[...data]} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
+                        <AreaChart data={rows} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
                             <CartesianGrid vertical={false} />
                             {axis}
                             {scale}
-                            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
+                            <ChartTooltip
+                                cursor={false}
+                                content={<ChartTooltipContent indicator="dot" labelFormatter={moment} />}
+                            />
                             {legend}
                             {shown.map((one) => (
                                 <Area
@@ -284,4 +392,15 @@ function failedTooltip(config: ChartConfig): TooltipFormatter {
             value={name === FAILED || typeof value !== 'number' ? undefined : value.toLocaleString()}
         />
     );
+}
+
+type LabelFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['labelFormatter']>;
+
+// The tooltip of a time axis names the point's moment, whatever value the axis places it by.
+function pointLabel(xKey: string, timeAxis: ChartTimeAxis): LabelFormatter {
+    return (_, payload) => {
+        const row: unknown = payload[0]?.payload;
+        const at = row && typeof row === 'object' ? (row as ChartRow)[xKey] : undefined;
+        return typeof at === 'string' ? timeAxis.point(at) : null;
+    };
 }

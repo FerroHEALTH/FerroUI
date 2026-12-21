@@ -196,7 +196,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX?, failed?, max?, reference? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
@@ -210,6 +210,15 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   a failed interval then reaches it. `reference` (`ChartReference`,
   `{ value, label }`) draws a dashed line across the plot at `value` with
   `label` at its left, in both kinds; say what it marks in `summary`.
+  `formatX` writes a category axis's values. A series over time takes
+  `timeAxis` (`ChartTimeAxis`, `{ tick, point }`, never beside `formatX`):
+  every `xKey` value is an ISO 8601 instant, in time order. An area chart
+  places each point at its time; bars keep one slot per interval. A tick
+  falls on each point whose `tick` label differs from the point before, so
+  a day with four results reads once; the first and the last are always
+  drawn and the ticks between thin out to fit the width. `point` writes a
+  point's moment in the tooltip. Pass `useFormat()`'s `dayMonth` and
+  `moment`.
 - `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, hiddenColumns?, rowActions?, selection? })`:
   paged and sorted by the server. `page` is `{ index, size, total }` with a
   size of 25, 50 or 100. `optionalColumns` names the columns the View menu
