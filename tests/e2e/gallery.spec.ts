@@ -331,6 +331,14 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
+// A read-only canvas whose console takes no node changes still reports the node picked on it.
+test('flow-hub: picking a node in read mode shows its details', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone draws the outline, not the graph');
+    await open(page, 'flow-hub', 'light');
+    await page.locator('.react-flow__node[aria-label="Federation: Acme broker"]').click();
+    await expect(page.getByRole('complementary', { name: 'Federation: Acme broker' })).toBeVisible();
+});
+
 // The layout keeps room for the word on every edge, so no word lies under a node it joins.
 for (const [slug, words] of [
     ['flow-mapping', 5],

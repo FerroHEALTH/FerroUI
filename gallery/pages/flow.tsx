@@ -299,8 +299,17 @@ function FlowExample({ example }: Readonly<{ example: Example }>) {
                 edges={edges}
                 selected={picked}
                 onSelect={(id) => setPicked(id ?? picked)}
-                onNodesChange={(changes) => edit((base) => ({ ...base, nodes: changes.applyTo(base.nodes) }))}
-                onEdgesChange={(changes) => edit((base) => ({ ...base, edges: changes.applyTo(base.edges) }))}
+                // In read mode the gallery takes no node changes, as a read-only console does.
+                onNodesChange={
+                    mode === 'edit'
+                        ? (changes) => edit((base) => ({ ...base, nodes: changes.applyTo(base.nodes) }))
+                        : undefined
+                }
+                onEdgesChange={
+                    mode === 'edit'
+                        ? (changes) => edit((base) => ({ ...base, edges: changes.applyTo(base.edges) }))
+                        : undefined
+                }
                 onConnect={(connection) =>
                     edit((base) => ({ ...base, edges: addEdge({ ...connection, type: 'state' }, base.edges) }))
                 }
