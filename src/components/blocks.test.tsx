@@ -57,6 +57,23 @@ describe('PageHeader', () => {
             Node.DOCUMENT_POSITION_FOLLOWING,
         );
     });
+
+    it('puts the phone action bar after the header, sticky and drawn last in the page', () => {
+        const { container } = render(
+            <main>
+                <PageHeader title="Invented list" primary={<button type="button">Create</button>} />
+            </main>,
+        );
+        const bar = container.querySelector('main > [data-slot="page-actions"]');
+        expect(bar).not.toBeNull();
+        expect(bar?.previousElementSibling?.tagName).toBe('HEADER');
+        expect(bar).toHaveClass('sticky', 'bottom-0', 'order-last');
+    });
+
+    it('draws no action bar without a primary action', () => {
+        const { container } = render(<PageHeader title="Invented list" />);
+        expect(container.querySelector('[data-slot="page-actions"]')).toBeNull();
+    });
 });
 
 describe('NeedsAttention', () => {

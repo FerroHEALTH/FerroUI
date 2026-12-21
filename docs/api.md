@@ -183,7 +183,11 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 ## Building blocks
 
 - `PageHeader({ title, description?, primary?, secondary?, more?, children? })`:
-  the page's one `h1`, its one primary action and the More menu.
+  the page's one `h1`, its one primary action and the More menu. On a
+  phone `primary` sits in a bar after the header that is drawn last in its
+  flex column and sticky at the bottom, so the page is a child of
+  `AppShell`'s main area: the bar stays at the foot of the screen while
+  the page scrolls and lies under the last card when it ends.
 - `ActionMenu({ actions, label, size? })`: a `MenuAction` is
   `{ id, label, icon?, destructive? }` with `href` or `onSelect`; the
   destructive ones come last.
