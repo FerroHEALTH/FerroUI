@@ -154,3 +154,106 @@ describe('ChartCard on a fixed scale with a reference line', () => {
         expect(container.querySelector('.recharts-reference-line')).toBeNull();
     });
 });
+
+function Range({ max }: Readonly<{ max?: number }>) {
+    return (
+        <ChartCard
+            title="Answer time against its normal range"
+            data={data}
+            xKey="hour"
+            series={[{ key: 'ms', label: 'Answer time' }]}
+            summary="Every answer inside the 500 to 1,500 ms range."
+            max={max}
+            referenceRange={{ from: 500, to: 1500, label: 'Normal range' }}
+        />
+    );
+}
+
+function band(container: HTMLElement) {
+    const rect = container.querySelector('.recharts-reference-area-rect');
+    return {
+        drawn: rect !== null,
+        y: Number(rect?.getAttribute('y')),
+        height: Number(rect?.getAttribute('height')),
+        fill: rect?.getAttribute('fill'),
+    };
+}
+
+function gridBounds(container: HTMLElement) {
+    const lines = [...container.querySelectorAll('.recharts-cartesian-grid-horizontal line')].map((line) =>
+        Number(line.getAttribute('y1')),
+    );
+    return { top: Math.min(...lines), bottom: Math.max(...lines) };
+}
+
+describe('ChartCard with a reference range', () => {
+    it('shades the range as a band from its lower to its upper value', () => {
+        const { container } = render(<Range max={2000} />);
+        const { top, bottom } = gridBounds(container);
+        const plot = bottom - top;
+        const shaded = band(container);
+        expect(shaded.fill).toBe('color-mix(in oklab, var(--muted-foreground) 16%, transparent)');
+        expect(shaded.y).toBeCloseTo(top + plot / 4, 0);
+        expect(shaded.height).toBeCloseTo(plot / 2, 0);
+    });
+
+    it('names the band in the legend after the single series', () => {
+        const { container } = render(<Range max={2000} />);
+        const legend = container.querySelector('.recharts-legend-wrapper');
+        expect(legend?.textContent).toBe('Answer timeNormal range');
+        const swatches = [...(legend?.querySelectorAll<HTMLElement>('.rounded-\\[2px\\]') ?? [])];
+        expect(swatches.at(-1)?.style.backgroundColor).toContain('color-mix');
+    });
+
+    it('reaches the band when the data stays below it', () => {
+        const { container } = render(
+            <ChartCard
+                title="Low results"
+                data={[
+                    { hour: '08:00', ms: 100 },
+                    { hour: '09:00', ms: 200 },
+                ]}
+                xKey="hour"
+                series={[{ key: 'ms', label: 'Answer time' }]}
+                summary="Every answer under the range."
+                referenceRange={{ from: 500, to: 1500, label: 'Normal range' }}
+            />,
+        );
+        const { top, bottom } = gridBounds(container);
+        const shaded = band(container);
+        expect(shaded.drawn).toBe(true);
+        expect(shaded.y).toBeGreaterThanOrEqual(top);
+        expect(shaded.y + shaded.height).toBeLessThanOrEqual(bottom);
+        expect(shaded.height).toBeGreaterThan(0);
+    });
+
+    it('draws the band under stacked bars too', () => {
+        const { container } = render(
+            <ChartCard
+                kind="stacked-bars"
+                title="Probes against their range"
+                data={data}
+                xKey="hour"
+                series={[{ key: 'ms', label: 'Answer time' }]}
+                summary="Every answer inside the range."
+                referenceRange={{ from: 500, to: 1500, label: 'Normal range' }}
+            />,
+        );
+        expect(band(container).drawn).toBe(true);
+    });
+
+    it('draws no band without one', () => {
+        const { container } = render(<Budget kind="area" />);
+        expect(band(container).drawn).toBe(false);
+    });
+});
+
+// WCAG 2.2 SC 1.4.3: the axis labels are text, so they take the muted ink the contrast test holds on a card.
+describe('ChartCard axis labels', () => {
+    it('writes a category axis label in the muted ink', () => {
+        const { container } = render(<Probes at={[]} />);
+        const labels = [...container.querySelectorAll('.recharts-xAxis-tick-labels text')];
+        expect(labels.length).toBeGreaterThan(0);
+        for (const label of labels) expect(label.getAttribute('fill')).toBe('var(--muted-foreground)');
+    });
+});

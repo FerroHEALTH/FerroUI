@@ -125,6 +125,13 @@ describe('ChartCard on a time axis', () => {
         expect(drawn.at(-1)?.x).toBeLessThanOrEqual(640 - 21);
     });
 
+    it('writes a time axis label in the muted ink', () => {
+        const { container } = render(<Results data={repeated} />);
+        const labels = [...container.querySelectorAll('.recharts-xAxis-tick-labels text')];
+        expect(labels.length).toBe(5);
+        for (const label of labels) expect(label.getAttribute('fill')).toBe('var(--muted-foreground)');
+    });
+
     it('names the point moment in the tooltip', () => {
         const { container } = render(<Results data={repeated} />);
         const tooltip = container.querySelector('.recharts-tooltip-wrapper');
