@@ -11,6 +11,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-21
+
+### Added
+
+- `TableHead` and `TableCell` take `phone` (`TablePhone`, `hide` or
+  `under`), the option `DataTable` reads from a column's `meta.phone`, and
+  a row's first `TableCell` takes `under`, the `{ label, value }` list a
+  phone writes under it with each column's name for a screen reader, so a
+  plain table in a card fits a phone without sideways scrolling. A table
+  that sets neither draws as before (#988).
+
+### Changed
+
+- `DataTablePhone` is now `TablePhone`, exported with `Table`, and the line
+  under a data table's first cell is `data-slot="table-under"`. That line
+  goes in the first cell a phone keeps, so a column the View menu hides
+  hands it on, and a long value in it wraps anywhere (#988).
+
 ## [0.28.0] - 2026-12-21
 
 ### Added
@@ -3815,7 +3833,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...v0.26.0
