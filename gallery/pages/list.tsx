@@ -31,12 +31,12 @@ const columns: DataTableColumn<DemoRow>[] = [
             />
         ),
     },
-    { accessorKey: 'records', header: 'Records', enableSorting: false, meta: { phone: 'under' } },
+    { accessorKey: 'records', header: 'Records', enableSorting: false, meta: { phone: 'hide' } },
     {
         accessorKey: 'sources',
         header: 'Sources',
         enableSorting: false,
-        meta: { phone: 'hide' },
+        meta: { phone: 'under' },
         cell: ({ row }) => <span className="text-muted-foreground">{row.original.sources}</span>,
     },
     {
