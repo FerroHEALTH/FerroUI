@@ -254,9 +254,10 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * table shows the rows it was sent and asks for another window through its callbacks. The toolbar
  * holds the search, the console's filters and the View menu of optional columns, of which
  * `hiddenColumns` start hidden (every optional column when it is not given); `rowActions` adds each row's ⋯ menu. `selection` adds a checkbox per row and for the page, and while any row
- * is picked a bar under the toolbar names how many with the selection's actions. A list that fits
- * on the first page at the smallest page size draws no pager, since its size choice and page
- * buttons would change nothing.
+ * is picked a bar under the toolbar names how many with the selection's actions. `page` carries the
+ * list's `total` when the server reports one, or `more` when it pages by a continuation, and the
+ * pager then shows no total. A list that fits on the first page at the smallest page size draws no
+ * pager, since its size choice and page buttons would change nothing.
  * A column's `meta.phone` (`DataTablePhone`) hides it below `sm` or writes it under the first
  * cell there, so a phone needs no sideways scrolling; the first column, the checkboxes and the
  * row menu always stay.
@@ -312,13 +313,16 @@ export function DataTable<TData extends RowData>({
         getRowId: rowId,
         manualPagination: true,
         manualSorting: true,
-        rowCount: page.total,
+        ...(page.total === undefined ? { pageCount: -1 } : { rowCount: page.total }),
         state: { pagination: { pageIndex: page.index, pageSize: page.size }, sorting, columnVisibility: visibility },
         onSortingChange: (updater) => onSortingChange(resolve(updater, sorting)),
         onColumnVisibilityChange: (updater) => setVisibility((was) => resolve(updater, was)),
     });
     const optional = table.getAllLeafColumns().filter((column) => optionalColumns.includes(column.id));
     const toolbar = search || filters || optional.length > 0;
+    const paged =
+        page.index > 0 ||
+        (page.total === undefined ? page.more || rows.length > pageSizes[0] : page.total > pageSizes[0]);
 
     return (
         <div className="flex flex-col gap-4">
@@ -426,9 +430,7 @@ export function DataTable<TData extends RowData>({
                     </TableBody>
                 </Table>
             </div>
-            {page.index > 0 || page.total > pageSizes[0] ? (
-                <DataTablePager page={page} shown={rows.length} onPageChange={onPageChange} />
-            ) : null}
+            {paged ? <DataTablePager page={page} shown={rows.length} onPageChange={onPageChange} /> : null}
         </div>
     );
 }

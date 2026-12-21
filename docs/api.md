@@ -230,8 +230,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   point's moment in the tooltip. Pass `useFormat()`'s `dayMonth` and
   `moment`.
 - `DataTable({ caption, columns, rows, rowId, page, sorting, onPageChange, onSortingChange, empty, search?, filters?, optionalColumns?, hiddenColumns?, rowActions?, selection? })`:
-  paged and sorted by the server. `page` is `{ index, size, total }` with a
-  size of 25, 50 or 100. `optionalColumns` names the columns the View menu
+  paged and sorted by the server. `page` (`DataTablePage`) is
+  `{ index, size, total }` (`DataTableCountedPage`) for a list whose length
+  the server reports, or `{ index, size, more }` (`DataTableOpenEndedPage`)
+  for one it pages by a continuation, with a size of 25, 50 or 100. The
+  pager of an open-ended list shows the size choice, "Page 3", Previous and
+  Next, disabled on the first page and when `more` is false, with no total,
+  no range and no First or Last. `optionalColumns` names the columns the View menu
   shows and hides. `hiddenColumns` names those of them that start hidden,
   every optional column when it is not given; `[]` starts them all shown.
   `rowActions(row)` gives each row's menu.
@@ -241,7 +246,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   with a Search button that calls `onSubmit` only on Enter or the button,
   for a search the server logs as a read (a patient search).
   A list that fits on the first page at the smallest size (`page.index` 0,
-  `page.total` at most 25) draws no pager.
+  and `page.total` at most 25, or `more` false and at most 25 rows) draws
+  no pager.
   A column's `meta: { phone }` (`DataTablePhone`) sets what it does below
   `sm`: `hide` leaves it out, and `under` writes its cell under the first
   column's cell, after its header for a screen reader, joined by a dot.

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { AuditTrail, type AuditEntry } from '@/components/audit-trail';
 import { CopyButton } from '@/components/copy-button';
 import { DataTableDateRange, type DayRange } from '@/components/data-table-date-range';
-import type { DataTablePage } from '@/components/data-table-pager';
+import type { DataTableCountedPage } from '@/components/data-table-pager';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { SettingsSection } from '@/components/settings-section';
@@ -73,7 +73,7 @@ export function SettingsExample() {
 
 const actions = ['Viewed person', 'Revealed identifier', 'Linked records', 'Undid merge', 'Signed in'];
 
-function entries(page: DataTablePage): AuditEntry[] {
+function entries(page: DataTableCountedPage): AuditEntry[] {
     return Array.from({ length: Math.min(page.size, page.total - page.index * page.size) }, (_, offset) => {
         const n = page.index * page.size + offset + 1;
         return {
@@ -92,7 +92,7 @@ function entries(page: DataTablePage): AuditEntry[] {
 
 /** The audit trail, paged by the server, with one record picked. */
 export function AuditTrailExample() {
-    const [page, setPage] = useState<DataTablePage>({ index: 0, size: 25, total: 1208 });
+    const [page, setPage] = useState<DataTableCountedPage>({ index: 0, size: 25, total: 1208 });
     const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([{ id: 'at', desc: true }]);
     const [query, setQuery] = useState('');
     const [days, setDays] = useState<DayRange | null>({ from: '2026-12-01', to: '2026-12-18' });
