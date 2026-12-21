@@ -1,0 +1,1 @@
+- `PageTabs` on a phone scrolls the current tab into view and fades each edge past which more tabs lie, so a tab cut at the edge reads as one more to scroll to.

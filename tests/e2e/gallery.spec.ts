@@ -513,6 +513,29 @@ for (const theme of themes) {
     });
 }
 
+// On a phone the current tab is scrolled into view, and an edge where more tabs lie fades, so a cut
+// tab reads as one more to scroll to.
+for (const theme of themes) {
+    test(`a record's current tab past the edge scrolls into view ${theme}`, async ({ page, isMobile }, info) => {
+        test.skip(!isMobile, 'a desktop wraps the tabs, so none lies past the edge');
+        await page.goto(
+            `/?page=detail&view=documents&brand=${defaultBrand}&theme=${theme}&lang=en&density=comfortable`,
+        );
+        const nav = page.getByRole('navigation', { name: 'Person' });
+        const current = nav.getByRole('link', { name: /Documents/ });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        const row = await nav.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+        const tab = await current.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+        expect(tab.left).toBeGreaterThanOrEqual(row.left);
+        expect(tab.right).toBeLessThanOrEqual(row.right);
+        const fade = () => nav.evaluate((node) => node.style.maskImage);
+        await expect.poll(fade).toMatch(/^linear-gradient\(to right, transparent,/);
+        await check(page, info, `${theme}/detail-tabs-scrolled`);
+        await nav.evaluate((node) => node.scrollTo({ left: 0 }));
+        await expect.poll(fade).toMatch(/^linear-gradient\(to right, black,.*, transparent\)$/);
+    });
+}
+
 // A step's word keeps its own column and its detail wraps under its title, inside the step.
 for (const theme of themes) {
     test(`a step's word and detail stay clear of its title ${theme}`, async ({ page }) => {

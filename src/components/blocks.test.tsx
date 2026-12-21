@@ -85,6 +85,21 @@ describe('StatCards', () => {
     });
 });
 
+// A phone's row: 300 px wide holding 600 px of tabs, the current one at 500 to 580 px.
+const box = (left: number, width: number) => DOMRect.fromRect({ x: left, y: 0, width, height: 30 });
+function narrow() {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.tagName === 'NAV' ? 600 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.tagName === 'NAV' ? 300 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        if (this.tagName === 'NAV') return box(0, 300);
+        return this.querySelector('[aria-current="page"]') === null ? box(0, 80) : box(500, 80);
+    });
+}
+
 describe('PageTabs', () => {
     it('marks the current tab as the current page', () => {
         render(
@@ -98,6 +113,43 @@ describe('PageTabs', () => {
         );
         expect(screen.getByRole('link', { name: 'One' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('link', { name: /Two/ })).not.toHaveAttribute('aria-current');
+    });
+
+    describe('on a row narrower than its tabs', () => {
+        const settings = [
+            { title: 'General', href: '/general' },
+            { title: 'Security', href: '/security' },
+            { title: 'Storage', href: '/storage' },
+            { title: 'Logging', href: '/logging', isActive: true },
+        ];
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('scrolls the current tab into view, clear of the fade', () => {
+            narrow();
+            render(<PageTabs label="Settings" tabs={settings} />);
+            expect(screen.getByRole('navigation', { name: 'Settings' }).scrollLeft).toBe(304);
+        });
+
+        it('fades the edge past which more tabs lie', () => {
+            narrow();
+            render(<PageTabs label="Settings" tabs={settings.map((tab) => ({ ...tab, isActive: false }))} />);
+            const row = screen.getByRole('navigation', { name: 'Settings' });
+            expect(row.style.maskImage).toBe(
+                'linear-gradient(to right, black, black 24px, black calc(100% - 24px), transparent)',
+            );
+            row.scrollLeft = 300;
+            fireEvent.scroll(row);
+            expect(row.style.maskImage).toBe(
+                'linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), black)',
+            );
+        });
+
+        it('draws no fade when every tab shows', () => {
+            render(<PageTabs label="Settings" tabs={settings} />);
+            expect(screen.getByRole('navigation', { name: 'Settings' }).style.maskImage).toBe('');
+        });
     });
 });
 
