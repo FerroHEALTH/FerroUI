@@ -11,6 +11,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-21
+
+### Fixed
+
+- On a phone, the line under a row's first cell (`Table`'s `under` and
+  `DataTable`'s `meta.phone: 'under'`) leaves out a value that renders
+  nothing, a cell included, and writes no dot for it, so the line never
+  opens or ends on a dot (#991).
+
 ## [0.29.0] - 2026-12-21
 
 ### Added
@@ -3833,7 +3842,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.26.0...v0.27.0
