@@ -87,6 +87,20 @@ describe('dateWriter', () => {
         expect(dateWriter('nl', 'UTC', 'medium').date(moment)).toBe('18 dec 2026');
     });
 
+    it('writes a day of the month day first in English and Dutch, in the time zone', () => {
+        expect(dateWriter('en', 'UTC', 'medium').dayMonth(moment)).toBe('18 Dec');
+        expect(dateWriter('en-US', 'UTC', 'medium').dayMonth(moment)).toBe('18 Dec');
+        expect(dateWriter('nl', 'UTC', 'medium').dayMonth(moment)).toBe('18 dec');
+        expect(dateWriter('nl', 'Europe/Amsterdam', 'medium').dayMonth(moment)).toBe('19 dec');
+    });
+
+    it('writes a day of the month in the short form and as the month and day of the ISO date', () => {
+        expect(dateWriter('en', 'UTC', 'short').dayMonth(moment)).toBe('18/12');
+        expect(dateWriter('nl', 'UTC', 'short').dayMonth(moment)).toBe('18-12');
+        expect(dateWriter('en', 'UTC', 'iso').dayMonth(moment)).toBe('12-18');
+        expect(dateWriter('nl', 'Asia/Tokyo', 'iso').dayMonth(moment)).toBe('12-19');
+    });
+
     it('writes the time of day with seconds on a 24-hour clock under ISO 8601', () => {
         const seconds = new Date('2026-12-18T23:30:07Z');
         expect(dateWriter('en', 'UTC', 'iso').time(seconds)).toBe('23:30:07');
@@ -131,6 +145,10 @@ function ShortTime({ iso }: { iso: string }) {
     return <p>{useFormat().shortTime(iso)}</p>;
 }
 
+function DayMonth({ iso }: { iso: string }) {
+    return <p>{useFormat().dayMonth(iso)}</p>;
+}
+
 function Recent({ iso }: { iso: string }) {
     return <p>{useFormat().recent(iso, '2026-12-20T09:00:00Z')}</p>;
 }
@@ -161,6 +179,15 @@ describe('useFormat', () => {
             </I18nProvider>,
         );
         expect(screen.getByText('09:41')).toBeVisible();
+    });
+
+    it('writes a day of the month for a chart axis in the language the provider names', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <DayMonth iso="2026-12-18T12:00:00Z" />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('18 dec')).toBeVisible();
     });
 
     it('writes in UTC with the medium form when no provider names them', () => {

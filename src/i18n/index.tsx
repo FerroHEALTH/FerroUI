@@ -69,7 +69,7 @@ export function useMessages(): Messages {
     return catalogFor(useLocale());
 }
 
-type Written = 'date' | 'moment' | 'time' | 'shortTime';
+type Written = 'date' | 'dayMonth' | 'moment' | 'time' | 'shortTime';
 
 function isoWriter(timeZone: string, written: Written) {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -88,6 +88,7 @@ function isoWriter(timeZone: string, written: Written) {
         const part = (type: Intl.DateTimeFormatPartTypes) => all.find((entry) => entry.type === type)?.value ?? '';
         const day = `${part('year')}-${part('month')}-${part('day')}`;
         if (written === 'date') return day;
+        if (written === 'dayMonth') return `${part('month')}-${part('day')}`;
         if (written === 'moment') return `${day} ${part('hour')}:${part('minute')}`;
         if (written === 'shortTime') return `${part('hour')}:${part('minute')}`;
         return `${part('hour')}:${part('minute')}:${part('second')}`;
@@ -104,13 +105,17 @@ function dateLocale(tag: string): string {
 }
 
 /**
- * Writes dates, moments and times of day, with or without seconds, in a language, a time zone and a
- * date format. English is written day, month, year on a 24-hour clock, whatever its region.
+ * Writes dates, days of the month without their year (for a chart's axis), moments and times of
+ * day, with or without seconds, in a language, a time zone and a date format. English is written
+ * day, month, year on a 24-hour clock, whatever its region. A day of the month reads "18 Dec" in
+ * the medium format, "18/12" in the short one and "12-18", the month and day of the ISO date, in
+ * the `iso` one. No specification governs the day of the month: our own design.
  */
 export function dateWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
     if (dateFormat === 'iso') {
         return {
             date: isoWriter(timeZone, 'date'),
+            dayMonth: isoWriter(timeZone, 'dayMonth'),
             moment: isoWriter(timeZone, 'moment'),
             time: isoWriter(timeZone, 'time'),
             shortTime: isoWriter(timeZone, 'shortTime'),
@@ -118,11 +123,17 @@ export function dateWriter(locale: string, timeZone: string, dateFormat: DateFor
     }
     const written = dateLocale(locale);
     const date = new Intl.DateTimeFormat(written, { timeZone, dateStyle: dateFormat });
+    const dayMonth = new Intl.DateTimeFormat(written, {
+        timeZone,
+        day: 'numeric',
+        month: dateFormat === 'short' ? 'numeric' : 'short',
+    });
     const moment = new Intl.DateTimeFormat(written, { timeZone, dateStyle: dateFormat, timeStyle: 'short' });
     const time = new Intl.DateTimeFormat(written, { timeZone, timeStyle: 'medium' });
     const shortTime = new Intl.DateTimeFormat(written, { timeZone, timeStyle: 'short' });
     return {
         date: (value: Date) => date.format(value),
+        dayMonth: (value: Date) => dayMonth.format(value),
         moment: (value: Date) => moment.format(value),
         time: (value: Date) => time.format(value),
         shortTime: (value: Date) => shortTime.format(value),
@@ -242,8 +253,8 @@ export function bytesWriter(locale: string) {
 }
 
 /**
- * Formatters for numbers, durations, sizes in bytes, dates, moments, recent moments, times of day and
- * ranges of days in the page's language, time zone and date format.
+ * Formatters for numbers, durations, sizes in bytes, dates, days of the month, moments, recent
+ * moments, times of day and ranges of days in the page's language, time zone and date format.
  */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
@@ -259,6 +270,7 @@ export function useFormat() {
             duration,
             bytes,
             date: (iso: string) => writer.date(new Date(iso)),
+            dayMonth: (iso: string) => writer.dayMonth(new Date(iso)),
             moment: (iso: string) => writer.moment(new Date(iso)),
             time: (iso: string) => writer.time(new Date(iso)),
             shortTime: (iso: string) => writer.shortTime(new Date(iso)),
