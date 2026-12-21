@@ -26,6 +26,7 @@ export const nl: Messages = {
         range: (from, to, total) => `${grouped('nl', from)} tot ${grouped('nl', to)} van ${grouped('nl', total)}`,
         rowsPerPage: 'Rijen per pagina',
         page: (page, pages) => `Pagina ${grouped('nl', page)} van ${grouped('nl', pages)}`,
+        pageNumber: (page) => `Pagina ${grouped('nl', page)}`,
         first: 'Eerste pagina',
         previous: 'Vorige pagina',
         next: 'Volgende pagina',

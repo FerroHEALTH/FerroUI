@@ -81,6 +81,77 @@ describe('DataTable', () => {
     });
 });
 
+describe('DataTable over a continuation', () => {
+    it('names the page with no total, no range and no First or Last', () => {
+        table({ page: { index: 1, size: 25, more: true } });
+        expect(screen.getByText('Page 2')).toBeVisible();
+        expect(screen.getByText('Rows per page')).toBeVisible();
+        expect(screen.queryByText(/ of /)).toBeNull();
+        expect(screen.queryByRole('button', { name: 'First page' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Last page' })).toBeNull();
+    });
+
+    it('asks the server for the next window while it has more', () => {
+        const { onPageChange } = table({ page: { index: 1, size: 25, more: true } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+        expect(onPageChange).toHaveBeenCalledWith({ index: 2, size: 25 });
+    });
+
+    it('asks the server for the window before', () => {
+        const { onPageChange } = table({ page: { index: 1, size: 25, more: true } });
+        fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+        expect(onPageChange).toHaveBeenCalledWith({ index: 0, size: 25 });
+    });
+
+    it('disables Previous on the first page', () => {
+        table({ page: { index: 0, size: 25, more: true } });
+        expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
+    });
+
+    it('disables Next on the last page', () => {
+        table({ page: { index: 2, size: 25, more: false } });
+        expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Previous page' })).toBeEnabled();
+    });
+
+    it('draws no pager when the first page holds the whole list at the smallest size', () => {
+        table({ page: { index: 0, size: 50, more: false } });
+        expect(screen.queryByText('Rows per page')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+    });
+
+    it('draws the pager when the first page holds more rows than the smallest size', () => {
+        const many = Array.from({ length: 26 }, (_, n) => ({
+            id: `r${n}`,
+            name: `Invented ${n}`,
+        }));
+        table({ rows: many, page: { index: 0, size: 50, more: false } });
+        expect(screen.getByText('Page 1')).toBeVisible();
+    });
+
+    it('speaks Dutch', () => {
+        render(
+            <I18nProvider locale="nl" timeZone="Europe/Amsterdam" dateFormat="medium">
+                <DataTable<Row>
+                    caption="Verzonnen rijen"
+                    columns={columns}
+                    rows={rows}
+                    rowId={(row) => row.id}
+                    page={{ index: 2, size: 25, more: true }}
+                    sorting={[]}
+                    onPageChange={vi.fn<(page: { index: number; size: 25 | 50 | 100 }) => void>()}
+                    onSortingChange={vi.fn<(sorting: { id: string; desc: boolean }[]) => void>()}
+                    empty="Niets"
+                />
+            </I18nProvider>,
+        );
+        expect(screen.getByText('Pagina 3')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Vorige pagina' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Volgende pagina' })).toBeEnabled();
+    });
+});
+
 function selecting(selected: string[]) {
     const onChange = vi.fn<(selected: string[]) => void>();
     table({

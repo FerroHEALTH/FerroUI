@@ -9,6 +9,7 @@ export const slugs = [
     'credentials',
     'detail',
     'empty',
+    'executions',
     'failures',
     'flow-execution',
     'flow-hub',

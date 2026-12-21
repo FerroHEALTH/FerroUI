@@ -26,6 +26,7 @@ export const en = {
             `${grouped('en', from)} to ${grouped('en', to)} of ${grouped('en', total)}`,
         rowsPerPage: 'Rows per page',
         page: (page: number, pages: number) => `Page ${grouped('en', page)} of ${grouped('en', pages)}`,
+        pageNumber: (page: number) => `Page ${grouped('en', page)}`,
         first: 'First page',
         previous: 'Previous page',
         next: 'Next page',
