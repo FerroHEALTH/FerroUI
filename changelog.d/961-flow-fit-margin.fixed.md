@@ -1,1 +1,0 @@
-- `FlowCanvas` fits a graph with a margin of 24 pixels on every side, so the leftmost node and its connection point no longer sit against the canvas edge. React Flow 13 reads a numeric padding as pixels, so the old `0.12` gave no margin. `flowFit` exports the options for a console that calls `fitView` itself.
