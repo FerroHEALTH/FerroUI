@@ -1,1 +1,0 @@
-- `NoticeBand`, the warning band a console raises above every page, such as while its server runs as a sandbox: shadcn's `Alert` in the warn tone of the status badges with a bold lead, one line and an action that wraps under the line on a phone. `AppShell` takes it as `notice`.
