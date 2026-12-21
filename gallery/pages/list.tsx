@@ -31,20 +31,22 @@ const columns: DataTableColumn<DemoRow>[] = [
             />
         ),
     },
-    { accessorKey: 'records', header: 'Records', enableSorting: false },
+    { accessorKey: 'records', header: 'Records', enableSorting: false, meta: { phone: 'under' } },
     {
         accessorKey: 'sources',
         header: 'Sources',
         enableSorting: false,
+        meta: { phone: 'hide' },
         cell: ({ row }) => <span className="text-muted-foreground">{row.original.sources}</span>,
     },
     {
         accessorKey: 'state',
         header: 'State',
         enableSorting: false,
+        meta: { phone: 'under' },
         cell: ({ row }) => <StatusBadge tone={row.original.tone}>{row.original.state}</StatusBadge>,
     },
-    { accessorKey: 'updated', header: 'Last change' },
+    { accessorKey: 'updated', header: 'Last change', meta: { phone: 'hide' } },
 ];
 
 const stateFilters = [

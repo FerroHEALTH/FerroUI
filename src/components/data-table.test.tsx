@@ -297,3 +297,91 @@ describe('DataTable optional columns', () => {
         expect(screen.queryByRole('columnheader', { name: 'Seen' })).toBeNull();
     });
 });
+
+const phoneColumns: DataTableColumn<Wide>[] = [
+    { accessorKey: 'name', header: 'Name' },
+    { accessorKey: 'ward', header: 'Ward', meta: { phone: 'under' } },
+    { accessorKey: 'seen', header: 'Seen', meta: { phone: 'hide' } },
+];
+
+function phone(overrides: Partial<Parameters<typeof DataTable<Wide>>[0]> = {}) {
+    return render(
+        <DataTable<Wide>
+            caption="Invented wards"
+            columns={phoneColumns}
+            rows={[{ id: 'a', name: 'Invented one', ward: 'Invented ward', seen: 'Invented day' }]}
+            rowId={(row) => row.id}
+            page={{ index: 0, size: 25, total: 1 }}
+            sorting={[]}
+            onPageChange={() => undefined}
+            onSortingChange={() => undefined}
+            empty="Nothing here"
+            {...overrides}
+        />,
+    );
+}
+
+// jsdom applies no stylesheet, so a case reads the classes that hide a column below `sm` and show a line there.
+describe('DataTable on a phone', () => {
+    it('leaves out a column marked hide below sm, its header and its cells', () => {
+        phone();
+        expect(screen.getByRole('columnheader', { name: 'Seen' })).toHaveClass('hidden', 'sm:table-cell');
+        expect(screen.getByRole('cell', { name: 'Invented day' })).toHaveClass('hidden', 'sm:table-cell');
+    });
+
+    it('writes a column marked under as a line under the first cell, named for a screen reader', () => {
+        const { container } = phone();
+        expect(screen.getByRole('columnheader', { name: 'Ward' })).toHaveClass('hidden', 'sm:table-cell');
+        const first = screen.getAllByRole('cell')[0];
+        const line = first?.querySelector('[data-slot="data-table-under"]');
+        expect(line).toHaveClass('sm:hidden');
+        expect(line?.textContent).toBe('Ward: Invented ward');
+        expect(line?.querySelector('.sr-only')?.textContent).toBe('Ward: ');
+        expect(first).toHaveClass('max-sm:whitespace-normal');
+        expect(container.querySelectorAll('[data-slot="data-table-under"]')).toHaveLength(1);
+    });
+
+    it('joins several lines under the first cell with a dot hidden from a screen reader', () => {
+        phone({
+            columns: [
+                { accessorKey: 'name', header: 'Name' },
+                { accessorKey: 'ward', header: 'Ward', meta: { phone: 'under' } },
+                { accessorKey: 'seen', header: 'Seen', meta: { phone: 'under' } },
+            ],
+        });
+        const line = screen.getAllByRole('cell')[0]?.querySelector('[data-slot="data-table-under"]');
+        expect(line?.textContent).toBe('Ward: Invented ward · Seen: Invented day');
+        expect(line?.querySelector('[aria-hidden="true"]')?.textContent).toBe(' · ');
+    });
+
+    it('keeps the first column, the checkboxes and the row menu on a phone', () => {
+        phone({
+            rowActions: () => [{ id: 'open', label: 'Open', onSelect: () => undefined }],
+            selection: { selected: [], onChange: () => undefined, label: (row) => row.name, actions: null },
+        });
+        const cells = screen.getAllByRole('cell');
+        expect(cells[0]).not.toHaveClass('hidden');
+        expect(cells[1]).not.toHaveClass('hidden');
+        expect(cells.at(-1)).not.toHaveClass('hidden');
+        expect(screen.getByRole('button', { name: 'Row actions' })).toBeVisible();
+        expect(cells[1]?.querySelector('[data-slot="data-table-under"]')?.textContent).toBe('Ward: Invented ward');
+    });
+
+    it('writes no line for an under column the View menu hides', () => {
+        const { container } = phone({ optionalColumns: ['ward'] });
+        expect(container.querySelector('[data-slot="data-table-under"]')).toBeNull();
+    });
+
+    it('draws a table that sets no phone option as on a wider screen', () => {
+        const { container } = phone({ columns: wideColumns });
+        expect(container.querySelector('.hidden')).toBeNull();
+        expect(container.querySelector('[data-slot="data-table-under"]')).toBeNull();
+    });
+
+    it('refuses a phone option on the first column', () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        expect(() => phone({ columns: [{ accessorKey: 'name', header: 'Name', meta: { phone: 'hide' } }] })).toThrow(
+            /first column stays on a phone/,
+        );
+    });
+});
