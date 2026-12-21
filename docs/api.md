@@ -237,6 +237,13 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   for a search the server logs as a read (a patient search).
   A list that fits on the first page at the smallest size (`page.index` 0,
   `page.total` at most 25) draws no pager.
+  A column's `meta: { phone }` (`DataTablePhone`) sets what it does below
+  `sm`: `hide` leaves it out, and `under` writes its cell under the first
+  column's cell, after its header for a screen reader, joined by a dot.
+  The first column (which takes no phone option, refused with a
+  `RangeError`), the checkboxes and the row menu always stay; a column
+  the View menu hides writes no line. A table that sets none draws as on
+  a wider screen.
   `selection` (`DataTableSelection`) is `{ selected, onChange, label, actions }`:
   a checkbox per row named by `label(row)` and one for the page, checked
   when every row of the page is picked and mixed when some are; `selected`

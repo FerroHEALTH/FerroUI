@@ -5,18 +5,21 @@
 import {
     columnVisibilityFeature,
     FlexRender,
+    metaHelper,
     rowPaginationFeature,
     rowSortingFeature,
     tableFeatures,
     useTable,
     type ColumnDef,
     type ColumnVisibilityState,
+    type Cell,
     type Header,
     type RowData,
     type SortingState,
     type Updater,
 } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, SearchIcon } from 'lucide-react';
+import { cn } from 'cn';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { ActionMenu, type MenuAction } from '@/components/action-menu';
@@ -35,8 +38,22 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useMessages } from '@/i18n';
 
-/** The table features a data table uses: paging and sorting by the server, and optional columns. */
-export const dataTableFeatures = tableFeatures({ rowPaginationFeature, rowSortingFeature, columnVisibilityFeature });
+/**
+ * What a column does on a phone, below `sm`: `hide` leaves it out, and `under` writes it as a
+ * secondary line under the first column's cell. A column without it draws as on a wider screen.
+ */
+export type DataTablePhone = 'hide' | 'under';
+
+/** The column options of a data table beyond TanStack's own: `meta: { phone }`. */
+export type DataTableColumnMeta = { phone?: DataTablePhone };
+
+/** The table features a data table uses: paging and sorting by the server, optional columns and the column options. */
+export const dataTableFeatures = tableFeatures({
+    rowPaginationFeature,
+    rowSortingFeature,
+    columnVisibilityFeature,
+    columnMeta: metaHelper<DataTableColumnMeta>(),
+});
 
 /** A column of a data table, as TanStack Table defines it. */
 export type DataTableColumn<TData extends RowData> = ColumnDef<typeof dataTableFeatures, TData>;
@@ -118,8 +135,35 @@ function resolve<T>(updater: Updater<T>, old: T): T {
     return typeof updater === 'function' ? (updater as (old: T) => T)(old) : updater;
 }
 
-function titleOf<TData extends RowData>(header: Header<typeof dataTableFeatures, TData, unknown>): string {
-    return typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.id;
+type DataTableCell<TData extends RowData> = Cell<typeof dataTableFeatures, TData, unknown>;
+
+type DataTableHeader<TData extends RowData> = Header<typeof dataTableFeatures, TData, unknown>;
+
+function titleOf<TData extends RowData>({ column }: DataTableHeader<TData> | DataTableCell<TData>): string {
+    return typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id;
+}
+
+function phoneOf<TData extends RowData>({ column }: DataTableHeader<TData> | DataTableCell<TData>) {
+    return column.columnDef.meta?.phone;
+}
+
+// A column with a phone option leaves the row below `sm`, as a column or as a line under the first cell.
+const phoneHidden = 'hidden sm:table-cell';
+
+// The cells a phone writes under the first cell, each named by its column for a screen reader.
+function UnderLine<TData extends RowData>({ cells }: Readonly<{ cells: readonly DataTableCell<TData>[] }>) {
+    if (cells.length === 0) return null;
+    return (
+        <div data-slot="data-table-under" className="mt-0.5 text-xs whitespace-normal text-muted-foreground sm:hidden">
+            {cells.map((cell, index) => (
+                <span key={cell.id}>
+                    {index > 0 ? <span aria-hidden="true"> · </span> : null}
+                    <span className="sr-only">{titleOf(cell)}: </span>
+                    <FlexRender cell={cell} />
+                </span>
+            ))}
+        </div>
+    );
 }
 
 /** The columns with a last one that holds each row's ⋯ menu. */
@@ -213,6 +257,9 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * is picked a bar under the toolbar names how many with the selection's actions. A list that fits
  * on the first page at the smallest page size draws no pager, since its size choice and page
  * buttons would change nothing.
+ * A column's `meta.phone` (`DataTablePhone`) hides it below `sm` or writes it under the first
+ * cell there, so a phone needs no sideways scrolling; the first column, the checkboxes and the
+ * row menu always stay.
  */
 export function DataTable<TData extends RowData>({
     caption,
@@ -247,6 +294,8 @@ export function DataTable<TData extends RowData>({
     rowActions?: (row: TData) => readonly MenuAction[];
     selection?: DataTableSelection<TData>;
 }>) {
+    if (columns[0]?.meta?.phone)
+        throw new RangeError('DataTable: the first column stays on a phone and takes no phone option');
     const t = useMessages();
     // NOTE: no specification governs this: our own design, only an optional column starts hidden,
     // since the View menu is the one way to show it again.
@@ -322,9 +371,10 @@ export function DataTable<TData extends RowData>({
                             <TableRow key={group.id}>
                                 {group.headers.map((header) => {
                                     const sorted = header.column.getIsSorted();
-                                    if (header.isPlaceholder) return <TableHead key={header.id} />;
+                                    const phone = phoneOf(header) ? phoneHidden : undefined;
+                                    if (header.isPlaceholder) return <TableHead key={header.id} className={phone} />;
                                     return (
-                                        <TableHead key={header.id} aria-sort={ariaSort(sorted)}>
+                                        <TableHead key={header.id} aria-sort={ariaSort(sorted)} className={phone}>
                                             {header.column.getCanSort() ? (
                                                 <Button
                                                     variant="ghost"
@@ -351,15 +401,27 @@ export function DataTable<TData extends RowData>({
                                 <TableCell colSpan={table.getVisibleLeafColumns().length}>{empty}</TableCell>
                             </TableRow>
                         ) : (
-                            table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id} data-state={picked.has(row.id) ? 'selected' : undefined}>
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id}>
-                                            <FlexRender cell={cell} />
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
+                            table.getRowModel().rows.map((row) => {
+                                const cells = row.getVisibleCells();
+                                const first = cells.find((cell) => cell.column.id !== selectId);
+                                const under = cells.filter((cell) => phoneOf(cell) === 'under');
+                                return (
+                                    <TableRow key={row.id} data-state={picked.has(row.id) ? 'selected' : undefined}>
+                                        {cells.map((cell) => (
+                                            <TableCell
+                                                key={cell.id}
+                                                className={cn(
+                                                    phoneOf(cell) && phoneHidden,
+                                                    cell === first && under.length > 0 && 'max-sm:whitespace-normal',
+                                                )}
+                                            >
+                                                <FlexRender cell={cell} />
+                                                {cell === first ? <UnderLine cells={under} /> : null}
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>
