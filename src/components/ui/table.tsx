@@ -101,12 +101,30 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+/**
+ * What a column does on a phone, below `sm`: `hide` leaves it out, and `under` writes it as a
+ * secondary line under the row's first cell (`TableCell`'s `under`). A column without it draws as
+ * on a wider screen.
+ */
+type TablePhone = "hide" | "under"
+
+/** A value a phone writes under a row's first cell, after its column's name for a screen reader. */
+type TableUnder = { label: string; value: React.ReactNode }
+
+// A column with a phone option leaves the row below `sm`, as a column or as a line under the first cell.
+const phoneHidden = "hidden sm:table-cell"
+
+function TableHead({
+  className,
+  phone,
+  ...props
+}: React.ComponentProps<"th"> & { phone?: TablePhone }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
         "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        phone && phoneHidden,
         className
       )}
       {...props}
@@ -114,16 +132,53 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+// The values a phone writes under the first cell, each after its column's name for a screen reader.
+function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>) {
+  return (
+    <div
+      data-slot="table-under"
+      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden"
+    >
+      {values.map((value, index) => (
+        <span key={value.label}>
+          {index > 0 ? <span aria-hidden="true"> · </span> : null}
+          <span className="sr-only">{value.label}: </span>
+          {value.value}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function TableCell({
+  className,
+  phone,
+  under,
+  children,
+  ...props
+}: React.ComponentProps<"td"> & {
+  phone?: TablePhone
+  under?: readonly TableUnder[]
+}) {
+  if (phone && under)
+    throw new RangeError("TableCell: the cell that holds the phone line stays on a phone and takes no phone option")
+  // NOTE: no specification governs this: our own design, a value with nothing to show writes no
+  // entry, so the line never reads a column name with no value after it.
+  const shown = under?.filter(({ value }) => value !== null && value !== undefined && value !== false && value !== "") ?? []
   return (
     <td
       data-slot="table-cell"
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        phone && phoneHidden,
+        shown.length > 0 && "max-sm:whitespace-normal",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {shown.length > 0 ? <TableUnderLine values={shown} /> : null}
+    </td>
   )
 }
 
@@ -151,4 +206,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  type TablePhone,
+  type TableUnder,
 }

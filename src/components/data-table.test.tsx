@@ -404,12 +404,12 @@ describe('DataTable on a phone', () => {
         const { container } = phone();
         expect(screen.getByRole('columnheader', { name: 'Ward' })).toHaveClass('hidden', 'sm:table-cell');
         const first = screen.getAllByRole('cell')[0];
-        const line = first?.querySelector('[data-slot="data-table-under"]');
+        const line = first?.querySelector('[data-slot="table-under"]');
         expect(line).toHaveClass('sm:hidden');
         expect(line?.textContent).toBe('Ward: Invented ward');
         expect(line?.querySelector('.sr-only')?.textContent).toBe('Ward: ');
         expect(first).toHaveClass('max-sm:whitespace-normal');
-        expect(container.querySelectorAll('[data-slot="data-table-under"]')).toHaveLength(1);
+        expect(container.querySelectorAll('[data-slot="table-under"]')).toHaveLength(1);
     });
 
     it('joins several lines under the first cell with a dot hidden from a screen reader', () => {
@@ -420,7 +420,7 @@ describe('DataTable on a phone', () => {
                 { accessorKey: 'seen', header: 'Seen', meta: { phone: 'under' } },
             ],
         });
-        const line = screen.getAllByRole('cell')[0]?.querySelector('[data-slot="data-table-under"]');
+        const line = screen.getAllByRole('cell')[0]?.querySelector('[data-slot="table-under"]');
         expect(line?.textContent).toBe('Ward: Invented ward · Seen: Invented day');
         expect(line?.querySelector('[aria-hidden="true"]')?.textContent).toBe(' · ');
     });
@@ -435,18 +435,31 @@ describe('DataTable on a phone', () => {
         expect(cells[1]).not.toHaveClass('hidden');
         expect(cells.at(-1)).not.toHaveClass('hidden');
         expect(screen.getByRole('button', { name: 'Row actions' })).toBeVisible();
-        expect(cells[1]?.querySelector('[data-slot="data-table-under"]')?.textContent).toBe('Ward: Invented ward');
+        expect(cells[1]?.querySelector('[data-slot="table-under"]')?.textContent).toBe('Ward: Invented ward');
     });
 
     it('writes no line for an under column the View menu hides', () => {
         const { container } = phone({ optionalColumns: ['ward'] });
-        expect(container.querySelector('[data-slot="data-table-under"]')).toBeNull();
+        expect(container.querySelector('[data-slot="table-under"]')).toBeNull();
+    });
+
+    it('writes the line in the first cell a phone keeps when the View menu hides the first column', () => {
+        phone({
+            columns: [
+                { accessorKey: 'name', header: 'Name' },
+                { accessorKey: 'seen', header: 'Seen' },
+                { accessorKey: 'ward', header: 'Ward', meta: { phone: 'under' } },
+            ],
+            optionalColumns: ['name'],
+        });
+        const first = screen.getByRole('cell', { name: /^Invented day/ });
+        expect(first.querySelector('[data-slot="table-under"]')?.textContent).toBe('Ward: Invented ward');
     });
 
     it('draws a table that sets no phone option as on a wider screen', () => {
         const { container } = phone({ columns: wideColumns });
         expect(container.querySelector('.hidden')).toBeNull();
-        expect(container.querySelector('[data-slot="data-table-under"]')).toBeNull();
+        expect(container.querySelector('[data-slot="table-under"]')).toBeNull();
     });
 
     it('refuses a phone option on the first column', () => {

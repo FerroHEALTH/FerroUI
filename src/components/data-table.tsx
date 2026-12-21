@@ -19,7 +19,6 @@ import {
     type Updater,
 } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, SearchIcon } from 'lucide-react';
-import { cn } from 'cn';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import { ActionMenu, type MenuAction } from '@/components/action-menu';
@@ -35,17 +34,20 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+    type TablePhone,
+} from '@/components/ui/table';
 import { useMessages } from '@/i18n';
 
-/**
- * What a column does on a phone, below `sm`: `hide` leaves it out, and `under` writes it as a
- * secondary line under the first column's cell. A column without it draws as on a wider screen.
- */
-export type DataTablePhone = 'hide' | 'under';
-
-/** The column options of a data table beyond TanStack's own: `meta: { phone }`. */
-export type DataTableColumnMeta = { phone?: DataTablePhone };
+/** The column options of a data table beyond TanStack's own: `meta: { phone }`, as `TableHead`'s `phone`. */
+export type DataTableColumnMeta = { phone?: TablePhone };
 
 /** The table features a data table uses: paging and sorting by the server, optional columns and the column options. */
 export const dataTableFeatures = tableFeatures({
@@ -147,25 +149,6 @@ function phoneOf<TData extends RowData>({ column }: DataTableHeader<TData> | Dat
     return column.columnDef.meta?.phone;
 }
 
-// A column with a phone option leaves the row below `sm`, as a column or as a line under the first cell.
-const phoneHidden = 'hidden sm:table-cell';
-
-// The cells a phone writes under the first cell, each named by its column for a screen reader.
-function UnderLine<TData extends RowData>({ cells }: Readonly<{ cells: readonly DataTableCell<TData>[] }>) {
-    if (cells.length === 0) return null;
-    return (
-        <div data-slot="data-table-under" className="mt-0.5 text-xs whitespace-normal text-muted-foreground sm:hidden">
-            {cells.map((cell, index) => (
-                <span key={cell.id}>
-                    {index > 0 ? <span aria-hidden="true"> · </span> : null}
-                    <span className="sr-only">{titleOf(cell)}: </span>
-                    <FlexRender cell={cell} />
-                </span>
-            ))}
-        </div>
-    );
-}
-
 /** The columns with a last one that holds each row's ⋯ menu. */
 function withRowActions<TData extends RowData>(
     columns: DataTableColumn<TData>[],
@@ -258,7 +241,7 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * list's `total` when the server reports one, or `more` when it pages by a continuation, and the
  * pager then shows no total. A list that fits on the first page at the smallest page size draws no
  * pager, since its size choice and page buttons would change nothing.
- * A column's `meta.phone` (`DataTablePhone`) hides it below `sm` or writes it under the first
+ * A column's `meta.phone` (`TablePhone`) hides it below `sm` or writes it under the first
  * cell there, so a phone needs no sideways scrolling; the first column, the checkboxes and the
  * row menu always stay.
  */
@@ -375,10 +358,10 @@ export function DataTable<TData extends RowData>({
                             <TableRow key={group.id}>
                                 {group.headers.map((header) => {
                                     const sorted = header.column.getIsSorted();
-                                    const phone = phoneOf(header) ? phoneHidden : undefined;
-                                    if (header.isPlaceholder) return <TableHead key={header.id} className={phone} />;
+                                    const phone = phoneOf(header);
+                                    if (header.isPlaceholder) return <TableHead key={header.id} phone={phone} />;
                                     return (
-                                        <TableHead key={header.id} aria-sort={ariaSort(sorted)} className={phone}>
+                                        <TableHead key={header.id} aria-sort={ariaSort(sorted)} phone={phone}>
                                             {header.column.getCanSort() ? (
                                                 <Button
                                                     variant="ghost"
@@ -407,20 +390,21 @@ export function DataTable<TData extends RowData>({
                         ) : (
                             table.getRowModel().rows.map((row) => {
                                 const cells = row.getVisibleCells();
-                                const first = cells.find((cell) => cell.column.id !== selectId);
-                                const under = cells.filter((cell) => phoneOf(cell) === 'under');
+                                // NOTE: no specification governs this: our own design, the line goes in
+                                // the first cell a phone keeps, so a hidden first column hands it on.
+                                const first = cells.find((cell) => cell.column.id !== selectId && !phoneOf(cell));
+                                const under = cells
+                                    .filter((cell) => phoneOf(cell) === 'under')
+                                    .map((cell) => ({ label: titleOf(cell), value: <FlexRender cell={cell} /> }));
                                 return (
                                     <TableRow key={row.id} data-state={picked.has(row.id) ? 'selected' : undefined}>
                                         {cells.map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                className={cn(
-                                                    phoneOf(cell) && phoneHidden,
-                                                    cell === first && under.length > 0 && 'max-sm:whitespace-normal',
-                                                )}
+                                                phone={phoneOf(cell)}
+                                                under={cell === first ? under : undefined}
                                             >
                                                 <FlexRender cell={cell} />
-                                                {cell === first ? <UnderLine cells={under} /> : null}
                                             </TableCell>
                                         ))}
                                     </TableRow>
