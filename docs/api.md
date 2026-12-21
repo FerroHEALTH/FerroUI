@@ -189,6 +189,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   destructive ones come last.
 - `PageTabs({ label, tabs })`: tabs that are pages, each
   `{ title, href, isActive?, count? }`. shadcn `Tabs` are for tabs within a page.
+  On a phone they keep one row that scrolls, with the current tab scrolled
+  into view and a fade at each edge past which more tabs lie.
 - `NeedsAttention({ items, title?, viewAllHref?, empty? })`: each item
   `{ id, title, meta?, tone, state, href }`. With no items it draws its
   heading and the quiet line `empty`, or nothing without one.
