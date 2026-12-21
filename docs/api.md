@@ -394,6 +394,7 @@ const layout = useElkLayout(graph, 'nested');
   - `legend?` sits above the graph. `detail?` sits beside it, and below it on a narrow screen.
 - **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
   - In `read` mode nothing moves.
+  - It keeps the picked node itself and reports it through `onSelect`, so a read-only canvas needs no `onNodesChange`. A console that changes which nodes it marks `selected` sets the pick.
   - In `edit` mode the console applies the changes (`changes.applyTo(nodes)`) and the new edges.
   - It draws the zoom controls, the minimap and React Flow's attribution.
 - **Node types (`flowNodeTypes`):**
