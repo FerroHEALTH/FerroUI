@@ -189,6 +189,8 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   destructive ones come last.
 - `PageTabs({ label, tabs })`: tabs that are pages, each
   `{ title, href, isActive?, count? }`. shadcn `Tabs` are for tabs within a page.
+  On a phone they keep one row that scrolls, with the current tab scrolled
+  into view and a fade at each edge past which more tabs lie.
 - `NeedsAttention({ items, title?, viewAllHref?, empty? })`: each item
   `{ id, title, meta?, tone, state, href }`. With no items it draws its
   heading and the quiet line `empty`, or nothing without one.
@@ -399,6 +401,7 @@ const layout = useElkLayout(graph, 'nested');
   - It keeps the picked node itself and reports it through `onSelect`, so a read-only canvas needs no `onNodesChange`. A console that changes which nodes it marks `selected` sets the pick.
   - In `edit` mode the console applies the changes (`changes.applyTo(nodes)`) and the new edges.
   - It draws the zoom controls, the minimap and React Flow's attribution.
+  - It fits the graph with `flowFit`, a margin of 24 pixels on every side and never above the graph's own size; a console that calls `fitView` itself passes the same options.
 - **Node types (`flowNodeTypes`):**
   - `status` (`StatusNode`), with data `{ kind, title, line?, tone?, state?, reached?, badges?, repeat? }`:
     - `state` with its `tone` draws a dot and a word, and only `warn` and `bad` colour the word.

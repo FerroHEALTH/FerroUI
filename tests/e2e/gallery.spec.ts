@@ -331,6 +331,33 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
+// The fit keeps a margin, so every node and every connection point lies inside the canvas.
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping']) {
+    test(`${slug}: every node and connection point lies inside the canvas`, async ({ page, isMobile }) => {
+        test.skip(isMobile, 'a phone draws the outline, not the graph');
+        await open(page, slug, 'light');
+        await expect(page.locator('.react-flow__node').first()).toBeVisible();
+        // The fit lands once the nodes are measured, so the check waits for it.
+        await expect
+            .poll(async () => {
+                const pane = await page
+                    .locator('.react-flow')
+                    .evaluate((flow) => flow.getBoundingClientRect().toJSON() as DOMRect);
+                const parts = await page
+                    .locator('.react-flow__node:not(.react-flow__node-lane), .react-flow__handle')
+                    .evaluateAll((all) => all.map((part) => part.getBoundingClientRect().toJSON() as DOMRect));
+                return parts.filter(
+                    (box) =>
+                        box.left < pane.left ||
+                        box.right > pane.right ||
+                        box.top < pane.top ||
+                        box.bottom > pane.bottom,
+                ).length;
+            })
+            .toBe(0);
+    });
+}
+
 // A read-only canvas whose console takes no node changes still reports the node picked on it.
 test('flow-hub: picking a node in read mode shows its details', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone draws the outline, not the graph');
@@ -483,6 +510,29 @@ for (const theme of themes) {
             await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
         ).toBe(0);
         await check(page, info, `${theme}/detail-tabs`);
+    });
+}
+
+// On a phone the current tab is scrolled into view, and an edge where more tabs lie fades, so a cut
+// tab reads as one more to scroll to.
+for (const theme of themes) {
+    test(`a record's current tab past the edge scrolls into view ${theme}`, async ({ page, isMobile }, info) => {
+        test.skip(!isMobile, 'a desktop wraps the tabs, so none lies past the edge');
+        await page.goto(
+            `/?page=detail&view=documents&brand=${defaultBrand}&theme=${theme}&lang=en&density=comfortable`,
+        );
+        const nav = page.getByRole('navigation', { name: 'Person' });
+        const current = nav.getByRole('link', { name: /Documents/ });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        const row = await nav.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+        const tab = await current.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+        expect(tab.left).toBeGreaterThanOrEqual(row.left);
+        expect(tab.right).toBeLessThanOrEqual(row.right);
+        const fade = () => nav.evaluate((node) => node.style.maskImage);
+        await expect.poll(fade).toMatch(/^linear-gradient\(to right, transparent,/);
+        await check(page, info, `${theme}/detail-tabs-scrolled`);
+        await nav.evaluate((node) => node.scrollTo({ left: 0 }));
+        await expect.poll(fade).toMatch(/^linear-gradient\(to right, black,.*, transparent\)$/);
     });
 }
 

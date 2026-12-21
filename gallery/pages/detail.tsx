@@ -33,6 +33,9 @@ export function DetailExample() {
     const [sheet, setSheet] = useState(false);
     const [confirm, setConfirm] = useState(false);
     const { recent } = useFormat();
+    // The tab the address names with `view` is the current one, so a phone can show one past the edge.
+    const view = new URLSearchParams(window.location.search).get('view');
+    const current = view === null ? '?page=detail' : `?page=detail&view=${view}`;
     return (
         <>
             <PageHeader
@@ -65,7 +68,7 @@ export function DetailExample() {
             <PageTabs
                 label="Person"
                 tabs={[
-                    { title: 'Identifiers', href: '?page=detail', isActive: true },
+                    { title: 'Identifiers', href: '?page=detail' },
                     { title: 'Records', href: '?page=list', count: 4 },
                     { title: 'History', href: '?page=audit-trail' },
                     { title: 'Links', href: '?page=detail&view=links', count: 2 },
@@ -79,7 +82,7 @@ export function DetailExample() {
                     { title: 'Access log', href: '?page=detail&view=access-log' },
                     { title: 'Documents', href: '?page=detail&view=documents', count: 7 },
                     { title: 'Appointments', href: '?page=detail&view=appointments' },
-                ]}
+                ].map((tab) => ({ ...tab, isActive: tab.href === current }))}
             />
             <div className="overflow-x-auto rounded-lg border">
                 <Table>
