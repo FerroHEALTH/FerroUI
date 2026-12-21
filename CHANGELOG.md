@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-21
+
+### Added
+
+- `useFormat().dayMonth(iso)` and `dateWriter(...).dayMonth(date)` write a day of the month without its year for a chart's day axis, in the provider's language, time zone and date format: "18 Dec" in English, "18 dec" in Dutch, "18/12" in the short format and "12-18" under `iso` (#964).
+
+### Fixed
+
+- `FlowCanvas` reports the node picked on a read-only canvas through `onSelect` and marks it, also when the console passes controlled nodes and takes no node changes, so a console needs no `onNodesChange` workaround (#959).
+- `FlowCanvas` fits a graph with a margin of 24 pixels on every side, so the leftmost node and its connection point no longer sit against the canvas edge. React Flow 13 reads a numeric padding as pixels, so the old `0.12` gave no margin. `flowFit` exports the options for a console that calls `fitView` itself (#961).
+- `PageTabs` on a phone scrolls the current tab into view and fades each edge past which more tabs lie, so a tab cut at the edge reads as one more to scroll to (#962).
+
 ## [0.24.0] - 2026-12-20
 
 ### Added
@@ -3772,7 +3784,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.21.0...v0.22.0

@@ -1,1 +1,0 @@
-- `FlowCanvas` reports the node picked on a read-only canvas through `onSelect` and marks it, also when the console passes controlled nodes and takes no node changes, so a console needs no `onNodesChange` workaround.
