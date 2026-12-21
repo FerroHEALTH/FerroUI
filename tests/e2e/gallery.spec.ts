@@ -745,3 +745,18 @@ test('the phone action bar lies after the last card', async ({ page, isMobile })
     await page.setViewportSize({ width: screen.width, height });
     await end();
 });
+
+// A title that is one long word, such as a canonical URL, wraps inside the screen on a phone.
+test('a long word in the title wraps inside the screen', async ({ page }) => {
+    await open(page, 'release', 'light');
+    const heading = page.getByRole('heading', { level: 1 });
+    const screen = page.viewportSize();
+    const [box, wide] = await Promise.all([
+        heading.boundingBox(),
+        page.evaluate(() => document.documentElement.scrollWidth),
+    ]);
+    expect(screen && box).toBeTruthy();
+    if (!screen || !box) return;
+    expect(box.x + box.width).toBeLessThanOrEqual(screen.width);
+    expect(wide).toBeLessThanOrEqual(screen.width);
+});
