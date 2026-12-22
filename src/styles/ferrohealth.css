@@ -229,7 +229,8 @@ html[data-density="compact"] [data-slot="item"] {
 }
 
 /* A table wider than its place: the checkboxes, the first data column and the row menu stay in view,
-   each cell opaque over the columns that pass under it, in its row's own tint. */
+   each cell opaque over the columns that pass under it, in its row's own tint. Each one rests 1 px
+   past the edge, so on a screen of fractional pixels nothing shows beyond it. */
 [data-slot="table-row"] {
   --row-tint: transparent;
 }
@@ -250,15 +251,15 @@ html[data-density="compact"] [data-slot="item"] {
 }
 
 [data-slot="table-container"][data-pin-start] > table > * > tr > :first-child {
-  left: 0;
+  left: -1px;
 }
 
 [data-slot="table-container"][data-pin-start][data-select] > table > * > tr > :nth-child(2) {
-  left: var(--table-select);
+  left: calc(var(--table-select) - 1px);
 }
 
 [data-slot="table-container"][data-pin-end] > table > * > tr > :last-child {
-  right: 0;
+  right: -1px;
 }
 
 [data-slot="table-container"][data-pin-start] > table > [data-slot="table-body"] > tr > :first-child,
@@ -272,6 +273,14 @@ html[data-density="compact"] [data-slot="item"] {
   scroll-margin-inline: 0;
 }
 
+[data-slot="table-container"].overflow-auto > table > [data-slot="table-header"] {
+  top: -1px;
+}
+
+.dark [data-slot="table-container"] {
+  --table-shade: 45%;
+}
+
 /* The edge past which more columns lie: a shadow beside a pinned column, a fade without one. */
 [data-slot="table-container"][data-pin-start][data-more-start]:not([data-select]) > table > * > tr > :first-child::after,
 [data-slot="table-container"][data-pin-start][data-more-start][data-select] > table > * > tr > :nth-child(2)::after,
@@ -280,7 +289,7 @@ html[data-density="compact"] [data-slot="item"] {
   inset-block: 0;
   left: 100%;
   width: calc(var(--spacing) * 2);
-  background: linear-gradient(to right, color-mix(in oklab, var(--foreground) 14%, transparent), transparent);
+  background: linear-gradient(to right, color-mix(in oklab, black var(--table-shade, 12%), transparent), transparent);
   content: "";
   pointer-events: none;
 }

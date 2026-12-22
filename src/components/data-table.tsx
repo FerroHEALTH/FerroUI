@@ -158,7 +158,7 @@ function classOf<TData extends RowData>(
     cell: DataTableCell<TData>,
     lead: DataTableCell<TData> | undefined,
 ): string | undefined {
-    if (cell.column.id === selectId || cell.column.id === rowActionsId) return 'w-8 min-w-8 sm:min-w-8';
+    if (cell.column.id === selectId || cell.column.id === rowActionsId) return 'w-8 min-w-8';
     return cell === lead && !cell.column.columnDef.meta?.oneLine ? 'min-w-32 sm:min-w-40' : undefined;
 }
 

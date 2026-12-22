@@ -99,6 +99,31 @@ test('a real-size table fits a desktop from 1280 px', async ({ page, isMobile })
     }
 });
 
+// Only a word too long for any column, as an id or a URN, breaks inside: a name never does.
+for (const slug of ['audit-trail', 'failures', 'overview', 'patients', 'list']) {
+    test(`no ordinary word breaks inside a cell of ${slug}`, async ({ page }) => {
+        await page.goto(`/?page=${slug}&brand=ferropix&theme=light&lang=en&density=comfortable`);
+        await expect(page.getByRole('table').first()).toBeVisible();
+        const broken = await page.locator('[data-slot=table] :is(th, td)').evaluateAll((cells) =>
+            cells.flatMap((cell) => {
+                const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                const found: string[] = [];
+                while (texts.nextNode()) {
+                    for (const word of (texts.currentNode.nodeValue ?? '').matchAll(/(?<!\S)\p{L}{2,12}(?!\S)/gu)) {
+                        const range = document.createRange();
+                        range.setStart(texts.currentNode, word.index);
+                        range.setEnd(texts.currentNode, word.index + word[0].length);
+                        const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+                        if (lines.size > 1) found.push(word[0]);
+                    }
+                }
+                return found;
+            }),
+        );
+        expect(broken).toEqual([]);
+    });
+}
+
 // The masked value and its button stay on one line in a narrow cell, and a revealed value wraps.
 for (const theme of ['light', 'dark']) {
     test(`a masked identifier keeps to one line in a cell, ${theme}`, async ({ page, isMobile }, info) => {

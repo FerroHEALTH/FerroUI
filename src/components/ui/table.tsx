@@ -255,7 +255,7 @@ function TableCell({
       className={cn(
         "p-2 align-middle [&:has([role=checkbox])]:min-w-0 [&:has([role=checkbox])]:pr-0",
         phone && phoneHidden,
-        oneLine ? "whitespace-nowrap" : "min-w-16 [overflow-wrap:anywhere] sm:min-w-24",
+        oneLine ? "whitespace-nowrap" : "min-w-28 [overflow-wrap:anywhere]",
         // The line under the first cell holds the values of other columns, so it wraps.
         shown.length > 0 && "max-sm:whitespace-normal",
         className

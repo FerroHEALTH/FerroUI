@@ -273,7 +273,7 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   A list that fits on the first page at the smallest size (`page.index` 0,
   and `page.total` at most 25, or `more` false and at most 25 rows) draws
   no pager.
-  A cell's text wraps, and the first data column is at least 160 px wide
+  A cell's text wraps in a column at least 112 px wide, and the first data column is at least 160 px wide
   (128 px on a phone). `meta: { oneLine: true }` keeps a column of short
   values on one line, as narrow as its longest value: set it on every date,
   count, badge and shortened id, and on no name, title, reason or full
