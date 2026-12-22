@@ -143,7 +143,7 @@ describe('a table that fits', () => {
 });
 
 describe('the text of a cell', () => {
-    it('gives the values under a one-line first cell the room of a cell that wraps', () => {
+    it('gives the values under a one-line first cell room for a word', () => {
         render(
             <Table>
                 <TableBody>
@@ -155,7 +155,7 @@ describe('the text of a cell', () => {
                 </TableBody>
             </Table>,
         );
-        expect(screen.getByRole('cell')).toHaveClass('max-sm:min-w-28', 'whitespace-nowrap');
+        expect(screen.getByRole('cell')).toHaveClass('max-sm:min-w-22', 'whitespace-nowrap');
     });
 
     it('wraps, a word longer than its column too', () => {

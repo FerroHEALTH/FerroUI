@@ -9,7 +9,7 @@ type Revision = { id: number; origin: string; reason: string; state: [Tone, stri
 
 const revisions: Revision[] = [
     { id: 5, origin: 'Import', reason: 'Consent rules from the policy file', state: ['info', 'Not applied'] },
-    { id: 4, origin: 'Operator', reason: 'Rotate the client secret of node B', state: ['ok', 'Running'] },
+    { id: 4, origin: 'Operator', reason: 'Rotate the client secret of node B', state: ['warn', 'Awaiting check'] },
     { id: 3, origin: 'Rollback to 1', reason: 'Not confirmed before its deadline', state: ['neutral', 'Earlier'] },
     { id: 2, origin: 'Operator', reason: 'Raise the timeout per node', state: ['neutral', 'Earlier'] },
     { id: 1, origin: 'File', reason: 'Seeded from the configuration file', state: ['neutral', 'Earlier'] },
@@ -24,7 +24,15 @@ const columns: DataTableColumn<Revision>[] = [
         header: 'State',
         enableSorting: false,
         meta: { oneLine: true },
-        cell: ({ row }) => <StatusBadge tone={row.original.state[0]}>{row.original.state[1]}</StatusBadge>,
+        // A state of two words is one line on a desktop and wraps between them on a phone.
+        cell: ({ row }) => (
+            <StatusBadge
+                tone={row.original.state[0]}
+                className="max-sm:h-auto max-sm:text-left max-sm:whitespace-normal max-sm:wrap-normal"
+            >
+                {row.original.state[1]}
+            </StatusBadge>
+        ),
     },
 ];
 
@@ -42,6 +50,9 @@ export function RevisionsExample() {
                 sorting={[]}
                 onPageChange={() => undefined}
                 onSortingChange={() => undefined}
+                rowActions={(row) => [
+                    { id: 'open', label: 'Open', href: `?page=revisions&revision=${String(row.id)}` },
+                ]}
                 empty="No revisions"
             />
         </>
