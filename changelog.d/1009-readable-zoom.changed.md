@@ -1,1 +1,0 @@
-- `FlowCanvas` starts a graph that does not fit at a readable zoom at `readableZoom` (0.85), centred on the node nearest its middle, so card text stays readable; Fit view and the minimap still show the whole graph, and closing a node's details returns to that view (#1009).
