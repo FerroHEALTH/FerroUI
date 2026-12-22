@@ -6,12 +6,13 @@ import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing
 import { describe, expect, it, vi } from 'vitest';
 
 import { FlowCanvas, flowFit } from './flow-canvas';
-import { BranchEdge, StateEdge, edgeStyle } from './edges';
-import { FlowDetailPanel } from './flow-detail-panel';
+import { BranchEdge, StateEdge, edgeStyle, type StateEdgeData } from './edges';
+import { FlowDetailClose, FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
 import { FlowOutline, outlineFrom } from './flow-outline';
 import { FlowView } from './flow-view';
 import { isScenery, layoutGraph, placed, useElkLayout, type ColumnPlace, type FlowGraph } from './layout';
+import { statusNodeHeight } from './nodes';
 import { StateLine } from './state-line';
 
 const step = (id: string, parentId?: string) => ({
@@ -295,19 +296,47 @@ describe('the legend and the details', () => {
         expect(screen.getByText('Completed').parentElement).toHaveClass('text-muted-foreground');
     });
 
-    it('shows the picked node beside the graph', () => {
+    it('shows the picked node in a dialog that takes focus, with no Close button of its own', () => {
         render(
             <FlowDetailPanel kind="Task" title="Draw lactate" id="lactate">
                 <p>Invented details</p>
             </FlowDetailPanel>,
         );
-        const panel = screen.getByRole('complementary', { name: 'Draw lactate' });
+        const panel = screen.getByRole('dialog', { name: 'Draw lactate' });
         expect(panel).toHaveTextContent('Invented details');
         expect(within(panel).getByRole('heading', { name: 'Draw lactate' })).toBeInTheDocument();
         expect(within(panel).getByText('lactate')).toBeInTheDocument();
+        expect(panel).toHaveFocus();
+        expect(within(panel).queryByRole('button')).toBeNull();
     });
 
-    it('puts the legend above the graph and the details beside it', () => {
+    it('closes the details by their Close button and by Escape', () => {
+        const close = vi.fn<() => void>();
+        render(
+            <FlowDetailClose value={close}>
+                <FlowDetailPanel kind="Task" title="Draw lactate" />
+            </FlowDetailClose>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+        fireEvent.keyDown(screen.getByRole('dialog', { name: 'Draw lactate' }), { key: 'Escape' });
+        expect(close).toHaveBeenCalledTimes(2);
+    });
+
+    it('opens no details while nothing is picked', () => {
+        render(
+            <FlowView
+                label="Invented plan"
+                mode="read"
+                nodes={laidNodes}
+                edges={[]}
+                selected={null}
+                detail={<FlowDetailPanel kind="Task" title="Step x" />}
+            />,
+        );
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it("puts the legend above the graph and the picked node's details in the graph", () => {
         render(
             <FlowView
                 label="Invented plan"
@@ -315,11 +344,13 @@ describe('the legend and the details', () => {
                 nodes={laidNodes}
                 edges={[]}
                 legend={<FlowLegend label="States" entries={[{ tone: 'ok', word: 'Completed' }]} />}
+                selected={laidNodes[0]?.id}
                 detail={<FlowDetailPanel kind="Task" title="Step x" />}
             />,
         );
         expect(screen.getByRole('list', { name: 'States' })).toBeInTheDocument();
-        expect(screen.getByRole('complementary', { name: 'Step x' })).toBeInTheDocument();
+        const graph = screen.getByRole('figure', { name: 'Invented plan' });
+        expect(within(graph).getByRole('dialog', { name: 'Step x' })).toBeInTheDocument();
     });
 });
 
@@ -467,7 +498,7 @@ describe('the nodes', () => {
         expect(planned).toHaveClass('border-dashed');
         expect(screen.getByText('Planned').previousElementSibling).toHaveClass('border-dashed');
         expect(screen.getByText('× 3')).toBeInTheDocument();
-        expect(screen.getByText('Fluids').parentElement).toHaveClass('border-primary');
+        expect(screen.getByText('Fluids').closest('[class*="rounded-[10px]"]')).toHaveClass('border-primary');
         expect(screen.getByText('qSOFA ≥ 2?').nextElementSibling).toHaveClass('border-primary');
         expect(screen.getByText('1 of 3 done')).toBeInTheDocument();
     });
@@ -535,26 +566,136 @@ const columns: FlowGraph = {
 };
 
 describe('the columns preset', () => {
-    it('puts the top row above the centre and each side column below it, left and right', async () => {
+    it('puts the top row above the columns and centres the columns on one line', async () => {
         const laid = await layoutGraph(columns, 'columns');
         const boxOf = (id: string) => laid.get(id) ?? { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
+        const middle = (id: string) => boxOf(id).y + boxOf(id).height / 2;
         const gateway = boxOf('gateway');
         for (const id of ['caller-1', 'caller-2', 'caller-3']) {
             expect(boxOf(id).y + boxOf(id).height).toBeLessThan(gateway.y);
         }
         expect(boxOf('caller-1').x).toBeLessThan(boxOf('caller-2').x);
         expect(boxOf('caller-2').x + boxOf('caller-2').width / 2).toBe(gateway.x + gateway.width / 2);
-        for (const id of ['service-1', 'service-2']) {
-            expect(boxOf(id).x + boxOf(id).width).toBeLessThan(gateway.x);
-            expect(boxOf(id).y).toBeGreaterThan(gateway.y + gateway.height);
-        }
-        for (const id of ['peer-1', 'peer-2']) {
-            expect(boxOf(id).x).toBeGreaterThan(gateway.x + gateway.width);
-            expect(boxOf(id).y).toBeGreaterThan(gateway.y + gateway.height);
-        }
+        for (const id of ['service-1', 'service-2']) expect(boxOf(id).x + boxOf(id).width).toBeLessThan(gateway.x);
+        for (const id of ['peer-1', 'peer-2']) expect(boxOf(id).x).toBeGreaterThan(gateway.x + gateway.width);
+        const services = (boxOf('service-1').y + boxOf('service-2').y + boxOf('service-2').height) / 2;
+        const peers = (boxOf('peer-1').y + boxOf('peer-2').y + boxOf('peer-2').height) / 2;
+        expect(services).toBe(middle('gateway'));
+        expect(peers).toBe(middle('gateway'));
         expect(boxOf('service-2').y).toBeGreaterThan(boxOf('service-1').y + boxOf('service-1').height);
         expect(boxOf('peer-2').height).toBe(120);
+        expect(gateway.x - (boxOf('service-1').x + boxOf('service-1').width)).toBe(
+            boxOf('peer-1').x - (gateway.x + gateway.width),
+        );
         expect(Math.min(...[...laid.values()].map(({ x }) => x))).toBe(0);
+    });
+
+    it('stacks each outer group beside its right node, centred on it, and keeps the groups apart', async () => {
+        const graph: FlowGraph = {
+            nodes: [
+                placedStep('gateway', 'centre'),
+                placedStep('org-a', 'right'),
+                placedStep('org-b', 'right'),
+                { ...placedStep('node-a1', 'outer'), of: 'org-a' },
+                { ...placedStep('node-a2', 'outer'), of: 'org-a' },
+                { ...placedStep('node-a3', 'outer'), of: 'org-a' },
+                { ...placedStep('node-b1', 'outer'), of: 'org-b' },
+            ],
+            edges: [
+                { id: 'a', source: 'gateway', target: 'org-a' },
+                { id: 'a1', source: 'org-a', target: 'node-a1' },
+            ],
+        };
+        const laid = await layoutGraph(graph, 'columns');
+        const boxOf = (id: string) => laid.get(id) ?? { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
+        const right = boxOf('org-a');
+        for (const id of ['node-a1', 'node-a2', 'node-a3', 'node-b1']) {
+            expect(boxOf(id).x).toBeGreaterThan(right.x + right.width);
+        }
+        const groupMiddle = (boxOf('node-a1').y + boxOf('node-a3').y + boxOf('node-a3').height) / 2;
+        expect(right.y + right.height / 2).toBe(groupMiddle);
+        expect(boxOf('node-a2').y - (boxOf('node-a1').y + boxOf('node-a1').height)).toBe(8);
+        const groupsApart = boxOf('node-b1').y - (boxOf('node-a3').y + boxOf('node-a3').height);
+        expect(groupsApart).toBe(28);
+        expect(boxOf('org-b').y + boxOf('org-b').height / 2).toBe(boxOf('node-b1').y + boxOf('node-b1').height / 2);
+        const { edges } = placed(graph, laid);
+        expect(edges.find((edge) => edge.id === 'a1')).toMatchObject({ sourceHandle: 'right', targetHandle: 'left' });
+    });
+
+    it('refuses an outer node that belongs to no node of the right column', async () => {
+        const graph: FlowGraph = {
+            nodes: [placedStep('org-a', 'right'), { ...placedStep('stray', 'outer'), of: 'gateway' }],
+            edges: [],
+        };
+        await expect(layoutGraph(graph, 'columns')).rejects.toThrow('stray');
+        await expect(layoutGraph({ nodes: [placedStep('loose', 'outer')], edges: [] }, 'columns')).rejects.toThrow(
+            'loose',
+        );
+    });
+
+    it("runs the top row's edges along a bus above the headings and lands them side by side", async () => {
+        const laid = await layoutGraph(columns, 'columns');
+        const { nodes, edges } = placed(columns, laid);
+        const buses = ['c1', 'c2', 'c3'].map(
+            (id) => (edges.find((edge) => edge.id === id)?.data as StateEdgeData | undefined)?.bus,
+        );
+        const rowBottom = Math.max(
+            ...['caller-1', 'caller-2', 'caller-3'].map((id) => (laid.get(id)?.y ?? 0) + (laid.get(id)?.height ?? 0)),
+        );
+        const headingTop = Math.min(...nodes.filter((node) => node.type === 'heading').map((node) => node.position.y));
+        for (const bus of buses) {
+            expect(bus?.y).toBeGreaterThan(rowBottom);
+            expect(bus?.y).toBeLessThan(headingTop);
+        }
+        expect(buses.map((bus) => bus?.shift)).toEqual([-16, 0, 16]);
+        expect((edges.find((edge) => edge.id === 's1')?.data as StateEdgeData | undefined)?.bus).toBeUndefined();
+    });
+
+    it('keeps every edge of the top row clear of the column nodes', async () => {
+        const laid = await layoutGraph(columns, 'columns');
+        const { edges } = placed(columns, laid);
+        const gateway = laid.get('gateway');
+        const columnBoxes = ['service-1', 'service-2', 'peer-1', 'peer-2'].map((id) => laid.get(id));
+        for (const id of ['c1', 'c2', 'c3']) {
+            const edge = edges.find((each) => each.id === id);
+            const bus = (edge?.data as StateEdgeData | undefined)?.bus;
+            const source = laid.get(edge?.source ?? '');
+            if (!bus || !source || !gateway) throw new Error(`no bus on ${id}`);
+            // The three runs of a stepped edge: down from the source, along the bus, down to the target.
+            const fromX = source.x + source.width / 2;
+            const toX = gateway.x + gateway.width / 2 + bus.shift;
+            const runs = [
+                { x1: fromX, x2: fromX, y1: source.y + source.height, y2: bus.y },
+                { x1: Math.min(fromX, toX), x2: Math.max(fromX, toX), y1: bus.y, y2: bus.y },
+                { x1: toX, x2: toX, y1: bus.y, y2: gateway.y },
+            ];
+            for (const run of runs) {
+                for (const column of columnBoxes) {
+                    if (!column) continue;
+                    const apart =
+                        run.x2 < column.x ||
+                        run.x1 > column.x + column.width ||
+                        run.y2 < column.y ||
+                        run.y1 > column.y + column.height;
+                    expect(apart, `${id} crosses a column node`).toBe(true);
+                }
+            }
+        }
+    });
+
+    it('gives a step card the height its rows need, whatever height the console asks', async () => {
+        const graph: FlowGraph = {
+            nodes: [
+                { ...placedStep('short', 'right'), height: 40 },
+                { id: 'member', type: 'status', label: 'Member', data: { title: 'Member' }, place: 'right' },
+                { ...placedStep('tall', 'right'), height: 120 },
+            ],
+            edges: [],
+        };
+        const laid = await layoutGraph(graph, 'columns');
+        expect(laid.get('short')?.height).toBe(statusNodeHeight.full);
+        expect(laid.get('member')?.height).toBe(statusNodeHeight.short);
+        expect(laid.get('tall')?.height).toBe(120);
     });
 
     it('moves the columns right under a top row wider than they are', async () => {

@@ -43,7 +43,9 @@ export function StateLine({
                         : 'w-3 rounded-[2px] border border-dashed border-muted-foreground',
                 )}
             />
-            <span className="truncate">{children}</span>
+            <span title={children} className="min-w-0 truncate">
+                {children}
+            </span>
         </span>
     );
 }

@@ -439,12 +439,13 @@ const layout = useElkLayout(graph, 'nested');
 ```
 
 - **The graph:**
-  - `FlowGraph` is `{ nodes, edges, lanes?, headings? }`. `headings` is `{ left?, right? }`, the words the `columns` preset draws above its side columns.
-  - A `FlowNodeSpec` is `{ id, type, label, data, parentId?, width?, height?, partition?, place?, lane? }`:
+  - `FlowGraph` is `{ nodes, edges, lanes?, headings? }`. `headings` is `{ left?, right?, outer? }`, the words the `columns` preset draws above its side and outer columns.
+  - A `FlowNodeSpec` is `{ id, type, label, data, parentId?, width?, height?, partition?, place?, of?, lane? }`:
     - `label` is the node's accessible name and its line in the outline.
     - `parentId` puts the node in a container.
     - `partition` (0, 1 or 2) places it left, centre or right in the `hub` preset.
-    - `place` (`top`, `centre`, `left` or `right`) places it in the `columns` preset. A node with no place lies in the centre.
+    - `place` (`top`, `centre`, `left`, `right` or `outer`) places it in the `columns` preset. A node with no place lies in the centre.
+    - `of` names the `right` node an `outer` node belongs to. The layout refuses an `outer` node whose `of` names no `right` node.
     - `lane` puts a top-level node in one of the graph's lanes. A node that names no lane lies in the first.
   - A `FlowLane` is `{ id, label }`. Lanes are bands across the graph, in the order given.
   - A `FlowEdgeSpec` is `{ id, source, target, type?, label?, ariaLabel?, data? }`:
@@ -452,14 +453,15 @@ const layout = useElkLayout(graph, 'nested');
     - `ariaLabel` names the edge instead when a reader needs more than the word (`No, not taken`).
 - **The layout:** `useElkLayout(graph, preset)` lays the graph out off the render and answers `{ nodes, edges, ready, error? }`.
   - The presets `pipeline`, `nested` and `hub` read left to right.
-  - The preset `columns` reads top to bottom: the `top` row centred over the `centre` column, and the `left` and `right` columns below the centre, each in the order of the graph's nodes. An edge between two placed nodes leaves and enters by the sides that face each other, through the handles named `top`, `right`, `bottom` and `left`, so a console's own node type in this preset names its handles by side.
+  - The preset `columns` reads top to bottom: the `top` row centred over the `centre` column, and below it the `left`, `centre` and `right` columns, all centred on one line, each in the order of the graph's nodes. The `outer` nodes of each `right` node stand in a column right of it, 8 px apart, as a group centred on that node, with 28 px between groups. The gaps on both sides of the centre and before the outer column are one value. An edge from the top row runs in square steps with 8 px corners: down to a bus halfway between the row and the headings, along it, and into its target's top, 16 px from the next one. An edge between two placed nodes leaves and enters by the sides that face each other, through the handles named `top`, `right`, `bottom` and `left`, so a console's own node type in this preset names its handles by side.
   - Every gap between two columns fits the widest edge `label` with 16 px on each side, at least 40 px, so a word never lies under a node.
   - `layoutGraph` and `placed` are the same steps outside React.
   - `isScenery(node)` tells a lane's band or a column's heading from a node of the flow.
 - **`FlowView(props)`:** shows the flow as a graph or as its outline. Below 40 rem it shows only the outline.
   - It takes `FlowCanvas`'s props plus `selected?`, `ready?` and `outline?`.
   - `outline` gives the outline's items in the order the page reads the graph. Without it the outline lists the graph's nodes by place, column by column.
-  - `legend?` sits above the graph. `detail?` sits beside it, and below it on a narrow screen.
+  - Nothing is picked at first and the whole graph is in view. `legend?` sits above the graph.
+  - `detail?` shows for the `selected` node in React Flow's top right panel, over the graph. It takes focus when it opens; its Close button, Escape or a click on the pane clears the pick through `onSelect(null)`, fits the whole graph again and gives focus back to the node. In the outline, and below 40 rem, it follows below the outline.
 - **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
   - In `read` mode nothing moves.
   - It keeps the picked node itself and reports it through `onSelect`, so a read-only canvas needs no `onNodesChange`. A console that changes which nodes it marks `selected` sets the pick.
@@ -467,7 +469,8 @@ const layout = useElkLayout(graph, 'nested');
   - It draws the zoom controls, the minimap and React Flow's attribution.
   - It fits the graph with `flowFit`, a margin of 24 pixels on every side and never above the graph's own size; a console that calls `fitView` itself passes the same options.
 - **Node types (`flowNodeTypes`):**
-  - `status` (`StatusNode`), with data `{ kind, title, line?, tone?, state?, reached?, badges?, repeat? }`:
+  - `status` (`StatusNode`), with data `{ kind?, title, line?, tone?, state?, reached?, badges?, repeat? }`:
+    - With a kind it has three rows (kind, title, line or state) and is at least `statusNodeHeight.full` (72 px) tall. Without one it has two (the title with the tone's dot at its end, then the line or the state word) and is at least `statusNodeHeight.short` (56 px) tall. Every layout raises a smaller `height` to that, so the text never runs out of the card; each row ends in an ellipsis and carries its full text as its `title`.
     - `state` with its `tone` draws a dot and a word, and only `warn` and `bad` colour the word.
     - `reached: false` draws a step that is planned or not reached, dashed and faded.
     - An edge comes in at its left and leaves at its right, or by the handle named for any side (`top`, `right`, `bottom`, `left`), which draws no dot.
@@ -481,10 +484,10 @@ const layout = useElkLayout(graph, 'nested');
     - `pickedNode` is the class list of a picked node.
     - `StateLine({ tone?, children })` draws a state.
 - **Edge types (`flowEdgeTypes`):** curves.
-  - `state` (`StateEdge`), with data `{ tone?, reached? }`, drawing its `label` on the curve.
+  - `state` (`StateEdge`), with data `{ tone?, reached?, bus? }`, drawing its `label` on the curve. With `bus` (`{ y, shift }`), it runs in square steps along the bus at `y` and lands `shift` px off its target handle; the `columns` preset sets it.
   - `branch` (`BranchEdge`), with data `{ reached? }`, drawing its `label` (the answer).
   - `edgeStyle(data)` gives the stroke: an edge with the tone `bad` or `warn` is dashed in that colour, and one with `reached: false` is dashed and faded.
 - **The parts around the graph:**
   - `FlowOutline({ label, items, selected?, onSelect? })` with `outlineFrom(nodes)`.
-  - `FlowDetailPanel({ kind, title, id?, children? })`.
+  - `FlowDetailPanel({ kind, title, id?, children? })`: a dialog named by its title. Inside `FlowView` it has a Close button and closes on Escape (`FlowDetailClose` carries how).
   - `FlowLegend({ label, entries })`. An entry is `{ tone?, word }`, and an entry with no tone stands for planned or not reached.

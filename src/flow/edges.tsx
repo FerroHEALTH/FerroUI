@@ -1,7 +1,15 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, type Edge, type EdgeProps, type EdgeTypes } from '@xyflow/react';
+import {
+    BaseEdge,
+    EdgeLabelRenderer,
+    getBezierPath,
+    getSmoothStepPath,
+    type Edge,
+    type EdgeProps,
+    type EdgeTypes,
+} from '@xyflow/react';
 import { cn } from 'cn';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -9,9 +17,17 @@ import type { Tone } from '@/components/status-badge';
 
 /**
  * The data of a connection: its tone when it carries an exception, and `reached: false` for a path
- * no run has taken. The word it draws is the edge's `label`.
+ * no run has taken. The word it draws is the edge's `label`. With `bus`, it runs in square steps
+ * with round corners: down to the bus at `y`, along it, and down into its target `shift` pixels
+ * off the handle's centre.
  */
-export type StateEdgeData = { tone?: Tone; reached?: boolean };
+export type StateEdgeData = { tone?: Tone; reached?: boolean; bus?: Bus };
+
+/** The horizontal run of a stepped edge: its height, and how far right of the handle it lands. */
+export type Bus = { y: number; shift: number };
+
+// The radius of a stepped edge's corners.
+const corner = 8;
 
 /** The data of one branch out of a gateway: whether it was taken. The answer it draws, such as "Yes", is its `label`. */
 export type BranchEdgeData = { reached?: boolean };
@@ -47,9 +63,20 @@ function Word({ x, y, children }: Readonly<{ x: number; y: number; children: Rea
     );
 }
 
-/** A connection: a muted curve with its label, dashed for an exception (in its colour) or a path not taken. */
+/**
+ * A connection: a muted curve with its label, or square steps along its `bus`, dashed for an
+ * exception (in its colour) or a path not taken.
+ */
 export function StateEdge({ id, data, label, selected, markerEnd, ...geometry }: EdgeProps<StateEdgeType>) {
-    const [path, x, y] = getBezierPath(geometry);
+    const bus = data?.bus;
+    const [path, x, y] = bus
+        ? getSmoothStepPath({
+              ...geometry,
+              targetX: geometry.targetX + bus.shift,
+              borderRadius: corner,
+              centerY: bus.y,
+          })
+        : getBezierPath(geometry);
     return (
         <>
             <BaseEdge

@@ -1,0 +1,3 @@
+- The `columns` preset centres the left, centre and right columns on one line, and runs the top row's edges along a bus above the headings into the centre node, 16 px apart (#1006).
+- `StatusNode` cards are at least 72 px tall with a kind and 56 px without one, and every layout raises a smaller height to that, so no card's text runs out of it. A card with no kind draws two rows with the tone's dot at the end of its title (#1006).
+- `FlowDetailPanel` is a dialog that takes focus when it opens, and nothing is picked in a `FlowView` until the reader picks a node (#1006).
