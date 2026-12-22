@@ -102,7 +102,7 @@ export function DetailExample() {
                     { title: 'Appointments', href: '?page=detail&view=appointments' },
                 ].map((tab) => ({ ...tab, isActive: tab.href === current }))}
             />
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-clip rounded-lg border">
                 <Table>
                     <TableHeader className="bg-muted">
                         <TableRow>

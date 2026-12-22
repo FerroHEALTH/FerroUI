@@ -58,7 +58,7 @@ export function CredentialsExample() {
     return (
         <>
             <PageHeader title="Northside GP" description="The endpoints the gateway calls for this organisation." />
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-clip rounded-lg border">
                 <Table>
                     <TableHeader className="bg-muted">
                         <TableRow>

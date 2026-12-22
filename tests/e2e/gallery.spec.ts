@@ -701,6 +701,17 @@ for (const theme of themes) {
     });
 }
 
+// A record of thirteen views, as many as the largest record of a console has.
+test("a record's thirteen tabs take one row of a desktop", async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone keeps every row of tabs to one line that scrolls');
+    await open(page, 'record', 'light');
+    expect(page.viewportSize()?.width).toBe(1440);
+    const links = page.getByRole('navigation', { name: 'Record' }).getByRole('link');
+    await expect(links).toHaveCount(13);
+    const tops = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
+});
+
 // A line wider than the screen scrolls inside its block, and the page stays as wide as the screen
 // (WCAG 2.2 SC 1.4.10).
 test('a long line scrolls inside its block, never the page', async ({ page }) => {

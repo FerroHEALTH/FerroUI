@@ -30,6 +30,7 @@ export const slugs = [
     'overview',
     'patients',
     'preferences',
+    'record',
     'release',
     'results',
     'revisions',

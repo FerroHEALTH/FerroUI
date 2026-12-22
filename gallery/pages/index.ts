@@ -40,6 +40,7 @@ import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
 import { PatientsExample } from './patients';
 import { RevisionsExample } from './revisions';
+import { RecordExample } from './record';
 import { ReleaseExample } from './release';
 import { ResultsExample } from './results';
 import { RunExample } from './run';
@@ -205,6 +206,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [{ title: 'Preferences' }],
         Page: PreferencesExample,
+    },
+    {
+        slug: 'record',
+        title: 'Record with thirteen views',
+        frame: 'shell',
+        crumbs: [{ title: 'Patients', href: '?page=patients' }, { title: 'Jordan Sample' }],
+        Page: RecordExample,
     },
     {
         slug: 'release',

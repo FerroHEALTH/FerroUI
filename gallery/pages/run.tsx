@@ -67,7 +67,7 @@ export function RunExample() {
                     <h2 id="run-taken" className="text-base font-semibold">
                         Taken
                     </h2>
-                    <div className="overflow-x-auto rounded-lg border">
+                    <div className="overflow-clip rounded-lg border">
                         <Table>
                             <TableHeader className="bg-muted">
                                 <TableRow>
