@@ -56,8 +56,8 @@ const columns: DataTableColumn<Patient>[] = [
                 </AppLink>
             ),
     },
-    { accessorKey: 'born', header: 'Born', enableSorting: false },
-    { accessorKey: 'sex', header: 'Sex', enableSorting: false },
+    { accessorKey: 'born', header: 'Born', enableSorting: false, meta: { oneLine: true } },
+    { accessorKey: 'sex', header: 'Sex', enableSorting: false, meta: { oneLine: true } },
     {
         accessorKey: 'subject',
         header: 'Subject',
@@ -77,14 +77,16 @@ const columns: DataTableColumn<Patient>[] = [
         accessorKey: 'ehr',
         header: 'EHR id',
         enableSorting: false,
+        meta: { oneLine: true },
         cell: ({ row }) => <code className="font-mono">{row.original.ehr}</code>,
     },
-    { accessorKey: 'compositions', header: 'Compositions', enableSorting: false },
-    { accessorKey: 'committed', header: 'Last commit', enableSorting: false },
+    { accessorKey: 'compositions', header: 'Compositions', enableSorting: false, meta: { oneLine: true } },
+    { accessorKey: 'committed', header: 'Last commit', enableSorting: false, meta: { oneLine: true } },
     {
         accessorKey: 'status',
         header: 'Status',
         enableSorting: false,
+        meta: { oneLine: true },
         cell: ({ row }) => (
             <StatusBadge tone={row.original.status === 'Queryable' ? 'ok' : 'warn'}>{row.original.status}</StatusBadge>
         ),

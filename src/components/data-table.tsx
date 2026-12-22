@@ -46,8 +46,11 @@ import {
 } from '@/components/ui/table';
 import { useMessages } from '@/i18n';
 
-/** The column options of a data table beyond TanStack's own: `meta: { phone }`, as `TableHead`'s `phone`. */
-export type DataTableColumnMeta = { phone?: TablePhone };
+/**
+ * The column options of a data table beyond TanStack's own, in `meta`: `oneLine` keeps a column of
+ * short values on one line, as `TableCell`'s `oneLine`, and `phone` is `TableHead`'s `phone`.
+ */
+export type DataTableColumnMeta = { oneLine?: boolean; phone?: TablePhone };
 
 /** The table features a data table uses: paging and sorting by the server, optional columns and the column options. */
 export const dataTableFeatures = tableFeatures({
@@ -147,6 +150,16 @@ function titleOf<TData extends RowData>({ column }: DataTableHeader<TData> | Dat
 
 function phoneOf<TData extends RowData>({ column }: DataTableHeader<TData> | DataTableCell<TData>) {
     return column.columnDef.meta?.phone;
+}
+
+// The first data column names the row, so it is never narrower than a name reads well in; the
+// checkboxes and the row menu are as wide as their control.
+function classOf<TData extends RowData>(
+    cell: DataTableCell<TData>,
+    lead: DataTableCell<TData> | undefined,
+): string | undefined {
+    if (cell.column.id === selectId || cell.column.id === rowActionsId) return 'w-8 min-w-8 sm:min-w-8';
+    return cell === lead && !cell.column.columnDef.meta?.oneLine ? 'min-w-32 sm:min-w-40' : undefined;
 }
 
 /**
@@ -255,6 +268,8 @@ function ariaSort(sorted: false | 'asc' | 'desc'): 'ascending' | 'descending' | 
  * server reports one, or `more` when it pages by a continuation, and the pager then shows no total.
  * A list that fits on the first page at the smallest page size draws no pager, since its size
  * choice and page buttons would change nothing.
+ * A cell's text wraps, unless its column's `meta.oneLine` keeps a short value on one line. A table
+ * still wider than its place scrolls inside it, its first column and its row menu in view.
  * A column's `meta.phone` (`TablePhone`) hides it below `sm` or writes it under the first
  * cell there, so a phone needs no sideways scrolling; the first column, the checkboxes and the
  * row menu always stay.
@@ -364,7 +379,7 @@ export function DataTable<TData extends RowData>({
                     {selection.actions}
                 </div>
             ) : null}
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-clip rounded-lg border">
                 <Table>
                     <TableCaption className="sr-only">{caption}</TableCaption>
                     <TableHeader className="bg-muted">
@@ -380,7 +395,7 @@ export function DataTable<TData extends RowData>({
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    className="-ml-2"
+                                                    className="-ml-2 h-auto min-h-8 shrink text-left whitespace-normal"
                                                     aria-label={t.dataTable.sortBy(titleOf(header))}
                                                     onClick={header.column.getToggleSortingHandler()}
                                                 >
@@ -407,6 +422,7 @@ export function DataTable<TData extends RowData>({
                                 // NOTE: no specification governs this: our own design, the line goes in
                                 // the first cell a phone keeps, so a hidden first column hands it on.
                                 const first = cells.find((cell) => cell.column.id !== selectId && !phoneOf(cell));
+                                const lead = cells.find((cell) => cell.column.id !== selectId);
                                 const under = cells
                                     .filter((cell) => phoneOf(cell) === 'under')
                                     .map((cell) => ({ label: titleOf(cell), value: <FlexRender cell={cell} /> }));
@@ -415,6 +431,8 @@ export function DataTable<TData extends RowData>({
                                         {cells.map((cell) => (
                                             <TableCell
                                                 key={cell.id}
+                                                className={classOf(cell, lead)}
+                                                oneLine={cell.column.columnDef.meta?.oneLine}
                                                 phone={phoneOf(cell)}
                                                 under={cell === first ? under : undefined}
                                             >

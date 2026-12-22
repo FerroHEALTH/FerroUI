@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type * as React from 'react';
 import { compile } from 'tailwindcss';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +68,99 @@ describe('Table', () => {
         const element = container(invented('Invented codes'));
         expect(element).not.toHaveAttribute('tabindex');
         expect(screen.queryByRole('region')).toBeNull();
+    });
+});
+
+// A table of three columns, the last one a row menu, in a place as wide as `client`.
+function pinnable(client: number, wrapper?: React.CSSProperties) {
+    widths(900, client);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 40));
+    return render(
+        <div style={wrapper}>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Ward</TableHead>
+                        <TableHead>Menu</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    <TableRow>
+                        <TableCell>Invented one</TableCell>
+                        <TableCell>Invented ward</TableCell>
+                        <TableCell>
+                            <button type="button" aria-haspopup="menu">
+                                Row actions
+                            </button>
+                        </TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>
+        </div>,
+    );
+}
+
+describe('a table wider than its place', () => {
+    it('scrolls in its one container, its first column and its row menu pinned', () => {
+        const element = container(pinnable(600));
+        expect(element).toHaveClass('overflow-auto');
+        expect(element).toHaveAttribute('data-pin-start');
+        expect(element).toHaveAttribute('data-pin-end');
+        expect(element).not.toHaveAttribute('data-on-page');
+    });
+
+    it('marks the edge past which more columns lie as the reader scrolls', () => {
+        const element = container(pinnable(600));
+        expect(element).toHaveAttribute('data-more-end');
+        expect(element).not.toHaveAttribute('data-more-start');
+        element.scrollLeft = 300;
+        fireEvent.scroll(element);
+        expect(element).not.toHaveAttribute('data-more-end');
+        expect(element).toHaveAttribute('data-more-start');
+    });
+
+    it('pins nothing where the pinned columns would leave the others no room', () => {
+        const element = container(pinnable(250));
+        expect(element).toHaveClass('overflow-auto');
+        expect(element).not.toHaveAttribute('data-pin-start');
+        expect(element).not.toHaveAttribute('data-pin-end');
+    });
+});
+
+describe('a table that fits', () => {
+    it('scrolls in no container, so its header row sticks to the page', () => {
+        const element = container(pinnable(900));
+        expect(element).toHaveAttribute('data-on-page');
+        expect(element).not.toHaveClass('overflow-auto');
+        expect(element).not.toHaveClass('overflow-x-auto');
+        expect(element).not.toHaveAttribute('data-pin-start');
+    });
+
+    it('leaves its header row in place inside a block that scrolls', () => {
+        expect(container(pinnable(900, { overflowY: 'auto' }))).not.toHaveAttribute('data-on-page');
+    });
+});
+
+describe('the text of a cell', () => {
+    it('wraps, a word longer than its column too', () => {
+        invented();
+        const cell = screen.getByRole('cell');
+        expect(cell).toHaveClass('[overflow-wrap:anywhere]');
+        expect(cell).not.toHaveClass('whitespace-nowrap');
+    });
+
+    it('keeps to one line with `oneLine`', () => {
+        render(
+            <Table>
+                <TableBody>
+                    <TableRow>
+                        <TableCell oneLine>18 Apr 2013</TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>,
+        );
+        expect(screen.getByRole('cell')).toHaveClass('whitespace-nowrap');
     });
 });
 
