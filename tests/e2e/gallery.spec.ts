@@ -415,7 +415,11 @@ test('flow-columns: the callers stand above the gateway and the columns on eithe
     const lastOrganisation = await box('Organisation: Pharmacy');
     const middle = gateway.y + gateway.height / 2;
     expect(Math.abs((service.y + lastService.y + lastService.height) / 2 - middle)).toBeLessThan(1);
-    expect(Math.abs((organisation.y + lastOrganisation.y + lastOrganisation.height) / 2 - middle)).toBeLessThan(2);
+    // The right block is the organisations with their groups of nodes, centred on the gateway as one.
+    const lastMember = await box('Node: pharmacy-1, 150 ms');
+    const top = Math.min(organisation.y, member.y);
+    const bottom = Math.max(lastOrganisation.y + lastOrganisation.height, lastMember.y + lastMember.height);
+    expect(Math.abs((top + bottom) / 2 - middle)).toBeLessThan(1);
     await expect(page.locator('.react-flow__node-heading')).toHaveText([
         'Used by the gateway',
         'Organisations asked',
