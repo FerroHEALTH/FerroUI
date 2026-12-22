@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { GitMergeIcon, Undo2Icon } from 'lucide-react';
+import { GitMergeIcon, LockIcon, Undo2Icon } from 'lucide-react';
 import { useState } from 'react';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -14,6 +14,10 @@ import { PageTabs } from '@/components/page-tabs';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useFormat } from '@/i18n';
@@ -25,6 +29,12 @@ const identifiers = [
     { domain: 'Laboratory', last: '5804', full: 'L-55804', state: 'Active' },
 ];
 
+// The reasons a record's access can be restricted, invented for the gallery.
+const reasons = [
+    { value: 'request', label: "At the person's request" },
+    { value: 'dispute', label: 'Under dispute' },
+];
+
 // The page's now, as a server would send it, so the captures stay the same.
 const now = '2026-12-20T14:00:00Z';
 
@@ -32,6 +42,8 @@ const now = '2026-12-20T14:00:00Z';
 export function DetailExample() {
     const [sheet, setSheet] = useState(false);
     const [confirm, setConfirm] = useState(false);
+    const [restrict, setRestrict] = useState(false);
+    const [reason, setReason] = useState('request');
     const { recent } = useFormat();
     // The tab the address names with `view` is the current one, so a phone can show one past the edge.
     const view = new URLSearchParams(window.location.search).get('view');
@@ -55,6 +67,12 @@ export function DetailExample() {
                 }
                 more={[
                     { id: 'history', label: 'History', href: '?page=audit-trail' },
+                    {
+                        id: 'restrict',
+                        label: 'Restrict access…',
+                        icon: <LockIcon aria-hidden="true" />,
+                        onSelect: () => setRestrict(true),
+                    },
                     {
                         id: 'undo',
                         label: 'Undo latest merge…',
@@ -170,6 +188,47 @@ export function DetailExample() {
                 }}
             >
                 The undo is recorded in the audit trail.
+            </ConfirmDialog>
+            <ConfirmDialog
+                open={restrict}
+                onOpenChange={setRestrict}
+                title="Restrict access to Jordan Sample?"
+                description="Only the people you name keep reading the record."
+                confirmLabel="Restrict access"
+                onConfirm={() => {
+                    setRestrict(false);
+                    toast.success('Access restricted');
+                }}
+            >
+                <FieldGroup className="gap-4">
+                    <Field>
+                        <FieldLabel id="restrict-reason-label">Reason</FieldLabel>
+                        <Select
+                            items={reasons}
+                            value={reason}
+                            onValueChange={(next: string | null) => next && setReason(next)}
+                        >
+                            <SelectTrigger className="w-full" aria-labelledby="restrict-reason-label">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {reasons.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </Field>
+                    <Field>
+                        <FieldLabel htmlFor="restrict-note">Note</FieldLabel>
+                        <Input id="restrict-note" defaultValue="Asked at the desk" autoComplete="off" />
+                    </Field>
+                    <Field orientation="horizontal">
+                        <Checkbox id="restrict-tell" defaultChecked />
+                        <FieldLabel htmlFor="restrict-tell">Tell the person's care team</FieldLabel>
+                    </Field>
+                </FieldGroup>
             </ConfirmDialog>
         </>
     );

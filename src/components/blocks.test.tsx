@@ -224,6 +224,25 @@ describe('SettingsSection', () => {
 });
 
 describe('ConfirmDialog', () => {
+    it('keeps the description muted and draws its content in the foreground colour', () => {
+        render(
+            <ConfirmDialog
+                open
+                onOpenChange={() => undefined}
+                title="Restrict it?"
+                description="Invented description."
+                confirmLabel="Restrict"
+                onConfirm={() => undefined}
+            >
+                <span>Invented content</span>
+            </ConfirmDialog>,
+        );
+        expect(screen.getByText('Invented description.')).toHaveClass('text-muted-foreground');
+        const content = screen.getByText('Invented content').parentElement;
+        expect(content).toHaveClass('text-foreground');
+        expect(content).not.toHaveClass('text-muted-foreground');
+    });
+
     it('acts only once the reader typed the word', () => {
         const onConfirm = vi.fn<() => void>();
         render(

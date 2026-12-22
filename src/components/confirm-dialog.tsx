@@ -85,7 +85,7 @@ export function ConfirmDialog({
                         />
                     </Field>
                 )}
-                {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
+                {children ? <div className="text-sm text-foreground">{children}</div> : null}
                 <AlertDialogFooter>
                     <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
                     <AlertDialogAction
