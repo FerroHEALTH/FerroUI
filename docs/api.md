@@ -30,7 +30,8 @@ server's view model, so the server decides what a page may show.
 
 `AppShell` draws the console around a page: shadcn's `sidebar-07` sidebar on
 `dashboard-01`'s inset, the top bar, the command menu, the shortcuts dialog,
-the skip link and the toaster.
+the skip link and the toaster. The main area takes the room beside the
+sidebar, so a wide table or a long line scrolls inside its own block.
 
 ```tsx
 <AppShell

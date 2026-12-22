@@ -217,7 +217,7 @@ export function AppShell({
                         {t.shell.skip}
                     </a>
                     <AppSidebar {...sidebar} onShortcuts={actions.showShortcuts} />
-                    <SidebarInset>
+                    <SidebarInset className="min-w-0">
                         <SiteHeader
                             product={sidebar.product}
                             crumbs={crumbs}
