@@ -577,6 +577,11 @@ describe('the columns preset', () => {
         const first = nodes.find((node) => node.id === 'service-1');
         expect(headings[0]?.position.x).toBe(first?.position.x);
         expect(headings[0]?.position.y).toBeLessThan(first?.position.y ?? 0);
+        // Both headings are longer than their column's nodes, so each takes its words' width.
+        for (const heading of headings) {
+            expect(heading.width).toBeGreaterThan(156);
+            expect(heading.width).toBeGreaterThanOrEqual(String(heading.data.heading).length * 9);
+        }
         expect(headings.every(isScenery)).toBe(true);
         expect(outlineFrom(nodes).map((item) => item.id)).not.toContain('heading:left');
     });

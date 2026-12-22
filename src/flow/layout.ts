@@ -270,6 +270,12 @@ const sideDrop = 40;
 const headingHeight = 16;
 const headingGap = 8;
 
+// The width of a heading's words as `HeadingNode` draws them, 11 px capitals spaced wider: 9 px a
+// character is wider than their average, so the estimate never cuts a word.
+function headingWidth(text: string): number {
+    return text.length * 9;
+}
+
 const columnOrder: Record<ColumnPlace, number> = { left: 0, top: 1, centre: 1, right: 2 };
 
 // The boxes of one column's nodes stacked from `y` down, each at `x`.
@@ -340,7 +346,7 @@ function columnHeadings(graph: FlowGraph, laid: ReadonlyMap<string, Box>): Node[
                 type: 'heading',
                 data: { heading: text },
                 position: { x: box.x, y: box.y - headingHeight - headingGap },
-                width: box.width,
+                width: Math.max(box.width, headingWidth(text)),
                 height: headingHeight,
                 selectable: false,
                 focusable: false,
