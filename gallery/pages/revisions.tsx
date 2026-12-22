@@ -24,7 +24,15 @@ const columns: DataTableColumn<Revision>[] = [
         header: 'State',
         enableSorting: false,
         meta: { oneLine: true },
-        cell: ({ row }) => <StatusBadge tone={row.original.state[0]}>{row.original.state[1]}</StatusBadge>,
+        // A state of two words is one line on a desktop and wraps between them on a phone.
+        cell: ({ row }) => (
+            <StatusBadge
+                tone={row.original.state[0]}
+                className="max-sm:h-auto max-sm:text-left max-sm:whitespace-normal max-sm:wrap-normal"
+            >
+                {row.original.state[1]}
+            </StatusBadge>
+        ),
     },
 ];
 
