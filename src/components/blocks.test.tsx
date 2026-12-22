@@ -403,6 +403,28 @@ describe('DataTableFacet', () => {
         fireEvent.click(screen.getByRole('option', { name: 'Clear filter' }));
         expect(onChange).toHaveBeenLastCalledWith([]);
     });
+
+    // WAI-ARIA 1.2, listbox: its required owned elements are option and group.
+    it('owns only options and groups in its open listbox', () => {
+        render(
+            <DataTableFacet
+                title="State"
+                clearLabel="Clear filter"
+                options={[
+                    { value: 'a', label: 'Active', count: 3 },
+                    { value: 'b', label: 'Merged' },
+                ]}
+                selected={['b']}
+                onChange={vi.fn<(selected: string[]) => void>()}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: /State/ }));
+        const roles = [...screen.getByRole('listbox').querySelectorAll('[role]')].map((each) =>
+            each.getAttribute('role'),
+        );
+        expect(roles).toContain('option');
+        expect(roles.filter((role) => !['option', 'group', 'presentation', 'none'].includes(role ?? ''))).toEqual([]);
+    });
 });
 
 describe('the small pieces', () => {
