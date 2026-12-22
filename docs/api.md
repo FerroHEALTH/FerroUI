@@ -126,12 +126,18 @@ void createInertiaApp({
 
 ## Pages without a signed-in user
 
-- `SignInPage({ product, organisation, language, provider?, basic?, hint? })`:
+- `SignInPage({ product, organisation, language, provider?, basic?, hint?, demoAccount? })`:
   one button for the provider (`SignInProvider`, `{ name, href }`), and the
   basic form where `basic` (`BasicSignIn`, `{ onSubmit(values), error?, processing? }`)
   is given, below an "or". Without `provider` the page draws the basic form
   alone, its button the primary one; the props (`SignInMethods`) require
   `provider`, `basic` or both. `values` is `SignInValues` `{ username, secret }`.
+  A public sandbox passes `demoAccount` (`DemoAccount`, `{ username, secret,
+  note?, links? }`, each link `{ label, href }`): a block above the card shows
+  both values as text with a button that copies each and says so, then the note
+  and the links. The page mounts the `Toaster` for it, so a console adds none.
+  The values are public, so they come from the operator's configuration of a
+  sandbox and never from a real account.
 - `SignedOutPage({ product, line, signInHref, language, hint? })` and
   `SessionExpiredPage` with the same props.
 - `SignInStoppedPage({ product, language, code, retry, signInHref, hint? })`:
@@ -222,9 +228,10 @@ void createInertiaApp({
   `{ id, label, icon?, destructive? }` with `href` or `onSelect`; the
   destructive ones come last.
 - `PageTabs({ label, tabs })`: tabs that are pages, each
-  `{ title, href, isActive?, count? }`. shadcn `Tabs` are for tabs within a page.
-  On a phone they keep one row that scrolls, with the current tab scrolled
-  into view and a fade at each edge past which more tabs lie.
+  `{ title, href, isActive?, count? }`. shadcn `Tabs`
+  are for tabs within a page. On a phone both keep one row that scrolls inside
+  its own width, with the current tab scrolled into view and a fade at each edge
+  past which more tabs lie.
 - `NeedsAttention({ items, title?, viewAllHref?, empty? })`: each item
   `{ id, title, meta?, tone, state, href }`. With no items it draws its
   heading and the quiet line `empty`, or nothing without one.

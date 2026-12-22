@@ -30,6 +30,9 @@ async function check(page: Page, info: TestInfo, name: string) {
         animations: 'disabled',
     });
     if (stretch && screen) await page.setViewportSize(screen);
+    // No page scrolls sideways (WCAG 2.2 SC 1.4.10).
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide, 'the page is as wide as the screen').toBeLessThanOrEqual(screen?.width ?? 0);
     const { violations } = await new AxeBuilder({ page }).withTags(wcag).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
@@ -709,6 +712,38 @@ test('a long line scrolls inside its block, never the page', async ({ page }) =>
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(wide).toBeLessThanOrEqual(screen?.width ?? 0);
     expect(await block.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
+});
+
+// Tabs inside a page scroll in their own row on a phone, and the tab picked last comes into view.
+test('tabs wider than a phone scroll inside their row', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a desktop shows every tab');
+    await open(page, 'operation', 'light');
+    const row = page.getByRole('tablist');
+    expect(await row.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
+    const last = page.getByRole('tab', { name: '$expand' });
+    await last.click();
+    await expect(last).toHaveAttribute('aria-selected', 'true');
+    await expect(last).toBeInViewport({ ratio: 1 });
+    expect(await row.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+});
+
+// A sandbox's sign-in page shows its demo account above the form, and each value copies.
+test('the demo account copies and says so on the sign-in page', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, 'sign-in-demo', 'light');
+    const block = page.getByRole('region', { name: 'Demo account' });
+    const [above, form] = await Promise.all([block.boundingBox(), page.locator('form').boundingBox()]);
+    expect(above && form).toBeTruthy();
+    if (!above || !form) return;
+    expect(above.y + above.height).toBeLessThanOrEqual(form.y);
+    for (const [name, value] of [
+        ['Copy username', 'demo.nurse'],
+        ['Copy password', 'invented-words-only'],
+    ] as const) {
+        await block.getByRole('button', { name }).click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+    }
+    await expect(page.locator('[aria-live="polite"]').getByText('Copied').first()).toBeVisible();
 });
 
 // On a phone the current tab is scrolled into view, and an edge where more tabs lie fades, so a cut

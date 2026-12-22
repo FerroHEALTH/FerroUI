@@ -14,6 +14,7 @@ import {
     SessionExpiredExample,
     SignedOutExample,
     SignInBasicExample,
+    SignInDemoExample,
     SignInExample,
     SignInStoppedExample,
 } from './auth';
@@ -230,6 +231,13 @@ export const pages: GalleryPage[] = [
         frame: 'auth',
         crumbs: [],
         Page: SignInBasicExample,
+    },
+    {
+        slug: 'sign-in-demo',
+        title: 'Sign in to a sandbox',
+        frame: 'auth',
+        crumbs: [],
+        Page: SignInDemoExample,
     },
     {
         slug: 'sign-in-stopped',
