@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.5] - 2026-12-22
+
+### Changed
+
+- `MaskedIdentifier` keeps the masked value and its button on one line: Reveal and Hide are one icon button with a tooltip and the accessible name it had (#1030). The words `identifier.reveal` and `identifier.hide` leave the message catalogs.
+
+### Fixed
+
+- A table holds content of real size (#1029). A cell's text wraps, and a column of short values keeps to one line with `meta: { oneLine: true }` or `TableCell`'s `oneLine`. The header row stays under the top bar while the page scrolls. A table still wider than its place scrolls alone, its first column and its row menu in view, with a shadow where more columns lie. A console removes any `overflow-x-auto` it wrote around a `Table`.
+
 ## [0.34.4] - 2026-12-22
 
 ### Added
@@ -3926,7 +3936,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...HEAD
+[0.34.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...v0.34.5
 [0.34.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...v0.34.4
 [0.34.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...v0.34.3
 [0.34.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...v0.34.2

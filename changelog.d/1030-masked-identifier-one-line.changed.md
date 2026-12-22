@@ -1,1 +1,0 @@
-- `MaskedIdentifier` keeps the masked value and its button on one line: Reveal and Hide are one icon button with a tooltip and the accessible name it had (#1030). The words `identifier.reveal` and `identifier.hide` leave the message catalogs.
