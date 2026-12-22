@@ -5,7 +5,7 @@ import { getViewportForBounds, Position, ReactFlowProvider, type Node } from '@x
 import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FlowCanvas, flowFit, readableZoom, startingViewport } from './flow-canvas';
+import { FlowCanvas, fitInside, flowFit, overlayInsets, readableZoom, startingViewport } from './flow-canvas';
 import { BranchEdge, StateEdge, edgeStyle, type StateEdgeData } from './edges';
 import { FlowDetailClose, FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
@@ -209,6 +209,11 @@ describe('the outline', () => {
     });
 });
 
+// Places an element across the given left and right edges, as a browser would measure it.
+function at(element: HTMLElement, left: number, right: number) {
+    element.getBoundingClientRect = () => DOMRect.fromRect({ x: left, y: 0, width: right - left, height: 100 });
+}
+
 describe('the canvas', () => {
     it('fits a graph wider than the canvas with a margin on every side', () => {
         const graph = { x: 0, y: 0, width: 2400, height: 300 };
@@ -237,6 +242,34 @@ describe('the canvas', () => {
         expect(view.zoom).toBe(readableZoom);
         expect(view.x + (anchor.x + anchor.width / 2) * view.zoom).toBe(400);
         expect(view.y + graph.y * view.zoom).toBe(24);
+    });
+
+    it('measures the room the controls take on the left and the minimap on the right', () => {
+        const canvas = document.createElement('div');
+        at(canvas, 100, 900);
+        const panel = (classes: string, left: number, right: number) => {
+            const element = document.createElement('div');
+            element.className = `react-flow__panel ${classes}`;
+            at(element, left, right);
+            canvas.append(element);
+        };
+        panel('react-flow__controls bottom left', 115, 147);
+        panel('react-flow__minimap bottom right', 685, 885);
+        panel('react-flow__attribution bottom right', 830, 900);
+        panel('top right', 0, 0);
+        expect(overlayInsets(canvas)).toEqual({ left: 63, right: 231 });
+        expect(fitInside({ left: 63, right: 231 }).padding).toEqual({
+            top: '24px',
+            bottom: '24px',
+            left: '63px',
+            right: '231px',
+        });
+    });
+
+    it('keeps the 24 px margin where no overlay stands', () => {
+        const canvas = document.createElement('div');
+        canvas.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 800, height: 400 });
+        expect(overlayInsets(canvas)).toEqual({ left: 24, right: 24 });
     });
 
     it('fits a graph in the room the overlays leave, clear of the minimap on the right', () => {
