@@ -11,6 +11,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.7] - 2026-12-22
+
+### Fixed
+
+- On a phone, the values written under a one-line first column have room for a word: that column is at least 88 px wide below `sm` (#1036, #1038).
+- `PageTabs` pads a tab as `TabsTrigger` does, 8 px on each side where it took 12, so a record's 13 tabs fit one row of a 1440 px screen (#1040).
+
 ## [0.34.6] - 2026-12-22
 
 ### Added
@@ -3942,7 +3949,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...HEAD
+[0.34.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...v0.34.7
 [0.34.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...v0.34.6
 [0.34.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...v0.34.5
 [0.34.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...v0.34.4
