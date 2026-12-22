@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-22
+
+### Changed
+
+- `FlowCanvas` opens a graph too large to read when fitted at its top row, 24 px below the top edge and centred across on the node nearest its middle, so the reader starts where the flow starts and pans down (#1014).
+
 ## [0.34.0] - 2026-12-22
 
 ### Changed
@@ -3898,7 +3904,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...HEAD
+[0.34.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...v0.32.0
