@@ -5,8 +5,21 @@ import type { Edge, Node } from '@xyflow/react';
 import ELK, { type ElkNode, type LayoutOptions } from 'elkjs/lib/elk.bundled.js';
 import { useEffect, useMemo, useState } from 'react';
 
+import type { Bus } from './edges';
+import { statusNodeHeight } from './nodes';
+
 /** The size every node of one kind takes, so a graph reads as a grid: wide enough for a short label. */
 export const nodeSize = { width: 156, height: 68 } as const;
+
+/**
+ * The height a node takes: its own, and never less than a step card's rows need, so no step's text
+ * runs out of its card.
+ */
+function heightOf(node: FlowNodeSpec): number {
+    if (node.type !== 'status') return node.height ?? nodeSize.height;
+    const least = typeof node.data.kind === 'string' ? statusNodeHeight.full : statusNodeHeight.short;
+    return Math.max(node.height ?? least, least);
+}
 
 // The space between two nodes of one column, and between two rows of a lane.
 const rowGap = 20;
@@ -25,7 +38,8 @@ function labelWidth(label: string): number {
  * One node as the console describes it. `label` is its accessible name, read by a screen reader
  * and listed by the outline; `type` names one of the canvas's node types; `parentId` puts it in a
  * container; `partition` places it left (0), centre (1) or right (2) in the `hub` preset; `place`
- * places it in the `columns` preset; `lane` puts a top-level node in one of the graph's lanes.
+ * places it in the `columns` preset, and `of` names the right-column node an `outer` node belongs
+ * to; `lane` puts a top-level node in one of the graph's lanes.
  */
 export type FlowNodeSpec<Data extends Record<string, unknown> = Record<string, unknown>> = {
     id: string;
@@ -37,6 +51,7 @@ export type FlowNodeSpec<Data extends Record<string, unknown> = Record<string, u
     height?: number;
     partition?: number;
     place?: ColumnPlace;
+    of?: string;
     lane?: string;
 };
 
@@ -56,10 +71,11 @@ export type FlowEdgeSpec<Data extends Record<string, unknown> = Record<string, u
 };
 
 /**
- * Where a node lies in the `columns` preset: in the row on top, in the centre column below it, or
- * in the column on its left or its right. A node with no place lies in the centre.
+ * Where a node lies in the `columns` preset: in the row on top, in the centre column below it, in
+ * the column on its left or its right, or in the outer column right of that, grouped beside the
+ * right-column node its `of` names. A node with no place lies in the centre.
  */
-export type ColumnPlace = 'top' | 'centre' | 'left' | 'right';
+export type ColumnPlace = 'top' | 'centre' | 'left' | 'right' | 'outer';
 
 /** The side of a node an edge leaves or enters by, which names the node's handle on that side. */
 export type Side = 'top' | 'right' | 'bottom' | 'left';
@@ -71,13 +87,13 @@ export type FlowLane = { id: string; label: string };
  * A graph to lay out: its nodes, parents before children, and its edges. With `lanes`, each lane
  * is a band across the graph, in the order given, holding the top-level nodes that name it; a
  * top-level node that names no lane lies in the first. With `headings`, the `columns` preset draws
- * the words above its left and its right column.
+ * the words above its left, its right and its outer column.
  */
 export type FlowGraph = {
     nodes: readonly FlowNodeSpec[];
     edges: readonly FlowEdgeSpec[];
     lanes?: readonly FlowLane[];
-    headings?: { left?: string; right?: string };
+    headings?: { left?: string; right?: string; outer?: string };
 };
 
 /**
@@ -120,10 +136,19 @@ export type Box = { x: number; y: number; width: number; height: number };
 function shapeKey(graph: FlowGraph, preset: LayoutPreset): string {
     return JSON.stringify([
         preset,
-        graph.nodes.map((node) => [node.id, node.parentId, node.width, node.height, node.partition, node.place]),
+        graph.nodes.map((node) => [
+            node.id,
+            node.parentId,
+            node.width,
+            node.height,
+            node.partition,
+            node.place,
+            node.of,
+        ]),
         graph.edges.map((edge) => [edge.id, edge.source, edge.target, edge.label]),
         graph.headings?.left !== undefined,
         graph.headings?.right !== undefined,
+        graph.headings?.outer !== undefined,
     ]);
 }
 
@@ -157,7 +182,7 @@ function elkTree(graph: FlowGraph, preset: ElkPreset): ElkNode {
                   id: node.id,
                   layoutOptions,
                   width: node.width ?? nodeSize.width,
-                  height: node.height ?? nodeSize.height,
+                  height: heightOf(node),
               };
     };
     return {
@@ -189,7 +214,7 @@ const cacheSize = 32;
  * Rejects when ELK refuses the graph, such as an edge to a node it does not hold.
  */
 export function layoutGraph(graph: FlowGraph, preset: LayoutPreset): Promise<Map<string, Box>> {
-    if (preset === 'columns') return Promise.resolve(columnBoxes(graph));
+    if (preset === 'columns') return new Promise((resolve) => resolve(columnBoxes(graph)));
     const key = shapeKey(graph, preset);
     const known = cache.get(key);
     if (known) return known;
@@ -261,12 +286,13 @@ function inLanes(graph: FlowGraph, laid: Map<string, Box>): { moved: Map<string,
 }
 
 // The `columns` preset's spacing: between two nodes of the top row, from the top row down to the
-// centre, from a side column to the centre, from the centre down to the side columns, and the
-// height of a column's heading with the space below it.
+// centre, from a side column to the centre, from the centre down to the side columns, between two
+// nodes of one outer group and between two groups, and a column heading's height and its gap.
 const topGap = 24;
+const outerGap = 8;
+const groupGap = 28;
 const topDrop = 68;
 const sideGap = 64;
-const sideDrop = 40;
 const headingHeight = 16;
 const headingGap = 8;
 
@@ -276,13 +302,13 @@ function headingWidth(text: string): number {
     return text.length * 9;
 }
 
-const columnOrder: Record<ColumnPlace, number> = { left: 0, top: 1, centre: 1, right: 2 };
+const columnOrder: Record<ColumnPlace, number> = { left: 0, top: 1, centre: 1, right: 2, outer: 3 };
 
 // The boxes of one column's nodes stacked from `y` down, each at `x`.
 function stack(nodes: readonly FlowNodeSpec[], x: number, y: number, into: Map<string, Box>) {
     let cursor = y;
     for (const node of nodes) {
-        const height = node.height ?? nodeSize.height;
+        const height = heightOf(node);
         into.set(node.id, { x, y: cursor, width: node.width ?? nodeSize.width, height });
         cursor += height + rowGap;
     }
@@ -293,14 +319,59 @@ function widest(nodes: readonly FlowNodeSpec[]): number {
     return Math.max(0, ...nodes.map((node) => node.width ?? nodeSize.width));
 }
 
+// The height of one column's nodes stacked, 0 for none.
+function columnHeight(nodes: readonly FlowNodeSpec[]): number {
+    return Math.max(
+        0,
+        nodes.reduce((sum, node) => sum + heightOf(node) + rowGap, -rowGap),
+    );
+}
+
 function tallest(nodes: readonly FlowNodeSpec[]): number {
-    return Math.max(0, ...nodes.map((node) => node.height ?? nodeSize.height));
+    return Math.max(0, ...nodes.map((node) => heightOf(node)));
+}
+
+// The right column from `y` down, each node centred on its group of outer nodes stacked at
+// `outerX`, and the next node below the taller of the two. Returns the height they take.
+function groups(
+    graph: FlowGraph,
+    right: readonly FlowNodeSpec[],
+    rightX: number,
+    outerX: number,
+    y: number,
+    into: Map<string, Box>,
+): number {
+    const rightIds = new Set(right.map((node) => node.id));
+    const outer = graph.nodes.filter((node) => node.place === 'outer');
+    const stray = outer.find((node) => node.of === undefined || !rightIds.has(node.of));
+    if (stray) throw new Error(`the outer node ${stray.id} belongs to no node of the right column`);
+    let cursor = y;
+    right.forEach((node, index) => {
+        const height = heightOf(node);
+        const group = outer.filter((child) => child.of === node.id);
+        const groupHeight = group.reduce((sum, child) => sum + heightOf(child) + outerGap, -outerGap);
+        const slot = Math.max(height, groupHeight);
+        into.set(node.id, { x: rightX, y: cursor + (slot - height) / 2, width: node.width ?? nodeSize.width, height });
+        let below = cursor + (slot - Math.max(0, groupHeight)) / 2;
+        for (const child of group) {
+            const childHeight = heightOf(child);
+            into.set(child.id, { x: outerX, y: below, width: child.width ?? nodeSize.width, height: childHeight });
+            below += childHeight + outerGap;
+        }
+        cursor += slot + (index < right.length - 1 ? (outer.length > 0 ? groupGap : rowGap) : 0);
+    });
+    return cursor - y;
 }
 
 /**
- * The boxes of the `columns` preset: the top row centred over the centre column, the centre column
- * below it, and the left and right columns below the centre, each in the order of the graph's
- * nodes. The gap beside the centre fits the widest word on an edge.
+ * The boxes of the `columns` preset: the top row centred over the centre column, and below it the
+ * left, centre and right columns and the outer groups beside the right column, all centred on one
+ * line, each in the order of the graph's nodes. The gap between columns fits the widest word on an
+ * edge.
+ *
+ * # Errors
+ *
+ * Throws when an outer node's `of` names no node of the right column.
  */
 function columnBoxes(graph: FlowGraph): Map<string, Box> {
     const at = (place: ColumnPlace) => graph.nodes.filter((node) => (node.place ?? 'centre') === place);
@@ -312,30 +383,41 @@ function columnBoxes(graph: FlowGraph): Map<string, Box> {
     const centreX = left.length > 0 ? widest(left) + gap : 0;
     const centreWidth = widest(centre);
     const rightX = centreX + centreWidth + gap;
-    const centreY = top.length > 0 ? tallest(top) + topDrop : 0;
-    const centreHeight = centre.reduce((sum, node) => sum + (node.height ?? nodeSize.height) + rowGap, -rowGap);
-    const headed = graph.headings?.left !== undefined || graph.headings?.right !== undefined;
-    const sideY = centreY + Math.max(0, centreHeight) + sideDrop + (headed ? headingHeight + headingGap : 0);
+    const headed = Object.values(graph.headings ?? {}).some((text) => text !== undefined);
+    const bandY = (top.length > 0 ? tallest(top) + topDrop : 0) + (headed ? headingHeight + headingGap : 0);
+    const sides = new Map<string, Box>();
+    const sideHeight = groups(graph, right, rightX, rightX + widest(right) + gap, 0, sides);
+    const middle = bandY + Math.max(sideHeight, columnHeight(centre), columnHeight(left)) / 2;
     const rowWidth = top.reduce((sum, node) => sum + (node.width ?? nodeSize.width) + topGap, -topGap);
     const rowX = centreX + centreWidth / 2 - rowWidth / 2;
     const found = new Map<string, Box>();
     let cursor = rowX;
     for (const node of top) {
         const width = node.width ?? nodeSize.width;
-        found.set(node.id, { x: cursor, y: 0, width, height: node.height ?? nodeSize.height });
+        found.set(node.id, { x: cursor, y: 0, width, height: heightOf(node) });
         cursor += width + topGap;
     }
-    stack(centre, centreX, centreY, found);
-    stack(left, centreX - gap - widest(left), sideY, found);
-    stack(right, rightX, sideY, found);
+    // Every column is centred on one line, so the edges from the centre fan out evenly both ways.
+    stack(centre, centreX, middle - columnHeight(centre) / 2, found);
+    stack(left, centreX - gap - widest(left), middle - columnHeight(left) / 2, found);
+    for (const [id, box] of sides) found.set(id, { ...box, y: box.y + middle - sideHeight / 2 });
     // A top row wider than the columns below it moves them right, so no box lies left of zero.
     const shift = Math.max(0, -Math.min(0, ...[...found.values()].map((box) => box.x)));
     return new Map([...found].map(([id, box]) => [id, { ...box, x: box.x + shift }]));
 }
 
-/** The headings above the `columns` preset's side columns, each over the first node of its column. */
+/**
+ * The headings above the `columns` preset's side columns, each at the left of its column's first
+ * node: the left one above that node, the right and outer ones on one line above the higher of
+ * their first nodes.
+ */
 function columnHeadings(graph: FlowGraph, laid: ReadonlyMap<string, Box>): Node[] {
-    return (['left', 'right'] as const).flatMap((side): Node[] => {
+    const firstY = (place: ColumnPlace) => {
+        const first = graph.nodes.find((node) => node.place === place);
+        return (first ? laid.get(first.id)?.y : undefined) ?? Infinity;
+    };
+    const line = { left: firstY('left'), right: Math.min(firstY('right'), firstY('outer')) };
+    return (['left', 'right', 'outer'] as const).flatMap((side): Node[] => {
         const text = graph.headings?.[side];
         const first = graph.nodes.find((node) => node.place === side);
         const box = first ? laid.get(first.id) : undefined;
@@ -345,7 +427,7 @@ function columnHeadings(graph: FlowGraph, laid: ReadonlyMap<string, Box>): Node[
                 id: `heading:${side}`,
                 type: 'heading',
                 data: { heading: text },
-                position: { x: box.x, y: box.y - headingHeight - headingGap },
+                position: { x: box.x, y: line[side === 'left' ? 'left' : 'right'] - headingHeight - headingGap },
                 width: Math.max(box.width, headingWidth(text)),
                 height: headingHeight,
                 selectable: false,
@@ -373,6 +455,38 @@ function facingSides(
     return { sourceHandle: 'bottom', targetHandle: 'top' };
 }
 
+// Where the `columns` preset's busy edges from the top row run: across halfway down to the
+// columns, above every heading, and into each target side by side, `landGap` apart, in the
+// order of their sources from left to right.
+const landGap = 16;
+
+function topBuses(
+    graph: FlowGraph,
+    places: ReadonlyMap<string, ColumnPlace>,
+    laid: ReadonlyMap<string, Box>,
+): Map<string, Bus> {
+    const down = graph.edges.filter(
+        (edge) => places.get(edge.source) === 'top' && places.get(edge.target) !== 'top' && places.has(edge.target),
+    );
+    const rowBottom = Math.max(
+        ...graph.nodes
+            .filter((node) => node.place === 'top')
+            .map((node) => {
+                const box = laid.get(node.id);
+                return box ? box.y + box.height : 0;
+            }),
+    );
+    const left = (id: string) => laid.get(id)?.x ?? 0;
+    const found = new Map<string, Bus>();
+    for (const target of new Set(down.map((edge) => edge.target))) {
+        const into = down.filter((edge) => edge.target === target).toSorted((a, b) => left(a.source) - left(b.source));
+        into.forEach((edge, index) => {
+            found.set(edge.id, { y: rowBottom + topDrop / 2, shift: (index - (into.length - 1) / 2) * landGap });
+        });
+    }
+    return found;
+}
+
 /**
  * Whether a canvas node is scenery, a lane's band behind the graph or a column's heading: drawn,
  * never picked, and listed by no outline.
@@ -389,6 +503,7 @@ export function placed(graph: FlowGraph, laid: Map<string, Box>): { nodes: Node[
     const parents = new Set(graph.nodes.flatMap((node) => (node.parentId ? [node.parentId] : [])));
     const places = new Map(graph.nodes.flatMap((node) => (node.place ? [[node.id, node.place] as const] : [])));
     const { moved, bands } = inLanes(graph, laid);
+    const buses = topBuses(graph, places, moved);
     return {
         nodes: [
             ...bands,
@@ -410,12 +525,13 @@ export function placed(graph: FlowGraph, laid: Map<string, Box>): { nodes: Node[
         ],
         edges: graph.edges.map((edge) => {
             const name = edge.ariaLabel ?? edge.label;
+            const bus = buses.get(edge.id);
             return {
                 id: edge.id,
                 source: edge.source,
                 target: edge.target,
                 type: edge.type ?? 'state',
-                data: edge.data ?? {},
+                data: bus ? { ...edge.data, bus } : (edge.data ?? {}),
                 ...(edge.label ? { label: edge.label } : {}),
                 ...(name ? { ariaLabel: name } : {}),
                 ...facingSides(places.get(edge.source), places.get(edge.target)),

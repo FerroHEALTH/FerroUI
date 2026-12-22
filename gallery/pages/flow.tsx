@@ -25,7 +25,7 @@ const step = (
     kind: string,
     title: string,
     extra: Record<string, unknown> = {},
-    place: Partial<Pick<FlowNodeSpec, 'parentId' | 'lane' | 'partition' | 'place'>> = {},
+    place: Partial<Pick<FlowNodeSpec, 'parentId' | 'lane' | 'partition' | 'place' | 'of'>> = {},
 ): FlowNodeSpec => ({ id, type: 'status', label: `${kind}: ${title}`, data: { kind, title, ...extra }, ...place });
 
 const start: FlowNodeSpec = {
@@ -206,6 +206,20 @@ const hub: FlowGraph = {
 const callers = ['Invented EPD', 'Contact point', 'Patient portal'];
 const services = ['Record locator', 'Identity', 'Consent', 'Audit'];
 const organisations = ['Hospital A', 'GP network', 'Laboratory', 'Pharmacy'];
+// Each organisation's nodes: an invented id and its last answer time, or none for a node in trouble.
+const members: readonly (readonly (readonly [string, string | null])[])[] = [
+    [
+        ['hospital-a-1', '120 ms'],
+        ['hospital-a-2', '180 ms'],
+    ],
+    [['gp-network-1', '240 ms']],
+    [
+        ['laboratory-1', null],
+        ['laboratory-2', '310 ms'],
+        ['laboratory-3', '290 ms'],
+    ],
+    [['pharmacy-1', '150 ms']],
+];
 const topology: FlowGraph = {
     nodes: [
         ...callers.map((name, index) =>
@@ -215,15 +229,23 @@ const topology: FlowGraph = {
         ...services.map((name, index) =>
             step(`service-${index}`, 'Service', name, { tone: 'ok', state: 'Reachable' }, { place: 'left' }),
         ),
-        ...organisations.map((name, index) =>
+        ...organisations.flatMap((name, index) => [
             step(
                 `organisation-${index}`,
                 'Organisation',
                 name,
-                { tone: index === 2 ? 'bad' : 'ok', state: index === 2 ? 'Unreachable' : 'Reachable' },
+                { line: (members[index]?.length ?? 0) === 1 ? '1 node' : `${members[index]?.length ?? 0} nodes` },
                 { place: 'right' },
             ),
-        ),
+            ...(members[index] ?? []).map(([id, time]): FlowNodeSpec => ({
+                id,
+                type: 'status',
+                label: `Node: ${id}, ${time ?? 'no answer'}`,
+                data: { title: id, line: time ?? 'No answer', tone: time ? 'ok' : 'bad' },
+                place: 'outer',
+                of: `organisation-${index}`,
+            })),
+        ]),
     ],
     edges: [
         ...callers.map((_, index) => ({ id: `in-${index}`, source: `caller-${index}`, target: 'gateway' })),
@@ -232,10 +254,17 @@ const topology: FlowGraph = {
             id: `ask-${index}`,
             source: 'gateway',
             target: `organisation-${index}`,
-            ...(index === 2 ? { data: { tone: 'bad' } } : {}),
         })),
+        ...members.flatMap((group, index) =>
+            group.map(([id, time]) => ({
+                id: `holds-${id}`,
+                source: `organisation-${index}`,
+                target: id,
+                ...(time ? {} : { data: { tone: 'bad' } }),
+            })),
+        ),
     ],
-    headings: { left: 'Used by the gateway', right: 'Asked by the gateway' },
+    headings: { left: 'Used by the gateway', right: 'Organisations asked', outer: 'Their nodes' },
 };
 
 // With `ordered`, the outline reads the graph in the order of its nodes, as the page means it.
@@ -326,10 +355,9 @@ function FlowExample({ example }: Readonly<{ example: Example }>) {
             const base = was?.from === layout ? was : { nodes: layout.nodes, edges: layout.edges };
             return { from: layout, ...change(base) };
         });
-    const first = graph.nodes.find((each) => each.type === 'status');
-    const [picked, setPicked] = useState<string | null>(first?.id ?? null);
+    const [picked, setPicked] = useState<string | null>(null);
     const node = graph.nodes.find((each) => each.id === picked);
-    const kind = typeof node?.data.kind === 'string' ? node.data.kind : node?.type;
+    const kind = typeof node?.data.kind === 'string' ? node.data.kind : node?.place === 'outer' ? 'Node' : node?.type;
     return (
         <>
             <PageHeader
@@ -357,7 +385,7 @@ function FlowExample({ example }: Readonly<{ example: Example }>) {
                 nodes={nodes.map((each) => (each.id === picked ? { ...each, selected: true } : each))}
                 edges={edges}
                 selected={picked}
-                onSelect={(id) => setPicked(id ?? picked)}
+                onSelect={setPicked}
                 // In read mode the gallery takes no node changes, as a read-only console does.
                 onNodesChange={
                     mode === 'edit'

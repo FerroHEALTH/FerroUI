@@ -214,6 +214,7 @@ export const en = {
         zoomIn: 'Zoom in',
         zoomOut: 'Zoom out',
         fitView: 'Fit view',
+        close: 'Close',
         lock: 'Lock the graph',
         minimap: 'Overview map',
         handle: 'Connection point',

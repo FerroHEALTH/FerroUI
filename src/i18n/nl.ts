@@ -214,6 +214,7 @@ export const nl: Messages = {
         zoomIn: 'Inzoomen',
         zoomOut: 'Uitzoomen',
         fitView: 'Passend maken',
+        close: 'Sluiten',
         lock: 'Diagram vergrendelen',
         minimap: 'Overzichtskaart',
         handle: 'Verbindingspunt',

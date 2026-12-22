@@ -385,12 +385,15 @@ for (const theme of themes) {
         await expect(items.first()).toHaveText('Caller: Invented EPD');
         await expect(items.nth(3)).toHaveText('Gateway: Invented gateway');
         await expect(items.nth(4)).toHaveText('Service: Record locator');
-        await expect(items.last()).toHaveText('Organisation: Pharmacy');
+        await expect(items.nth(8)).toHaveText('Organisation: Hospital A');
+        await expect(items.nth(9)).toHaveText('Node: hospital-a-1, 120 ms');
+        await expect(items.last()).toHaveText('Node: pharmacy-1, 150 ms');
         await check(page, info, `${theme}/flow-columns-outline`);
     });
 }
 
-// The columns preset reads top to bottom: the callers above the gateway, the columns beside and below it.
+// The columns preset reads top to bottom: the callers above the gateway, the columns beside it on
+// one line, and each organisation's nodes beside it.
 test('flow-columns: the callers stand above the gateway and the columns on either side', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone draws the outline, not the graph');
     await open(page, 'flow-columns', 'light');
@@ -406,16 +409,82 @@ test('flow-columns: the callers stand above the gateway and the columns on eithe
     expect(caller.y + caller.height).toBeLessThan(gateway.y);
     expect(service.x + service.width).toBeLessThan(gateway.x);
     expect(organisation.x).toBeGreaterThan(gateway.x + gateway.width);
-    expect(service.y).toBeGreaterThan(gateway.y + gateway.height);
-    await expect(page.locator('.react-flow__node-heading')).toHaveText(['Used by the gateway', 'Asked by the gateway']);
+    const member = await box('Node: hospital-a-1, 120 ms');
+    expect(member.x).toBeGreaterThan(organisation.x + organisation.width);
+    const lastService = await box('Service: Audit');
+    const lastOrganisation = await box('Organisation: Pharmacy');
+    const middle = gateway.y + gateway.height / 2;
+    expect(Math.abs((service.y + lastService.y + lastService.height) / 2 - middle)).toBeLessThan(1);
+    // The right block is the organisations with their groups of nodes, centred on the gateway as one.
+    const lastMember = await box('Node: pharmacy-1, 150 ms');
+    const top = Math.min(organisation.y, member.y);
+    const bottom = Math.max(lastOrganisation.y + lastOrganisation.height, lastMember.y + lastMember.height);
+    expect(Math.abs((top + bottom) / 2 - middle)).toBeLessThan(1);
+    await expect(page.locator('.react-flow__node-heading')).toHaveText([
+        'Used by the gateway',
+        'Organisations asked',
+        'Their nodes',
+    ]);
 });
+
+// Nothing is picked at first. Picking a node opens its details over the graph and moves focus to
+// them; Close, Escape or the pane closes them and gives focus back to the node.
+for (const theme of themes) {
+    test(`flow-columns: the details of a picked node ${theme} pass axe`, async ({ page, isMobile }, info) => {
+        test.skip(isMobile, 'a phone draws the outline, not the graph');
+        await open(page, 'flow-columns', theme);
+        await expect(page.locator('.react-flow__node').first()).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        const node = page.locator('.react-flow__node[aria-label="Node: laboratory-1, no answer"]');
+        await node.click();
+        const details = page.getByRole('figure').getByRole('dialog', { name: 'Node: laboratory-1, no answer' });
+        await expect(details).toBeFocused();
+        await check(page, info, `${theme}/flow-columns-details`);
+        await details.getByRole('button', { name: 'Close' }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(node).toBeFocused();
+    });
+}
+
+test('flow-columns: Escape and the pane close the details', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone draws the outline, not the graph');
+    await open(page, 'flow-columns', 'light');
+    const node = page.locator('.react-flow__node[aria-label="Gateway: Invented gateway"]');
+    await node.click();
+    await expect(page.getByRole('dialog', { name: 'Gateway: Invented gateway' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(node).toBeFocused();
+    await node.click();
+    await expect(page.getByRole('dialog', { name: 'Gateway: Invented gateway' })).toBeVisible();
+    await page.locator('.react-flow__pane').click({ position: { x: 8, y: 8 } });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+// A step card's rows fit its box in either theme, so no title, kind or line runs out of it.
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
+    for (const theme of themes) {
+        test(`${slug}: every step card holds its text ${theme}`, async ({ page, isMobile }) => {
+            test.skip(isMobile, 'a phone draws the outline, not the graph');
+            await open(page, slug, theme);
+            const cards = page.locator('.react-flow__node-status div.overflow-hidden');
+            await expect(cards.first()).toBeVisible();
+            const over = await cards.evaluateAll((all) =>
+                all
+                    .filter((card) => card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth)
+                    .map((card) => card.closest('.react-flow__node')?.getAttribute('aria-label')),
+            );
+            expect(over).toEqual([]);
+        });
+    }
+}
 
 // A read-only canvas whose console takes no node changes still reports the node picked on it.
 test('flow-hub: picking a node in read mode shows its details', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone draws the outline, not the graph');
     await open(page, 'flow-hub', 'light');
     await page.locator('.react-flow__node[aria-label="Federation: Acme broker"]').click();
-    await expect(page.getByRole('complementary', { name: 'Federation: Acme broker' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Federation: Acme broker' })).toBeVisible();
 });
 
 // The layout keeps room for the word on every edge, so no word lies under a node it joins.

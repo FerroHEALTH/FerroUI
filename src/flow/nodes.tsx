@@ -10,10 +10,11 @@ import { StateLine } from '@/flow/state-line';
 
 /**
  * The data of a step: its kind, its short title, and either one line or its state as a tone and
- * a word. `reached: false` draws a step that is planned or that no run has reached.
+ * a word. With no kind the card has two rows: the title with the state's dot at its end, and the
+ * line. `reached: false` draws a step that is planned or that no run has reached.
  */
 export type StatusNodeData = {
-    kind: string;
+    kind?: string;
     title: string;
     line?: string;
     tone?: Tone;
@@ -57,6 +58,20 @@ export type HeadingNodeData = { heading: string };
 export type HeadingNodeType = Node<HeadingNodeData, 'heading'>;
 
 const handle = '!size-2 !border !border-muted-foreground !bg-card';
+
+/**
+ * The height of a step card: three rows with a kind, two without. Each is the rows' line heights,
+ * the 2 px between them, the padding and a picked card's 2 px border, so the text never runs out.
+ */
+export const statusNodeHeight = { full: 72, short: 56 } as const;
+
+const dot: Record<Tone, string> = {
+    ok: 'bg-ok',
+    warn: 'bg-warn',
+    bad: 'bg-bad',
+    info: 'bg-info',
+    neutral: 'bg-neutral',
+};
 
 /** The look of a picked node: the accent border and a soft ring of it. */
 export const pickedNode = 'border-2 border-primary ring-[3px] ring-primary/20';
@@ -141,23 +156,43 @@ export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
             <div
                 data-reached={unreached ? 'false' : undefined}
                 className={cn(
-                    'flex size-full flex-col justify-center rounded-[10px] border bg-card px-2.5 py-1.5 text-left text-card-foreground shadow-xs',
+                    'flex size-full min-w-0 flex-col justify-center gap-0.5 overflow-hidden rounded-[10px] border bg-card px-3 py-2 text-left text-card-foreground shadow-xs',
                     unreached && 'border-dashed border-muted-foreground opacity-70',
                     selected && pickedNode,
                 )}
             >
                 <Handle id="left" type="target" position={Position.Left} className={handle} />
-                <span className="flex items-center gap-2">
-                    <span className="truncate text-[10px] leading-3.5 font-semibold tracking-wider text-muted-foreground uppercase">
-                        {data.kind}
+                {data.kind === undefined ? null : (
+                    <span className="flex min-w-0 items-center gap-2">
+                        <span
+                            title={data.kind}
+                            className="min-w-0 truncate text-[11px] leading-3.5 font-semibold tracking-wider text-muted-foreground uppercase"
+                        >
+                            {data.kind}
+                        </span>
+                        {data.badges ? <span className="ml-auto flex flex-none gap-1">{data.badges}</span> : null}
                     </span>
-                    {data.badges ? <span className="ml-auto flex gap-1">{data.badges}</span> : null}
+                )}
+                <span className="flex min-w-0 items-center gap-2">
+                    <span title={data.title} className="min-w-0 truncate text-[13px] leading-[18px] font-semibold">
+                        {data.title}
+                    </span>
+                    {data.kind === undefined && data.tone && !unreached ? (
+                        <span
+                            aria-hidden="true"
+                            className={cn('ml-auto size-2 flex-none rounded-full', dot[data.tone])}
+                        />
+                    ) : null}
                 </span>
-                <span className="truncate text-[13px] leading-5 font-semibold">{data.title}</span>
-                {data.state ? (
+                {data.state && data.kind !== undefined ? (
                     <StateLine tone={unreached ? undefined : data.tone}>{data.state}</StateLine>
                 ) : (
-                    <span className="truncate text-xs leading-4 text-muted-foreground">{data.line}</span>
+                    <span
+                        title={data.state ?? data.line}
+                        className="min-w-0 truncate text-xs leading-4 text-muted-foreground"
+                    >
+                        {data.state ?? data.line}
+                    </span>
                 )}
                 <Handle id="right" type="source" position={Position.Right} className={handle} />
                 <SideHandles />
