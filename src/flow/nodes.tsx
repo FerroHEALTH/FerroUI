@@ -50,6 +50,12 @@ export type EventNodeType = Node<EventNodeData, 'event'>;
 /** A lane node, which the layout places behind its steps. */
 export type LaneNodeType = Node<LaneNodeData, 'lane'>;
 
+/** The data of a column's heading: the words drawn above it. */
+export type HeadingNodeData = { heading: string };
+
+/** A column's heading, which the `columns` layout places above the column. */
+export type HeadingNodeType = Node<HeadingNodeData, 'heading'>;
+
 const handle = '!size-2 !border !border-muted-foreground !bg-card';
 
 /** The look of a picked node: the accent border and a soft ring of it. */
@@ -87,9 +93,46 @@ export function RepeatStack({ repeat, children }: Readonly<{ repeat?: string; ch
     );
 }
 
+// The handles beyond the drawn pair, for an edge a layout sends in or out by another side: a
+// target and a source on every side, each named by its side and drawn with no dot.
+const sides = [Position.Top, Position.Right, Position.Bottom, Position.Left] as const;
+
+function SideHandles() {
+    return (
+        <>
+            {sides.map((side) =>
+                side === Position.Left ? null : (
+                    <Handle
+                        key={`target-${side}`}
+                        id={side}
+                        type="target"
+                        position={side}
+                        isConnectable={false}
+                        className={`${handle} opacity-0`}
+                    />
+                ),
+            )}
+            {sides.map((side) =>
+                side === Position.Right ? null : (
+                    <Handle
+                        key={`source-${side}`}
+                        id={side}
+                        type="source"
+                        position={side}
+                        isConnectable={false}
+                        className={`${handle} opacity-0`}
+                    />
+                ),
+            )}
+        </>
+    );
+}
+
 /**
  * A step: its kind in small capitals, its title, then its state as a dot and a word or one line.
- * A step not reached is dashed and faded; the picked one takes the accent.
+ * A step not reached is dashed and faded; the picked one takes the accent. It takes an edge on any
+ * side: by default in at the left and out at the right, and by the handle named `top`, `right`,
+ * `bottom` or `left` on that side.
  */
 export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
     const unreached = data.reached === false;
@@ -103,7 +146,7 @@ export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
                     selected && pickedNode,
                 )}
             >
-                <Handle type="target" position={Position.Left} className={handle} />
+                <Handle id="left" type="target" position={Position.Left} className={handle} />
                 <span className="flex items-center gap-2">
                     <span className="truncate text-[10px] leading-3.5 font-semibold tracking-wider text-muted-foreground uppercase">
                         {data.kind}
@@ -116,7 +159,8 @@ export function StatusNode({ data, selected }: NodeProps<StatusNodeType>) {
                 ) : (
                     <span className="truncate text-xs leading-4 text-muted-foreground">{data.line}</span>
                 )}
-                <Handle type="source" position={Position.Right} className={handle} />
+                <Handle id="right" type="source" position={Position.Right} className={handle} />
+                <SideHandles />
             </div>
         </RepeatStack>
     );
@@ -196,6 +240,15 @@ export function LaneNode({ data }: NodeProps<LaneNodeType>) {
     );
 }
 
+/** A column's heading in small capitals, drawn above its first node and never picked. */
+export function HeadingNode({ data }: NodeProps<HeadingNodeType>) {
+    return (
+        <span className="pointer-events-none block truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+            {data.heading}
+        </span>
+    );
+}
+
 /** The node types of the flow layer by name; a console adds its own beside them. */
 export const flowNodeTypes = {
     status: StatusNode,
@@ -203,4 +256,5 @@ export const flowNodeTypes = {
     gateway: GatewayNode,
     event: EventNode,
     lane: LaneNode,
+    heading: HeadingNode,
 } satisfies NodeTypes;

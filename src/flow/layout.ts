@@ -24,8 +24,8 @@ function labelWidth(label: string): number {
 /**
  * One node as the console describes it. `label` is its accessible name, read by a screen reader
  * and listed by the outline; `type` names one of the canvas's node types; `parentId` puts it in a
- * container; `partition` places it left (0), centre (1) or right (2) in the `hub` preset; `lane`
- * puts a top-level node in one of the graph's lanes.
+ * container; `partition` places it left (0), centre (1) or right (2) in the `hub` preset; `place`
+ * places it in the `columns` preset; `lane` puts a top-level node in one of the graph's lanes.
  */
 export type FlowNodeSpec<Data extends Record<string, unknown> = Record<string, unknown>> = {
     id: string;
@@ -36,6 +36,7 @@ export type FlowNodeSpec<Data extends Record<string, unknown> = Record<string, u
     width?: number;
     height?: number;
     partition?: number;
+    place?: ColumnPlace;
     lane?: string;
 };
 
@@ -54,25 +55,37 @@ export type FlowEdgeSpec<Data extends Record<string, unknown> = Record<string, u
     data?: Data;
 };
 
+/**
+ * Where a node lies in the `columns` preset: in the row on top, in the centre column below it, or
+ * in the column on its left or its right. A node with no place lies in the centre.
+ */
+export type ColumnPlace = 'top' | 'centre' | 'left' | 'right';
+
+/** The side of a node an edge leaves or enters by, which names the node's handle on that side. */
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+
 /** One lane of a graph, such as a performer's: its id and the name drawn on its band. */
 export type FlowLane = { id: string; label: string };
 
 /**
  * A graph to lay out: its nodes, parents before children, and its edges. With `lanes`, each lane
  * is a band across the graph, in the order given, holding the top-level nodes that name it; a
- * top-level node that names no lane lies in the first.
+ * top-level node that names no lane lies in the first. With `headings`, the `columns` preset draws
+ * the words above its left and its right column.
  */
 export type FlowGraph = {
     nodes: readonly FlowNodeSpec[];
     edges: readonly FlowEdgeSpec[];
     lanes?: readonly FlowLane[];
+    headings?: { left?: string; right?: string };
 };
 
 /**
- * How a graph is laid out, left to right in each: `pipeline` for a chain of steps, `nested` for a
- * plan whose containers hold their steps, `hub` for one centre between two mirrored sides.
+ * How a graph is laid out: left to right, `pipeline` for a chain of steps, `nested` for a plan
+ * whose containers hold their steps and `hub` for one centre between two mirrored sides; top to
+ * bottom, `columns` for a row above one centre with a column on each side of it.
  */
-export type LayoutPreset = 'pipeline' | 'nested' | 'hub';
+export type LayoutPreset = 'pipeline' | 'nested' | 'hub' | 'columns';
 
 /** A laid-out graph, ready for the canvas; `ready` is false until the first layout lands. */
 export type FlowLayout = { nodes: Node[]; edges: Edge[]; ready: boolean; error?: Error };
@@ -85,8 +98,11 @@ const spacing: LayoutOptions = {
     'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
 };
 
-/** The ELK options of each preset (the ELK layered algorithm's own option names). */
-export const presets: Record<LayoutPreset, LayoutOptions> = {
+/** The presets ELK lays out; `columns` has a fixed shape and needs no search. */
+export type ElkPreset = Exclude<LayoutPreset, 'columns'>;
+
+/** The ELK options of each preset ELK lays out (the ELK layered algorithm's own option names). */
+export const presets: Record<ElkPreset, LayoutOptions> = {
     pipeline: { ...spacing },
     nested: {
         ...spacing,
@@ -97,23 +113,31 @@ export const presets: Record<LayoutPreset, LayoutOptions> = {
     hub: { ...spacing, 'elk.partitioning.activate': 'true', 'elk.spacing.nodeNode': '16' },
 };
 
-type Box = { x: number; y: number; width: number; height: number };
+/** A node's place and size, relative to its container. */
+export type Box = { x: number; y: number; width: number; height: number };
 
 // The part of a graph its layout depends on; a change of data alone keeps the layout.
 function shapeKey(graph: FlowGraph, preset: LayoutPreset): string {
     return JSON.stringify([
         preset,
-        graph.nodes.map((node) => [node.id, node.parentId, node.width, node.height, node.partition]),
+        graph.nodes.map((node) => [node.id, node.parentId, node.width, node.height, node.partition, node.place]),
         graph.edges.map((edge) => [edge.id, edge.source, edge.target, edge.label]),
+        graph.headings?.left !== undefined,
+        graph.headings?.right !== undefined,
     ]);
 }
 
-function elkTree(graph: FlowGraph, preset: LayoutPreset): ElkNode {
-    // Every column gap fits the widest word, so a word sits whole between the two nodes it joins.
-    const widest = Math.max(0, ...graph.edges.map((edge) => (edge.label ? labelWidth(edge.label) : 0)));
+// The space between two columns of at least `least`, wide enough that the widest word on the
+// graph's edges sits whole between the two nodes it joins.
+function wordGap(graph: FlowGraph, least: number): number {
+    const longest = Math.max(0, ...graph.edges.map((edge) => (edge.label ? labelWidth(edge.label) : 0)));
+    return Math.max(least, longest + 2 * labelClearance);
+}
+
+function elkTree(graph: FlowGraph, preset: ElkPreset): ElkNode {
     const options: LayoutOptions = {
         ...presets[preset],
-        'elk.layered.spacing.nodeNodeBetweenLayers': String(Math.max(columnGap, widest + 2 * labelClearance)),
+        'elk.layered.spacing.nodeNodeBetweenLayers': String(wordGap(graph, columnGap)),
     };
     const children = new Map<string | undefined, FlowNodeSpec[]>();
     for (const node of graph.nodes) {
@@ -165,6 +189,7 @@ const cacheSize = 32;
  * Rejects when ELK refuses the graph, such as an edge to a node it does not hold.
  */
 export function layoutGraph(graph: FlowGraph, preset: LayoutPreset): Promise<Map<string, Box>> {
+    if (preset === 'columns') return Promise.resolve(columnBoxes(graph));
     const key = shapeKey(graph, preset);
     const known = cache.get(key);
     if (known) return known;
@@ -235,18 +260,133 @@ function inLanes(graph: FlowGraph, laid: Map<string, Box>): { moved: Map<string,
     return { moved, bands };
 }
 
-/** Whether a canvas node is a lane's band, drawn behind the graph and listed by no outline. */
-export function isLane(node: Node): boolean {
-    return node.type === 'lane';
+// The `columns` preset's spacing: between two nodes of the top row, from the top row down to the
+// centre, from a side column to the centre, from the centre down to the side columns, and the
+// height of a column's heading with the space below it.
+const topGap = 24;
+const topDrop = 68;
+const sideGap = 64;
+const sideDrop = 40;
+const headingHeight = 16;
+const headingGap = 8;
+
+const columnOrder: Record<ColumnPlace, number> = { left: 0, top: 1, centre: 1, right: 2 };
+
+// The boxes of one column's nodes stacked from `y` down, each at `x`.
+function stack(nodes: readonly FlowNodeSpec[], x: number, y: number, into: Map<string, Box>) {
+    let cursor = y;
+    for (const node of nodes) {
+        const height = node.height ?? nodeSize.height;
+        into.set(node.id, { x, y: cursor, width: node.width ?? nodeSize.width, height });
+        cursor += height + rowGap;
+    }
 }
 
-/** The canvas's nodes and edges for a graph and its boxes, the lanes' bands first. */
+// The width of the widest node and the height of the tallest, 0 for none.
+function widest(nodes: readonly FlowNodeSpec[]): number {
+    return Math.max(0, ...nodes.map((node) => node.width ?? nodeSize.width));
+}
+
+function tallest(nodes: readonly FlowNodeSpec[]): number {
+    return Math.max(0, ...nodes.map((node) => node.height ?? nodeSize.height));
+}
+
+/**
+ * The boxes of the `columns` preset: the top row centred over the centre column, the centre column
+ * below it, and the left and right columns below the centre, each in the order of the graph's
+ * nodes. The gap beside the centre fits the widest word on an edge.
+ */
+function columnBoxes(graph: FlowGraph): Map<string, Box> {
+    const at = (place: ColumnPlace) => graph.nodes.filter((node) => (node.place ?? 'centre') === place);
+    const top = at('top');
+    const centre = at('centre');
+    const left = at('left');
+    const right = at('right');
+    const gap = wordGap(graph, sideGap);
+    const centreX = left.length > 0 ? widest(left) + gap : 0;
+    const centreWidth = widest(centre);
+    const rightX = centreX + centreWidth + gap;
+    const centreY = top.length > 0 ? tallest(top) + topDrop : 0;
+    const centreHeight = centre.reduce((sum, node) => sum + (node.height ?? nodeSize.height) + rowGap, -rowGap);
+    const headed = graph.headings?.left !== undefined || graph.headings?.right !== undefined;
+    const sideY = centreY + Math.max(0, centreHeight) + sideDrop + (headed ? headingHeight + headingGap : 0);
+    const rowWidth = top.reduce((sum, node) => sum + (node.width ?? nodeSize.width) + topGap, -topGap);
+    const rowX = centreX + centreWidth / 2 - rowWidth / 2;
+    const found = new Map<string, Box>();
+    let cursor = rowX;
+    for (const node of top) {
+        const width = node.width ?? nodeSize.width;
+        found.set(node.id, { x: cursor, y: 0, width, height: node.height ?? nodeSize.height });
+        cursor += width + topGap;
+    }
+    stack(centre, centreX, centreY, found);
+    stack(left, centreX - gap - widest(left), sideY, found);
+    stack(right, rightX, sideY, found);
+    // A top row wider than the columns below it moves them right, so no box lies left of zero.
+    const shift = Math.max(0, -Math.min(0, ...[...found.values()].map((box) => box.x)));
+    return new Map([...found].map(([id, box]) => [id, { ...box, x: box.x + shift }]));
+}
+
+/** The headings above the `columns` preset's side columns, each over the first node of its column. */
+function columnHeadings(graph: FlowGraph, laid: ReadonlyMap<string, Box>): Node[] {
+    return (['left', 'right'] as const).flatMap((side): Node[] => {
+        const text = graph.headings?.[side];
+        const first = graph.nodes.find((node) => node.place === side);
+        const box = first ? laid.get(first.id) : undefined;
+        if (text === undefined || box === undefined) return [];
+        return [
+            {
+                id: `heading:${side}`,
+                type: 'heading',
+                data: { heading: text },
+                position: { x: box.x, y: box.y - headingHeight - headingGap },
+                width: box.width,
+                height: headingHeight,
+                selectable: false,
+                focusable: false,
+                draggable: false,
+            },
+        ];
+    });
+}
+
+/**
+ * The handles an edge between two placed nodes takes: down from the top row, sideways between two
+ * columns, down within one column. No handle is named when either end has no place.
+ */
+function facingSides(
+    from: ColumnPlace | undefined,
+    to: ColumnPlace | undefined,
+): { sourceHandle: Side; targetHandle: Side } | Record<string, never> {
+    if (from === undefined || to === undefined) return {};
+    if (from === 'top' && to !== 'top') return { sourceHandle: 'bottom', targetHandle: 'top' };
+    if (to === 'top' && from !== 'top') return { sourceHandle: 'top', targetHandle: 'bottom' };
+    const step = columnOrder[to] - columnOrder[from];
+    if (step < 0) return { sourceHandle: 'left', targetHandle: 'right' };
+    if (step > 0 || from === 'top') return { sourceHandle: 'right', targetHandle: 'left' };
+    return { sourceHandle: 'bottom', targetHandle: 'top' };
+}
+
+/**
+ * Whether a canvas node is scenery, a lane's band behind the graph or a column's heading: drawn,
+ * never picked, and listed by no outline.
+ */
+export function isScenery(node: Node): boolean {
+    return node.type === 'lane' || node.type === 'heading';
+}
+
+/**
+ * The canvas's nodes and edges for a graph and its boxes, the lanes' bands and the columns'
+ * headings first. An edge between two placed nodes leaves and enters by the sides facing each other.
+ */
 export function placed(graph: FlowGraph, laid: Map<string, Box>): { nodes: Node[]; edges: Edge[] } {
     const parents = new Set(graph.nodes.flatMap((node) => (node.parentId ? [node.parentId] : [])));
+    const places = new Map(graph.nodes.flatMap((node) => (node.place ? [[node.id, node.place] as const] : [])));
     const { moved, bands } = inLanes(graph, laid);
     return {
         nodes: [
             ...bands,
+            ...columnHeadings(graph, moved),
             ...graph.nodes.map((node) => {
                 const box = moved.get(node.id) ?? { x: 0, y: 0, width: nodeSize.width, height: nodeSize.height };
                 return {
@@ -272,6 +412,7 @@ export function placed(graph: FlowGraph, laid: Map<string, Box>): { nodes: Node[
                 data: edge.data ?? {},
                 ...(edge.label ? { label: edge.label } : {}),
                 ...(name ? { ariaLabel: name } : {}),
+                ...facingSides(places.get(edge.source), places.get(edge.target)),
             };
         }),
     };

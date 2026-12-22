@@ -8,16 +8,18 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { FlowCanvas, type FlowCanvasProps } from '@/flow/flow-canvas';
-import { FlowOutline, outlineFrom } from '@/flow/flow-outline';
+import { FlowOutline, outlineFrom, type OutlineItem } from '@/flow/flow-outline';
 import { useMessages } from '@/i18n';
 
 /**
  * The props of a flow view: the canvas's, the node the console shows as picked, whether the
- * layout landed, the legend above the graph and the picked node's details beside it.
+ * layout landed, the outline's items in the order the console reads its graph (by default the
+ * graph's nodes by place), the legend above the graph and the picked node's details beside it.
  */
 export type FlowViewProps = FlowCanvasProps & {
     selected?: string | null;
     ready?: boolean;
+    outline?: readonly OutlineItem[];
     legend?: ReactNode;
     detail?: ReactNode;
 };
@@ -25,12 +27,13 @@ export type FlowViewProps = FlowCanvasProps & {
 /**
  * A flow as a graph or as its outline, the reader's choice, with its legend above and the picked
  * node's details beside it. Below 40 rem only the outline shows, since a graph that narrow cannot
- * be read, and the details follow below it. The outline lists the same nodes as the graph.
+ * be read, and the details follow below it. The outline lists the same nodes as the graph, in the
+ * console's order when it gives one.
  */
-export function FlowView({ selected, ready = true, legend, detail, ...canvas }: Readonly<FlowViewProps>) {
+export function FlowView({ selected, ready = true, outline, legend, detail, ...canvas }: Readonly<FlowViewProps>) {
     const t = useMessages();
     const [view, setView] = useState<'graph' | 'list'>('graph');
-    const items = useMemo(() => outlineFrom(canvas.nodes), [canvas.nodes]);
+    const items = useMemo(() => outline ?? outlineFrom(canvas.nodes), [outline, canvas.nodes]);
     if (!ready) return <Skeleton aria-label={t.flow.laying} className="h-80 w-full" />;
     return (
         <div className="flex flex-col gap-3">
