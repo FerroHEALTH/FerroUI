@@ -303,7 +303,7 @@ test('the data table asks for the next window', async ({ page }) => {
 
 // The flow layer: each preset in edit mode as well, every node reachable by Tab and named, and
 // the outline listing the same nodes as the graph.
-for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping']) {
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
     for (const theme of themes) {
         test(`${slug} in edit mode ${theme} passes axe`, async ({ page, isMobile }, info) => {
             await open(page, slug, theme);
@@ -322,8 +322,8 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
             await expect(page.getByRole('tree')).toBeVisible();
             return;
         }
-        // A lane's band is drawn behind the graph and is no node of the flow.
-        const graph = page.locator('.react-flow__node:not(.react-flow__node-lane)');
+        // A lane's band and a column's heading are scenery, and no node of the flow.
+        const graph = page.locator('.react-flow__node:not(.react-flow__node-lane):not(.react-flow__node-heading)');
         await expect(graph.first()).toBeVisible();
         const names = await graph.evaluateAll((nodes) =>
             nodes.map((node) => node.getAttribute('aria-label')).toSorted(),
@@ -340,7 +340,7 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
 }
 
 // The fit keeps a margin, so every node and every connection point lies inside the canvas.
-for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping']) {
+for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
     test(`${slug}: every node and connection point lies inside the canvas`, async ({ page, isMobile }) => {
         test.skip(isMobile, 'a phone draws the outline, not the graph');
         await open(page, slug, 'light');
@@ -365,6 +365,40 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
             .toBe(0);
     });
 }
+
+// The outline keeps the page's order (callers, gateway, services, organisations), never the places.
+for (const theme of themes) {
+    test(`flow-columns: the outline in the page's order ${theme} passes axe`, async ({ page, isMobile }, info) => {
+        await open(page, 'flow-columns', theme);
+        if (!isMobile) await page.getByRole('button', { name: 'List' }).click();
+        const items = page.getByRole('tree').getByRole('treeitem');
+        await expect(items.first()).toHaveText('Caller: Invented EPD');
+        await expect(items.nth(3)).toHaveText('Gateway: Invented gateway');
+        await expect(items.nth(4)).toHaveText('Service: Record locator');
+        await expect(items.last()).toHaveText('Organisation: Pharmacy');
+        await check(page, info, `${theme}/flow-columns-outline`);
+    });
+}
+
+// The columns preset reads top to bottom: the callers above the gateway, the columns beside and below it.
+test('flow-columns: the callers stand above the gateway and the columns on either side', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone draws the outline, not the graph');
+    await open(page, 'flow-columns', 'light');
+    const box = async (name: string) => {
+        const found = await page.locator(`.react-flow__node[aria-label="${name}"]`).boundingBox();
+        expect(found, name).not.toBeNull();
+        return found ?? { x: 0, y: 0, width: 0, height: 0 };
+    };
+    const gateway = await box('Gateway: Invented gateway');
+    const caller = await box('Caller: Contact point');
+    const service = await box('Service: Record locator');
+    const organisation = await box('Organisation: Hospital A');
+    expect(caller.y + caller.height).toBeLessThan(gateway.y);
+    expect(service.x + service.width).toBeLessThan(gateway.x);
+    expect(organisation.x).toBeGreaterThan(gateway.x + gateway.width);
+    expect(service.y).toBeGreaterThan(gateway.y + gateway.height);
+    await expect(page.locator('.react-flow__node-heading')).toHaveText(['Used by the gateway', 'Asked by the gateway']);
+});
 
 // A read-only canvas whose console takes no node changes still reports the node picked on it.
 test('flow-hub: picking a node in read mode shows its details', async ({ page, isMobile }) => {

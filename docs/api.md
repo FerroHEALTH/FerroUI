@@ -439,23 +439,26 @@ const layout = useElkLayout(graph, 'nested');
 ```
 
 - **The graph:**
-  - `FlowGraph` is `{ nodes, edges, lanes? }`.
-  - A `FlowNodeSpec` is `{ id, type, label, data, parentId?, width?, height?, partition?, lane? }`:
+  - `FlowGraph` is `{ nodes, edges, lanes?, headings? }`. `headings` is `{ left?, right? }`, the words the `columns` preset draws above its side columns.
+  - A `FlowNodeSpec` is `{ id, type, label, data, parentId?, width?, height?, partition?, place?, lane? }`:
     - `label` is the node's accessible name and its line in the outline.
     - `parentId` puts the node in a container.
     - `partition` (0, 1 or 2) places it left, centre or right in the `hub` preset.
+    - `place` (`top`, `centre`, `left` or `right`) places it in the `columns` preset. A node with no place lies in the centre.
     - `lane` puts a top-level node in one of the graph's lanes. A node that names no lane lies in the first.
   - A `FlowLane` is `{ id, label }`. Lanes are bands across the graph, in the order given.
   - A `FlowEdgeSpec` is `{ id, source, target, type?, label?, ariaLabel?, data? }`:
     - `label` is the word the edge draws, such as a branch's answer or a relationship, and its accessible name.
     - `ariaLabel` names the edge instead when a reader needs more than the word (`No, not taken`).
 - **The layout:** `useElkLayout(graph, preset)` lays the graph out off the render and answers `{ nodes, edges, ready, error? }`.
-  - The presets are `pipeline`, `nested` and `hub`, all left to right.
+  - The presets `pipeline`, `nested` and `hub` read left to right.
+  - The preset `columns` reads top to bottom: the `top` row centred over the `centre` column, and the `left` and `right` columns below the centre, each in the order of the graph's nodes. An edge between two placed nodes leaves and enters by the sides that face each other, through the handles named `top`, `right`, `bottom` and `left`, so a console's own node type in this preset names its handles by side.
   - Every gap between two columns fits the widest edge `label` with 16 px on each side, at least 40 px, so a word never lies under a node.
   - `layoutGraph` and `placed` are the same steps outside React.
-  - `isLane(node)` tells a lane's band from a node of the flow.
+  - `isScenery(node)` tells a lane's band or a column's heading from a node of the flow.
 - **`FlowView(props)`:** shows the flow as a graph or as its outline. Below 40 rem it shows only the outline.
-  - It takes `FlowCanvas`'s props plus `selected?` and `ready?`.
+  - It takes `FlowCanvas`'s props plus `selected?`, `ready?` and `outline?`.
+  - `outline` gives the outline's items in the order the page reads the graph. Without it the outline lists the graph's nodes by place, column by column.
   - `legend?` sits above the graph. `detail?` sits beside it, and below it on a narrow screen.
 - **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
   - In `read` mode nothing moves.
@@ -467,10 +470,12 @@ const layout = useElkLayout(graph, 'nested');
   - `status` (`StatusNode`), with data `{ kind, title, line?, tone?, state?, reached?, badges?, repeat? }`:
     - `state` with its `tone` draws a dot and a word, and only `warn` and `bad` colour the word.
     - `reached: false` draws a step that is planned or not reached, dashed and faded.
+    - An edge comes in at its left and leaves at its right, or by the handle named for any side (`top`, `right`, `bottom`, `left`), which draws no dot.
   - `container` (`ContainerNode`), with data `{ tag, tone?, state? }`.
   - `gateway` (`GatewayNode`), with data `{ question, mark?, tone? }`. The tone is that of the branch taken.
   - `event` (`EventNode`), with data `{ event: 'start' | 'end' }`.
   - `lane` (`LaneNode`), with data `{ lane }`. The layout places it.
+  - `heading` (`HeadingNode`), with data `{ heading }`. The `columns` preset places it.
   - Helpers for a console's own nodes:
     - `RepeatStack` draws a repeating step.
     - `pickedNode` is the class list of a picked node.

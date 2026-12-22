@@ -6,7 +6,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
-import { isLane } from '@/flow/layout';
+import { isScenery } from '@/flow/layout';
 
 /** One item of the outline: a node's id, its name and what it holds. */
 export type OutlineItem = { id: string; label: string; children: OutlineItem[] };
@@ -19,7 +19,7 @@ function byPlace(a: Node, b: Node) {
 /** The outline of laid-out nodes: the same items as the graph, containers holding their nodes. */
 export function outlineFrom(nodes: readonly Node[]): OutlineItem[] {
     const children = new Map<string | undefined, Node[]>();
-    for (const node of nodes.filter((each) => !isLane(each))) {
+    for (const node of nodes.filter((each) => !isScenery(each))) {
         const siblings = children.get(node.parentId) ?? [];
         siblings.push(node);
         children.set(node.parentId, siblings);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { addEdge, type Edge, type Node } from '@xyflow/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { DefinitionList } from '@/components/definition-list';
 import { PageHeader } from '@/components/page-header';
@@ -25,7 +25,7 @@ const step = (
     kind: string,
     title: string,
     extra: Record<string, unknown> = {},
-    place: Partial<Pick<FlowNodeSpec, 'parentId' | 'lane' | 'partition'>> = {},
+    place: Partial<Pick<FlowNodeSpec, 'parentId' | 'lane' | 'partition' | 'place'>> = {},
 ): FlowNodeSpec => ({ id, type: 'status', label: `${kind}: ${title}`, data: { kind, title, ...extra }, ...place });
 
 const start: FlowNodeSpec = {
@@ -203,7 +203,50 @@ const hub: FlowGraph = {
     ),
 };
 
-type Example = { title: string; label: string; preset: LayoutPreset; graph: FlowGraph; legend: LegendEntry[] };
+const callers = ['Invented EPD', 'Contact point', 'Patient portal'];
+const services = ['Record locator', 'Identity', 'Consent', 'Audit'];
+const organisations = ['Hospital A', 'GP network', 'Laboratory', 'Pharmacy'];
+const topology: FlowGraph = {
+    nodes: [
+        ...callers.map((name, index) =>
+            step(`caller-${index}`, 'Caller', name, { line: 'Practitioner tokens' }, { place: 'top' }),
+        ),
+        step('gateway', 'Gateway', 'Invented gateway', { line: '640 ms / 1.9 s' }, { place: 'centre' }),
+        ...services.map((name, index) =>
+            step(`service-${index}`, 'Service', name, { tone: 'ok', state: 'Reachable' }, { place: 'left' }),
+        ),
+        ...organisations.map((name, index) =>
+            step(
+                `organisation-${index}`,
+                'Organisation',
+                name,
+                { tone: index === 2 ? 'bad' : 'ok', state: index === 2 ? 'Unreachable' : 'Reachable' },
+                { place: 'right' },
+            ),
+        ),
+    ],
+    edges: [
+        ...callers.map((_, index) => ({ id: `in-${index}`, source: `caller-${index}`, target: 'gateway' })),
+        ...services.map((_, index) => ({ id: `use-${index}`, source: 'gateway', target: `service-${index}` })),
+        ...organisations.map((_, index) => ({
+            id: `ask-${index}`,
+            source: 'gateway',
+            target: `organisation-${index}`,
+            ...(index === 2 ? { data: { tone: 'bad' } } : {}),
+        })),
+    ],
+    headings: { left: 'Used by the gateway', right: 'Asked by the gateway' },
+};
+
+// With `ordered`, the outline reads the graph in the order of its nodes, as the page means it.
+type Example = {
+    title: string;
+    label: string;
+    preset: LayoutPreset;
+    graph: FlowGraph;
+    legend: LegendEntry[];
+    ordered?: boolean;
+};
 
 const examples = {
     plan: {
@@ -242,6 +285,17 @@ const examples = {
         graph: mapping,
         legend: [],
     },
+    columns: {
+        title: 'Topology',
+        label: 'Federation topology, top to bottom',
+        preset: 'columns',
+        graph: topology,
+        legend: [
+            { tone: 'ok', word: 'Reachable' },
+            { tone: 'bad', word: 'Unreachable' },
+        ],
+        ordered: true,
+    },
     hub: {
         title: 'Federation',
         label: 'Federation topology',
@@ -256,7 +310,11 @@ const examples = {
 
 /** One flow of the layer, laid out by its preset, in read or edit mode, with the picked node beside it. */
 function FlowExample({ example }: Readonly<{ example: Example }>) {
-    const { title, label, preset, graph, legend } = example;
+    const { title, label, preset, graph, legend, ordered } = example;
+    const outline = useMemo(
+        () => (ordered ? graph.nodes.map((each) => ({ id: each.id, label: each.label, children: [] })) : undefined),
+        [graph, ordered],
+    );
     const layout = useElkLayout(graph, preset);
     const [mode, setMode] = useState<FlowMode>('read');
     // The reader's edits, kept against the layout they were made on; a new layout starts clean.
@@ -295,6 +353,7 @@ function FlowExample({ example }: Readonly<{ example: Example }>) {
                 label={label}
                 mode={mode}
                 ready={layout.ready}
+                outline={outline}
                 nodes={nodes.map((each) => (each.id === picked ? { ...each, selected: true } : each))}
                 edges={edges}
                 selected={picked}
@@ -354,4 +413,9 @@ export function FlowMappingExample() {
 /** A federation hub. */
 export function FlowHubExample() {
     return <FlowExample example={examples.hub} />;
+}
+
+/** A federation read top to bottom: callers above the gateway, its services and organisations beside it. */
+export function FlowColumnsExample() {
+    return <FlowExample example={examples.columns} />;
 }

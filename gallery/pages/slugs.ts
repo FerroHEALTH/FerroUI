@@ -11,6 +11,7 @@ export const slugs = [
     'empty',
     'executions',
     'failures',
+    'flow-columns',
     'flow-execution',
     'flow-hub',
     'flow-mapping',

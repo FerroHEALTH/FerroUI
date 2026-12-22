@@ -11,7 +11,7 @@ import { FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
 import { FlowOutline, outlineFrom } from './flow-outline';
 import { FlowView } from './flow-view';
-import { isLane, layoutGraph, placed, useElkLayout, type FlowGraph } from './layout';
+import { isScenery, layoutGraph, placed, useElkLayout, type ColumnPlace, type FlowGraph } from './layout';
 import { StateLine } from './state-line';
 
 const step = (id: string, parentId?: string) => ({
@@ -341,7 +341,7 @@ describe('the lanes', () => {
 
     it('puts each node in its lane band, a node with no lane in the first', async () => {
         const { nodes } = placed(laned, await layoutGraph(laned, 'pipeline'));
-        const bands = nodes.filter(isLane);
+        const bands = nodes.filter(isScenery);
         expect(bands.map((band) => band.data.lane)).toEqual(['Nurse', 'Doctor', 'Pharmacy']);
         const inside = (id: string, band: Node | undefined) => {
             const node = nodes.find((each) => each.id === id);
@@ -372,7 +372,7 @@ describe('the lanes', () => {
         expect(y('top')).toBe(44);
         expect(y('beside')).toBe(72);
         expect(y('low')).toBe(44 + 28 + 68 + 20);
-        expect(nodes.find(isLane)?.height).toBe(28 + 68 + 20 + 68 + 28 + 32);
+        expect(nodes.find(isScenery)?.height).toBe(28 + 68 + 20 + 68 + 28 + 32);
     });
 
     it('keeps the lanes out of the outline', async () => {
@@ -506,5 +506,139 @@ describe('the edges', () => {
         expect(paths[0]?.getAttribute('d')).toContain('C');
         expect(paths[0]).toHaveClass('!stroke-primary');
         expect(paths[1]).toHaveStyle({ opacity: '0.7' });
+    });
+});
+
+const placedStep = (id: string, place: ColumnPlace) => ({ ...step(id), place });
+
+const columns: FlowGraph = {
+    nodes: [
+        placedStep('caller-1', 'top'),
+        placedStep('caller-2', 'top'),
+        placedStep('caller-3', 'top'),
+        placedStep('gateway', 'centre'),
+        placedStep('service-1', 'left'),
+        placedStep('service-2', 'left'),
+        placedStep('peer-1', 'right'),
+        { ...placedStep('peer-2', 'right'), height: 120 },
+    ],
+    edges: [
+        { id: 'c1', source: 'caller-1', target: 'gateway' },
+        { id: 'c2', source: 'caller-2', target: 'gateway' },
+        { id: 'c3', source: 'caller-3', target: 'gateway' },
+        { id: 's1', source: 'gateway', target: 'service-1' },
+        { id: 's2', source: 'gateway', target: 'service-2' },
+        { id: 'p1', source: 'gateway', target: 'peer-1' },
+        { id: 'p2', source: 'gateway', target: 'peer-2' },
+    ],
+    headings: { left: 'Used by the gateway', right: 'Asked by the gateway' },
+};
+
+describe('the columns preset', () => {
+    it('puts the top row above the centre and each side column below it, left and right', async () => {
+        const laid = await layoutGraph(columns, 'columns');
+        const boxOf = (id: string) => laid.get(id) ?? { x: Number.NaN, y: Number.NaN, width: 0, height: 0 };
+        const gateway = boxOf('gateway');
+        for (const id of ['caller-1', 'caller-2', 'caller-3']) {
+            expect(boxOf(id).y + boxOf(id).height).toBeLessThan(gateway.y);
+        }
+        expect(boxOf('caller-1').x).toBeLessThan(boxOf('caller-2').x);
+        expect(boxOf('caller-2').x + boxOf('caller-2').width / 2).toBe(gateway.x + gateway.width / 2);
+        for (const id of ['service-1', 'service-2']) {
+            expect(boxOf(id).x + boxOf(id).width).toBeLessThan(gateway.x);
+            expect(boxOf(id).y).toBeGreaterThan(gateway.y + gateway.height);
+        }
+        for (const id of ['peer-1', 'peer-2']) {
+            expect(boxOf(id).x).toBeGreaterThan(gateway.x + gateway.width);
+            expect(boxOf(id).y).toBeGreaterThan(gateway.y + gateway.height);
+        }
+        expect(boxOf('service-2').y).toBeGreaterThan(boxOf('service-1').y + boxOf('service-1').height);
+        expect(boxOf('peer-2').height).toBe(120);
+        expect(Math.min(...[...laid.values()].map(({ x }) => x))).toBe(0);
+    });
+
+    it('moves the columns right under a top row wider than they are', async () => {
+        const wide: FlowGraph = {
+            nodes: [...['1', '2', '3', '4', '5'].map((id) => placedStep(`caller-${id}`, 'top')), step('gateway')],
+            edges: [],
+        };
+        const laid = await layoutGraph(wide, 'columns');
+        expect(laid.get('caller-1')?.x).toBe(0);
+        expect(laid.get('gateway')?.x).toBeGreaterThan(0);
+    });
+
+    it('heads each side column with its words, above its first node', async () => {
+        const { nodes } = placed(columns, await layoutGraph(columns, 'columns'));
+        const headings = nodes.filter((node) => node.type === 'heading');
+        expect(headings.map((node) => node.data)).toEqual([
+            { heading: 'Used by the gateway' },
+            { heading: 'Asked by the gateway' },
+        ]);
+        const first = nodes.find((node) => node.id === 'service-1');
+        expect(headings[0]?.position.x).toBe(first?.position.x);
+        expect(headings[0]?.position.y).toBeLessThan(first?.position.y ?? 0);
+        expect(headings.every(isScenery)).toBe(true);
+        expect(outlineFrom(nodes).map((item) => item.id)).not.toContain('heading:left');
+    });
+
+    it('sends each edge out and in by the sides that face each other', async () => {
+        const { edges } = placed(columns, await layoutGraph(columns, 'columns'));
+        const sides = (id: string) => {
+            const edge = edges.find((each) => each.id === id);
+            return [edge?.sourceHandle, edge?.targetHandle];
+        };
+        expect(sides('c1')).toEqual(['bottom', 'top']);
+        expect(sides('s1')).toEqual(['left', 'right']);
+        expect(sides('p1')).toEqual(['right', 'left']);
+        const { edges: plain } = placed(pipeline, await layoutGraph(pipeline, 'pipeline'));
+        expect(plain.every((edge) => edge.sourceHandle === undefined && edge.targetHandle === undefined)).toBe(true);
+    });
+});
+
+describe('the step handles', () => {
+    it('takes an edge on every side, in at the left and out at the right by default', () => {
+        const node: Node = {
+            id: 'gateway',
+            type: 'status',
+            position: { x: 0, y: 0 },
+            width: 176,
+            height: 72,
+            ariaLabel: 'Gateway',
+            data: { kind: 'Gateway', title: 'Invented gateway' },
+        };
+        render(
+            <ReactFlowProvider>
+                <div style={{ width: 800, height: 600 }}>
+                    <FlowCanvas label="Invented topology" mode="read" nodes={[node]} edges={[]} />
+                </div>
+            </ReactFlowProvider>,
+        );
+        const handles = [...screen.getByLabelText('Gateway').querySelectorAll('.react-flow__handle')];
+        const named = (type: string) =>
+            handles.filter((each) => each.classList.contains(type)).map((each) => each.getAttribute('data-handleid'));
+        expect(named('target')).toEqual([Position.Left, Position.Top, Position.Right, Position.Bottom]);
+        expect(named('source')).toEqual([Position.Right, Position.Top, Position.Bottom, Position.Left]);
+    });
+});
+
+describe("the outline in the console's order", () => {
+    const outline = [
+        { id: 'end', label: 'End', children: [] },
+        { id: 'start', label: 'Start', children: [] },
+    ];
+
+    it('keeps the order the console gives', () => {
+        render(<FlowView label="Invented plan" mode="read" nodes={laidNodes} edges={[]} outline={outline} />);
+        fireEvent.click(screen.getByRole('button', { name: /List/ }));
+        const items = within(screen.getByRole('tree')).getAllByRole('treeitem');
+        expect(items.map((item) => item.textContent)).toEqual(['End', 'Start']);
+    });
+
+    it('lists the graph by place when the console gives no order', () => {
+        render(<FlowView label="Invented plan" mode="read" nodes={laidNodes} edges={[]} />);
+        fireEvent.click(screen.getByRole('button', { name: /List/ }));
+        const items = within(screen.getByRole('tree')).getAllByRole('treeitem');
+        expect(items[0]?.textContent).toBe('Start');
+        expect(items.at(-1)?.textContent).toBe('End');
     });
 });

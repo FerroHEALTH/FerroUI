@@ -22,7 +22,14 @@ import { CredentialsExample } from './credentials';
 import { DetailExample } from './detail';
 import { ExecutionsExample } from './executions';
 import { FailuresExample } from './failures';
-import { FlowExecutionExample, FlowHubExample, FlowMappingExample, FlowPipelineExample, FlowPlanExample } from './flow';
+import {
+    FlowColumnsExample,
+    FlowExecutionExample,
+    FlowHubExample,
+    FlowMappingExample,
+    FlowPipelineExample,
+    FlowPlanExample,
+} from './flow';
 import { FormExample } from './form';
 import { ImportExample } from './import';
 import { JsonExample } from './json';
@@ -93,6 +100,13 @@ export const pages: GalleryPage[] = [
         Page: ExecutionsExample,
     },
     { slug: 'failures', title: 'Failures', frame: 'shell', crumbs: [{ title: 'Failures' }], Page: FailuresExample },
+    {
+        slug: 'flow-columns',
+        title: 'Flow: columns',
+        frame: 'shell',
+        crumbs: [{ title: 'Topology' }],
+        Page: FlowColumnsExample,
+    },
     {
         slug: 'flow-execution',
         title: 'Flow: execution',
