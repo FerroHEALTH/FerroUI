@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.3] - 2026-12-22
+
+### Fixed
+
+- `AppShell` keeps the page as wide as the screen: a wide table or a long line scrolls inside its own block, where it stretched the page by up to the sidebar's width on a desktop (#1020).
+
 ## [0.34.2] - 2026-12-22
 
 ### Fixed
@@ -3910,7 +3916,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...HEAD
+[0.34.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...v0.34.3
 [0.34.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...v0.34.2
 [0.34.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...v0.34.0
