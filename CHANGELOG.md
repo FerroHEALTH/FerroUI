@@ -11,6 +11,29 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-22
+
+### Added
+
+- The flow layer's `columns` preset reads top to bottom: a row on top, a centre column below it
+  and a column on each side, placed by each node's `place`, with `headings` above the side
+  columns and each edge entering and leaving by the sides that face each other (#1000).
+- `StatusNode` takes an edge on every side through the handles named `top`, `right`, `bottom`
+  and `left` (#1000).
+- `FlowView` takes `outline`, the outline's items in the order the page reads its graph (#1000).
+
+### Changed
+
+- `isLane` is `isScenery`, which tells a lane's band or a column's heading from a node of the
+  flow (#1000).
+
+### Fixed
+
+- A column heading of the flow layer's `columns` preset takes the width its words need when
+  they are longer than its column, so it shows them whole (#1003).
+- `DataTableFacet` draws the line above its clear action as the group's border, so the open
+  listbox owns only options and groups and passes axe's aria-required-children rule (#999).
+
 ## [0.31.0] - 2026-12-21
 
 ### Added
@@ -3852,7 +3875,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.28.0...v0.29.0
