@@ -134,6 +134,21 @@ for (const theme of themes) {
         await expect(dialog.getByRole('button', { name: 'Undo merge' })).toBeEnabled();
     });
 
+    // A form control in a confirm dialog reads in the foreground colour, hovered and focused.
+    test(`the confirm dialog with form controls ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'detail', theme);
+        await page.getByRole('button', { name: 'More actions' }).click();
+        await page.getByRole('menuitem', { name: 'Restrict access…' }).click();
+        const dialog = page.getByRole('alertdialog', { name: 'Restrict access to Jordan Sample?' });
+        await expect(dialog.getByRole('combobox', { name: 'Reason' })).toBeVisible();
+        await dialog.getByRole('combobox', { name: 'Reason' }).hover();
+        await check(page, info, `${theme}/open-confirm-form-hovered`);
+        await dialog.getByLabel('Note').focus();
+        await check(page, info, `${theme}/open-confirm-form-focused`);
+        await dialog.getByRole('checkbox', { name: "Tell the person's care team" }).focus();
+        await check(page, info, `${theme}/open-confirm-form-checkbox`);
+    });
+
     test(`the side sheet ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'detail', theme);
         await page.getByRole('button', { name: 'Merge into…' }).click();

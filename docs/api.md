@@ -289,7 +289,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   are equal) or `null`; `clearLabel` empties it.
 - `DefinitionList({ items })`: `{ id, label, value, aside? }` pairs.
 - `ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, destructive?, typeToConfirm?, processing?, children? })`:
-  with `typeToConfirm` the button acts once the reader typed that word.
+  with `typeToConfirm` the button acts once the reader typed that word. The
+  description is muted; `children` take the foreground colour, so a form
+  control inside keeps its contrast.
 - `TreeNav({ label, rows, onToggle })`: a tree of links after the WAI-ARIA
   navigation treeview. `rows` are the visible rows in order,
   `{ id, label, href, depth, open?, current?, count? }`, with `open` absent
