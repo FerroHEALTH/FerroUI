@@ -17,6 +17,9 @@ const conceptMap = JSON.stringify(
         name: 'Icpc2ToSnomedCt',
         title: 'ICPC-2 to SNOMED CT',
         status: 'active',
+        // One line wider than the screen, so the page shows it scrolling inside the block.
+        description:
+            'Maps the ICPC-2 rubrics the general practices of the region record to SNOMED CT, so that a problem list written in one practice reads the same in the hospital. The terminology team reviews every mapping twice a year, and a rubric with no match in SNOMED CT keeps its ICPC-2 code beside the text the practice wrote.',
         publisher: 'Acme Hospital, terminology team',
         sourceScopeUri: 'http://hl7.org/fhir/sid/icpc-2',
         targetScopeUri: 'http://snomed.info/sct?fhir_vs=ecl/<404684003',

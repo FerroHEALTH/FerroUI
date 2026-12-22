@@ -692,6 +692,19 @@ for (const theme of themes) {
     });
 }
 
+// A line wider than the screen scrolls inside its block, and the page stays as wide as the screen
+// (WCAG 2.2 SC 1.4.10).
+test('a long line scrolls inside its block, never the page', async ({ page }) => {
+    await open(page, 'json', 'light');
+    const block = page.getByRole('region', { name: 'Concept map JSON' });
+    await expect(block).toBeVisible();
+    const screen = page.viewportSize();
+    expect(screen).not.toBeNull();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide).toBeLessThanOrEqual(screen?.width ?? 0);
+    expect(await block.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
+});
+
 // On a phone the current tab is scrolled into view, and an edge where more tabs lie fades, so a cut
 // tab reads as one more to scroll to.
 for (const theme of themes) {
