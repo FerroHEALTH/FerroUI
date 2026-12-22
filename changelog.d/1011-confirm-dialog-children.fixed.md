@@ -1,1 +1,0 @@
-- `ConfirmDialog` draws its children in the foreground colour, and its description stays muted, so a form control inside the dialog keeps its contrast in the dark theme. Upgrading: remove any local `text-foreground` you put on a `ConfirmDialog`'s content to work around the muted colour (#1011).

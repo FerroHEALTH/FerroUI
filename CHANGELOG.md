@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-22
+
+### Changed
+
+- `FlowCanvas` starts a graph that does not fit at a readable zoom at `readableZoom` (0.85), centred on the node nearest its middle, so card text stays readable; Fit view and the minimap still show the whole graph, and closing a node's details returns to that view (#1009).
+
+### Fixed
+
+- `ConfirmDialog` draws its children in the foreground colour, and its description stays muted, so a form control inside the dialog keeps its contrast in the dark theme. Upgrading: remove any local `text-foreground` you put on a `ConfirmDialog`'s content to work around the muted colour (#1011).
+
 ## [0.33.0] - 2026-12-22
 
 ### Added
@@ -3888,7 +3898,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...v0.31.0
