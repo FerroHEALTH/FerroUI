@@ -46,6 +46,14 @@ async function open(
     await expect(page.locator('#root')).not.toBeEmpty();
 }
 
+// Opens a flow page once its canvas shows the opening view. Until then a measured box is off: the
+// transform is a transition, which starts from the unset view on the next frame.
+async function openCanvas(page: Page, slug: string) {
+    await open(page, slug, 'light');
+    await expect(page.locator('.react-flow__node').first()).toBeVisible();
+    await expect(page.locator('.react-flow__viewport')).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+}
+
 // Every page once, in the gallery's brand, light and dark.
 for (const slug of slugs) {
     for (const theme of themes) {
@@ -370,8 +378,7 @@ for (const width of [1440, 1280]) {
         test(`${slug}: no node lies under the minimap at first paint at ${width} px`, async ({ page, isMobile }) => {
             test.skip(isMobile, 'a phone draws the outline, not the graph');
             await page.setViewportSize({ width, height: 900 });
-            await open(page, slug, 'light');
-            await expect(page.locator('.react-flow__node').first()).toBeVisible();
+            await openCanvas(page, slug);
             await expect(page.locator('.react-flow__minimap')).toBeVisible();
             const under = await page.locator('.react-flow').evaluate((canvas) => {
                 const map = canvas.querySelector('.react-flow__minimap')?.getBoundingClientRect();
@@ -395,8 +402,7 @@ for (const width of [1440, 1280]) {
 for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
     test(`${slug}: every node and connection point lies inside the canvas`, async ({ page, isMobile }) => {
         test.skip(isMobile, 'a phone draws the outline, not the graph');
-        await open(page, slug, 'light');
-        await expect(page.locator('.react-flow__node').first()).toBeVisible();
+        await openCanvas(page, slug);
         const zoom = await page
             .locator('.react-flow__viewport')
             .evaluate((viewport) => new DOMMatrix(getComputedStyle(viewport).transform).a);
@@ -454,7 +460,7 @@ for (const theme of themes) {
 // one line, and each organisation's nodes beside it.
 test('flow-columns: the callers stand above the gateway and the columns on either side', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone draws the outline, not the graph');
-    await open(page, 'flow-columns', 'light');
+    await openCanvas(page, 'flow-columns');
     const box = async (name: string) => {
         const found = await page.locator(`.react-flow__node[aria-label="${name}"]`).boundingBox();
         expect(found, name).not.toBeNull();
@@ -552,7 +558,7 @@ for (const [slug, words] of [
 ] as const) {
     test(`${slug}: every edge's word lies clear of the nodes`, async ({ page, isMobile }) => {
         test.skip(isMobile, 'a phone draws the outline, not the graph');
-        await open(page, slug, 'light');
+        await openCanvas(page, slug);
         const labels = page.locator('.react-flow__edgelabel-renderer span');
         await expect(labels).toHaveCount(words);
         const nodes = await page
