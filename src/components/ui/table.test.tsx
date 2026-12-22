@@ -143,6 +143,21 @@ describe('a table that fits', () => {
 });
 
 describe('the text of a cell', () => {
+    it('gives the values under a one-line first cell the room of a cell that wraps', () => {
+        render(
+            <Table>
+                <TableBody>
+                    <TableRow>
+                        <TableCell oneLine under={[{ label: 'Origin', value: 'Operator' }]}>
+                            5
+                        </TableCell>
+                    </TableRow>
+                </TableBody>
+            </Table>,
+        );
+        expect(screen.getByRole('cell')).toHaveClass('max-sm:min-w-28', 'whitespace-nowrap');
+    });
+
     it('wraps, a word longer than its column too', () => {
         invented();
         const cell = screen.getByRole('cell');
