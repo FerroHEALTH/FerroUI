@@ -11,6 +11,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-22
+
+### Added
+
+- The flow layer's `columns` preset takes `outer` nodes: each `right` node's nodes, named by `of`, stand as a group beside it, and `headings` takes an `outer` heading (#1006).
+- `FlowView` opens the picked node's details in React Flow's top right panel, over the graph, as a dialog with a Close button; Escape, Close or the pane clears the pick and fits the whole graph again (#1006).
+
+### Changed
+
+- The `columns` preset centres the left, centre and right columns on one line, and runs the top row's edges along a bus above the headings into the centre node, 16 px apart (#1006).
+- `StatusNode` cards are at least 72 px tall with a kind and 56 px without one, and every layout raises a smaller height to that, so no card's text runs out of it. A card with no kind draws two rows with the tone's dot at the end of its title (#1006).
+- `FlowDetailPanel` is a dialog that takes focus when it opens, and nothing is picked in a `FlowView` until the reader picks a node (#1006).
+
 ## [0.32.0] - 2026-12-22
 
 ### Added
@@ -3875,7 +3888,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.29.0...v0.30.0

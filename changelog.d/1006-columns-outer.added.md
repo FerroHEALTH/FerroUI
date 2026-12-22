@@ -1,2 +1,0 @@
-- The flow layer's `columns` preset takes `outer` nodes: each `right` node's nodes, named by `of`, stand as a group beside it, and `headings` takes an `outer` heading (#1006).
-- `FlowView` opens the picked node's details in React Flow's top right panel, over the graph, as a dialog with a Close button; Escape, Close or the pane clears the pick and fits the whole graph again (#1006).
