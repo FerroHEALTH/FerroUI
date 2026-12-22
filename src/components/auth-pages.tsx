@@ -6,6 +6,7 @@ import { CircleAlertIcon, ClockIcon, LogOutIcon } from 'lucide-react';
 import { useId, type ReactNode, type SyntheticEvent } from 'react';
 
 import { AuthHeading, AuthLayout, type AuthLanguage, type AuthProduct, type AuthSize } from '@/components/auth-layout';
+import { DemoAccountBlock, type DemoAccount } from '@/components/demo-account';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -35,7 +36,8 @@ export type SignInMethods =
 /**
  * The sign-in page of shadcn's login-03 block: one provider button (OpenID Connect through
  * FerroSMART) and, where a product's configuration asks for it, the basic form below an "or". A
- * product configured with the basic form alone draws only the form, its button the primary one.
+ * product configured with the basic form alone draws only the form, its button the primary one. A
+ * sandbox passes `demoAccount`, drawn above the card with a copy button for each value.
  */
 export function SignInPage({
     product,
@@ -45,9 +47,11 @@ export function SignInPage({
     organisation,
     provider,
     basic,
+    demoAccount,
 }: Readonly<
     AuthPageProps & {
         organisation: string;
+        demoAccount?: DemoAccount;
     } & SignInMethods
 >) {
     const t = useMessages();
@@ -58,7 +62,13 @@ export function SignInPage({
         basic?.onSubmit({ username: text(data.get('username')), secret: text(data.get('secret')) });
     };
     return (
-        <AuthLayout product={product} language={language} hint={hint} size={size}>
+        <AuthLayout
+            product={product}
+            language={language}
+            hint={hint}
+            size={size}
+            above={demoAccount ? <DemoAccountBlock account={demoAccount} /> : undefined}
+        >
             <AuthHeading title={t.auth.signInTitle} line={t.auth.accountLine(organisation)} />
             <FieldGroup>
                 {provider ? (

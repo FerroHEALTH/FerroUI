@@ -69,6 +69,9 @@ export const nl: Messages = {
         sessionExpiredTitle: 'Je sessie is verlopen',
         signInAgain: 'Opnieuw aanmelden',
         language: 'Taal',
+        demoAccount: 'Demoaccount',
+        copyUsername: 'Gebruikersnaam kopiëren',
+        copySecret: 'Wachtwoord kopiëren',
         stoppedTitle: 'Het aanmelden is gestopt',
         tryAgain: 'Probeer het opnieuw',
         stopped: {

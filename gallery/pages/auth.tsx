@@ -50,6 +50,27 @@ export function SignInBasicExample({ brand = defaultBrand }: Readonly<{ brand?: 
     );
 }
 
+/** The sign-in page of a public sandbox, with the demo account to sign in with. */
+export function SignInDemoExample({ brand = defaultBrand }: Readonly<{ brand?: Brand }>) {
+    return (
+        <SignInPage
+            product={galleryProduct(brand)}
+            organisation="Acme Hospital"
+            basic={{ onSubmit: () => undefined }}
+            demoAccount={{
+                username: 'demo.nurse',
+                secret: 'invented-words-only',
+                note: 'Every patient here is invented. The sandbox starts afresh each night.',
+                links: [
+                    { label: 'About the sandbox', href: '?page=help' },
+                    { label: 'Documentation', href: '?page=tree' },
+                ],
+            }}
+            language={useAuthLanguage()}
+        />
+    );
+}
+
 /** The page after sign-out. */
 export function SignedOutExample({ brand = defaultBrand }: Readonly<{ brand?: Brand }>) {
     return (
