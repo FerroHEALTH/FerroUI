@@ -461,13 +461,13 @@ const layout = useElkLayout(graph, 'nested');
   - It takes `FlowCanvas`'s props plus `selected?`, `ready?` and `outline?`.
   - `outline` gives the outline's items in the order the page reads the graph. Without it the outline lists the graph's nodes by place, column by column.
   - Nothing is picked at first and the whole graph is in view. `legend?` sits above the graph.
-  - `detail?` shows for the `selected` node in React Flow's top right panel, over the graph. It takes focus when it opens; its Close button, Escape or a click on the pane clears the pick through `onSelect(null)`, fits the whole graph again and gives focus back to the node. In the outline, and below 40 rem, it follows below the outline.
+  - `detail?` shows for the `selected` node in React Flow's top right panel, over the graph. It takes focus when it opens; its Close button, Escape or a click on the pane clears the pick through `onSelect(null)`, returns the canvas to its starting view and gives focus back to the node. In the outline, and below 40 rem, it follows below the outline.
 - **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
   - In `read` mode nothing moves.
   - It keeps the picked node itself and reports it through `onSelect`, so a read-only canvas needs no `onNodesChange`. A console that changes which nodes it marks `selected` sets the pick.
   - In `edit` mode the console applies the changes (`changes.applyTo(nodes)`) and the new edges.
   - It draws the zoom controls, the minimap and React Flow's attribution.
-  - It fits the graph with `flowFit`, a margin of 24 pixels on every side and never above the graph's own size; a console that calls `fitView` itself passes the same options.
+  - It starts with the whole graph fitted by `flowFit`, a margin of 24 pixels on every side and never above the graph's own size, when that zoom is at least `readableZoom` (0.85). A larger graph starts at `readableZoom` centred on the node nearest its middle, so card text stays readable, and the reader pans; `startingViewport(bounds, anchor, width, height)` computes that view and `showStart(instance, element)` moves a canvas to it. Fit view and the minimap still show the whole graph, and a console that calls `fitView` itself passes `flowFit`.
 - **Node types (`flowNodeTypes`):**
   - `status` (`StatusNode`), with data `{ kind?, title, line?, tone?, state?, reached?, badges?, repeat? }`:
     - With a kind it has three rows (kind, title, line or state) and is at least `statusNodeHeight.full` (72 px) tall. Without one it has two (the title with the tone's dot at its end, then the line or the state word) and is at least `statusNodeHeight.short` (56 px) tall. Every layout raises a smaller `height` to that, so the text never runs out of the card; each row ends in an ellipsis and carries its full text as its `title`.

@@ -349,12 +349,18 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
-// The fit keeps a margin, so every node and every connection point lies inside the canvas.
+// The canvas starts at a zoom where card text reads, and Fit view keeps a margin, so every node
+// and every connection point lies inside the canvas.
 for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
     test(`${slug}: every node and connection point lies inside the canvas`, async ({ page, isMobile }) => {
         test.skip(isMobile, 'a phone draws the outline, not the graph');
         await open(page, slug, 'light');
         await expect(page.locator('.react-flow__node').first()).toBeVisible();
+        const zoom = await page
+            .locator('.react-flow__viewport')
+            .evaluate((viewport) => new DOMMatrix(getComputedStyle(viewport).transform).a);
+        expect(zoom).toBeGreaterThanOrEqual(0.849);
+        await page.getByRole('button', { name: 'Fit view' }).click();
         // The fit lands once the nodes are measured, so the check waits for it.
         await expect
             .poll(async () => {

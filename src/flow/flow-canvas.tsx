@@ -8,6 +8,7 @@ import {
     MarkerType,
     MiniMap,
     ReactFlow,
+    getViewportForBounds,
     type Edge,
     type EdgeTypes,
     type Node,
@@ -15,10 +16,14 @@ import {
     type OnConnect,
     type OnEdgesChange,
     type OnNodesChange,
+    type ReactFlowInstance,
+    type Rect,
+    type Viewport,
 } from '@xyflow/react';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { flowEdgeTypes } from '@/flow/edges';
+import { isScenery } from '@/flow/layout';
 import { flowNodeTypes } from '@/flow/nodes';
 import { useMessages } from '@/i18n';
 
@@ -30,6 +35,41 @@ export type FlowMode = 'read' | 'edit';
  * that stand out of a node, and never above the graph's own size.
  */
 export const flowFit = { padding: '24px', maxZoom: 1 } as const;
+
+/** The least zoom a canvas starts at, so a card's 13 px title still reads at about 11 px. */
+export const readableZoom = 0.85;
+
+/**
+ * The view a canvas starts at: the whole graph fitted when it fits at `readableZoom` or more, else
+ * that zoom centred on `anchor`, so the text stays readable and the reader pans to the rest.
+ */
+export function startingViewport(bounds: Rect, anchor: Rect | undefined, width: number, height: number): Viewport {
+    const fitted = getViewportForBounds(bounds, width, height, 0.25, flowFit.maxZoom, flowFit.padding);
+    if (fitted.zoom >= readableZoom || anchor === undefined) return fitted;
+    return {
+        x: width / 2 - (anchor.x + anchor.width / 2) * readableZoom,
+        y: height / 2 - (anchor.y + anchor.height / 2) * readableZoom,
+        zoom: readableZoom,
+    };
+}
+
+/**
+ * Moves a canvas to its starting view: the graph's top-level nodes fitted, or at the readable zoom
+ * centred on the node nearest the graph's middle, such as the gateway of the `columns` preset.
+ */
+export function showStart(flow: ReactFlowInstance, element: HTMLElement | null | undefined) {
+    const nodes = flow.getNodes().filter((node) => !node.parentId && !isScenery(node));
+    if (!element || nodes.length === 0) return;
+    const bounds = flow.getNodesBounds(nodes);
+    const middle = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    const boxes = nodes.map((node) => flow.getNodesBounds([node]));
+    const distance = (box: Rect) => Math.hypot(box.x + box.width / 2 - middle.x, box.y + box.height / 2 - middle.y);
+    const anchor = boxes.reduce<Rect | undefined>(
+        (best, box) => (best === undefined || distance(box) < distance(best) ? box : best),
+        undefined,
+    );
+    void flow.setViewport(startingViewport(bounds, anchor, element.clientWidth, element.clientHeight));
+}
 
 /** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
 export type FlowCanvasProps = {
@@ -65,6 +105,7 @@ export function FlowCanvas({
     children,
 }: Readonly<FlowCanvasProps>) {
     const t = useMessages();
+    const figure = useRef<HTMLElement>(null);
     const editing = mode === 'edit';
     const allNodeTypes = useMemo(() => ({ ...flowNodeTypes, ...nodeTypes }), [nodeTypes]);
     const allEdgeTypes = useMemo(() => ({ ...flowEdgeTypes, ...edgeTypes }), [edgeTypes]);
@@ -122,7 +163,7 @@ export function FlowCanvas({
         [editing, t],
     );
     return (
-        <figure aria-label={label} className="ferrohealth-flow m-0 size-full min-h-80">
+        <figure ref={figure} aria-label={label} className="ferrohealth-flow m-0 size-full min-h-80">
             <ReactFlow
                 nodes={shown}
                 edges={edges}
@@ -142,8 +183,7 @@ export function FlowCanvas({
                 onSelectionChange={({ nodes: chosen }) => onSelect?.(chosen[0]?.id ?? null)}
                 onPaneClick={() => onSelect?.(null)}
                 ariaLabelConfig={ariaLabelConfig}
-                fitView
-                fitViewOptions={flowFit}
+                onInit={(flow) => showStart(flow as ReactFlowInstance, figure.current)}
                 minZoom={0.25}
             >
                 <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
