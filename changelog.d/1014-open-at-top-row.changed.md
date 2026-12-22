@@ -1,0 +1,1 @@
+- `FlowCanvas` opens a graph too large to read when fitted at its top row, 24 px below the top edge and centred across on the node nearest its middle, so the reader starts where the flow starts and pans down (#1014).

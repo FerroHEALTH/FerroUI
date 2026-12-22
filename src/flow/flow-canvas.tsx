@@ -39,28 +39,34 @@ export const flowFit = { padding: '24px', maxZoom: 1 } as const;
 /** The least zoom a canvas starts at, so a card's 13 px title still reads at about 11 px. */
 export const readableZoom = 0.85;
 
+// The space above the top row when a graph opens at the readable zoom, the same as the fit's margin.
+const startMargin = 24;
+
 /**
  * The view a canvas starts at: the whole graph fitted when it fits at `readableZoom` or more, else
- * that zoom centred on `anchor`, so the text stays readable and the reader pans to the rest.
+ * that zoom with the graph's top row 24 px below the top edge and `anchor` centred across, so the
+ * text stays readable, the reader starts where the flow starts and pans down to the rest.
  */
 export function startingViewport(bounds: Rect, anchor: Rect | undefined, width: number, height: number): Viewport {
     const fitted = getViewportForBounds(bounds, width, height, 0.25, flowFit.maxZoom, flowFit.padding);
     if (fitted.zoom >= readableZoom || anchor === undefined) return fitted;
     return {
         x: width / 2 - (anchor.x + anchor.width / 2) * readableZoom,
-        y: height / 2 - (anchor.y + anchor.height / 2) * readableZoom,
+        y: startMargin - bounds.y * readableZoom,
         zoom: readableZoom,
     };
 }
 
 /**
  * Moves a canvas to its starting view: the graph's top-level nodes fitted, or at the readable zoom
- * centred on the node nearest the graph's middle, such as the gateway of the `columns` preset.
+ * from the graph's top, centred across on the node nearest its middle, such as the `columns` gateway.
  */
 export function showStart(flow: ReactFlowInstance, element: HTMLElement | null | undefined) {
-    const nodes = flow.getNodes().filter((node) => !node.parentId && !isScenery(node));
+    // The column headings count toward the top edge, never as the anchor.
+    const all = flow.getNodes().filter((node) => !node.parentId);
+    const nodes = all.filter((node) => !isScenery(node));
     if (!element || nodes.length === 0) return;
-    const bounds = flow.getNodesBounds(nodes);
+    const bounds = flow.getNodesBounds(all);
     const middle = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
     const boxes = nodes.map((node) => flow.getNodesBounds([node]));
     const distance = (box: Rect) => Math.hypot(box.x + box.width / 2 - middle.x, box.y + box.height / 2 - middle.y);
