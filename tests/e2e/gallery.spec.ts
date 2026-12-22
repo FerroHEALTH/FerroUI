@@ -364,6 +364,32 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
+// The minimap is an overlay: at first paint no node lies under it, at either desktop width.
+for (const width of [1440, 1280]) {
+    for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
+        test(`${slug}: no node lies under the minimap at first paint at ${width} px`, async ({ page, isMobile }) => {
+            test.skip(isMobile, 'a phone draws the outline, not the graph');
+            await page.setViewportSize({ width, height: 900 });
+            await open(page, slug, 'light');
+            await expect(page.locator('.react-flow__node').first()).toBeVisible();
+            await expect(page.locator('.react-flow__minimap')).toBeVisible();
+            const under = await page.locator('.react-flow').evaluate((canvas) => {
+                const map = canvas.querySelector('.react-flow__minimap')?.getBoundingClientRect();
+                if (!map) return ['no minimap'];
+                return [...canvas.querySelectorAll<HTMLElement>('.react-flow__node')]
+                    .filter((node) => {
+                        const box = node.getBoundingClientRect();
+                        return (
+                            box.right > map.left && box.left < map.right && box.bottom > map.top && box.top < map.bottom
+                        );
+                    })
+                    .map((node) => node.dataset.id ?? '');
+            });
+            expect(under).toEqual([]);
+        });
+    }
+}
+
 // The canvas starts at a zoom where card text reads, and Fit view keeps a margin, so every node
 // and every connection point lies inside the canvas.
 for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 'flow-mapping', 'flow-columns']) {
