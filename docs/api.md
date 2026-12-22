@@ -335,7 +335,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   `last`, the last characters the server sends ("•••• 4821"), read as
   "ending in 4821"; send only those characters. `reveal()` asks
   the server, which logs it and answers the value or `null`; the value is
-  masked again after `seconds` (15 by default).
+  masked again after `seconds` (15 by default). The masked value and its
+  icon button, named by `label` and with a tooltip, stay on one line; a
+  revealed value wraps when it is longer than its place.
 - `LoggedNote({ children? })`: the line that a view is logged.
 - `PersonSummary({ name, birthDate, sex, id?, href? })`.
 - `StatusBadge({ tone, children })` with the tones `ok`, `warn`, `bad`,

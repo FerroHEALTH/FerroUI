@@ -344,6 +344,17 @@ describe('MaskedIdentifier', () => {
         expect(screen.getByText('ending in 123')).toBeInTheDocument();
     });
 
+    it('keeps the focus on its one icon button as the value shows and hides', async () => {
+        render(<MaskedIdentifier last="123" label="National ID" reveal={async () => '999123'} />);
+        const button = screen.getByRole('button', { name: 'Reveal National ID' });
+        expect(button).toHaveTextContent('');
+        button.focus();
+        await act(async () => {
+            fireEvent.click(button);
+        });
+        expect(screen.getByRole('button', { name: 'Hide National ID' })).toHaveFocus();
+    });
+
     it('hides at once on Hide', async () => {
         render(<MaskedIdentifier last="123" label="National ID" reveal={async () => '999123'} />);
         await act(async () => {

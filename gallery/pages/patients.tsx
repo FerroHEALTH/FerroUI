@@ -68,7 +68,7 @@ const columns: DataTableColumn<Patient>[] = [
                 <MaskedIdentifier
                     label="subject"
                     last={row.original.id.slice(-4)}
-                    reveal={() => Promise.resolve(row.original.id)}
+                    reveal={() => Promise.resolve(`2.999.7.1.${row.original.id}-of-an-invented-registry`)}
                 />
             </div>
         ),

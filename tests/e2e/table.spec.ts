@@ -99,6 +99,27 @@ test('a real-size table fits a desktop from 1280 px', async ({ page, isMobile })
     }
 });
 
+// The masked value and its button stay on one line in a narrow cell, and a revealed value wraps.
+for (const theme of ['light', 'dark']) {
+    test(`a masked identifier keeps to one line in a cell, ${theme}`, async ({ page, isMobile }, info) => {
+        if (!isMobile) await page.setViewportSize({ width: 1280, height: 900 });
+        await openTable(page, theme);
+        const row = page.getByRole('row').nth(1);
+        const show = row.getByRole('button', { name: 'Reveal subject' });
+        await show.scrollIntoViewIfNeeded();
+        const [value, button] = await Promise.all([row.getByText('•••• 1000').boundingBox(), show.boundingBox()]);
+        if (!value || !button) throw new Error('the masked value and its button should show');
+        expect(button.width).toBeGreaterThanOrEqual(24);
+        expect(button.height).toBeGreaterThanOrEqual(24);
+        const apart = Math.abs(value.y + value.height / 2 - button.y - button.height / 2);
+        expect(apart, 'the value and the button share a line').toBeLessThan(4);
+        await show.click();
+        await expect(row.getByRole('button', { name: 'Hide subject' })).toBeVisible();
+        await page.mouse.move(0, 0);
+        await page.screenshot({ path: `screenshots/${info.project.name}/${theme}/patients-revealed.png` });
+    });
+}
+
 // WCAG 2.2 SC 2.4.11 (Focus Not Obscured): walking back up the table with the keyboard, no control
 // takes the focus under the header row or a pinned column.
 test('a focused control is never under the header row or a pinned column', async ({ page, isMobile }) => {
