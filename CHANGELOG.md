@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.2] - 2026-12-22
+
+### Fixed
+
+- `FlowCanvas` treats its overlays as insets: the opening view and Fit view lay the graph out beside the controls, the minimap and an open details panel, so no node starts under one (#1017).
+
 ## [0.34.1] - 2026-12-22
 
 ### Changed
@@ -3904,7 +3910,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...HEAD
+[0.34.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...v0.34.2
 [0.34.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.32.0...v0.33.0

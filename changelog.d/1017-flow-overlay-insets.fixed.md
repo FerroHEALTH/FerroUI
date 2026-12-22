@@ -1,1 +1,0 @@
-- `FlowCanvas` treats its overlays as insets: the opening view and Fit view lay the graph out beside the controls, the minimap and an open details panel, so no node starts under one (#1017).
