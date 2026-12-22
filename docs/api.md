@@ -111,6 +111,19 @@ the action as an outline `xs` button at the right (BRIDGE-Toast).
 `ferrosmart`, `ferrotask`, `ferroterm`) on its own tile, its light icon in a
 light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 
+`withConsolePage(headers, page)` returns a visit's headers with the page it
+leaves in `Console-Page`, its path and its query, so a refused form goes back
+to its own page under `Referrer-Policy: no-referrer`. The server reads it with
+`ferrohealth-server`'s `console_page::referer`. A console sets it once:
+
+```tsx
+void createInertiaApp({
+    defaults: {
+        visitOptions: (_href, options) => ({ headers: withConsolePage(options.headers, window.location) }),
+    },
+});
+```
+
 ## Pages without a signed-in user
 
 - `SignInPage({ product, organisation, language, provider?, basic?, hint?, demoAccount? })`:
@@ -277,8 +290,9 @@ light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
   (128 px on a phone). `meta: { oneLine: true }` keeps a column of short
   values on one line, as narrow as its longest value: set it on every date,
   count, badge and shortened id, and on no name, title, reason or full
-  identifier. A table of eight columns fits a 1280 px screen when only its
-  names and free text wrap.
+  identifier. A namespace above an identifier reads best on one line, cut
+  with `max-w-32 truncate` and with the whole text in its `title`. A table of
+  eight columns fits a 1280 px screen when only its names and free text wrap.
   A column's `meta: { phone }` (`TablePhone`) sets what it does below
   `sm`: `hide` leaves it out, and `under` writes its cell under the first
   column's cell, after its header for a screen reader, joined by a dot; a

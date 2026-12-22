@@ -64,7 +64,9 @@ const columns: DataTableColumn<Patient>[] = [
         enableSorting: false,
         cell: ({ row }) => (
             <div className="flex flex-col items-start gap-1">
-                <span className="text-muted-foreground">{row.original.subject} /</span>
+                <span className="max-w-32 truncate text-muted-foreground" title={row.original.subject}>
+                    {row.original.subject}
+                </span>
                 <MaskedIdentifier
                     label="subject"
                     last={row.original.id.slice(-4)}
