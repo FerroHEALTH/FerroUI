@@ -1,1 +1,0 @@
-- `AppShell` keeps the page as wide as the screen: a wide table or a long line scrolls inside its own block, where it stretched the page by up to the sidebar's width on a desktop (#1020).
