@@ -1,0 +1,1 @@
+- `TabsList` scrolls inside its own row on a phone, with the current tab in view, where a row of long labels stretched the page (#1022).

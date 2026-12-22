@@ -17,6 +17,7 @@ export * from './components/data-table-facet';
 export * from './components/data-table-pager';
 export * from './components/data-table';
 export * from './components/definition-list';
+export * from './components/demo-account';
 export * from './components/empty-state';
 export * from './components/error-state';
 export * from './components/file-dropzone';

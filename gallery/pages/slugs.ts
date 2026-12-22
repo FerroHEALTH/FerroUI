@@ -36,6 +36,7 @@ export const slugs = [
     'settings',
     'sign-in',
     'sign-in-basic',
+    'sign-in-demo',
     'sign-in-stopped',
     'signed-out',
     'states',
@@ -52,6 +53,7 @@ export const authSlugs: readonly Slug[] = [
     'session-expired',
     'sign-in',
     'sign-in-basic',
+    'sign-in-demo',
     'sign-in-stopped',
     'signed-out',
 ];

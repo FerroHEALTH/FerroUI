@@ -69,6 +69,9 @@ export const en = {
         sessionExpiredTitle: 'Your session expired',
         signInAgain: 'Sign in again',
         language: 'Language',
+        demoAccount: 'Demo account',
+        copyUsername: 'Copy username',
+        copySecret: 'Copy password',
         stoppedTitle: 'The sign-in stopped',
         tryAgain: 'Try again',
         stopped: {

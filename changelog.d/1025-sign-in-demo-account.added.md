@@ -1,0 +1,1 @@
+- `SignInPage` takes `demoAccount` for a public sandbox: a block above the card shows the username and the password as text, each with a button that copies it and says so, then a note and links (#1025).
