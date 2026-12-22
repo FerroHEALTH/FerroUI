@@ -50,7 +50,7 @@ export function ImportExample() {
                 }
                 primary={<Button onClick={() => setOpen(true)}>Import a release</Button>}
             />
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-clip rounded-lg border">
                 <Table>
                     <TableHeader className="bg-muted">
                         <TableRow>

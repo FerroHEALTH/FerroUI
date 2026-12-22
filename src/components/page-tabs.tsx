@@ -33,7 +33,7 @@ export function PageTabs({ label, tabs }: Readonly<{ label: string; tabs: readon
                         <AppLink
                             href={tab.href}
                             aria-current={tab.isActive ? 'page' : undefined}
-                            className="inline-flex h-full items-center gap-1.5 rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30"
+                            className="inline-flex h-full items-center gap-1.5 rounded-md border border-transparent px-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm dark:aria-[current=page]:border-input dark:aria-[current=page]:bg-input/30"
                         >
                             {tab.title}
                             {tab.count === undefined ? null : <Badge variant="secondary">{tab.count}</Badge>}
