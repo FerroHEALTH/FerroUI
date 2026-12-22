@@ -39,6 +39,7 @@ import { NodeExample } from './node';
 import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
 import { PatientsExample } from './patients';
+import { RevisionsExample } from './revisions';
 import { ReleaseExample } from './release';
 import { ResultsExample } from './results';
 import { RunExample } from './run';
@@ -222,6 +223,13 @@ export const pages: GalleryPage[] = [
             { title: 'Results' },
         ],
         Page: ResultsExample,
+    },
+    {
+        slug: 'revisions',
+        title: 'Table with a narrow first column',
+        frame: 'shell',
+        crumbs: [{ title: 'Revisions' }],
+        Page: RevisionsExample,
     },
     {
         slug: 'run',

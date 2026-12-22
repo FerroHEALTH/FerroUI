@@ -256,8 +256,9 @@ function TableCell({
         "p-2 align-middle [&:has([role=checkbox])]:min-w-0 [&:has([role=checkbox])]:pr-0",
         phone && phoneHidden,
         oneLine ? "whitespace-nowrap" : "min-w-28 [overflow-wrap:anywhere]",
-        // The line under the first cell holds the values of other columns, so it wraps.
-        shown.length > 0 && "max-sm:whitespace-normal",
+        // The line under the first cell holds the values of other columns, so it wraps, in the width
+        // of a cell that wraps.
+        shown.length > 0 && "max-sm:min-w-28 max-sm:whitespace-normal",
         className
       )}
       {...props}

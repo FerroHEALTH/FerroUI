@@ -100,7 +100,7 @@ test('a real-size table fits a desktop from 1280 px', async ({ page, isMobile })
 });
 
 // Only a word too long for any column, as an id or a URN, breaks inside: a name never does.
-for (const slug of ['audit-trail', 'failures', 'overview', 'patients', 'list']) {
+for (const slug of ['audit-trail', 'failures', 'overview', 'patients', 'list', 'revisions']) {
     test(`no ordinary word breaks inside a cell of ${slug}`, async ({ page }) => {
         await page.goto(`/?page=${slug}&brand=ferropix&theme=light&lang=en&density=comfortable`);
         await expect(page.getByRole('table').first()).toBeVisible();

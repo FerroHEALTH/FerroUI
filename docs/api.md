@@ -408,7 +408,9 @@ void createInertiaApp({
   would keep the header row from the page (`overflow-clip` cuts rounded
   corners), and no `min-w-*` on it.
   The text of a `TableCell` wraps, and a word longer than its column breaks.
-  `oneLine` keeps a short value on one line.
+  `oneLine` keeps a short value on one line. A cell of a plain `Table` that
+  holds only a control, such as a button, takes it too: a cell that wraps is
+  at least 112 px wide, and the control needs less.
   `TableHead` and `TableCell` take `phone` (`TablePhone`), the option
   `DataTable` reads from `meta.phone`: below `sm`, `hide` leaves the
   column out and `under` leaves it out of the row and writes its value

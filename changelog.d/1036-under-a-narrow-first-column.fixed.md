@@ -1,0 +1,1 @@
+- On a phone, the values written under a one-line first column have room for a word: that column is at least 112 px wide below `sm` (#1036).
