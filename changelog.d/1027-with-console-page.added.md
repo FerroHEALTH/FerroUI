@@ -1,0 +1,1 @@
+- `withConsolePage` names the page an Inertia visit leaves, so a console sends a refused form back to its own page, with several tabs open too (#1027).

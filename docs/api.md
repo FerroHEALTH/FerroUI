@@ -111,6 +111,19 @@ the action as an outline `xs` button at the right (BRIDGE-Toast).
 `ferrosmart`, `ferrotask`, `ferroterm`) on its own tile, its light icon in a
 light theme and its dark icon in a dark one, for a `ShellProduct`'s `logo`.
 
+`withConsolePage(headers, page)` returns a visit's headers with the page it
+leaves in `Console-Page`, its path and its query, so a refused form goes back
+to its own page under `Referrer-Policy: no-referrer`. The server reads it with
+`ferrohealth-server`'s `console_page::referer`. A console sets it once:
+
+```tsx
+void createInertiaApp({
+    defaults: {
+        visitOptions: (_href, options) => ({ headers: withConsolePage(options.headers, window.location) }),
+    },
+});
+```
+
 ## Pages without a signed-in user
 
 - `SignInPage({ product, organisation, language, provider?, basic?, hint? })`:
