@@ -42,16 +42,64 @@ export const readableZoom = 0.85;
 // The space above the top row when a graph opens at the readable zoom, the same as the fit's margin.
 const startMargin = 24;
 
+// The space between an overlay and the graph laid out beside it.
+const overlayGap = 16;
+
+/** The room the overlays take from a canvas's left and right edges, in pixels. */
+export type FlowInsets = { left: number; right: number };
+
 /**
- * The view a canvas starts at: the whole graph fitted when it fits at `readableZoom` or more, else
- * that zoom with the graph's top row 24 px below the top edge and `anchor` centred across, so the
- * text stays readable, the reader starts where the flow starts and pans down to the rest.
+ * The room a canvas's overlays take: the controls on the left, the minimap and an open details
+ * panel on the right, each with a 16 px gap, and never under the fit's 24 px margin.
  */
-export function startingViewport(bounds: Rect, anchor: Rect | undefined, width: number, height: number): Viewport {
-    const fitted = getViewportForBounds(bounds, width, height, 0.25, flowFit.maxZoom, flowFit.padding);
-    if (fitted.zoom >= readableZoom || anchor === undefined) return fitted;
+export function overlayInsets(canvas: HTMLElement): FlowInsets {
+    const box = canvas.getBoundingClientRect();
+    const insets = { left: startMargin, right: startMargin };
+    for (const panel of canvas.querySelectorAll<HTMLElement>('.react-flow__panel:not(.react-flow__attribution)')) {
+        const taken = panel.getBoundingClientRect();
+        if (taken.width === 0) continue;
+        if (panel.classList.contains('left')) {
+            insets.left = Math.max(insets.left, taken.right - box.left + overlayGap);
+        } else if (panel.classList.contains('right')) {
+            insets.right = Math.max(insets.right, box.right - taken.left + overlayGap);
+        }
+    }
+    return insets;
+}
+
+/** The fit options that lay a graph out in the room the overlays leave. */
+export function fitInside(insets: FlowInsets) {
     return {
-        x: width / 2 - (anchor.x + anchor.width / 2) * readableZoom,
+        padding: {
+            top: `${startMargin}px`,
+            bottom: `${startMargin}px`,
+            left: `${insets.left}px`,
+            right: `${insets.right}px`,
+        },
+        maxZoom: flowFit.maxZoom,
+    } as const;
+}
+
+/**
+ * The view a canvas starts at, inside the room its overlays leave: the whole graph fitted when it
+ * fits at `readableZoom` or more, else that zoom with the graph's top row 24 px below the top edge,
+ * centred across when it fits the room's width and on `anchor` when it does not, so the text stays
+ * readable, the reader starts where the flow starts and pans down to the rest.
+ */
+export function startingViewport(
+    bounds: Rect,
+    anchor: Rect | undefined,
+    width: number,
+    height: number,
+    insets: FlowInsets = { left: startMargin, right: startMargin },
+): Viewport {
+    const fit = fitInside(insets);
+    const fitted = getViewportForBounds(bounds, width, height, 0.25, fit.maxZoom, fit.padding);
+    if (fitted.zoom >= readableZoom || anchor === undefined) return fitted;
+    const room = width - insets.left - insets.right;
+    const across = bounds.width * readableZoom <= room ? bounds : anchor;
+    return {
+        x: insets.left + room / 2 - (across.x + across.width / 2) * readableZoom,
         y: startMargin - bounds.y * readableZoom,
         zoom: readableZoom,
     };
@@ -74,7 +122,9 @@ export function showStart(flow: ReactFlowInstance, element: HTMLElement | null |
         (best, box) => (best === undefined || distance(box) < distance(best) ? box : best),
         undefined,
     );
-    void flow.setViewport(startingViewport(bounds, anchor, element.clientWidth, element.clientHeight));
+    void flow.setViewport(
+        startingViewport(bounds, anchor, element.clientWidth, element.clientHeight, overlayInsets(element)),
+    );
 }
 
 /** The props of the canvas: the laid-out graph, what it may do, and the console's own types. */
@@ -112,6 +162,7 @@ export function FlowCanvas({
 }: Readonly<FlowCanvasProps>) {
     const t = useMessages();
     const figure = useRef<HTMLElement>(null);
+    const instance = useRef<ReactFlowInstance>(undefined);
     const editing = mode === 'edit';
     const allNodeTypes = useMemo(() => ({ ...flowNodeTypes, ...nodeTypes }), [nodeTypes]);
     const allEdgeTypes = useMemo(() => ({ ...flowEdgeTypes, ...edgeTypes }), [edgeTypes]);
@@ -189,11 +240,22 @@ export function FlowCanvas({
                 onSelectionChange={({ nodes: chosen }) => onSelect?.(chosen[0]?.id ?? null)}
                 onPaneClick={() => onSelect?.(null)}
                 ariaLabelConfig={ariaLabelConfig}
-                onInit={(flow) => showStart(flow as ReactFlowInstance, figure.current)}
+                onInit={(flow) => {
+                    instance.current = flow as ReactFlowInstance;
+                    showStart(instance.current, figure.current);
+                }}
                 minZoom={0.25}
             >
                 <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-                <Controls fitViewOptions={flowFit} showInteractive={editing} position="bottom-left" />
+                <Controls
+                    fitViewOptions={flowFit}
+                    onFitView={() => {
+                        // Fit view lays the graph out in the room the overlays leave, as the opening view does.
+                        if (figure.current) void instance.current?.fitView(fitInside(overlayInsets(figure.current)));
+                    }}
+                    showInteractive={editing}
+                    position="bottom-left"
+                />
                 <MiniMap
                     pannable
                     zoomable

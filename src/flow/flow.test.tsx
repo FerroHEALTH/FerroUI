@@ -239,6 +239,24 @@ describe('the canvas', () => {
         expect(view.y + graph.y * view.zoom).toBe(24);
     });
 
+    it('fits a graph in the room the overlays leave, clear of the minimap on the right', () => {
+        const graph = { x: 0, y: 0, width: 600, height: 300 };
+        const view = startingViewport(graph, undefined, 800, 400, { left: 60, right: 180 });
+        expect(view.x).toBeGreaterThanOrEqual(60);
+        expect(view.x + graph.width * view.zoom).toBeLessThanOrEqual(800 - 180 + 0.001);
+    });
+
+    it('opens a tall graph that fits the room across centred in that room, clear of both overlays', () => {
+        const graph = { x: 0, y: 0, width: 600, height: 2400 };
+        const anchor = { x: 100, y: 1100, width: 200, height: 72 };
+        const view = startingViewport(graph, anchor, 1000, 500, { left: 60, right: 180 });
+        expect(view.zoom).toBe(readableZoom);
+        expect(view.x).toBeGreaterThanOrEqual(60);
+        expect(view.x + graph.width * view.zoom).toBeLessThanOrEqual(1000 - 180);
+        expect(view.x + (graph.width / 2) * view.zoom).toBe(60 + (1000 - 60 - 180) / 2);
+        expect(view.y).toBe(24);
+    });
+
     it('names the flow and every node', async () => {
         const graph = placed(nested, await layoutGraph(nested, 'nested'));
         render(
