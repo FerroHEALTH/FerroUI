@@ -11,6 +11,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.6] - 2026-12-22
+
+### Added
+
+- `withConsolePage` names the page an Inertia visit leaves, so a console sends a refused form back to its own page, with several tabs open too (#1027).
+
 ## [0.34.5] - 2026-12-22
 
 ### Changed
@@ -3936,7 +3942,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...HEAD
+[0.34.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...v0.34.6
 [0.34.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...v0.34.5
 [0.34.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...v0.34.4
 [0.34.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...v0.34.3
