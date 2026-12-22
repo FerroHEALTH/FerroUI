@@ -6,15 +6,7 @@ import { CirclePlusIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-    CommandSeparator,
-} from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { useMessages } from '@/i18n';
@@ -43,6 +35,8 @@ export function DataTableFacet({
     const picked = new Set(selected);
     const toggle = (value: string) =>
         onChange(picked.has(value) ? selected.filter((each) => each !== value) : [...selected, value]);
+    // NOTE: WAI-ARIA 1.2, listbox: it owns options and groups only, so the line above the clear
+    // action is its group's border.
     return (
         <Popover>
             <PopoverTrigger render={<Button variant="outline" size="sm" className="border-dashed" />}>
@@ -83,14 +77,11 @@ export function DataTableFacet({
                             ))}
                         </CommandGroup>
                         {selected.length > 0 ? (
-                            <>
-                                <CommandSeparator />
-                                <CommandGroup>
-                                    <CommandItem onSelect={() => onChange([])} className="justify-center text-center">
-                                        {clearLabel}
-                                    </CommandItem>
-                                </CommandGroup>
-                            </>
+                            <CommandGroup className="border-t">
+                                <CommandItem onSelect={() => onChange([])} className="justify-center text-center">
+                                    {clearLabel}
+                                </CommandItem>
+                            </CommandGroup>
                         ) : null}
                     </CommandList>
                 </Command>

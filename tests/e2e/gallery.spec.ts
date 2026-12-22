@@ -244,6 +244,16 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-list-search`);
     });
 
+    // An open facet with a value picked shows its clear action, and its listbox owns options and groups only.
+    test(`the open facet ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'list', theme);
+        await page.getByRole('button', { name: 'State' }).click();
+        const values = page.getByRole('listbox');
+        await values.getByRole('option').first().click();
+        await expect(values.getByRole('option', { name: 'Clear filter' })).toBeVisible();
+        await check(page, info, `${theme}/open-facet`);
+    });
+
     // The day-range filter opens its calendar, moves by day with the arrows and picks with Enter.
     test(`the day-range filter ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'audit-trail', theme);
