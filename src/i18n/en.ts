@@ -180,8 +180,6 @@ export const en = {
         runtimeHint: 'Set by an operator in the console',
     },
     identifier: {
-        reveal: 'Reveal',
-        hide: 'Hide',
         hidesIn: (seconds: number) => `hides in ${seconds} s`,
         revealLabel: (label: string) => `Reveal ${label}`,
         hideLabel: (label: string) => `Hide ${label}`,

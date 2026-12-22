@@ -38,6 +38,7 @@ import { ListExample } from './list';
 import { NodeExample } from './node';
 import { OperationExample } from './operation';
 import { OverviewExample } from './overview';
+import { PatientsExample } from './patients';
 import { ReleaseExample } from './release';
 import { ResultsExample } from './results';
 import { RunExample } from './run';
@@ -190,6 +191,13 @@ export const pages: GalleryPage[] = [
         Page: OperationExample,
     },
     { slug: 'overview', title: 'Overview', frame: 'shell', crumbs: [{ title: 'Overview' }], Page: OverviewExample },
+    {
+        slug: 'patients',
+        title: 'Table with real-size content',
+        frame: 'shell',
+        crumbs: [{ title: 'Patients' }],
+        Page: PatientsExample,
+    },
     {
         slug: 'preferences',
         title: 'Preferences',
