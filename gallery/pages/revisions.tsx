@@ -9,7 +9,7 @@ type Revision = { id: number; origin: string; reason: string; state: [Tone, stri
 
 const revisions: Revision[] = [
     { id: 5, origin: 'Import', reason: 'Consent rules from the policy file', state: ['info', 'Not applied'] },
-    { id: 4, origin: 'Operator', reason: 'Rotate the client secret of node B', state: ['ok', 'Running'] },
+    { id: 4, origin: 'Operator', reason: 'Rotate the client secret of node B', state: ['warn', 'Awaiting check'] },
     { id: 3, origin: 'Rollback to 1', reason: 'Not confirmed before its deadline', state: ['neutral', 'Earlier'] },
     { id: 2, origin: 'Operator', reason: 'Raise the timeout per node', state: ['neutral', 'Earlier'] },
     { id: 1, origin: 'File', reason: 'Seeded from the configuration file', state: ['neutral', 'Earlier'] },
@@ -42,6 +42,9 @@ export function RevisionsExample() {
                 sorting={[]}
                 onPageChange={() => undefined}
                 onSortingChange={() => undefined}
+                rowActions={(row) => [
+                    { id: 'open', label: 'Open', href: `?page=revisions&revision=${String(row.id)}` },
+                ]}
                 empty="No revisions"
             />
         </>

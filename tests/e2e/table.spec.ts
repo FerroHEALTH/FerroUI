@@ -167,3 +167,11 @@ test('a focused control is never under the header row or a pinned column', async
         }
     }
 });
+
+test('a list with a narrow first column and a row menu fits its place', async ({ page }) => {
+    await page.goto('/?page=revisions&brand=ferropix&theme=light&lang=en&density=comfortable');
+    const table = page.getByRole('table');
+    await expect(table).toBeVisible();
+    const spill = await table.evaluate((node) => node.scrollWidth - (node.parentElement?.clientWidth ?? 0));
+    expect(spill, "the table's overflow").toBeLessThanOrEqual(0);
+});
