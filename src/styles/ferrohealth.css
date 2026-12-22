@@ -210,3 +210,110 @@ html[data-density="compact"] [data-slot="item"] {
   gap: calc(var(--spacing) * 2.5);
   padding-block: calc(var(--spacing) * 2);
 }
+
+/* A table whose container does not scroll: its header row sticks to the page, under the top bar. */
+[data-slot="table-container"][data-on-page] > table > [data-slot="table-header"] {
+  top: var(--shell-top, 0px);
+}
+
+[data-slot="table-header"] > tr,
+[data-slot="table-header"] > tr > * {
+  background-color: inherit;
+}
+
+/* A control that takes the focus comes to rest clear of the header row and the pinned columns
+   (WCAG 2.2 SC 2.4.11). */
+[data-slot="table-body"] :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-start: calc(var(--shell-top, 0px) + var(--table-head, 0px) + var(--spacing) * 2);
+  scroll-margin-inline: calc(var(--table-start, 0px) + var(--spacing) * 2) calc(var(--table-end, 0px) + var(--spacing) * 2);
+}
+
+/* A table wider than its place: the checkboxes, the first data column and the row menu stay in view,
+   each cell opaque over the columns that pass under it, in its row's own tint. Each one rests 1 px
+   past the edge, so on a screen of fractional pixels nothing shows beyond it. */
+[data-slot="table-row"] {
+  --row-tint: transparent;
+}
+
+[data-slot="table-row"]:is(:hover, :has([aria-expanded="true"])) {
+  --row-tint: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+[data-slot="table-row"][data-state="selected"] {
+  --row-tint: var(--muted);
+}
+
+[data-slot="table-container"][data-pin-start] > table > * > tr > :first-child,
+[data-slot="table-container"][data-pin-start][data-select] > table > * > tr > :nth-child(2),
+[data-slot="table-container"][data-pin-end] > table > * > tr > :last-child {
+  position: sticky;
+  z-index: 1;
+}
+
+[data-slot="table-container"][data-pin-start] > table > * > tr > :first-child {
+  left: -1px;
+}
+
+[data-slot="table-container"][data-pin-start][data-select] > table > * > tr > :nth-child(2) {
+  left: calc(var(--table-select) - 1px);
+}
+
+[data-slot="table-container"][data-pin-end] > table > * > tr > :last-child {
+  right: -1px;
+}
+
+[data-slot="table-container"][data-pin-start] > table > [data-slot="table-body"] > tr > :first-child,
+[data-slot="table-container"][data-pin-start][data-select] > table > [data-slot="table-body"] > tr > :nth-child(2),
+[data-slot="table-container"][data-pin-end] > table > [data-slot="table-body"] > tr > :last-child {
+  background: linear-gradient(var(--row-tint), var(--row-tint)) var(--background);
+}
+
+[data-slot="table-container"][data-pin-start] > table > [data-slot="table-body"] > tr > :is(:first-child, :last-child) :is(a, button, input, select, textarea, [tabindex]),
+[data-slot="table-container"][data-pin-start][data-select] > table > [data-slot="table-body"] > tr > :nth-child(2) :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-inline: 0;
+}
+
+[data-slot="table-container"].overflow-auto > table > [data-slot="table-header"] {
+  top: -1px;
+}
+
+.dark [data-slot="table-container"] {
+  --table-shade: 45%;
+}
+
+/* The edge past which more columns lie: a shadow beside a pinned column, a fade without one. */
+[data-slot="table-container"][data-pin-start][data-more-start]:not([data-select]) > table > * > tr > :first-child::after,
+[data-slot="table-container"][data-pin-start][data-more-start][data-select] > table > * > tr > :nth-child(2)::after,
+[data-slot="table-container"][data-pin-end][data-more-end] > table > * > tr > :last-child::after {
+  position: absolute;
+  inset-block: 0;
+  left: 100%;
+  width: calc(var(--spacing) * 2);
+  background: linear-gradient(to right, color-mix(in oklab, black var(--table-shade, 12%), transparent), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+[data-slot="table-container"][data-pin-end][data-more-end] > table > * > tr > :last-child::after {
+  right: 100%;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+[data-slot="table-container"]:is([data-more-start]:not([data-pin-start]), [data-more-end]:not([data-pin-end])) {
+  mask-image: linear-gradient(
+    to right,
+    var(--table-fade-start, black),
+    black calc(var(--spacing) * 6),
+    black calc(100% - var(--spacing) * 6),
+    var(--table-fade-end, black)
+  );
+}
+
+[data-slot="table-container"][data-more-start]:not([data-pin-start]) {
+  --table-fade-start: transparent;
+}
+
+[data-slot="table-container"][data-more-end]:not([data-pin-end]) {
+  --table-fade-end: transparent;
+}

@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.4] - 2026-12-22
+
+### Added
+
+- `SignInPage` takes `demoAccount` for a public sandbox: a block above the card shows the username and the password as text, each with a button that copies it and says so, then a note and links (#1025).
+
+### Fixed
+
+- `TabsList` scrolls inside its own row on a phone, with the current tab in view, where a row of long labels stretched the page (#1022).
+
 ## [0.34.3] - 2026-12-22
 
 ### Fixed
@@ -3916,7 +3926,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...HEAD
+[0.34.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.3...v0.34.4
 [0.34.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.2...v0.34.3
 [0.34.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.1...v0.34.2
 [0.34.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.0...v0.34.1

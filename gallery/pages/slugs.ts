@@ -28,6 +28,7 @@ export const slugs = [
     'not-found',
     'operation',
     'overview',
+    'patients',
     'preferences',
     'release',
     'results',

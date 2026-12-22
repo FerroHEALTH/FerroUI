@@ -286,6 +286,12 @@ void createInertiaApp({
   A list that fits on the first page at the smallest size (`page.index` 0,
   and `page.total` at most 25, or `more` false and at most 25 rows) draws
   no pager.
+  A cell's text wraps in a column at least 112 px wide, and the first data column is at least 160 px wide
+  (128 px on a phone). `meta: { oneLine: true }` keeps a column of short
+  values on one line, as narrow as its longest value: set it on every date,
+  count, badge and shortened id, and on no name, title, reason or full
+  identifier. A table of eight columns fits a 1280 px screen when only its
+  names and free text wrap.
   A column's `meta: { phone }` (`TablePhone`) sets what it does below
   `sm`: `hide` leaves it out, and `under` writes its cell under the first
   column's cell, after its header for a screen reader, joined by a dot; a
@@ -342,7 +348,9 @@ void createInertiaApp({
   `last`, the last characters the server sends ("•••• 4821"), read as
   "ending in 4821"; send only those characters. `reveal()` asks
   the server, which logs it and answers the value or `null`; the value is
-  masked again after `seconds` (15 by default).
+  masked again after `seconds` (15 by default). The masked value and its
+  icon button, named by `label` and with a tooltip, stay on one line; a
+  revealed value wraps when it is longer than its place.
 - `LoggedNote({ children? })`: the line that a view is logged.
 - `PersonSummary({ name, birthDate, sex, id?, href? })`.
 - `StatusBadge({ tone, children })` with the tones `ok`, `warn`, `bad`,
@@ -388,9 +396,18 @@ void createInertiaApp({
   default and the width shadcn ships, `md`, `lg` or `xl`) for the width of
   a left or right sheet; `Chart` for a console's own chart.
   `Calendar`, shadcn's calendar over `react-day-picker`.
-  `Table`'s container, once its table is wider than it, takes the tab
-  stop and becomes a region named by the `TableCaption`, so a keyboard user
-  can scroll it; `DataTable` names it with its caption.
+  `Table` is its own and only scroll container. While the table fits, nothing
+  scrolls and the header row sticks under the top bar as the page scrolls. A
+  table wider than its place scrolls inside its container, at most as tall as
+  the screen: the header row, the checkboxes, the first data column and the
+  column of row menus stay in view, and an edge shows that more columns lie
+  beyond. That container takes the tab stop and becomes a region named by the
+  `TableCaption`, so a keyboard user can scroll it; `DataTable` names it with
+  its caption. So a console puts no `overflow-x-auto` around a `Table`, which
+  would keep the header row from the page (`overflow-clip` cuts rounded
+  corners), and no `min-w-*` on it.
+  The text of a `TableCell` wraps, and a word longer than its column breaks.
+  `oneLine` keeps a short value on one line.
   `TableHead` and `TableCell` take `phone` (`TablePhone`), the option
   `DataTable` reads from `meta.phone`: below `sm`, `hide` leaves the
   column out and `under` leaves it out of the row and writes its value

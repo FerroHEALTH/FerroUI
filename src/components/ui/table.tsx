@@ -5,20 +5,71 @@ import { cn } from "cn"
 
 const TableCaptionIdContext = React.createContext<string | undefined>(undefined)
 
-type Overflow = { scrolls: boolean; captioned: boolean }
+type Layout = {
+  scrolls: boolean
+  captioned: boolean
+  /** The header row sticks to the page: nothing between the table and the page scrolls. */
+  onPage: boolean
+  /** The first column stands before a column of checkboxes. */
+  select: boolean
+  pinStart: boolean
+  pinEnd: boolean
+  moreStart: boolean
+  moreEnd: boolean
+}
 
-// A container that scrolls is a named, focusable region, so a keyboard user
-// can reach and scroll it (WCAG 2.2 SC 2.1.1, axe scrollable-region-focusable).
-function useOverflow(ref: React.RefObject<HTMLDivElement | null>): Overflow {
-  const [overflow, setOverflow] = React.useState<Overflow>({ scrolls: false, captioned: false })
+function isOnPage(container: HTMLElement): boolean {
+  for (let node = container.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(node)
+    if (/auto|scroll|hidden/.test(`${overflowX} ${overflowY}`)) return false
+  }
+  return true
+}
+
+function layoutOf(container: HTMLElement): Layout {
+  const table = container.querySelector<HTMLTableElement>(":scope > table")
+  const row = table?.tHead?.rows[0] ?? table?.rows[0]
+  const select = row?.cells[0]?.querySelector("[role=checkbox]") != null
+  const menu = table?.tBodies[0]?.querySelector(":scope > tr > :last-child [aria-haspopup=menu]") != null
+  const widthOf = (cell: Element | null | undefined) => cell?.getBoundingClientRect().width ?? 0
+  const checks = select ? widthOf(row?.cells[0]) : 0
+  const start = checks + widthOf(row?.cells[select ? 1 : 0])
+  const end = menu ? widthOf(row?.cells[row.cells.length - 1]) : 0
+  // The bar of a container that scrolls down narrows it; without the bar the table may fit.
+  const width = Math.max(container.clientWidth, container.offsetWidth)
+  const scrolls = container.scrollWidth > width
+  // NOTE: no specification governs this: our own design, pinned columns that would leave less than
+  // a third of the place to the others are not pinned.
+  const roomy = start + end <= (width * 2) / 3
+  container.style.setProperty("--table-head", `${table?.tHead?.getBoundingClientRect().height ?? 0}px`)
+  container.style.setProperty("--table-select", `${checks}px`)
+  container.style.setProperty("--table-start", `${scrolls && roomy ? start : 0}px`)
+  container.style.setProperty("--table-end", `${scrolls && roomy ? end : 0}px`)
+  return {
+    scrolls,
+    captioned: table?.caption != null,
+    onPage: !scrolls && isOnPage(container),
+    select,
+    pinStart: scrolls && roomy,
+    pinEnd: scrolls && roomy && menu,
+    moreStart: scrolls && container.scrollLeft > 0,
+    moreEnd: scrolls && container.scrollLeft + container.clientWidth < container.scrollWidth - 1,
+  }
+}
+
+// How the table lies in its container, or null before the first measure. While the table fits, the
+// container does not scroll, so the header row can stick to the page. A container that scrolls is a
+// named, focusable region, so a keyboard user can reach and scroll it (WCAG 2.2 SC 2.1.1, axe
+// scrollable-region-focusable).
+function useLayout(ref: React.RefObject<HTMLDivElement | null>): Layout | null {
+  const [layout, setLayout] = React.useState<Layout | null>(null)
   React.useLayoutEffect(() => {
     const container = ref.current
     if (!container) return
     const measure = () => {
-      const scrolls = container.scrollWidth > container.clientWidth
-      const captioned = container.querySelector(":scope > table > caption") !== null
-      setOverflow((current) =>
-        current.scrolls === scrolls && current.captioned === captioned ? current : { scrolls, captioned }
+      const next = layoutOf(container)
+      setLayout((current) =>
+        current && (Object.keys(next) as (keyof Layout)[]).every((key) => current[key] === next[key]) ? current : next
       )
     }
     measure()
@@ -26,28 +77,45 @@ function useOverflow(ref: React.RefObject<HTMLDivElement | null>): Overflow {
     observer.observe(container)
     const table = container.firstElementChild
     if (table) observer.observe(table)
-    return () => observer.disconnect()
+    container.addEventListener("scroll", measure, { passive: true })
+    return () => {
+      observer.disconnect()
+      container.removeEventListener("scroll", measure)
+    }
   }, [ref])
-  return overflow
+  return layout
 }
 
+// The columns it pins, the edges and the header row's place are drawn by `ferrohealth.css`.
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   const containerRef = React.useRef<HTMLDivElement>(null)
   const captionId = React.useId()
-  const { scrolls, captioned } = useOverflow(containerRef)
+  const layout = useLayout(containerRef)
+  const named = layout?.scrolls && layout.captioned
   return (
     <TableCaptionIdContext value={captionId}>
       <div
         ref={containerRef}
         data-slot="table-container"
-        className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
-        tabIndex={scrolls ? 0 : undefined}
-        role={scrolls && captioned ? "region" : undefined}
-        aria-labelledby={scrolls && captioned ? captionId : undefined}
+        data-on-page={layout?.onPage || undefined}
+        data-select={layout?.select || undefined}
+        data-pin-start={layout?.pinStart || undefined}
+        data-pin-end={layout?.pinEnd || undefined}
+        data-more-start={layout?.moreStart || undefined}
+        data-more-end={layout?.moreEnd || undefined}
+        className={cn(
+          "relative w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+          layout === null && "overflow-x-auto",
+          layout?.scrolls &&
+            "max-h-[max(16rem,calc(100dvh-var(--shell-top,0px)-12rem))] overflow-auto sm:max-h-[max(16rem,calc(100dvh-var(--shell-top,0px)-8rem))]"
+        )}
+        tabIndex={layout?.scrolls ? 0 : undefined}
+        role={named ? "region" : undefined}
+        aria-labelledby={named ? captionId : undefined}
       >
         <table
           data-slot="table"
-          className={cn("w-full caption-bottom text-sm", className)}
+          className={cn("w-full caption-bottom border-separate border-spacing-0 text-sm", className)}
           {...props}
         />
       </div>
@@ -59,7 +127,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("sticky top-0 z-2 bg-background", className)}
       {...props}
     />
   )
@@ -69,7 +137,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn("[&>tr:last-child>*]:border-b-0", className)}
       {...props}
     />
   )
@@ -80,7 +148,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        "bg-muted/50 font-medium [&>tr:first-child>*]:border-t [&>tr:last-child>*]:border-b-0",
         className
       )}
       {...props}
@@ -93,7 +161,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "transition-colors *:border-b hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         className
       )}
       {...props}
@@ -123,7 +191,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-2 py-1.5 text-left align-middle font-medium text-foreground [&:has([role=checkbox])]:pr-0",
         phone && phoneHidden,
         className
       )}
@@ -160,13 +228,19 @@ function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>)
   )
 }
 
+/**
+ * A cell. Its text wraps, and a word longer than its column breaks. `oneLine` keeps a short value
+ * (a date, a count, an id) on one line, which its column is then never narrower than.
+ */
 function TableCell({
   className,
+  oneLine = false,
   phone,
   under,
   children,
   ...props
 }: React.ComponentProps<"td"> & {
+  oneLine?: boolean
   phone?: TablePhone
   under?: readonly TableUnder[]
 }) {
@@ -179,8 +253,10 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "p-2 align-middle [&:has([role=checkbox])]:min-w-0 [&:has([role=checkbox])]:pr-0",
         phone && phoneHidden,
+        oneLine ? "whitespace-nowrap" : "min-w-28 [overflow-wrap:anywhere]",
+        // The line under the first cell holds the values of other columns, so it wraps.
         shown.length > 0 && "max-sm:whitespace-normal",
         className
       )}

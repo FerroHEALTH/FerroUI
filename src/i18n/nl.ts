@@ -180,8 +180,6 @@ export const nl: Messages = {
         runtimeHint: 'Ingesteld door een beheerder in de console',
     },
     identifier: {
-        reveal: 'Tonen',
-        hide: 'Verbergen',
         hidesIn: (seconds) => `verdwijnt over ${seconds} s`,
         revealLabel: (label) => `${label} tonen`,
         hideLabel: (label) => `${label} verbergen`,
