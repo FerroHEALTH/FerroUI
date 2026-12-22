@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { Panel, ReactFlowProvider, useReactFlow } from '@xyflow/react';
+import { Panel, ReactFlowProvider, useReactFlow, type ReactFlowInstance } from '@xyflow/react';
 import { ListTreeIcon, WorkflowIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { FlowCanvas, flowFit, type FlowCanvasProps } from '@/flow/flow-canvas';
+import { FlowCanvas, showStart, type FlowCanvasProps } from '@/flow/flow-canvas';
 import { FlowDetailClose } from '@/flow/flow-detail-panel';
 import { FlowOutline, outlineFrom, type OutlineItem } from '@/flow/flow-outline';
 import { useMessages } from '@/i18n';
@@ -27,27 +27,30 @@ export type FlowViewProps = FlowCanvasProps & {
 
 // The picked node's details in the graph's top right corner. Closing them by their Close button
 // or Escape clears the pick and moves focus back to the node; whenever the pick clears, the
-// whole graph is fitted in view again.
+// canvas returns to its starting view.
 function GraphDetail({
     selected,
     onSelect,
     children,
 }: Readonly<{ selected?: string | null; onSelect?: (id: string | null) => void; children?: ReactNode }>) {
-    const { fitView } = useReactFlow();
-    const corner = useRef<HTMLDivElement>(null);
+    const instance = useReactFlow();
+    // A mark that stays in the canvas while the details come and go, to find the canvas by.
+    const mark = useRef<HTMLSpanElement>(null);
     const was = useRef(selected);
     useEffect(() => {
-        if (was.current && !selected) void fitView(flowFit);
+        if (was.current && !selected) {
+            showStart(instance as ReactFlowInstance, mark.current?.closest<HTMLElement>('.react-flow'));
+        }
         was.current = selected;
-    }, [selected, fitView]);
+    }, [selected, instance]);
     const shown = Boolean(selected && children);
     const close = useCallback(() => {
-        const flow = corner.current?.closest<HTMLElement>('.react-flow');
+        const flow = mark.current?.closest<HTMLElement>('.react-flow');
         onSelect?.(null);
         if (selected) flow?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(selected)}"]`)?.focus();
     }, [onSelect, selected]);
     useEffect(() => {
-        const flow = corner.current?.closest<HTMLElement>('.react-flow');
+        const flow = mark.current?.closest<HTMLElement>('.react-flow');
         if (!flow || !shown) return undefined;
         const escape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') close();
@@ -55,10 +58,11 @@ function GraphDetail({
         flow.addEventListener('keydown', escape);
         return () => flow.removeEventListener('keydown', escape);
     }, [shown, close]);
-    if (!selected || !children) return null;
+    if (!selected || !children) return <span ref={mark} hidden />;
     return (
         <Panel position="top-right" className="flex max-h-[calc(100%-2rem)] w-80 max-w-[calc(100%-2rem)] flex-col">
-            <div ref={corner} className="flex min-h-0 flex-col">
+            <span ref={mark} hidden />
+            <div className="flex min-h-0 flex-col">
                 <FlowDetailClose value={close}>{children}</FlowDetailClose>
             </div>
         </Panel>

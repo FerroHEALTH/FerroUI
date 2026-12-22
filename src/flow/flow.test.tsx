@@ -5,7 +5,7 @@ import { getViewportForBounds, Position, ReactFlowProvider, type Node } from '@x
 import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FlowCanvas, flowFit } from './flow-canvas';
+import { FlowCanvas, flowFit, readableZoom, startingViewport } from './flow-canvas';
 import { BranchEdge, StateEdge, edgeStyle, type StateEdgeData } from './edges';
 import { FlowDetailClose, FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
@@ -217,6 +217,26 @@ describe('the canvas', () => {
         expect(800 - (x + graph.width * zoom)).toBeGreaterThanOrEqual(24);
         expect(y).toBeGreaterThanOrEqual(24);
         expect(400 - (y + graph.height * zoom)).toBeGreaterThanOrEqual(24);
+    });
+
+    it('starts a graph that fits at a readable zoom fitted, as Fit view does', () => {
+        const graph = { x: 0, y: 0, width: 600, height: 300 };
+        const anchor = { x: 220, y: 120, width: 156, height: 72 };
+        expect(startingViewport(graph, anchor, 800, 400)).toEqual(
+            getViewportForBounds(graph, 800, 400, 0.25, flowFit.maxZoom, flowFit.padding),
+        );
+    });
+
+    it('starts a graph too large to read when fitted at the readable zoom, centred on its anchor', () => {
+        const graph = { x: 0, y: 0, width: 1400, height: 1200 };
+        const anchor = { x: 600, y: 560, width: 200, height: 72 };
+        const view = startingViewport(graph, anchor, 800, 500);
+        expect(getViewportForBounds(graph, 800, 500, 0.25, flowFit.maxZoom, flowFit.padding).zoom).toBeLessThan(
+            readableZoom,
+        );
+        expect(view.zoom).toBe(readableZoom);
+        expect(view.x + (anchor.x + anchor.width / 2) * view.zoom).toBe(400);
+        expect(view.y + (anchor.y + anchor.height / 2) * view.zoom).toBe(250);
     });
 
     it('names the flow and every node', async () => {
