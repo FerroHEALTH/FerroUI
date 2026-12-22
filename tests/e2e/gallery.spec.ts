@@ -375,6 +375,17 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
             .locator('.react-flow__viewport')
             .evaluate((viewport) => new DOMMatrix(getComputedStyle(viewport).transform).a);
         expect(zoom).toBeGreaterThanOrEqual(0.849);
+        // The reader starts where the flow starts: the top row lies inside the canvas at first paint,
+        // within the 24 px margin when the graph opens at the readable zoom.
+        const { gap, height } = await page.locator('.react-flow').evaluate((canvas) => {
+            const tops = [...canvas.querySelectorAll('.react-flow__node')].map(
+                (node) => node.getBoundingClientRect().top,
+            );
+            const box = canvas.getBoundingClientRect();
+            return { gap: Math.min(...tops) - box.top, height: box.height };
+        });
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThanOrEqual(zoom < 0.851 ? 48 : height);
         await page.getByRole('button', { name: 'Fit view' }).click();
         // The fit lands once the nodes are measured, so the check waits for it.
         await expect

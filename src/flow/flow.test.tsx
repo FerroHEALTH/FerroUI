@@ -227,7 +227,7 @@ describe('the canvas', () => {
         );
     });
 
-    it('starts a graph too large to read when fitted at the readable zoom, centred on its anchor', () => {
+    it('opens a graph too large to read when fitted at its top row, centred across on its anchor', () => {
         const graph = { x: 0, y: 0, width: 1400, height: 1200 };
         const anchor = { x: 600, y: 560, width: 200, height: 72 };
         const view = startingViewport(graph, anchor, 800, 500);
@@ -236,7 +236,7 @@ describe('the canvas', () => {
         );
         expect(view.zoom).toBe(readableZoom);
         expect(view.x + (anchor.x + anchor.width / 2) * view.zoom).toBe(400);
-        expect(view.y + (anchor.y + anchor.height / 2) * view.zoom).toBe(250);
+        expect(view.y + graph.y * view.zoom).toBe(24);
     });
 
     it('names the flow and every node', async () => {
