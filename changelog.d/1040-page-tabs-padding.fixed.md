@@ -1,1 +1,0 @@
-- `PageTabs` pads a tab as `TabsTrigger` does, 8 px on each side where it took 12, so a record's 13 tabs fit one row of a 1440 px screen (#1040).
