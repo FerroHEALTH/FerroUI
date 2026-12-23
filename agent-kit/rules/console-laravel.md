@@ -56,7 +56,7 @@ Citation keys:
    `Router` (FW src `crates/http/src/routing/router.rs`), so the console
    registers that crate's handlers one by one on its `web` routes and
    appends its `SessionLayer` through `laravel::http::layer`
-   (`ferrohealth-session` 0.46.0 `src/routes.rs`).
+   (`ferrohealth-session` 0.45.0 `src/routes.rs`).
 9. Prefetch stays off, history encryption stays on, `TokenMismatch` gets the
    303 redirect renderer, every validation message is a translation key
    (sections 4 and 6).
@@ -421,7 +421,7 @@ Family recipe (Judgement):
 
 ## 5. Auth for the family consoles
 
-`ferrohealth-session` 0.46.0 (FerroSMART `crates/ferrohealth-session`) keeps
+`ferrohealth-session` 0.45.0 (FerroSMART `crates/ferrohealth-session`) keeps
 PKCE state, a server-side session store (opaque id in its own cookie, in
 process, sticky across instances), idle and absolute lifetimes, token
 refresh (`keep_fresh`), SMART EHR and standalone launch and
