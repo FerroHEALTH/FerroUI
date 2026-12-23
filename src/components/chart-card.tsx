@@ -351,7 +351,6 @@ export function ChartCard({
         <YAxis
             type="number"
             domain={[measured.low, measured.high]}
-            allowDataOverflow
             ticks={measured.ticks}
             tickFormatter={write}
             interval={0}
@@ -359,7 +358,7 @@ export function ChartCard({
             axisLine={false}
             tickMargin={8}
             tick={AXIS_INK}
-            width={Math.max(...measured.ticks.map((tick) => write(tick).length)) * GLYPH + 12}
+            width="auto"
         />
     ) : (
         hidden

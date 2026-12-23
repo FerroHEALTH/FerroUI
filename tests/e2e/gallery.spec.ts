@@ -1099,6 +1099,26 @@ for (const theme of themes) {
     });
 }
 
+// A number of the value axis with its first digit cut off is another number, and a mark at the edge
+// of the plot is a result as any other.
+test('every number and every mark of a line chart is drawn whole', async ({ page }) => {
+    await open(page, 'results', 'light');
+    const plots = page.locator('svg.recharts-surface', { has: page.locator('.recharts-line') });
+    await expect(plots).toHaveCount(5);
+    for (const plot of await plots.all()) {
+        const frame = await placeOf(plot);
+        const numbers = plot.locator('.recharts-yAxis-tick-labels text, [data-slot="range-limit"]');
+        expect(await numbers.count()).toBeGreaterThan(1);
+        for (const number of await numbers.all()) {
+            const text = await placeOf(number);
+            const name = await number.textContent();
+            expect(text.x, `${name} starts inside the chart`).toBeGreaterThanOrEqual(frame.x);
+            expect(text.x + text.width, `${name} ends inside the chart`).toBeLessThanOrEqual(frame.x + frame.width);
+        }
+        await expect(plot.locator('.recharts-line [clip-path], .recharts-line-dots[clip-path]')).toHaveCount(0);
+    }
+});
+
 // A value the chart is pointed at reads as it was stated, or with every digit it has.
 for (const theme of themes) {
     test(`the values of a chart are written in full ${theme}`, async ({ page }, info) => {
