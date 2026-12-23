@@ -1,1 +1,0 @@
-- `CardTitle` is a heading, of level 2 or of the `level` the page gives, where it was a `div` a screen reader's list of headings left out. A console that writes an `h2` inside it drops that heading. The figures of `StatCards` are text and no title (#1053).
