@@ -84,6 +84,9 @@ const BAND = 'color-mix(in oklab, var(--muted-foreground) 16%, transparent)';
 // A label takes about 7 px a character in the axis's 12 px type, and two labels keep 16 px apart.
 const GLYPH = 7;
 const GAP = 16;
+// A figure of the value axis takes up to 7.7 px in that type. The axis is given its width, since a
+// first digit cut off makes another number, and recharts' own measurement comes too late on a phone.
+const FIGURE = 8;
 // The width of the mark of a measured value, and the most points one tooltip names.
 const MARK = 6;
 const MOST_NAMED = 6;
@@ -345,6 +348,7 @@ export function ChartCard({
     if (failed && marked) config[FAILED] = { label: failed.label, color: 'var(--destructive)' };
     // The value axis is fixed at `max`, or at the top a failed interval needs, and hidden either way.
     const top = max ?? marked?.top;
+    const longest = (values: readonly number[]) => Math.max(...values.map((value) => write(value).length));
     const measured = kind === 'line' ? valueScale(measuredValues(data, shown, reference, referenceRange)) : null;
     const hidden = top === undefined ? null : <YAxis hide domain={[0, top]} allowDataOverflow />;
     const scale = measured ? (
@@ -358,7 +362,7 @@ export function ChartCard({
             axisLine={false}
             tickMargin={8}
             tick={AXIS_INK}
-            width="auto"
+            width={longest(measured.ticks) * FIGURE + 12}
         />
     ) : (
         hidden
@@ -407,9 +411,7 @@ export function ChartCard({
     const rows = times ? data.map((point, index) => ({ ...point, [TIME]: times[index] ?? 0 })) : [...data];
     // The numbers of the limits stand in the margin beside the plot.
     const beside =
-        kind === 'line' && referenceRange
-            ? Math.max(write(referenceRange.from).length, write(referenceRange.to).length) * GLYPH + 8
-            : 4;
+        kind === 'line' && referenceRange ? longest([referenceRange.from, referenceRange.to]) * FIGURE + 8 : 4;
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
     const tooltip = marked || pointText ? pointTooltip(config, number, pointText) : undefined;
     // The legend keeps the order of `series`, with failed intervals and then the reference range last.
