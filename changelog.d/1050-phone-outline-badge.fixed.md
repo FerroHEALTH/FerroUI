@@ -1,0 +1,2 @@
+- The outline of a flow, which a phone draws in place of the graph, wraps a long name. It cut the name at the edge of the screen, with no way to read the rest (#1050).
+- The icon of a `StatusBadge` keeps its size when the badge wraps (#1050).

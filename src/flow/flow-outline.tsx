@@ -125,7 +125,7 @@ export function FlowOutline({
                         }}
                         onFocus={() => setActive(item.id)}
                         className={cn(
-                            'flex min-h-9 cursor-default items-center gap-1 rounded-md pr-2 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-accent aria-selected:text-accent-foreground',
+                            'flex min-h-9 cursor-default items-start gap-1 rounded-md pr-2 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-accent aria-selected:text-accent-foreground',
                         )}
                         style={{ paddingLeft: `${(level - 1) * 20 + 4}px` }}
                     >
@@ -133,7 +133,7 @@ export function FlowOutline({
                             <ChevronRightIcon
                                 aria-hidden="true"
                                 className={cn(
-                                    'size-4 shrink-0 transition-transform',
+                                    'mt-2.5 size-4 shrink-0 transition-transform',
                                     !collapsed.has(item.id) && 'rotate-90',
                                 )}
                                 onClick={(event) => {
@@ -142,9 +142,9 @@ export function FlowOutline({
                                 }}
                             />
                         ) : (
-                            <span aria-hidden="true" className="size-4 shrink-0" />
+                            <span aria-hidden="true" className="mt-2.5 size-4 shrink-0" />
                         )}
-                        <span className="truncate">{item.label}</span>
+                        <span className="min-w-0 py-2 wrap-anywhere">{item.label}</span>
                     </li>
                 );
             })}

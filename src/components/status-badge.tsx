@@ -39,7 +39,7 @@ export function StatusBadge({
     const { icon: Icon, className: toneClass } = look[tone];
     return (
         <Badge variant="outline" data-tone={tone} className={cn(toneClass, className)}>
-            <Icon aria-hidden="true" data-icon="inline-start" />
+            <Icon aria-hidden="true" data-icon="inline-start" className="shrink-0" />
             {children}
         </Badge>
     );
