@@ -32,9 +32,18 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * The title of a card, a heading (WCAG 2.2 SC 1.3.1 and 2.4.6). `level` is its place under the
+ * headings around it: 2 without one, under the page's own title, and 3 in a section with a heading.
+ */
+function CardTitle({
+  className,
+  level = 2,
+  ...props
+}: React.ComponentProps<"h2"> & { level?: 2 | 3 | 4 | 5 | 6 }) {
+  const Heading = `h${level}` as const
   return (
-    <div
+    <Heading
       data-slot="card-title"
       className={cn(
         "text-base leading-normal font-medium group-data-[size=sm]/card:text-sm",

@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.9] - 2026-12-23
+
+### Changed
+
+- `CardTitle` is a heading, of level 2 or of the `level` the page gives, where it was a `div` a screen reader's list of headings left out. A console that writes an `h2` inside it drops that heading. The figures of `StatCards` are text and no title (#1053).
+
+### Fixed
+
+- The outline of a flow, which a phone draws in place of the graph, wraps a long name. It cut the name at the edge of the screen, with no way to read the rest (#1050).
+- The icon of a `StatusBadge` keeps its size when the badge wraps (#1050).
+- A sidebar item with pages under it opens when a link leads to one of them, on every visit. It read its active page only when the sidebar was first drawn, so a link into a closed group left it closed. One a person closes stays closed until they go to another page in it (#1052).
+
 ## [0.34.8] - 2026-12-23
 
 ### Fixed
@@ -3959,7 +3971,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...HEAD
+[0.34.9]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...v0.34.9
 [0.34.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...v0.34.8
 [0.34.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...v0.34.7
 [0.34.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...v0.34.6

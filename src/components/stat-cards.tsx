@@ -5,7 +5,7 @@
 import { TrendingDownIcon, TrendingUpIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 
 /** One figure of an overview: its label, its value, an optional trend and one muted line. */
 export type Stat = {
@@ -43,7 +43,7 @@ export function StatCards({ stats }: Readonly<{ stats: readonly Stat[] }>) {
                     <Card key={stat.id} className="gap-2">
                         <CardHeader>
                             <CardDescription>{stat.label}</CardDescription>
-                            <CardTitle className="text-3xl font-semibold tabular-nums">{stat.value}</CardTitle>
+                            <p className="text-3xl leading-normal font-semibold tabular-nums">{stat.value}</p>
                             {stat.trend ? (
                                 <CardAction>
                                     <Badge variant="outline">
