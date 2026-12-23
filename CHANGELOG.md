@@ -11,6 +11,25 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.10] - 2026-12-23
+
+### Added
+
+- `ForbiddenPage` takes `facts`, such as the role a page needs and the roles
+  the person holds, and draws them between its text and its links. `help` is a
+  second link beside the way back (#1059).
+
+### Changed
+
+- The agent kit is for laravel-rust 0.5.0: the nine framework skills of its starter kit, and the playbook with what the release changes for a console. A console copies both with its `laravel-rust` bump (#1055).
+
+### Fixed
+
+- On a phone, a value under a row's first cell that does not fit starts a line
+  of its own, and no line ends in a separator (#1058).
+- The placeholder of an empty select keeps its contrast under the pointer in the
+  dark theme, where it takes the text colour (#1060).
+
 ## [0.34.9] - 2026-12-23
 
 ### Changed
@@ -3971,7 +3990,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...HEAD
+[0.34.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...v0.34.10
 [0.34.9]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...v0.34.9
 [0.34.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...v0.34.8
 [0.34.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...v0.34.7
