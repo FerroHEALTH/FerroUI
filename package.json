@@ -1,6 +1,6 @@
 {
   "name": "@ferrohealth/ui",
-  "version": "0.34.11",
+  "version": "0.34.12",
   "description": "The React layer of the FerroHEALTH consoles: tokens, brand themes, the app shell and the family components on shadcn.",
   "license": "BUSL-1.1",
   "repository": {
@@ -21,7 +21,7 @@
     "./themes/*.css": "./dist/styles/themes/*.css",
     "./flow": {
       "types": "./dist/types/flow/index.d.ts",
-      "import": "./dist/flow.js"
+      "import": "./dist/flow/index.js"
     },
     "./flow.css": "./dist/styles/flow.css"
   },
@@ -39,7 +39,7 @@
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build/finish.mjs",
     "gallery": "vite --config gallery/vite.config.ts",
-    "gallery:build": "vite build --config gallery/vite.config.ts",
+    "gallery:build": "npm run build && vite build --config gallery/vite.config.ts",
     "registry:build": "shadcn build --output build/r",
     "types:check": "tsc --noEmit",
     "lint": "oxlint --deny-warnings && oxfmt --check",

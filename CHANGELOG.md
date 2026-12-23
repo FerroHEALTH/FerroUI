@@ -11,6 +11,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.12] - 2026-12-23
+
+### Changed
+
+- The package holds one file per module, so a console's page loads only the
+  components it imports. No import changes. In the FerroTERM console the first
+  visit to the sign-in page loads 315 kB instead of 478 kB (zstd), and a page
+  that draws no chart no longer loads the chart library (#1064).
+
 ## [0.34.11] - 2026-12-23
 
 ### Added
@@ -4008,7 +4017,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...HEAD
+[0.34.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...v0.34.12
 [0.34.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...v0.34.11
 [0.34.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...v0.34.10
 [0.34.9]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...v0.34.9
