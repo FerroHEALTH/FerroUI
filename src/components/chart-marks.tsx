@@ -4,10 +4,12 @@
 import type { DotItemDotProps } from 'recharts';
 
 /**
- * What a stated value bounds: the real one lies `under` it, as in "< 5.0 mg/L", or `over` it, as in
- * "> 100 mg/L". A laboratory states these where a value is outside what it can measure.
+ * How a stated value differs from a measured one: the real value lies `under` it or at it, as in
+ * "< 5.0 mg/L" and "<= 5.0 mg/L", `over` it or at it, as in "> 100 mg/L" and ">= 100 mg/L", or it is
+ * only `about` it. These are the kinds of the openEHR Reference Model (Data Types,
+ * DV_QUANTIFIED.magnitude_status) that a chart has to tell from a measured value.
  */
-export type PointBound = 'under' | 'over';
+export type PointBound = 'under' | 'over' | 'about';
 
 /** The bound of a drawn row, if its value has one. */
 export type BoundOf = (row: unknown) => PointBound | undefined;
@@ -17,7 +19,10 @@ const POINTED = 4;
 const STROKE = 6;
 const MARK = 'recharts-line-dot';
 
-// An open circle with a stroke towards the side the real value lies on.
+// The sides of the stated value the real one can lie on, 1 for down and -1 for up.
+const SIDES = { under: [1], over: [-1], about: [1, -1] } as const;
+
+// An open circle with a stroke towards each side the real value can lie on.
 function BoundMark({
     x,
     y,
@@ -27,16 +32,17 @@ function BoundMark({
     className,
 }: Readonly<{ x: number; y: number; bound: PointBound; colour: string; active?: boolean; className?: string }>) {
     const radius = active ? POINTED : RADIUS;
-    const side = bound === 'under' ? 1 : -1;
     return (
         <g data-slot="chart-bound" data-bound={bound} stroke={colour} strokeWidth={1.5}>
-            <line x1={x} x2={x} y1={y + side * radius} y2={y + side * (radius + STROKE)} />
+            {SIDES[bound].map((side) => (
+                <line key={side} x1={x} x2={x} y1={y + side * radius} y2={y + side * (radius + STROKE)} />
+            ))}
             <circle className={className} cx={x} cy={y} r={radius} fill="var(--card)" />
         </g>
     );
 }
 
-/** The mark of a measured value, larger when pointed at: a filled one, or an open one with a stroke down or up for a bound. */
+/** The mark of a measured value, larger when pointed at: a filled one, or an open one with a stroke down, up or both for a stated one. */
 export function PointMark({
     cx,
     cy,
@@ -92,9 +98,12 @@ export function MeasuredLine({
 
 function BoundIcon({ bound }: Readonly<{ bound: PointBound }>) {
     return (
-        <svg aria-hidden="true" viewBox="0 0 12 20" className="h-4 w-2.5 shrink-0">
-            <BoundMark x={6} y={10} bound={bound} colour="var(--foreground)" />
-        </svg>
+        // The span keeps the legend from drawing the mark smaller than the chart does.
+        <span aria-hidden="true" className="flex shrink-0">
+            <svg viewBox="0 0 10 20" width={10} height={20}>
+                <BoundMark x={5} y={10} bound={bound} colour="var(--foreground)" />
+            </svg>
+        </span>
     );
 }
 
@@ -102,4 +111,5 @@ function BoundIcon({ bound }: Readonly<{ bound: PointBound }>) {
 export const BOUND_ICONS = {
     under: () => <BoundIcon bound="under" />,
     over: () => <BoundIcon bound="over" />,
+    about: () => <BoundIcon bound="about" />,
 } as const;

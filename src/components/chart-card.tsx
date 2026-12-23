@@ -57,8 +57,8 @@ export type ChartPointText = (drawn: { value: number; series: string; point: Cha
 export type ChartKind = 'area' | 'stacked-bars' | 'line';
 
 /**
- * Says whether one point's value of a `line` chart is only a bound, such as "< 5.0 mg/L": the real
- * value lies `under` or `over` the one the chart draws. `undefined` is a measured value.
+ * Says how one point's value of a `line` chart differs from a measured one: the real value lies `under`
+ * it or at it ("< 5.0 mg/L"), `over` it or at it, or is only `about` it. `undefined` is a measured value.
  */
 export type ChartPointBound = (drawn: { value: number; series: string; point: ChartPoint }) => PointBound | undefined;
 
@@ -437,7 +437,7 @@ export function ChartCard({
             return pointBound({ value, series: key, point: pagePoint(row as ChartRow) });
         };
     };
-    const bounds = (['under', 'over'] as const).filter(
+    const bounds = (['under', 'over', 'about'] as const).filter(
         (bound) => kind === 'line' && rows.some((row) => shown.some((one) => boundOf(one.key)(row) === bound)),
     );
     for (const bound of bounds) config[bound] = { label: messages.chart[bound], icon: BOUND_ICONS[bound] };

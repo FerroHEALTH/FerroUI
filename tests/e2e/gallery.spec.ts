@@ -1122,10 +1122,11 @@ for (const theme of themes) {
             page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
         const stated = card('Results as the laboratory stated them');
         const bounds = stated.locator('.recharts-surface [data-slot="chart-bound"]');
-        await expect(bounds).toHaveCount(2);
+        await expect(bounds).toHaveCount(3);
         await expect(bounds.first()).toHaveAttribute('data-bound', 'under');
-        await expect(stated).toContainText('Lower than the value shown');
-        await expect(stated).toContainText('Higher than the value shown');
+        for (const meaning of ['At most', 'At least', 'About']) {
+            await expect(stated).toContainText(`${meaning} the value shown`);
+        }
         await expect(card('Results over time').locator('[data-slot="range-limit"]')).toHaveText(['5.1', '3.6']);
         await check(page, info, `${theme}/results-bounds`);
     });

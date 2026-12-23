@@ -231,8 +231,9 @@ export const en = {
     },
     chart: {
         more: (n: number) => `and ${grouped('en', n)} more here`,
-        under: 'Lower than the value shown',
-        over: 'Higher than the value shown',
+        under: 'At most the value shown',
+        over: 'At least the value shown',
+        about: 'About the value shown',
     },
     stepper: {
         states: { done: 'Done', current: 'Running', todo: 'To do', failed: 'Failed', cancelled: 'Cancelled' },

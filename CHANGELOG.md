@@ -11,6 +11,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-23
+
+### Added
+
+- `pointBound` of `ChartCard` takes `about` for an approximate value, such as
+  "~ 9 mg/L". Its mark is open, with a stroke up and down (#1068).
+
+### Fixed
+
+- The legend of a bound reads "At most the value shown" and "At least the
+  value shown", which is true for `<=` and `>=` too. Its marks are as large as
+  those in the chart (#1068).
+
 ## [0.35.0] - 2026-12-23
 
 ### Added
@@ -4031,7 +4044,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...HEAD
+[0.35.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...v0.35.0
 [0.34.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...v0.34.12
 [0.34.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...v0.34.11
