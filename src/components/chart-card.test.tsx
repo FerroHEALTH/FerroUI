@@ -342,7 +342,9 @@ describe('ChartCard of measured values', () => {
     ];
     const range = { from: 135, to: 145, label: 'Normal range' };
 
-    function Measured(props: Readonly<Partial<Pick<ChartCardProps, 'data' | 'referenceRange' | 'valueText'>>>) {
+    function Measured(
+        props: Readonly<Partial<Pick<ChartCardProps, 'data' | 'pointBound' | 'referenceRange' | 'valueText'>>>,
+    ) {
         return (
             <ChartCard
                 title="Sodium"
@@ -365,7 +367,7 @@ describe('ChartCard of measured values', () => {
         const [first, second, third] = drawn;
         expect(first?.y).toBeLessThan(third?.y ?? 0);
         expect(third?.y).toBeLessThan(second?.y ?? 0);
-        const path = container.querySelector('.recharts-line-curve')?.getAttribute('d') ?? '';
+        const path = container.querySelector('[data-slot="chart-measured"]')?.getAttribute('d') ?? '';
         expect(path).toMatch(/^M[^C]*L[^C]*L[^C]*$/);
         expect(container.querySelector('.recharts-area')).toBeNull();
     });
@@ -410,12 +412,52 @@ describe('ChartCard of measured values', () => {
         expect(axisTexts(container)).toEqual(['130 mmol/L', '135 mmol/L', '140 mmol/L', '145 mmol/L']);
     });
 
-    it('writes the two limits of the range at the edges of its band', () => {
-        const { container } = render(<Measured referenceRange={range} />);
+    it('writes a limit the axis does not write at the edge of its band', () => {
+        const { container } = render(<Measured referenceRange={{ from: 134.5, to: 145, label: 'Normal range' }} />);
+        const shaded = band(container);
         const limits = [...container.querySelectorAll('[data-slot="range-limit"]')];
-        expect(limits.map((limit) => limit.textContent)).toEqual(['145', '135']);
-        const [upper, lower] = limits.map((limit) => Number(limit.getAttribute('y')));
-        expect(upper).toBeLessThan(lower ?? 0);
+        expect(limits.map((limit) => limit.textContent)).toEqual(['134.5']);
+        expect(Number(limits[0]?.getAttribute('y'))).toBeCloseTo(shaded.y + shaded.height, 1);
+    });
+
+    it('keeps the two limits of a narrow band a line of text apart', () => {
+        const { container } = render(<Measured referenceRange={{ from: 134.1, to: 134.2, label: 'Normal range' }} />);
+        const [upper = 0, lower = 0] = [...container.querySelectorAll('[data-slot="range-limit"]')].map((limit) =>
+            Number(limit.getAttribute('y')),
+        );
+        expect(lower - upper).toBeCloseTo(14, 1);
+    });
+
+    it('draws a bound as an open mark with a stroke to its side, dashed lines and a legend', () => {
+        const { container } = render(
+            <Measured
+                data={[...results, { when: '2026-12-10T08:00:00Z', value: 150 }]}
+                pointBound={({ point, value }) => (value === 128 ? 'under' : point.value === 150 ? 'over' : undefined)}
+            />,
+        );
+        const drawn = [...container.querySelectorAll('.recharts-surface [data-slot="chart-bound"]')].map((mark) => ({
+            bound: mark.getAttribute('data-bound'),
+            fill: mark.querySelector('circle')?.getAttribute('fill'),
+            down:
+                Number(mark.querySelector('line')?.getAttribute('y2')) >
+                Number(mark.querySelector('circle')?.getAttribute('cy')),
+        }));
+        expect(drawn).toContainEqual({ bound: 'under', fill: 'var(--card)', down: true });
+        expect(drawn).toContainEqual({ bound: 'over', fill: 'var(--card)', down: false });
+        expect(marks(container)).toHaveLength(4);
+        expect(container.querySelector('[data-slot="chart-measured"]')).toBeNull();
+        const dashed = container.querySelector('[data-slot="chart-bounded"]');
+        expect(dashed?.getAttribute('d')).toMatch(/^M[^M]*L[^M]*L[^M]*L[^M]*$/);
+        expect(dashed?.getAttribute('stroke-dasharray')).toBe('4 4');
+        const legend = container.querySelector('.recharts-legend-wrapper');
+        expect(legend?.textContent).toBe('SodiumLower than the value shownHigher than the value shown');
+        expect(legend?.querySelectorAll('[data-slot="chart-bound"]')).toHaveLength(2);
+    });
+
+    it('names no bound in the legend when no value has one', () => {
+        const { container } = render(<Measured pointBound={() => undefined} />);
+        expect(container.querySelector('.recharts-legend-wrapper')).toBeNull();
+        expect(container.querySelector('[data-slot="chart-bounded"]')).toBeNull();
     });
 
     it('writes no limit without a range', () => {

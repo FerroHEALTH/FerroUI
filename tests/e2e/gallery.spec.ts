@@ -1076,13 +1076,8 @@ for (const theme of themes) {
         const [first = 0, second = 0, ...rest] = await places();
         const last = rest.at(-1) ?? 0;
         expect((second - first) / (last - first), '502 of the 518 hours').toBeCloseTo(502 / 518, 2);
-        const limits = card.locator('[data-slot="range-limit"]');
-        await expect(limits).toHaveText(['145', '135']);
-        const frame = await placeOf(card);
-        for (const limit of await limits.all()) {
-            const text = await placeOf(limit);
-            expect(text.x + text.width, 'the limit stays inside the card').toBeLessThanOrEqual(frame.x + frame.width);
-        }
+        // The axis writes both limits of this range, so no second number stands beside the plot.
+        await expect(card.locator('[data-slot="range-limit"]')).toHaveCount(0);
         await check(page, info, `${theme}/results-crowded-all`);
         await marks.nth(3).hover({ force: true });
         await expect(card.locator('[data-slot="chart-point"]').filter({ hasText: '129' })).toBeVisible();
@@ -1118,6 +1113,23 @@ test('every number and every mark of a line chart is drawn whole', async ({ page
         await expect(plot.locator('.recharts-line [clip-path], .recharts-line-dots[clip-path]')).toHaveCount(0);
     }
 });
+
+// "< 5.0" is no measured 5.0: its mark is open, with a stroke down, and the legend says what it means.
+for (const theme of themes) {
+    test(`a result with a bound has a mark of its own ${theme}`, async ({ page }, info) => {
+        await open(page, 'results', theme);
+        const card = (title: string) =>
+            page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
+        const stated = card('Results as the laboratory stated them');
+        const bounds = stated.locator('.recharts-surface [data-slot="chart-bound"]');
+        await expect(bounds).toHaveCount(2);
+        await expect(bounds.first()).toHaveAttribute('data-bound', 'under');
+        await expect(stated).toContainText('Lower than the value shown');
+        await expect(stated).toContainText('Higher than the value shown');
+        await expect(card('Results over time').locator('[data-slot="range-limit"]')).toHaveText(['5.1', '3.6']);
+        await check(page, info, `${theme}/results-bounds`);
+    });
+}
 
 // A value the chart is pointed at reads as it was stated, or with every digit it has.
 for (const theme of themes) {

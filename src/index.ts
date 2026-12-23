@@ -9,6 +9,7 @@ export * from './components/audit-trail';
 export * from './components/auth-layout';
 export * from './components/auth-pages';
 export * from './components/chart-card';
+export type { PointBound } from './components/chart-marks';
 export * from './components/command-menu';
 export * from './components/confirm-dialog';
 export * from './components/copy-button';

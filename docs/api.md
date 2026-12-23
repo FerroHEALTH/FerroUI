@@ -240,7 +240,7 @@ void createInertiaApp({
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange?, pointText?, valueText? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange?, pointText?, pointBound?, valueText? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a count or a rate over time),
@@ -249,8 +249,13 @@ void createInertiaApp({
   such as laboratory results: straight lines between the points, a mark at
   every point, one alone included, and no filled area. It draws a value
   axis with two to five round values, fitted to the values, `reference` and
-  `referenceRange` and not started at zero, and writes the two limits of
-  `referenceRange` beside the band. `valueText` writes the numbers of the
+  `referenceRange` and not started at zero, and writes a limit of
+  `referenceRange` beside the plot, at its edge of the band, where the axis
+  does not write it already. `pointBound` (`ChartPointBound`, given
+  `{ value, series, point }`) says that a value is only a bound: `under` for
+  "< 5.0 mg/L", `over` for "> 100 mg/L". It gets an open mark with a stroke
+  down or up, dashed lines and its meaning in the legend; without it the
+  chart draws the bound as a measured value. `valueText` writes the numbers of the
   axis and the limits (language, decimals, unit); write every decimal it is
   given, since a rounded tick names the wrong value. On a `timeAxis` the
   distances are exactly proportional to the time, so results of one day

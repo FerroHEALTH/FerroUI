@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 
-import { ChartCard } from '@/components/chart-card';
+import { ChartCard, type ChartPoint } from '@/components/chart-card';
 import { PageHeader } from '@/components/page-header';
 import { useFormat, useLocale } from '@/i18n';
 
@@ -36,11 +36,12 @@ const dense = [
 const data = results.map(([when, value]) => ({ when, value }));
 
 // Invented results of a second analyte as their laboratory stated them: under the lowest value it
-// measures, with the decimals it reports, and very small.
-const stated = [
-    { when: '2026-12-01T08:00:00Z', value: 5, text: '< 5.0 mg/L' },
+// measures, over the highest, with the decimals it reports, and very small.
+const stated: readonly ChartPoint[] = [
+    { when: '2026-12-01T08:00:00Z', value: 5, text: '< 5.0 mg/L', bound: 'under' },
     { when: '2026-12-08T08:00:00Z', value: 12, text: '12.0 mg/L' },
-    { when: '2026-12-15T08:00:00Z', value: 7.25, text: '7.25 mg/L' },
+    { when: '2026-12-15T08:00:00Z', value: 20, text: '> 20.0 mg/L', bound: 'over' },
+    { when: '2026-12-22T08:00:00Z', value: 7.25, text: '7.25 mg/L' },
 ];
 const traces = [
     { when: '2026-12-01T08:00:00Z', value: 0.0004 },
@@ -101,8 +102,8 @@ export function ResultsExample() {
                 xKey="when"
                 series={[{ key: 'value', label: 'Potassium (mmol/L)' }]}
                 timeAxis={{ tick: dayMonth, point: moment }}
-                referenceRange={{ from: 3.5, to: 5, label: 'Normal range (3.5 to 5.0)' }}
-                summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; three above the 3.5 to 5.0 mmol/L range, the latest 4.3 mmol/L inside it."
+                referenceRange={{ from: 3.6, to: 5.1, label: 'Normal range (3.6 to 5.1)' }}
+                summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; two above the 3.6 to 5.1 mmol/L range, the latest 4.3 mmol/L inside it."
             />
             <CrowdedResults />
             <ChartCard
@@ -122,7 +123,10 @@ export function ResultsExample() {
                 series={[{ key: 'value', label: 'C-reactive protein' }]}
                 timeAxis={{ tick: dayMonth, point: moment }}
                 pointText={({ point }) => String(point.text)}
-                summary="Three results from 1 to 15 Dec 2026: under 5.0, 12.0 and 7.25 mg/L."
+                pointBound={({ point }) =>
+                    point.bound === 'under' || point.bound === 'over' ? point.bound : undefined
+                }
+                summary="Four results from 1 to 22 Dec 2026: under 5.0, 12.0, over 20.0 and 7.25 mg/L."
             />
             <ChartCard
                 title="Very small results"

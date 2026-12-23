@@ -21,6 +21,7 @@ import {
     YAxis,
 } from 'recharts';
 
+import { BOUND_ICONS, MeasuredLine, PointMark, type BoundOf, type PointBound } from '@/components/chart-marks';
 import { valueScale } from '@/components/chart-scale';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -55,6 +56,12 @@ export type ChartPointText = (drawn: { value: number; series: string; point: Cha
  */
 export type ChartKind = 'area' | 'stacked-bars' | 'line';
 
+/**
+ * Says whether one point's value of a `line` chart is only a bound, such as "< 5.0 mg/L": the real
+ * value lies `under` or `over` the one the chart draws. `undefined` is a measured value.
+ */
+export type ChartPointBound = (drawn: { value: number; series: string; point: ChartPoint }) => PointBound | undefined;
+
 /** The intervals of a stacked-bars chart that failed, by their `xKey` value, and the word for them. */
 export type ChartFailed = { label: string; at: readonly string[] };
 
@@ -78,6 +85,8 @@ type ChartRow = Record<string, string | number | null>;
 const FAILED = 'failed-interval';
 const TIME = 'time-axis';
 const RANGE = 'reference-range';
+// The height of a line of the axis's text.
+const LINE = 14;
 // The band is a tint of the muted ink, so the series and a value outside the range read over it.
 const BAND = 'color-mix(in oklab, var(--muted-foreground) 16%, transparent)';
 
@@ -87,7 +96,7 @@ const GAP = 16;
 // A figure of the value axis takes up to 7.7 px in that type. The axis is given its width, since a
 // first digit cut off makes another number, and recharts' own measurement comes too late on a phone.
 const FIGURE = 8;
-// The width of the mark of a measured value, and the most points one tooltip names.
+// The width of the mark of a measured value (chart-marks.tsx), and the most points one tooltip names.
 const MARK = 6;
 const MOST_NAMED = 6;
 // shadcn's ChartContainer colours `.recharts-cartesian-axis-tick text`, which recharts 3.11 no longer draws labels in.
@@ -177,30 +186,28 @@ function TimeXAxis({
     return <XAxis dataKey={TIME} type="number" scale="time" domain={['dataMin', 'dataMax']} {...shared} />;
 }
 
-// The two limits of a range as numbers beside the plot, at the edges of the band. The upper one stands
-// over its edge and the lower one under it, so the numbers of a narrow range stay apart.
-function RangeLimits({ range, write }: Readonly<{ range: ChartReferenceRange; write: (value: number) => string }>) {
+// The limits of a range as numbers beside the plot, each at the height of its edge of the band. A
+// limit the axis already writes needs none. Two limits closer than a line of text keep a line apart.
+function RangeLimits({ limits, write }: Readonly<{ limits: readonly number[]; write: (value: number) => string }>) {
     const plot = usePlotArea();
     const place = useYAxisScale();
     if (!plot || !place) return null;
-    return [
-        { value: range.to, shift: -3 },
-        { value: range.from, shift: 11 },
-    ].map(({ value, shift }) => {
-        const y = place(value);
-        return y === undefined ? null : (
-            <text
-                key={shift}
-                data-slot="range-limit"
-                x={plot.x + plot.width + 6}
-                y={y + shift}
-                fontSize={12}
-                fill="var(--muted-foreground)"
-            >
-                {write(value)}
-            </text>
-        );
-    });
+    const heights = limits.map((limit) => place(limit) ?? 0);
+    const apart = Math.max(...heights) - Math.min(...heights);
+    const spread = limits.length > 1 ? Math.max(0, LINE - apart) / 2 : 0;
+    return limits.map((limit, index) => (
+        <text
+            key={limit}
+            data-slot="range-limit"
+            x={plot.x + plot.width + 6}
+            y={(heights[index] ?? 0) + (index === 0 ? -spread : spread)}
+            dy="0.355em"
+            fontSize={12}
+            fill="var(--muted-foreground)"
+        >
+            {write(limit)}
+        </text>
+    ));
 }
 
 type LegendContentProps = ComponentProps<typeof ChartLegendContent>;
@@ -296,6 +303,7 @@ export type ChartCardProps = {
     reference?: ChartReference;
     referenceRange?: ChartReferenceRange;
     pointText?: ChartPointText;
+    pointBound?: ChartPointBound;
     valueText?: (value: number) => string;
 } & ChartXAxis;
 
@@ -308,7 +316,8 @@ export type ChartCardProps = {
  * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
  * A `line` chart draws what was measured and nothing between: straight lines, a mark at every point, a
  * value axis fitted to the values and the range, and the range's two limits as numbers. `valueText`
- * writes the numbers of that axis and of the limits. On a `timeAxis` its distances are proportional to
+ * writes the numbers of that axis and of the limits. A value `pointBound` calls a bound gets an open mark
+ * with a stroke towards the real value, dashed lines and its meaning in the legend. On a `timeAxis` its distances are proportional to
  * the time, and pointing at a mark names every point the mark covers.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
  * The tooltip writes a value as the exact number in the page's language, or as `pointText` gives it,
@@ -332,6 +341,7 @@ export function ChartCard({
     reference,
     referenceRange,
     pointText,
+    pointBound,
     valueText,
 }: Readonly<ChartCardProps>) {
     const { number } = useFormat();
@@ -411,19 +421,34 @@ export function ChartCard({
     const times = timeAxis && numeric ? moments(data, xKey) : null;
     const rows = times ? data.map((point, index) => ({ ...point, [TIME]: times[index] ?? 0 })) : [...data];
     // The numbers of the limits stand in the margin beside the plot.
-    const beside =
-        kind === 'line' && referenceRange ? longest([referenceRange.from, referenceRange.to]) * FIGURE + 8 : 4;
+    const limits =
+        measured && referenceRange
+            ? [referenceRange.to, referenceRange.from].filter((limit) => !measured.ticks.includes(limit))
+            : [];
+    const beside = limits.length > 0 ? longest(limits) * FIGURE + 8 : 4;
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
     const tooltip = marked || pointText ? pointTooltip(config, number, pointText) : undefined;
     // The legend keeps the order of `series`, with failed intervals and then the reference range last.
     const order = [...shown.map((one) => one.key), FAILED];
+    const boundOf = (key: string): BoundOf => {
+        return (row) => {
+            const value = (row as ChartRow | undefined)?.[key];
+            if (!pointBound || typeof value !== 'number') return undefined;
+            return pointBound({ value, series: key, point: pagePoint(row as ChartRow) });
+        };
+    };
+    const bounds = (['under', 'over'] as const).filter(
+        (bound) => kind === 'line' && rows.some((row) => shown.some((one) => boundOf(one.key)(row) === bound)),
+    );
+    for (const bound of bounds) config[bound] = { label: messages.chart[bound], icon: BOUND_ICONS[bound] };
+    const boundItems = bounds.map((bound) => ({ value: bound, dataKey: bound, type: 'circle' as const }));
     const bandItem = referenceRange
         ? [{ value: referenceRange.label, dataKey: RANGE, color: BAND, type: 'square' as const }]
         : [];
     const legend =
-        shown.length > 1 || marked || referenceRange ? (
+        shown.length > 1 || marked || referenceRange || bounds.length > 0 ? (
             <ChartLegend
-                content={<RangeLegend extra={bandItem} />}
+                content={<RangeLegend extra={[...boundItems, ...bandItem]} />}
                 itemSorter={(item) => order.indexOf(String(item.dataKey))}
             />
         ) : null;
@@ -525,19 +550,22 @@ export function ChartCard({
                                     dataKey={one.key}
                                     type="linear"
                                     stroke={`var(--color-${one.key})`}
-                                    strokeWidth={2}
-                                    dot={{
-                                        r: MARK / 2,
-                                        fill: `var(--color-${one.key})`,
-                                        stroke: 'var(--card)',
-                                        strokeWidth: 1,
-                                    }}
-                                    activeDot={{ r: 4 }}
+                                    shape={
+                                        <MeasuredLine colour={`var(--color-${one.key})`} boundOf={boundOf(one.key)} />
+                                    }
+                                    dot={<PointMark colour={`var(--color-${one.key})`} boundOf={boundOf(one.key)} />}
+                                    activeDot={
+                                        <PointMark
+                                            active
+                                            colour={`var(--color-${one.key})`}
+                                            boundOf={boundOf(one.key)}
+                                        />
+                                    }
                                     isAnimationActive={false}
                                 />
                             ))}
                             {line}
-                            {referenceRange ? <RangeLimits range={referenceRange} write={write} /> : null}
+                            <RangeLimits limits={limits} write={write} />
                         </LineChart>
                     ) : (
                         <AreaChart data={rows} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
@@ -631,13 +659,18 @@ function CoveredPoints({ active, payload, rows, series, moment, text, more }: Re
 }
 
 // The page's own point behind a drawn row, without the keys the card adds to it.
+function pagePoint(row: ChartRow): ChartPoint {
+    const { [TIME]: _time, [FAILED]: _failed, ...point } = row as ChartPoint;
+    return point;
+}
+
+// Writes a value as the page gives it for its own point, or as the exact number.
 function pageText(
     pointText: ChartPointText | undefined,
     write: (value: number) => string,
 ): (value: number, series: string, row: ChartRow) => string {
     return (value, series, row) => {
-        const { [TIME]: _time, [FAILED]: _failed, ...point } = row as ChartPoint;
-        return pointText?.({ value, series, point }) ?? write(value);
+        return pointText?.({ value, series, point: pagePoint(row) }) ?? write(value);
     };
 }
 

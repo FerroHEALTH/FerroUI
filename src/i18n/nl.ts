@@ -231,6 +231,8 @@ export const nl: Messages = {
     },
     chart: {
         more: (n) => `en hier nog ${grouped('nl', n)}`,
+        under: 'Lager dan de getoonde waarde',
+        over: 'Hoger dan de getoonde waarde',
     },
     stepper: {
         states: { done: 'Klaar', current: 'Bezig', todo: 'Nog te doen', failed: 'Mislukt', cancelled: 'Geannuleerd' },
