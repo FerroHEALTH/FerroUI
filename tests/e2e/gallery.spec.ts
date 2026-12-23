@@ -835,18 +835,15 @@ test("a record header's avatar sits beside the name", async ({ page, isMobile })
     await open(page, 'detail', 'light');
     const heading = page.getByRole('heading', { level: 1, name: 'Jordan Sample' });
     const avatar = page.locator('header [data-slot="avatar"]');
-    const [name, mark, column] = await Promise.all([
-        heading.boundingBox(),
-        avatar.boundingBox(),
-        heading.locator('..').boundingBox(),
-    ]);
-    expect(name && mark && column).toBeTruthy();
-    if (!name || !mark || !column) return;
+    const line = page.locator('[data-slot="page-header"] p');
+    const [name, mark, under] = await Promise.all([placeOf(heading), placeOf(avatar), placeOf(line)]);
     expect(mark.x + mark.width).toBeLessThanOrEqual(name.x);
     if (isMobile) {
         expect(Math.abs(mark.y - name.y)).toBeLessThanOrEqual(4);
     } else {
-        expect(Math.abs(mark.y + mark.height / 2 - (column.y + column.height / 2))).toBeLessThanOrEqual(2);
+        expect(name.x, 'the name and its line start together').toBeCloseTo(under.x, 0);
+        const middle = (name.y + under.y + under.height) / 2;
+        expect(Math.abs(mark.y + mark.height / 2 - middle)).toBeLessThanOrEqual(2);
     }
 });
 

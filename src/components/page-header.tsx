@@ -47,7 +47,7 @@ export function PageHeader({
                 className={cn(
                     'grid items-start gap-x-3 gap-y-1 sm:flex sm:flex-wrap sm:items-end sm:gap-x-4 sm:gap-y-3',
                     avatar
-                        ? 'grid-cols-[auto_minmax(0,1fr)_auto] [&_h1]:self-center'
+                        ? 'grid-cols-[auto_minmax(0,1fr)_auto] max-sm:[&_h1]:self-center'
                         : 'grid-cols-[minmax(0,1fr)_auto]',
                 )}
             >
