@@ -1073,9 +1073,14 @@ for (const theme of themes) {
             await plot.hover({ position: { x: 24, y: height / 2 } });
             const tooltip = card.locator('.recharts-tooltip-wrapper');
             await expect(tooltip).toContainText(text);
-            const value = await placeOf(tooltip.getByText(text, { exact: true }));
-            const label = await placeOf(tooltip.locator('span.text-muted-foreground'));
-            expect(value.x - (label.x + label.width), 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
+            // Both in one frame, since the tooltip glides to the point.
+            const gap = await tooltip.evaluate((shown) => {
+                const label = shown.querySelector('span.text-muted-foreground');
+                const value = shown.querySelector('span.font-mono');
+                if (!label || !value) return Number.NaN;
+                return value.getBoundingClientRect().left - label.getBoundingClientRect().right;
+            });
+            expect(gap, 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
             await check(page, info, `${theme}/results-pointed-${name}`);
         }
     });
