@@ -177,6 +177,15 @@ for (const theme of themes) {
         await check(page, info, `${theme}/open-confirm-form-checkbox`);
     });
 
+    // The pointer changes the select's background in the dark theme, under its placeholder.
+    test(`an empty select under the pointer ${theme} passes axe`, async ({ page }, info) => {
+        await open(page, 'form', theme);
+        const team = page.getByRole('combobox', { name: 'Steward team' });
+        await expect(team).toHaveText('Choose a team');
+        await team.hover();
+        await check(page, info, `${theme}/form-select-hovered`);
+    });
+
     test(`the side sheet ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'detail', theme);
         await page.getByRole('button', { name: 'Merge into…' }).click();
