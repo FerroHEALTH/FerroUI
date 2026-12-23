@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.8] - 2026-12-23
+
+### Fixed
+
+- On a phone, the eye of `ForbiddenPage`'s audit note stands before its first word, where it stood at the edge of the page (#1043).
+- The release's milestone check refuses when GitHub gives no answer. It read that as a milestone without an open item (#1045).
+- The title and the line of a sheet wrap before its close button. A long title ran under it (#1046).
+- A link or a button that a table writes under a row's first cell on a phone is at least 24 px high and wide, as WCAG 2.2 SC 2.5.8 asks. It was as high as its small text, about 14 px (#1047).
+- The buttons of a page header wrap as one group, under a title that would keep less than 20 rem beside them. Each button wrapped on its own, so one stayed at the right and the others dropped to the left. On a phone the title and its line take the page's width, with More beside the title and the secondary buttons below; the line stood squeezed beside the buttons (#1048).
+
 ## [0.34.7] - 2026-12-22
 
 ### Fixed
@@ -3949,7 +3959,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...HEAD
+[0.34.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...v0.34.8
 [0.34.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.6...v0.34.7
 [0.34.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.5...v0.34.6
 [0.34.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.4...v0.34.5

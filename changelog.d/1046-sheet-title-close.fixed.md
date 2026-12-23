@@ -1,1 +1,0 @@
-- The title and the line of a sheet wrap before its close button. A long title ran under it (#1046).

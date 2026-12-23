@@ -1,1 +1,0 @@
-- On a phone, the eye of `ForbiddenPage`'s audit note stands before its first word, where it stood at the edge of the page (#1043).

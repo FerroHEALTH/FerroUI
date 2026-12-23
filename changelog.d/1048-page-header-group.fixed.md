@@ -1,1 +1,0 @@
-- The buttons of a page header wrap as one group, under a title that would keep less than 20 rem beside them. Each button wrapped on its own, so one stayed at the right and the others dropped to the left. On a phone the title and its line take the page's width, with More beside the title and the secondary buttons below; the line stood squeezed beside the buttons (#1048).
