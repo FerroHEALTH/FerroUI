@@ -252,10 +252,11 @@ void createInertiaApp({
   `referenceRange` and not started at zero, and writes a limit of
   `referenceRange` beside the plot, at its edge of the band, where the axis
   does not write it already. `pointBound` (`ChartPointBound`, given
-  `{ value, series, point }`) says that a value is only a bound: `under` for
-  "< 5.0 mg/L", `over` for "> 100 mg/L". It gets an open mark with a stroke
-  down or up, dashed lines and its meaning in the legend; without it the
-  chart draws the bound as a measured value. `valueText` writes the numbers of the
+  `{ value, series, point }`) says that a value is not a measured one: `under`
+  for "< 5.0 mg/L" and "<= 5.0 mg/L", `over` for "> 100 mg/L" and
+  ">= 100 mg/L", `about` for "~ 9 mg/L". It gets an open mark with a stroke
+  down, up or both, dashed lines and its meaning in the legend; without it the
+  chart draws the value as a measured one. `valueText` writes the numbers of the
   axis and the limits (language, decimals, unit); write every decimal it is
   given, since a rounded tick names the wrong value. On a `timeAxis` the
   distances are exactly proportional to the time, so results of one day
@@ -281,7 +282,7 @@ void createInertiaApp({
   `{ value, series, point }`: use it where a value has a bound, a unit or a
   stated precision ("< 5.0 mg/L"), which a number cannot say. The chart is
   hidden from a screen reader, so write the values that matter in `summary`
-  in the same words. The value axis draws no labels; a console's own
+  in the same words. The value axis of an area or of bars draws no labels; a console's own
   `Chart` passes `useFormat().number` as the `tickFormatter` of its axis.
   `formatX` writes a category axis's values. A series over time takes
   `timeAxis` (`ChartTimeAxis`, `{ tick, point }`, never beside `formatX`):

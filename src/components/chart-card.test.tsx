@@ -450,8 +450,19 @@ describe('ChartCard of measured values', () => {
         expect(dashed?.getAttribute('d')).toMatch(/^M[^M]*L[^M]*L[^M]*L[^M]*$/);
         expect(dashed?.getAttribute('stroke-dasharray')).toBe('4 4');
         const legend = container.querySelector('.recharts-legend-wrapper');
-        expect(legend?.textContent).toBe('SodiumLower than the value shownHigher than the value shown');
+        expect(legend?.textContent).toBe('SodiumAt most the value shownAt least the value shown');
         expect(legend?.querySelectorAll('[data-slot="chart-bound"]')).toHaveLength(2);
+    });
+
+    it('draws an approximate value as an open mark with a stroke to both sides', () => {
+        const { container } = render(<Measured pointBound={({ value }) => (value === 139 ? 'about' : undefined)} />);
+        const mark = container.querySelector('.recharts-surface [data-bound="about"]');
+        const centre = Number(mark?.querySelector('circle')?.getAttribute('cy'));
+        const ends = [...(mark?.querySelectorAll('line') ?? [])].map(
+            (line) => Number(line.getAttribute('y2')) - centre,
+        );
+        expect(ends).toEqual([9, -9]);
+        expect(container.querySelector('.recharts-legend-wrapper')?.textContent).toBe('SodiumAbout the value shown');
     });
 
     it('names no bound in the legend when no value has one', () => {

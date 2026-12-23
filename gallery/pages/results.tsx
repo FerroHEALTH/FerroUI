@@ -42,7 +42,9 @@ const stated: readonly ChartPoint[] = [
     { when: '2026-12-08T08:00:00Z', value: 12, text: '12.0 mg/L' },
     { when: '2026-12-15T08:00:00Z', value: 20, text: '> 20.0 mg/L', bound: 'over' },
     { when: '2026-12-22T08:00:00Z', value: 7.25, text: '7.25 mg/L' },
+    { when: '2026-12-29T08:00:00Z', value: 9, text: '~ 9 mg/L', bound: 'about' },
 ];
+const bounds = ['under', 'over', 'about'] as const;
 const traces = [
     { when: '2026-12-01T08:00:00Z', value: 0.0004 },
     { when: '2026-12-08T08:00:00Z', value: 0.0000001 },
@@ -123,10 +125,8 @@ export function ResultsExample() {
                 series={[{ key: 'value', label: 'C-reactive protein' }]}
                 timeAxis={{ tick: dayMonth, point: moment }}
                 pointText={({ point }) => String(point.text)}
-                pointBound={({ point }) =>
-                    point.bound === 'under' || point.bound === 'over' ? point.bound : undefined
-                }
-                summary="Four results from 1 to 22 Dec 2026: under 5.0, 12.0, over 20.0 and 7.25 mg/L."
+                pointBound={({ point }) => bounds.find((bound) => bound === point.bound)}
+                summary="Five results from 1 to 29 Dec 2026: under 5.0, 12.0, over 20.0, 7.25 and about 9 mg/L."
             />
             <ChartCard
                 title="Very small results"
