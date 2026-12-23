@@ -197,7 +197,7 @@ function TooltipRow({ colour, label, value }: Readonly<{ colour?: string; label:
     return (
         <>
             <div className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: colour }} />
-            <div className="flex flex-1 items-center justify-between leading-none">
+            <div className="flex flex-1 items-center justify-between gap-3 leading-none">
                 <span className="text-muted-foreground">{label}</span>
                 {value === undefined ? null : (
                     <span className="font-mono font-medium text-foreground tabular-nums">{value}</span>

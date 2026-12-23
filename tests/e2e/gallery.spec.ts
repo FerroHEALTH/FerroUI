@@ -1071,7 +1071,11 @@ for (const theme of themes) {
             const plot = card.locator('.recharts-wrapper');
             const height = (await placeOf(plot)).height;
             await plot.hover({ position: { x: 24, y: height / 2 } });
-            await expect(card.locator('.recharts-tooltip-wrapper')).toContainText(text);
+            const tooltip = card.locator('.recharts-tooltip-wrapper');
+            await expect(tooltip).toContainText(text);
+            const value = await placeOf(tooltip.getByText(text, { exact: true }));
+            const label = await placeOf(tooltip.locator('span.text-muted-foreground'));
+            expect(value.x - (label.x + label.width), 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
             await check(page, info, `${theme}/results-pointed-${name}`);
         }
     });
