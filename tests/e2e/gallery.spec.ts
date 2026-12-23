@@ -701,6 +701,24 @@ for (const theme of themes) {
     });
 }
 
+// The eye of a note that wraps on a phone stands before its first word, never at the edge of the page.
+test('the audit note of a forbidden page keeps its icon beside its text', async ({ page }) => {
+    await open(page, 'forbidden', 'light');
+    const note = page.getByRole('note');
+    await expect(note).toBeVisible();
+    const gap = await note.evaluate((node) => {
+        const words = document.createRange();
+        words.selectNodeContents(node.lastChild ?? node);
+        const first = words.getClientRects()[0];
+        const icon = node.querySelector('svg')?.getBoundingClientRect();
+        return first && icon ? { apart: first.left - icon.right, level: Math.abs(first.top - icon.top) } : null;
+    });
+    expect(gap).not.toBeNull();
+    expect(gap?.apart).toBeGreaterThanOrEqual(0);
+    expect(gap?.apart).toBeLessThanOrEqual(8);
+    expect(gap?.level).toBeLessThanOrEqual(4);
+});
+
 // A record of thirteen views, as many as the largest record of a console has.
 test("a record's thirteen tabs take one row of a desktop", async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone keeps every row of tabs to one line that scrolls');

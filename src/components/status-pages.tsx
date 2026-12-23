@@ -35,7 +35,12 @@ function StatusPage({
                 <EmptyDescription>{description}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent className="max-w-lg">
-                {logged ? <LoggedNote>{t.common.refusalLogged}</LoggedNote> : null}
+                {/* The icon stands in the text, so it stays beside the first word where the line wraps. */}
+                {logged ? (
+                    <LoggedNote className="block [&>svg]:me-1.5 [&>svg]:inline-block [&>svg]:align-text-bottom">
+                        {t.common.refusalLogged}
+                    </LoggedNote>
+                ) : null}
                 <div className="flex flex-wrap justify-center gap-2">{children}</div>
                 <code className="text-xs text-muted-foreground">{t.statusPage.line(code, requestId, at)}</code>
             </EmptyContent>
