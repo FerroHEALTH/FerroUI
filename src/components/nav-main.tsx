@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT AND BUSL-1.1
 
 import { ChevronRightIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { AppLink } from '@/components/link';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -21,7 +21,10 @@ import {
 /** A page under a sidebar item. */
 export type NavSubItem = { title: string; href: string; count?: number | string; isActive?: boolean };
 
-/** A page in the sidebar, or an item that opens to the pages under it. */
+/**
+ * A page in the sidebar, or an item that opens to the pages under it. The item with the active page
+ * opens by itself; `defaultOpen` opens another one at first.
+ */
 export type NavItem = {
     title: string;
     icon?: ReactNode;
@@ -38,14 +41,22 @@ function Count({ value }: Readonly<{ value: number | string | undefined }>) {
     );
 }
 
-function Parent({ item }: Readonly<{ item: NavItem & { items: NavSubItem[] } }>) {
-    const active = item.isActive || item.items.some((page) => page.isActive);
+/**
+ * An item with pages under it. It opens when the page in view becomes one of its pages, on every
+ * visit, and is the reader's to open and close in between: one closed by hand stays closed until
+ * they go to another page in it.
+ */
+function Parent({ item }: Readonly<{ item: NavItem & { items: NavSubItem[]; defaultOpen?: boolean } }>) {
+    // The page of this item in view: its address, or the item itself where it names none of its pages.
+    const active = item.items.find((page) => page.isActive)?.href ?? (item.isActive ? item.title : null);
+    const [open, setOpen] = useState(active !== null || (item.defaultOpen ?? false));
+    const [seen, setSeen] = useState(active);
+    if (active !== seen) {
+        setSeen(active);
+        if (active !== null) setOpen(true);
+    }
     return (
-        <Collapsible
-            defaultOpen={active || item.defaultOpen}
-            className="group/collapsible"
-            render={<SidebarMenuItem />}
-        >
+        <Collapsible open={open} onOpenChange={setOpen} className="group/collapsible" render={<SidebarMenuItem />}>
             <CollapsibleTrigger render={<SidebarMenuButton tooltip={item.title} />}>
                 {item.icon}
                 <span>{item.title}</span>

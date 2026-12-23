@@ -1,0 +1,1 @@
+- A sidebar item with pages under it opens when a link leads to one of them, on every visit. It read its active page only when the sidebar was first drawn, so a link into a closed group left it closed. One a person closes stays closed until they go to another page in it (#1052).
