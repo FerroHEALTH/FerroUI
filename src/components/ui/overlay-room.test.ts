@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { overlayRoom } from './overlay-room';
+import { overlayFocus, overlayRoom } from './overlay-room';
 
 // jsdom lays nothing out, so each part states its height, and the visual viewport is one that shrinks
 // under an on-screen keyboard.
@@ -38,6 +38,7 @@ describe('overlayRoom', () => {
         overlayRoom(element);
         expect(pinned(element)).toEqual([]);
         expect(element.style.scrollPaddingBlock).toBe('');
+        expect(overlayFocus(element)).toBe(true);
     });
 
     it('pins the title and the buttons of a longer one, and scrolls the focus between them', () => {
@@ -46,6 +47,7 @@ describe('overlayRoom', () => {
         expect(pinned(element)).toEqual(['pinHeader', 'pinFooter']);
         expect(element.style.scrollPaddingBlock).toBe('58px 116px');
         expect(element.style.getPropertyValue('--content-height')).toBe('700px');
+        expect(overlayFocus(element)).toBe(element);
     });
 
     it('pins only what leaves enough to read', () => {

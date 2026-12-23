@@ -1091,12 +1091,27 @@ for (const [size, width, height] of [
                 await expect(button).toBeInViewport({ ratio: 1 });
             }
             await page.screenshot({ path: `screenshots/${info.project.name}/long-${name}-${size}.png` });
+            // It opens at its start: the reader sees what is asked before the first field.
+            expect(await dialog.evaluate((popup) => popup.scrollTop)).toBe(0);
+            // Nothing shows past a pinned part: the corner points of the popup belong to it.
+            const edges = await dialog.evaluate((popup) => {
+                const { left, top, bottom, width: wide } = popup.getBoundingClientRect();
+                const at = (y: number, slot: string) =>
+                    document.elementFromPoint(left + wide / 2, y)?.closest(`[data-slot$="${slot}"]`) !== null;
+                return {
+                    header: !('pinHeader' in popup.dataset) || at(top + 4, 'dialog-header'),
+                    footer: !('pinFooter' in popup.dataset) || at(bottom - 4, 'dialog-footer'),
+                };
+            });
+            expect(edges).toEqual({ header: true, footer: true });
             const reached = new Set<string>();
             for (let step = 0; step < 8; step += 1) {
                 await page.keyboard.press('Tab');
                 const focus = await page.evaluate(() => {
                     const at = document.activeElement;
-                    if (!at) return null;
+                    // Beside the popup stand the guards that keep the focus in it.
+                    const popup = at?.closest('[role=dialog], [role=alertdialog]');
+                    if (!at || !popup || at === popup) return null;
                     const { left, top, width: wide, height: tall } = at.getBoundingClientRect();
                     const seen = [0.1, 0.5, 0.9].map((share) =>
                         document.elementFromPoint(left + wide / 2, top + tall * share),
@@ -1106,8 +1121,9 @@ for (const [size, width, height] of [
                         clear: seen.every((hit) => hit !== null && at.contains(hit)),
                     };
                 });
-                expect(focus?.clear, `${focus?.name} lies clear when it has the focus`).toBe(true);
-                reached.add(focus?.name ?? '');
+                if (focus === null) continue;
+                expect(focus.clear, `${focus.name} lies clear when it has the focus`).toBe(true);
+                reached.add(focus.name);
             }
             for (const field of ['name', 'ground', 'reference']) expect([...reached]).toContain(`${name}-${field}`);
             expect([...reached]).toContain(last);

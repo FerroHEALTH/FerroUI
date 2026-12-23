@@ -3,7 +3,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { overlayRoom } from "@/components/ui/overlay-room"
+import { overlayFocus, overlayRoom } from "@/components/ui/overlay-room"
 import { useMergedRef } from "@/hooks/use-merged-ref"
 import { XIcon } from "lucide-react"
 
@@ -57,12 +57,15 @@ function SheetContent({
   size?: keyof typeof sheetSizes
   showCloseButton?: boolean
 }) {
-  const room = useMergedRef(overlayRoom, ref)
+  const popup = React.useRef<HTMLDivElement>(null)
+  const watched = useMergedRef(overlayRoom, popup)
+  const room = useMergedRef(watched, ref)
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Popup
         ref={room}
+        initialFocus={() => overlayFocus(popup.current)}
         data-slot="sheet-content"
         data-side={side}
         data-size={size}

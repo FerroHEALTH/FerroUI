@@ -12,6 +12,15 @@ const FOOTER_SHARE = 0.4;
 const PINNED_SHARE = 0.6;
 
 /**
+ * The element that has the focus when a dialog or a sheet opens: the popup itself when it is longer than
+ * the screen, so it opens at its title and the reader starts there, and the default, the first field or
+ * button, when all of it shows.
+ */
+export function overlayFocus(popup: HTMLElement | null): HTMLElement | true {
+    return popup !== null && 'long' in popup.dataset ? popup : true;
+}
+
+/**
  * The ref of a dialog's or a sheet's popup, which keeps it inside what the reader sees and its title
  * and buttons in sight while the rest scrolls.
  *
@@ -31,6 +40,7 @@ export function overlayRoom(popup: HTMLElement | null): (() => void) | undefined
             popup.style.setProperty('--visible-height', `${height}px`);
             popup.style.setProperty('--visible-top', `${view.scale > 1 ? 0 : Math.round(view.offsetTop)}px`);
         }
+        delete popup.dataset.long;
         delete popup.dataset.pinHeader;
         delete popup.dataset.pinFooter;
         popup.style.removeProperty('--content-height');
@@ -40,6 +50,7 @@ export function overlayRoom(popup: HTMLElement | null): (() => void) | undefined
         popup.style.setProperty('--content-height', `${popup.scrollHeight}px`);
         const { paddingTop, paddingBottom, paddingLeft } = getComputedStyle(popup);
         popup.style.setProperty('--overlay-padding', paddingLeft);
+        popup.dataset.long = '';
         const taken = (part: string, padding: string, gap: number) => {
             const height = popup.querySelector<HTMLElement>(slots(part))?.offsetHeight;
             return height === undefined ? undefined : height + Number.parseFloat(padding) + gap;

@@ -3,7 +3,7 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { overlayRoom } from "@/components/ui/overlay-room"
+import { overlayFocus, overlayRoom } from "@/components/ui/overlay-room"
 import { useMergedRef } from "@/hooks/use-merged-ref"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -46,12 +46,15 @@ function AlertDialogContent({
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
 }) {
-  const room = useMergedRef(overlayRoom, ref)
+  const popup = React.useRef<HTMLDivElement>(null)
+  const watched = useMergedRef(overlayRoom, popup)
+  const room = useMergedRef(watched, ref)
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         ref={room}
+        initialFocus={() => overlayFocus(popup.current)}
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(

@@ -5,7 +5,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { overlayRoom } from "@/components/ui/overlay-room"
+import { overlayFocus, overlayRoom } from "@/components/ui/overlay-room"
 import { useMergedRef } from "@/hooks/use-merged-ref"
 import { XIcon } from "lucide-react"
 
@@ -50,12 +50,15 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
-  const room = useMergedRef(overlayRoom, ref)
+  const popup = React.useRef<HTMLDivElement>(null)
+  const watched = useMergedRef(overlayRoom, popup)
+  const room = useMergedRef(watched, ref)
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         ref={room}
+        initialFocus={() => overlayFocus(popup.current)}
         data-slot="dialog-content"
         className={cn(
           // A flex column, since a sticky child of a grid stays inside its own row.

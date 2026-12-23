@@ -319,15 +319,28 @@ html[data-density="compact"] [data-slot="item"] {
 }
 
 /*
- * The parts of a dialog or a sheet that stay in sight while the rest scrolls (overlay-room.ts). Each
- * takes the padding of the popup beside it, so what scrolls passes under it, and a line marks it.
+ * The parts of a dialog or a sheet that stay in sight while the rest scrolls (overlay-room.ts). A
+ * sticky part stops at the padding of what scrolls, so a long popup hands its padding to its parts.
  */
+[data-long] {
+  padding-top: 0;
+}
+
+[data-long]:not([data-pin-header]) > :first-child {
+  margin-top: var(--overlay-padding);
+}
+
+[data-pin-footer] {
+  padding-bottom: 0;
+}
+
 [data-pin-header] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"], [data-slot="sheet-header"]) {
   position: sticky;
   top: 0;
   z-index: 10;
-  margin: calc(var(--overlay-padding) * -1) calc(var(--overlay-padding) * -1) -6px;
-  padding: calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--pinned-padding, 0px) + 6px);
+  margin: 0 calc(var(--overlay-padding) * -1) -6px;
+  padding: var(--pinned-padding);
+  padding-bottom: calc(var(--pinned-padding) - var(--overlay-padding) + 6px);
   background: var(--popover);
   box-shadow: 0 1px 0 var(--border);
 }
@@ -336,21 +349,23 @@ html[data-density="compact"] [data-slot="item"] {
   position: sticky;
   bottom: 0;
   z-index: 10;
-  margin: -12px calc(var(--overlay-padding) * -1) calc(var(--overlay-padding) * -1);
-  padding: calc(var(--pinned-padding, 0px) + 12px) calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--overlay-padding) + var(--pinned-padding, 0px));
+  margin: -12px calc(var(--overlay-padding) * -1) 0;
+  padding: var(--pinned-padding);
+  padding-top: calc(var(--pinned-padding) - var(--overlay-padding) + 12px);
   background: var(--popover);
   box-shadow: 0 -1px 0 var(--border);
 }
 
-/* A sheet has no padding of its own: its header and footer keep theirs, and the header its room for the close button. */
-[data-slot="sheet-content"] {
+/* A sheet has no padding of its own: its header and footer have it. */
+[data-long] {
+  --pinned-padding: var(--overlay-padding);
+}
+
+[data-slot="sheet-content"][data-long] {
   --pinned-padding: calc(var(--spacing) * 4);
 }
 
-[data-slot="sheet-content"][data-pin-header]:has([data-slot="sheet-close"]) [data-slot="sheet-header"] {
-  padding-right: calc(var(--spacing) * 14);
-}
-
-[data-slot="dialog-content"][data-pin-header]:has(> * > [data-slot="dialog-close"]) [data-slot="dialog-header"] {
+/* A pinned header keeps its words clear of the close button. */
+[data-pin-header]:has(> * > :is([data-slot="dialog-close"], [data-slot="sheet-close"])) :is([data-slot="dialog-header"], [data-slot="sheet-header"]) {
   padding-right: calc(var(--spacing) * 14);
 }
