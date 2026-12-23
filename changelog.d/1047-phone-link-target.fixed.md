@@ -1,0 +1,1 @@
+- A link or a button that a table writes under a row's first cell on a phone is at least 24 px high and wide, as WCAG 2.2 SC 2.5.8 asks. It was as high as its small text, about 14 px (#1047).

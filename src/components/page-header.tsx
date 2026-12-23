@@ -6,11 +6,16 @@ import type { ReactNode } from 'react';
 import { ActionMenu, type MenuAction } from '@/components/action-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useMessages } from '@/i18n';
+import { cn } from 'cn';
 
 /**
  * The head of a page: its title, at most one short line, the one primary action, the secondary
  * buttons, and every other action in the More menu. A record's page passes `avatar`, the initials
  * drawn in a round avatar before the title and hidden from a screen reader, which reads the title.
+ *
+ * The buttons stand beside the title as one group, and as one group under it where the title would
+ * keep less than 20 rem. On a phone the title and its line take the page's width, with More beside
+ * the title and the secondary buttons below.
  *
  * On a phone the primary action moves to a bar at the foot of the page. The bar is a sibling of
  * the header in `AppShell`'s main column, drawn last in it and sticky at the bottom: it stays at
@@ -34,24 +39,50 @@ export function PageHeader({
     children?: ReactNode;
 }>) {
     const t = useMessages();
+    const menu = more && more.length > 0 ? more : null;
     return (
         <>
-            <header className="flex items-start gap-2 sm:flex-wrap sm:items-end">
-                <div className="mr-auto flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+            <header
+                data-slot="page-header"
+                className={cn(
+                    'grid items-start gap-x-3 gap-y-1 sm:flex sm:flex-wrap sm:items-end sm:gap-x-4 sm:gap-y-3',
+                    avatar
+                        ? 'grid-cols-[auto_minmax(0,1fr)_auto] [&_h1]:self-center'
+                        : 'grid-cols-[minmax(0,1fr)_auto]',
+                )}
+            >
+                <div className="contents sm:flex sm:min-w-0 sm:flex-1 sm:basis-80 sm:items-center sm:gap-4">
                     {avatar ? (
                         <Avatar aria-hidden="true" className="size-10 sm:size-11">
                             <AvatarFallback className="font-semibold text-foreground">{avatar}</AvatarFallback>
                         </Avatar>
                     ) : null}
-                    <div className="flex min-w-0 flex-col gap-1">
-                        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
-                        {description ? <p className="text-muted-foreground">{description}</p> : null}
-                        {children}
+                    <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-1">
+                        <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+                        {description ? <p className="col-span-full text-muted-foreground">{description}</p> : null}
+                        {children ? (
+                            <div className="col-span-full flex min-w-0 flex-col items-start gap-1">{children}</div>
+                        ) : null}
                     </div>
                 </div>
-                {secondary}
-                <div className="hidden sm:contents">{primary}</div>
-                {more && more.length > 0 ? <ActionMenu actions={more} label={t.common.more} /> : null}
+                {secondary || primary || menu ? (
+                    <div
+                        data-slot="page-header-actions"
+                        className="contents sm:flex sm:max-w-full sm:flex-wrap sm:items-center sm:gap-2"
+                    >
+                        {secondary ? (
+                            <div className="col-span-full mt-2 flex flex-wrap items-center gap-2 empty:hidden sm:contents">
+                                {secondary}
+                            </div>
+                        ) : null}
+                        <div className="hidden sm:contents">{primary}</div>
+                        {menu ? (
+                            <div className="col-start-[-2] row-start-1 sm:contents">
+                                <ActionMenu actions={menu} label={t.common.more} />
+                            </div>
+                        ) : null}
+                    </div>
+                ) : null}
             </header>
             {primary ? (
                 <div

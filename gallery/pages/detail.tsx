@@ -155,7 +155,10 @@ export function DetailExample() {
             <Sheet open={sheet} onOpenChange={setSheet}>
                 <SheetContent>
                     <SheetHeader>
-                        <SheetTitle>Merge Jordan Sample</SheetTitle>
+                        <SheetTitle>
+                            Merge Jordan Sample-van der Voorbeeld into another person of the regional collaboration of
+                            hospitals
+                        </SheetTitle>
                         <SheetDescription>Pick the person this one merges into. The sources are told.</SheetDescription>
                     </SheetHeader>
                     <div className="px-4">

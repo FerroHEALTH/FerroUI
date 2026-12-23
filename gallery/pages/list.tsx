@@ -38,7 +38,11 @@ const columns: DataTableColumn<DemoRow>[] = [
         enableSorting: false,
         meta: { phone: 'under' },
         cell: ({ row }) =>
-            row.original.sources ? <span className="text-muted-foreground">{row.original.sources}</span> : null,
+            row.original.sources ? (
+                <AppLink href="?page=system" className="underline underline-offset-4">
+                    {row.original.sources}
+                </AppLink>
+            ) : null,
     },
     {
         accessorKey: 'state',

@@ -203,11 +203,13 @@ function TableHead({
 // The values a phone writes under the first cell, each after its column's name for a screen reader.
 // NOTE: no specification governs this: our own design, a value that renders no node hides its entry,
 // and a dot shows only after an entry that shows, so the line never opens or ends on one.
+// A link or a button in it is at least 24 px high and wide, the target WCAG 2.2 SC 2.5.8 asks for,
+// while plain text keeps its line.
 function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>) {
   return (
     <div
       data-slot="table-under"
-      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden [&:not(:has([data-slot=table-under-value]:not(:empty)))]:hidden"
+      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden [&_:is(a,button)]:inline-flex [&_:is(a,button)]:min-h-6 [&_:is(a,button)]:min-w-6 [&_:is(a,button)]:max-w-full [&_:is(a,button)]:items-center [&:not(:has([data-slot=table-under-value]:not(:empty)))]:hidden"
     >
       {values.map((value, index) => (
         <span
