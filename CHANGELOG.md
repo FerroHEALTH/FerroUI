@@ -11,6 +11,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-23
+
 ### Added
 
 - `ChartCard` has a kind for measured values, `line`. It draws straight lines
@@ -4025,7 +4027,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...v0.35.0
 [0.34.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...v0.34.12
 [0.34.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...v0.34.11
 [0.34.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...v0.34.10
