@@ -1059,6 +1059,24 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// The close button stands 16 px from the corner, in a dialog that fits as in one that scrolls.
+for (const height of [900, 320]) {
+    test(`the close button stands in its corner at ${height} px`, async ({ page }, info) => {
+        test.skip(info.project.name === 'phone', 'the sizes are set here, once');
+        await page.setViewportSize({ width: 1280, height });
+        await page.goto('/?page=detail&dialog=save');
+        const dialog = page.getByRole('dialog', { name: 'Save this query' });
+        const corner = async () => {
+            const box = await placeOf(dialog);
+            const close = await placeOf(dialog.getByRole('button', { name: 'Close' }));
+            return [Math.round(close.y - box.y), Math.round(box.x + box.width - close.x - close.width)];
+        };
+        await expect.poll(corner).toEqual([16, 16]);
+        await dialog.evaluate((popup) => popup.scrollTo(0, popup.scrollHeight));
+        await expect.poll(corner).toEqual([16, 16]);
+    });
+}
+
 // A dialog that is longer than the screen scrolls inside it, and by keyboard alone every field and
 // button comes into view and lies under nothing (WCAG 2.2 SC 1.4.10 and 2.4.11): on a small phone,
 // on its side, at 200% zoom of 1440 by 900 and at 400% zoom of 1280 by 1024.

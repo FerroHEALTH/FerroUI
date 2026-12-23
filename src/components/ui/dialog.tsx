@@ -76,7 +76,7 @@ function DialogContent({
               render={
                 <Button
                   variant="ghost"
-                  className="pointer-events-auto sticky top-4 mt-4 mr-4"
+                  className="pointer-events-auto mt-4 mr-4 in-data-long:sticky in-data-long:top-4"
                   size="icon-sm"
                 />
               }

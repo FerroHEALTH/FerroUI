@@ -60,7 +60,7 @@ export function ConfirmDialog({
     return (
         <AlertDialog open={open} onOpenChange={change}>
             <AlertDialogContent>
-                <AlertDialogHeader>
+                <AlertDialogHeader className="gap-0">
                     <AlertDialogTitle>{title}</AlertDialogTitle>
                 </AlertDialogHeader>
                 {/* Beside the header, 6 px under the title: a long description scrolls and the title stays. */}
