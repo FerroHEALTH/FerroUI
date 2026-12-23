@@ -32,6 +32,7 @@ import {
     FlowPlanExample,
 } from './flow';
 import { FormExample } from './form';
+import { HeaderExample } from './header';
 import { ImportExample } from './import';
 import { JsonExample } from './json';
 import { ListExample } from './list';
@@ -153,6 +154,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [{ title: 'Domains', href: '?page=list' }, { title: 'New identifier domain' }],
         Page: FormExample,
+    },
+    {
+        slug: 'header',
+        title: 'A long page header',
+        frame: 'shell',
+        crumbs: [{ title: 'Domains', href: '?page=list' }, { title: 'New identifier domain' }],
+        Page: HeaderExample,
     },
     { slug: 'help', title: 'Help', frame: 'shell', crumbs: [{ title: 'Help' }], Page: HelpExample },
     {

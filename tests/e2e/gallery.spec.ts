@@ -57,6 +57,13 @@ async function openCanvas(page: Page, slug: string) {
     await expect(page.locator('.react-flow__viewport')).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 }
 
+/** Where `target` stands on the page. */
+async function placeOf(target: Locator) {
+    const found = await target.boundingBox();
+    if (!found) throw new Error('the element is not drawn');
+    return found;
+}
+
 // Every page once, in the gallery's brand, light and dark.
 for (const slug of slugs) {
     for (const theme of themes) {
@@ -828,18 +835,15 @@ test("a record header's avatar sits beside the name", async ({ page, isMobile })
     await open(page, 'detail', 'light');
     const heading = page.getByRole('heading', { level: 1, name: 'Jordan Sample' });
     const avatar = page.locator('header [data-slot="avatar"]');
-    const [name, mark, column] = await Promise.all([
-        heading.boundingBox(),
-        avatar.boundingBox(),
-        heading.locator('..').boundingBox(),
-    ]);
-    expect(name && mark && column).toBeTruthy();
-    if (!name || !mark || !column) return;
+    const line = page.locator('[data-slot="page-header"] p');
+    const [name, mark, under] = await Promise.all([placeOf(heading), placeOf(avatar), placeOf(line)]);
     expect(mark.x + mark.width).toBeLessThanOrEqual(name.x);
     if (isMobile) {
         expect(Math.abs(mark.y - name.y)).toBeLessThanOrEqual(4);
     } else {
-        expect(Math.abs(mark.y + mark.height / 2 - (column.y + column.height / 2))).toBeLessThanOrEqual(2);
+        expect(name.x, 'the name and its line start together').toBeCloseTo(under.x, 0);
+        const middle = (name.y + under.y + under.height) / 2;
+        expect(Math.abs(mark.y + mark.height / 2 - middle)).toBeLessThanOrEqual(2);
     }
 });
 
@@ -1034,4 +1038,49 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     );
     expect(shown.some((dots) => dots.length === 1)).toBe(true);
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
+});
+
+// The buttons of the longest page header stand as one group: beside the title, or together under it.
+for (const width of [1024, 1280, 1440, 1508]) {
+    test(`the header's buttons stay together at ${width} px`, async ({ page, isMobile }, info) => {
+        test.skip(isMobile, 'a phone has its own test');
+        await page.setViewportSize({ width, height: 900 });
+        await open(page, 'header', 'light');
+        const header = page.locator('[data-slot="page-header"]');
+        const title = await placeOf(header.getByRole('heading'));
+        const buttons = await Promise.all((await header.getByRole('button').all()).map((button) => placeOf(button)));
+        expect(buttons).toHaveLength(5);
+        const beside = buttons.every((button) => button.x >= title.x + title.width);
+        const under = buttons.every((button) => button.y >= title.y + title.height);
+        expect(beside || under, 'one group, beside the title or under it').toBe(true);
+        await page.screenshot({ path: `screenshots/${info.project.name}/widths/header-${width}.png` });
+    });
+}
+
+test('on a phone the header gives its line the width of the page', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the wide screens have their own test');
+    await open(page, 'header', 'light');
+    const header = page.locator('[data-slot="page-header"]');
+    const whole = await placeOf(header);
+    const line = await placeOf(header.locator('p'));
+    expect(line.width).toBeGreaterThan(whole.width - 2);
+    const more = await placeOf(header.getByRole('button', { name: 'More' }));
+    const title = await placeOf(header.getByRole('heading'));
+    expect(more.y).toBeLessThan(title.y + title.height);
+});
+
+test('the title of a sheet wraps before the close button', async ({ page }) => {
+    await open(page, 'detail', 'light');
+    await page.getByRole('button', { name: 'Merge into…' }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    const close = await placeOf(sheet.getByRole('button', { name: 'Close' }));
+    // The lines of the title's text, not its box, which may reach under the button with no text there.
+    const rights = await sheet.getByRole('heading').evaluate((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return [...range.getClientRects()].map((line) => line.right);
+    });
+    expect(rights.length).toBeGreaterThan(1);
+    for (const right of rights) expect(right).toBeLessThanOrEqual(close.x);
 });

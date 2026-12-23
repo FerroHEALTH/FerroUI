@@ -19,6 +19,7 @@ export const slugs = [
     'flow-plan',
     'forbidden',
     'form',
+    'header',
     'help',
     'import',
     'json',
