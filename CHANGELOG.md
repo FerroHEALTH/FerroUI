@@ -18,8 +18,10 @@ and this project adheres to
 - `ChartCard` has a kind for measured values, `line`. It draws straight lines
   between the points and a mark at every point, a value axis that fits the
   values and does not start at zero, and the two limits of a
-  `referenceRange` as numbers. `valueText` writes those numbers. Keep `area`
-  and `stacked-bars` for counts and rates (#1066).
+  `referenceRange` as numbers. `valueText` writes those numbers. The distances
+  on a `timeAxis` are the time between the points, and pointing at a mark
+  names every point it covers. Keep `area` and `stacked-bars` for counts and
+  rates (#1066).
 
 ## [0.34.12] - 2026-12-23
 

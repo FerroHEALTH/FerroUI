@@ -1059,33 +1059,43 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
-// Six results of one day beside three empty weeks stay six marks, and a phone or a print reads the
-// limits of the range without a pointer.
+// Six results of one day after three empty weeks: the distances are the time between them, a crowded
+// mark names the ones it covers, and the period of seven days opens them up. A phone or a print reads
+// the limits of the range without a pointer.
 for (const theme of themes) {
-    test(`results of one day stand apart ${theme}`, async ({ page }, info) => {
+    test(`results of one day open up ${theme}`, async ({ page }, info) => {
+        const sizes = info.project.name === 'desktop' ? [{ width: 1280, height: 900 }] : [];
         await open(page, 'results', theme);
+        for (const size of sizes) await page.setViewportSize(size);
         const card = page
             .locator('[data-slot="card"]')
             .filter({ has: page.getByRole('heading', { name: 'Six results in one day' }) });
-        await card.scrollIntoViewIfNeeded();
-        const marks = await card
-            .locator('.recharts-line-dot')
-            .evaluateAll((all) => all.map((mark) => Number(mark.getAttribute('cx'))));
-        expect(marks).toHaveLength(7);
-        for (const [index, x] of marks.slice(1).entries()) {
-            expect(x - (marks[index] ?? 0), 'a mark is 6 px wide').toBeGreaterThan(6);
-        }
-        await expect(card.locator('[data-slot="range-limit"]')).toHaveText(['145', '135']);
-        for (const limit of await card.locator('[data-slot="range-limit"]').all()) {
+        const marks = card.locator('.recharts-line-dot');
+        const places = () => marks.evaluateAll((all) => all.map((mark) => Number(mark.getAttribute('cx'))));
+        await expect(marks).toHaveCount(7);
+        const [first = 0, second = 0, ...rest] = await places();
+        const last = rest.at(-1) ?? 0;
+        expect((second - first) / (last - first), '502 of the 518 hours').toBeCloseTo(502 / 518, 2);
+        const limits = card.locator('[data-slot="range-limit"]');
+        await expect(limits).toHaveText(['145', '135']);
+        const frame = await placeOf(card);
+        for (const limit of await limits.all()) {
             const text = await placeOf(limit);
-            const frame = await placeOf(card);
             expect(text.x + text.width, 'the limit stays inside the card').toBeLessThanOrEqual(frame.x + frame.width);
         }
-        await check(page, info, `${theme}/results-one-day`);
-        if (info.project.name === 'desktop') {
-            await page.setViewportSize({ width: 1280, height: 900 });
-            await check(page, info, `${theme}/results-one-day-1280`);
+        await check(page, info, `${theme}/results-crowded-all`);
+        await marks.nth(3).hover({ force: true });
+        await expect(card.locator('[data-slot="chart-point"]').filter({ hasText: '129' })).toBeVisible();
+        expect(await card.locator('[data-slot="chart-point"]').count()).toBeGreaterThan(1);
+        await check(page, info, `${theme}/results-crowded-pointed`);
+        await card.getByRole('button', { name: '7 days' }).click();
+        await expect(marks).toHaveCount(6);
+        await expect(card).toContainText('1 older result is not shown.');
+        const opened = await places();
+        for (const [index, x] of opened.slice(1).entries()) {
+            expect(x - (opened[index] ?? 0), 'two marks of 6 px stand apart').toBeGreaterThan(6);
         }
+        await check(page, info, `${theme}/results-crowded-7-days`);
     });
 }
 

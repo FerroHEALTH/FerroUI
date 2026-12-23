@@ -32,23 +32,3 @@ export function valueScale(values: readonly number[]): ValueScale {
         }
     }
 }
-
-const LEAST_GAP = 0.035;
-
-/**
- * The places of moments across the plot, from 0 to 1, in the order given, which is the order of time.
- * Neighbours keep a small gap and share the rest of the width by the time between them, so six
- * results of one day stay six marks beside a gap of three weeks. Moments an equal time apart stand
- * an equal way apart. One moment alone stands in the middle.
- */
-export function timePlaces(times: readonly number[]): number[] {
-    const first = times[0];
-    const last = times.at(-1);
-    if (first === undefined || last === undefined) return [];
-    const gaps = times.length - 1;
-    if (gaps === 0) return [0.5];
-    const span = last - first;
-    const gap = span > 0 ? Math.min(LEAST_GAP, 0.5 / gaps) : 1 / gaps;
-    const rest = 1 - gap * gaps;
-    return times.map((time, index) => gap * index + (span > 0 ? (rest * (time - first)) / span : 0));
-}

@@ -15,12 +15,13 @@ import {
     ReferenceArea,
     ReferenceLine,
     usePlotArea,
+    useXAxisScale,
     useYAxisScale,
     XAxis,
     YAxis,
 } from 'recharts';
 
-import { timePlaces, valueScale } from '@/components/chart-scale';
+import { valueScale } from '@/components/chart-scale';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
     ChartContainer,
@@ -31,7 +32,7 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useFormat } from '@/i18n';
+import { useFormat, useMessages } from '@/i18n';
 
 /** One series of the chart: the data key it reads and its name in the legend and tooltip. */
 export type ChartSeries = { key: string; label: string };
@@ -83,6 +84,9 @@ const BAND = 'color-mix(in oklab, var(--muted-foreground) 16%, transparent)';
 // A label takes about 7 px a character in the axis's 12 px type, and two labels keep 16 px apart.
 const GLYPH = 7;
 const GAP = 16;
+// The width of the mark of a measured value, and the most points one tooltip names.
+const MARK = 6;
+const MOST_NAMED = 6;
 // shadcn's ChartContainer colours `.recharts-cartesian-axis-tick text`, which recharts 3.11 no longer draws labels in.
 const AXIS_INK = { fill: 'var(--muted-foreground)' };
 
@@ -110,7 +114,6 @@ function inTimeOrder(data: readonly ChartPoint[], xKey: string): ChartPoint[] {
 // The candidates of a time axis: each point whose label differs from the point before it.
 function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: ChartTimeAxis, kind: ChartKind): Tick[] {
     const times = moments(data, xKey);
-    const places = kind === 'line' ? timePlaces(times) : [];
     const low = Math.min(...times);
     const span = Math.max(...times) - low;
     const candidates: Tick[] = [];
@@ -124,9 +127,7 @@ function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: Cha
         candidates.push(
             kind === 'stacked-bars'
                 ? { value: at, label, place: (index + 0.5) / data.length }
-                : kind === 'line'
-                  ? { value: places[index] ?? 0, label, place: places[index] ?? 0 }
-                  : { value: time, label, place: span > 0 ? (time - low) / span : 0 },
+                : { value: time, label, place: span > 0 ? (time - low) / span : 0 },
         );
     });
     return candidates;
@@ -170,7 +171,6 @@ function TimeXAxis({
         tickFormatter: (value: string | number) => labels.get(value) ?? '',
     } as const;
     if (kind === 'stacked-bars') return <XAxis dataKey={xKey} {...shared} />;
-    if (kind === 'line') return <XAxis dataKey={TIME} type="number" domain={[0, 1]} {...shared} />;
     return <XAxis dataKey={TIME} type="number" scale="time" domain={['dataMin', 'dataMax']} {...shared} />;
 }
 
@@ -305,7 +305,8 @@ export type ChartCardProps = {
  * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
  * A `line` chart draws what was measured and nothing between: straight lines, a mark at every point, a
  * value axis fitted to the values and the range, and the range's two limits as numbers. `valueText`
- * writes the numbers of that axis and of the limits; results of one day keep a small gap.
+ * writes the numbers of that axis and of the limits. On a `timeAxis` its distances are proportional to
+ * the time, and pointing at a mark names every point the mark covers.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
  * The tooltip writes a value as the exact number in the page's language, or as `pointText` gives it,
  * since only the page knows a value's bound, unit and stated precision ("< 5.0 mg/L").
@@ -331,6 +332,7 @@ export function ChartCard({
     valueText,
 }: Readonly<ChartCardProps>) {
     const { number } = useFormat();
+    const messages = useMessages();
     const write = valueText ?? number;
     const data = kind === 'line' && timeAxis ? inTimeOrder(given, xKey) : given;
     const shown = series.slice(0, 5);
@@ -403,8 +405,7 @@ export function ChartCard({
         />
     );
     const times = timeAxis && numeric ? moments(data, xKey) : null;
-    const places = times && kind === 'line' ? timePlaces(times) : times;
-    const rows = places ? data.map((point, index) => ({ ...point, [TIME]: places[index] ?? 0 })) : [...data];
+    const rows = times ? data.map((point, index) => ({ ...point, [TIME]: times[index] ?? 0 })) : [...data];
     // The numbers of the limits stand in the margin beside the plot.
     const beside =
         kind === 'line' && referenceRange
@@ -498,7 +499,21 @@ export function ChartCard({
                             <ChartTooltip
                                 cursor={false}
                                 content={
-                                    <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
+                                    timeAxis ? (
+                                        <CoveredPoints
+                                            rows={rows}
+                                            series={shown}
+                                            moment={(row) => timeAxis.point(String(row[xKey]))}
+                                            text={pageText(pointText, number)}
+                                            more={messages.chart.more}
+                                        />
+                                    ) : (
+                                        <ChartTooltipContent
+                                            indicator="dot"
+                                            formatter={tooltip}
+                                            labelFormatter={moment}
+                                        />
+                                    )
                                 }
                             />
                             {legend}
@@ -509,8 +524,13 @@ export function ChartCard({
                                     type="linear"
                                     stroke={`var(--color-${one.key})`}
                                     strokeWidth={2}
-                                    dot={{ r: 3, fill: `var(--color-${one.key})`, strokeWidth: 0 }}
-                                    activeDot={{ r: 5 }}
+                                    dot={{
+                                        r: MARK / 2,
+                                        fill: `var(--color-${one.key})`,
+                                        stroke: 'var(--card)',
+                                        strokeWidth: 1,
+                                    }}
+                                    activeDot={{ r: 4 }}
                                     isAnimationActive={false}
                                 />
                             ))}
@@ -563,6 +583,62 @@ function measuredValues(
     return [...drawn, reference?.value, range?.from, range?.to].filter((value) => typeof value === 'number');
 }
 
+type CoveredProps = {
+    active?: boolean;
+    payload?: readonly { payload?: unknown }[];
+    rows: readonly ChartRow[];
+    series: readonly ChartSeries[];
+    moment: (row: ChartRow) => string;
+    text: (value: number, key: string, row: ChartRow) => string;
+    more: (count: number) => string;
+};
+
+// The tooltip of measured values on a time axis: the point the reader points at and every other whose
+// mark it covers across the plot, in the order of time, since a mark can hide the next one.
+function CoveredPoints({ active, payload, rows, series, moment, text, more }: Readonly<CoveredProps>) {
+    const place = useXAxisScale();
+    const pointed = payload?.[0]?.payload as ChartRow | undefined;
+    const at = pointed ? place?.(pointed[TIME]) : undefined;
+    if (!active || !pointed || at === undefined) return null;
+    const covered = rows.filter((row) => Math.abs((place?.(row[TIME]) ?? Number.NaN) - at) < MARK);
+    const named = covered.slice(0, MOST_NAMED);
+    return (
+        <div className="grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
+            {named.map((row) => (
+                <div key={rows.indexOf(row)} data-slot="chart-point" className="grid gap-1">
+                    <div className="font-medium">{moment(row)}</div>
+                    {series.map((one, index) => {
+                        const value = row[one.key];
+                        return typeof value === 'number' ? (
+                            <div key={one.key} className="flex items-center gap-2">
+                                <TooltipRow
+                                    colour={`var(--chart-${index + 1})`}
+                                    label={one.label}
+                                    value={text(value, one.key, row)}
+                                />
+                            </div>
+                        ) : null;
+                    })}
+                </div>
+            ))}
+            {covered.length > named.length ? (
+                <div className="text-muted-foreground">{more(covered.length - named.length)}</div>
+            ) : null}
+        </div>
+    );
+}
+
+// The page's own point behind a drawn row, without the keys the card adds to it.
+function pageText(
+    pointText: ChartPointText | undefined,
+    write: (value: number) => string,
+): (value: number, series: string, row: ChartRow) => string {
+    return (value, series, row) => {
+        const { [TIME]: _time, [FAILED]: _failed, ...point } = row as ChartPoint;
+        return pointText?.({ value, series, point }) ?? write(value);
+    };
+}
+
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
 
 // The tooltip rows of a card with a point text or a failed interval, which is named without the height
@@ -576,10 +652,8 @@ function pointTooltip(
         const text = () => {
             if (name === FAILED) return undefined;
             if (typeof value !== 'number') return String(value);
-            // The drawn row is the page's point with the card's own keys beside it. Two points can
-            // share a moment, so the row is the one place that says which of them this is.
-            const { [TIME]: _time, [FAILED]: _failed, ...point } = item.payload as ChartPoint;
-            return pointText?.({ value, series: String(name), point }) ?? write(value);
+            // Two points can share a moment, so the drawn row is the one place that says which this is.
+            return pageText(pointText, write)(value, String(name), item.payload as ChartRow);
         };
         return <TooltipRow colour={item.color} label={config[String(name)]?.label ?? name} value={text()} />;
     };

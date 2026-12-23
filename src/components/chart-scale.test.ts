@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { timePlaces, valueScale } from './chart-scale';
+import { valueScale } from './chart-scale';
 
 describe('valueScale', () => {
     it.each([
@@ -25,38 +25,5 @@ describe('valueScale', () => {
 
     it('has an axis when there is no value', () => {
         expect(valueScale([Number.NaN])).toEqual({ low: 0, high: 1, ticks: [0, 1] });
-    });
-});
-
-const DAY = 24 * 60;
-
-describe('timePlaces', () => {
-    it('keeps six results of one day apart beside a gap of three weeks', () => {
-        const day = 21 * DAY;
-        const places = timePlaces([0, day, day + 120, day + 240, day + 360, day + 480, day + 600]);
-        const gaps = places.slice(1).map((place, index) => place - (places[index] ?? 0));
-        expect(places[0]).toBe(0);
-        expect(places.at(-1)).toBeCloseTo(1);
-        expect(gaps[0]).toBeGreaterThan(0.75);
-        for (const gap of gaps.slice(1)) expect(gap).toBeGreaterThanOrEqual(0.035);
-    });
-
-    it('places moments an equal time apart an equal way apart', () => {
-        expect(timePlaces([0, 7, 14, 21, 28])).toEqual([0, 0.25, 0.5, 0.75, 1].map((at) => expect.closeTo(at)));
-    });
-
-    it('keeps two results of one moment apart', () => {
-        expect(timePlaces([5, 5])).toEqual([0, 1]);
-    });
-
-    it('keeps the order of many moments inside the plot', () => {
-        const places = timePlaces(Array.from({ length: 200 }, (_, index) => index ** 2));
-        expect(places.at(-1)).toBeCloseTo(1);
-        expect(places.every((place, index) => index === 0 || place > (places[index - 1] ?? 0))).toBe(true);
-    });
-
-    it('stands one moment in the middle, and none nowhere', () => {
-        expect(timePlaces([42])).toEqual([0.5]);
-        expect(timePlaces([])).toEqual([]);
     });
 });

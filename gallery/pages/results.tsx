@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: BUSL-1.1
 
+import { useState } from 'react';
+
 import { ChartCard } from '@/components/chart-card';
 import { PageHeader } from '@/components/page-header';
 import { useFormat, useLocale } from '@/i18n';
@@ -46,6 +48,43 @@ const traces = [
     { when: '2026-12-15T08:00:00Z', value: 0.00125 },
 ];
 
+const periods = [
+    { value: '7', label: '7 days' },
+    { value: '30', label: '30 days' },
+    { value: 'all', label: 'All' },
+];
+
+// Three weeks between two results and six in one day: the distances are the time between them, so the
+// periods open up the last days, and the caption says what a period leaves out.
+function CrowdedResults() {
+    const { dayMonth, moment, shortTime } = useFormat();
+    const [period, setPeriod] = useState('all');
+    const last = Date.parse(dense.at(-1)?.when ?? '');
+    const from = period === 'all' ? Number.NEGATIVE_INFINITY : last - Number(period) * 86_400_000;
+    const shown = dense.filter((result) => Date.parse(result.when) >= from);
+    const older = dense.length - shown.length;
+    const oneDay = new Set(shown.map((result) => dayMonth(result.when))).size === 1;
+    return (
+        <ChartCard
+            title="Six results in one day"
+            kind="line"
+            data={shown}
+            xKey="when"
+            series={[{ key: 'value', label: 'Sodium (mmol/L)' }]}
+            timeAxis={{ tick: oneDay ? shortTime : dayMonth, point: moment }}
+            referenceRange={{ from: 135, to: 145, label: 'Normal range (135 to 145)' }}
+            periods={periods}
+            period={period}
+            onPeriodChange={setPeriod}
+            summary={
+                older > 0
+                    ? `6 results on 30 Nov 2026, five of them under the 135 to 145 mmol/L range, the latest 136 mmol/L inside it. ${older} older result is not shown.`
+                    : '7 results from 9 to 30 Nov 2026, six of them on 30 Nov; five under the 135 to 145 mmol/L range, the latest 136 mmol/L inside it.'
+            }
+        />
+    );
+}
+
 /** A record's laboratory results after EHR-Results: one analyte over time on a time axis, with its normal range as a band. */
 export function ResultsExample() {
     const { dayMonth, moment } = useFormat();
@@ -65,16 +104,7 @@ export function ResultsExample() {
                 referenceRange={{ from: 3.5, to: 5, label: 'Normal range (3.5 to 5.0)' }}
                 summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; three above the 3.5 to 5.0 mmol/L range, the latest 4.3 mmol/L inside it."
             />
-            <ChartCard
-                title="Six results in one day"
-                kind="line"
-                data={dense}
-                xKey="when"
-                series={[{ key: 'value', label: 'Sodium (mmol/L)' }]}
-                timeAxis={{ tick: dayMonth, point: moment }}
-                referenceRange={{ from: 135, to: 145, label: 'Normal range (135 to 145)' }}
-                summary="Seven results from 9 to 30 Nov 2026, six of them on 30 Nov; five under the 135 to 145 mmol/L range, the latest 136 mmol/L inside it."
-            />
+            <CrowdedResults />
             <ChartCard
                 title="One result"
                 kind="line"

@@ -229,6 +229,9 @@ export const en = {
         today: (time: string) => `Today ${time}`,
         yesterday: (time: string) => `Yesterday ${time}`,
     },
+    chart: {
+        more: (n: number) => `and ${grouped('en', n)} more here`,
+    },
     stepper: {
         states: { done: 'Done', current: 'Running', todo: 'To do', failed: 'Failed', cancelled: 'Cancelled' },
         place: {

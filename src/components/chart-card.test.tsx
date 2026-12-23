@@ -332,6 +332,8 @@ function marks(container: HTMLElement) {
 const axisTexts = (container: HTMLElement) =>
     [...container.querySelectorAll('.recharts-yAxis-tick-labels text')].map((text) => text.textContent);
 
+const day = (at: number) => new Date(Date.UTC(2026, 10, 1) + at * 86_400_000).toISOString();
+
 describe('ChartCard of measured values', () => {
     const results = [
         { when: '2026-11-30T14:00:00Z', value: 133 },
@@ -368,9 +370,39 @@ describe('ChartCard of measured values', () => {
         expect(container.querySelector('.recharts-area')).toBeNull();
     });
 
-    it('draws one result alone', () => {
+    it('keeps the distances between the points proportional to the time between them', () => {
+        const { container } = render(
+            <Measured data={[0, 21, 21.25, 21.5].map((at) => ({ when: day(at), value: 130 + at }))} />,
+        );
+        const [first = 0, second = 0, third = 0, last = 0] = marks(container).map((mark) => mark.x);
+        const width = last - first;
+        expect((second - first) / width).toBeCloseTo(21 / 21.5, 5);
+        expect((third - second) / width).toBeCloseTo(0.25 / 21.5, 5);
+    });
+
+    it('names every point the pointed mark covers, in the order of time', () => {
+        const { container } = render(<Measured />);
+        const named = [...container.querySelectorAll('[data-slot="chart-point"]')];
+        expect(named.map((point) => point.textContent)).toEqual([
+            '2026-11-30T06:00:00ZSodium128',
+            '2026-11-30T14:00:00ZSodium133',
+        ]);
+    });
+
+    it('says how many more points a mark covers than it names', () => {
+        const crowd = Array.from({ length: 9 }, (_, index) => ({ when: '2026-11-30T06:00:00Z', value: 128 + index }));
+        const { container } = render(<Measured data={[...crowd, { when: '2026-12-30T06:00:00Z', value: 130 }]} />);
+        expect(container.querySelectorAll('[data-slot="chart-point"]')).toHaveLength(6);
+        expect(container.querySelector('.recharts-tooltip-wrapper')?.textContent).toMatch(/and 3 more here$/);
+    });
+
+    it('draws one result alone, in the middle', () => {
         const { container } = render(<Measured data={results.slice(0, 1)} />);
         expect(marks(container)).toHaveLength(1);
+        const lines = [...container.querySelectorAll('.recharts-cartesian-grid-horizontal line')];
+        const from = Number(lines[0]?.getAttribute('x1'));
+        const to = Number(lines[0]?.getAttribute('x2'));
+        expect(marks(container)[0]?.x).toBeCloseTo((from + to) / 2, 0);
     });
 
     it('writes round values on an axis that does not start at zero, as the page writes them', () => {

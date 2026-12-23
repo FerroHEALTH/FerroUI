@@ -253,8 +253,11 @@ void createInertiaApp({
   `referenceRange` beside the band. `valueText` writes the numbers of the
   axis and the limits (language, decimals, unit); write every decimal it is
   given, since a rounded tick names the wrong value. On a `timeAxis` the
-  points stand in the order of time, and neighbours keep a small gap beside
-  the time between them, so six results of one day stay six marks. More than one series draws a legend, in the
+  distances are exactly proportional to the time, so results of one day
+  crowd beside an empty month: give the card `periods`, name in `summary`
+  how many older results a period leaves out, and keep the results in a
+  table on the page. Pointing at a mark names every point it covers, six at
+  most and the number of the rest. More than one series draws a legend, in the
   order of `series`. `failed` (`{ label, at }`, stacked-bars only) names the
   `xKey` values of the intervals that failed: each draws as a bar at full
   height in the destructive colour, a quarter above the tallest answered

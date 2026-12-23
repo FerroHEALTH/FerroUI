@@ -229,6 +229,9 @@ export const nl: Messages = {
         today: (time: string) => `Vandaag ${time}`,
         yesterday: (time: string) => `Gisteren ${time}`,
     },
+    chart: {
+        more: (n) => `en hier nog ${grouped('nl', n)}`,
+    },
     stepper: {
         states: { done: 'Klaar', current: 'Bezig', todo: 'Nog te doen', failed: 'Mislukt', cancelled: 'Geannuleerd' },
         place: {
