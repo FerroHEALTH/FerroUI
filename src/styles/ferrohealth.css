@@ -10,7 +10,7 @@
 @import "./vendor/shadcn/tailwind.css";
 
 /* The package's own class names, for the console's Tailwind to generate. */
-@source "../index.js";
+@source "../**/*.js";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -316,4 +316,41 @@ html[data-density="compact"] [data-slot="item"] {
 
 [data-slot="table-container"][data-more-end]:not([data-pin-end]) {
   --table-fade-end: transparent;
+}
+
+/*
+ * The parts of a dialog or a sheet that stay in sight while the rest scrolls (overlay-room.ts). Each
+ * takes the padding of the popup beside it, so what scrolls passes under it, and a line marks it.
+ */
+[data-pin-header] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"], [data-slot="sheet-header"]) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: calc(var(--overlay-padding) * -1) calc(var(--overlay-padding) * -1) -6px;
+  padding: calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--pinned-padding, 0px) + 6px);
+  background: var(--popover);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+[data-pin-footer] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: -12px calc(var(--overlay-padding) * -1) calc(var(--overlay-padding) * -1);
+  padding: calc(var(--pinned-padding, 0px) + 12px) calc(var(--overlay-padding) + var(--pinned-padding, 0px)) calc(var(--overlay-padding) + var(--pinned-padding, 0px));
+  background: var(--popover);
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+/* A sheet has no padding of its own: its header and footer keep theirs, and the header its room for the close button. */
+[data-slot="sheet-content"] {
+  --pinned-padding: calc(var(--spacing) * 4);
+}
+
+[data-slot="sheet-content"][data-pin-header]:has([data-slot="sheet-close"]) [data-slot="sheet-header"] {
+  padding-right: calc(var(--spacing) * 14);
+}
+
+[data-slot="dialog-content"][data-pin-header]:has(> * > [data-slot="dialog-close"]) [data-slot="dialog-header"] {
+  padding-right: calc(var(--spacing) * 14);
 }

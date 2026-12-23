@@ -11,6 +11,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.2] - 2026-12-24
+
+### Fixed
+
+- A dialog, a confirmation and a side sheet stay inside what the reader sees,
+  also with an on-screen keyboard open, and what does not fit scrolls inside
+  them (#1070). The title and the buttons stay in sight as long as enough
+  height is left to read what lies between, and the close button always does.
+  Before, a form in a `ConfirmDialog` could have its title and its buttons
+  outside a small screen. A console changes nothing.
+- The stylesheet names every module of the package to Tailwind, where it named
+  one that holds imports alone since 0.34.12. The classes a console generates
+  are the same (#1070).
+
 ## [0.35.1] - 2026-12-23
 
 ### Added
@@ -4044,7 +4058,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...HEAD
+[0.35.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...v0.35.2
 [0.35.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...v0.35.0
 [0.34.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...v0.34.12
