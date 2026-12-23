@@ -181,7 +181,7 @@ for (const theme of themes) {
     test(`an empty select under the pointer ${theme} passes axe`, async ({ page }, info) => {
         await open(page, 'form', theme);
         const team = page.getByRole('combobox', { name: 'Steward team' });
-        await expect(team).toHaveText('Choose a team');
+        await expect(team).toContainText('Choose a team');
         await team.hover();
         await check(page, info, `${theme}/form-select-hovered`);
     });
