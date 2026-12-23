@@ -203,29 +203,32 @@ function TableHead({
 // The values a phone writes under the first cell, each after its column's name for a screen reader.
 // NOTE: no specification governs this: our own design, a value that renders no node hides its entry,
 // and a dot shows only after an entry that shows, so the line never opens or ends on one.
+// An entry that wraps starts a new line, and the clip hides its dot, which stands left of the cell.
 // A link or a button in it is at least 24 px high and wide, the target WCAG 2.2 SC 2.5.8 asks for,
 // while plain text keeps its line.
 function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>) {
   return (
     <div
       data-slot="table-under"
-      className="mt-0.5 text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere] sm:hidden [&_:is(a,button)]:inline-flex [&_:is(a,button)]:min-h-6 [&_:is(a,button)]:min-w-6 [&_:is(a,button)]:max-w-full [&_:is(a,button)]:items-center [&:not(:has([data-slot=table-under-value]:not(:empty)))]:hidden"
+      className="mt-0.5 text-xs whitespace-normal [clip-path:inset(-4px)] text-muted-foreground [overflow-wrap:anywhere] sm:hidden [&_:is(a,button)]:inline-flex [&_:is(a,button)]:min-h-6 [&_:is(a,button)]:min-w-6 [&_:is(a,button)]:max-w-full [&_:is(a,button)]:items-center [&:not(:has([data-slot=table-under-value]:not(:empty)))]:hidden"
     >
-      {values.map((value, index) => (
-        <span
-          key={value.label}
-          data-slot="table-under-entry"
-          className="[&:has(>[data-slot=table-under-value]:empty)]:hidden"
-        >
-          {index > 0 ? (
-            <span aria-hidden="true" data-slot="table-under-dot" className="hidden [[data-slot=table-under-entry]:has(>[data-slot=table-under-value]:not(:empty))~*>&]:inline">
-              {" · "}
-            </span>
-          ) : null}
-          <span className="sr-only">{value.label}: </span>
-          <span data-slot="table-under-value">{value.value}</span>
-        </span>
-      ))}
+      <div className="-ms-4 flex flex-wrap items-center">
+        {values.map((value, index) => (
+          <span
+            key={value.label}
+            data-slot="table-under-entry"
+            className="relative max-w-full ps-4 [&:has(>[data-slot=table-under-value]:empty)]:hidden"
+          >
+            {index > 0 ? (
+              <span aria-hidden="true" data-slot="table-under-dot" className="absolute start-0 hidden w-4 text-center [[data-slot=table-under-entry]:has(>[data-slot=table-under-value]:not(:empty))~*>&]:inline">
+                {" · "}
+              </span>
+            ) : null}
+            <span className="sr-only">{value.label}: </span>
+            <span data-slot="table-under-value">{value.value}</span>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

@@ -25,7 +25,13 @@ const states: [string, Tone][] = [
     ['Inactive', 'neutral'],
 ];
 // A person registered here with no outside source has none, so a phone line opens on its state.
-const sources = ['Hospital EHR · Laboratory', 'GP network', 'Pharmacy · GP network', 'Laboratory', ''];
+const sources = [
+    'Regional hospital EHR · Laboratory · GP network',
+    'GP network',
+    'Pharmacy · GP network',
+    'Laboratory',
+    '',
+];
 
 /** The rows of one page of an invented list of 312 persons. */
 export function demoRows(pageIndex: number, pageSize: number, total = 312): DemoRow[] {

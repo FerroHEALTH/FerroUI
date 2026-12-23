@@ -73,6 +73,28 @@ export function ForbiddenExample() {
     );
 }
 
+/** No access, with what the console knows of the refusal and a second way out. */
+export function ForbiddenFactsExample() {
+    return (
+        <ForbiddenPage
+            title="You do not have access to this page"
+            description="This page needs a role your account does not hold. Ask an administrator for it."
+            facts={[
+                { id: 'needed', label: 'Role needed', value: 'Records administrator' },
+                {
+                    id: 'held',
+                    label: 'Your roles',
+                    value: 'Data steward, REGIONAL_EXCHANGE_COORDINATOR_WITH_READ_ACCESS',
+                },
+            ]}
+            back={{ label: 'Back to the overview', href: '?page=overview' }}
+            help={{ label: 'Get help', href: '?page=help' }}
+            requestId="req-8f22b5"
+            at="18 Dec 2026 14:05"
+        />
+    );
+}
+
 /** Not found. */
 export function NotFoundExample() {
     return (

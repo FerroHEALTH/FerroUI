@@ -1050,6 +1050,33 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// An entry that does not fit starts a line of its own, and its dot is clipped away with it.
+test('no line under the first cell opens or ends on a dot when it wraps', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a desktop shows each value in its column');
+    await open(page, 'list', 'light');
+    const lines = page.locator('[data-slot="table-under"]');
+    await expect(lines.first()).toBeVisible();
+    const entries = await lines.evaluateAll((all) =>
+        all.flatMap((line) => {
+            // The clip leaves 4 px around the line for a focus ring.
+            const start = line.getBoundingClientRect().left - 4;
+            const shown = [...line.querySelectorAll('[data-slot="table-under-entry"]')].filter(
+                (entry) => entry.getBoundingClientRect().width > 0,
+            );
+            return shown.slice(1).map((entry, index) => {
+                const before = shown[index]?.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(entry.querySelector('[data-slot="table-under-dot"]') ?? entry);
+                const wraps = before !== undefined && entry.getBoundingClientRect().top >= before.bottom - 1;
+                return { wraps, clipped: range.getBoundingClientRect().right <= start };
+            });
+        }),
+    );
+    expect(entries.some((entry) => entry.wraps)).toBe(true);
+    expect(entries.some((entry) => !entry.wraps)).toBe(true);
+    for (const entry of entries) expect(entry.clipped).toBe(entry.wraps);
+});
+
 // The buttons of the longest page header stand as one group: beside the title, or together under it.
 for (const width of [1024, 1280, 1440, 1508]) {
     test(`the header's buttons stay together at ${width} px`, async ({ page, isMobile }, info) => {

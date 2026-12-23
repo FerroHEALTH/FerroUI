@@ -4,6 +4,7 @@
 import { CloudOffIcon, ExternalLinkIcon, FileQuestionIcon, RotateCwIcon, ShieldXIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { type Definition, DefinitionList } from '@/components/definition-list';
 import { AppLink } from '@/components/link';
 import { LoggedNote } from '@/components/logged-note';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -24,8 +25,17 @@ function StatusPage({
     requestId,
     at,
     logged,
+    facts = [],
     children,
-}: Readonly<StatusPageProps & { code: number; icon: ReactNode; logged?: boolean; children: ReactNode }>) {
+}: Readonly<
+    StatusPageProps & {
+        code: number;
+        icon: ReactNode;
+        logged?: boolean;
+        facts?: readonly Definition[];
+        children: ReactNode;
+    }
+>) {
     const t = useMessages();
     return (
         <Empty className="flex-none">
@@ -35,6 +45,11 @@ function StatusPage({
                 <EmptyDescription>{description}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent className="max-w-lg">
+                {facts.length > 0 ? (
+                    <div className="w-full text-start">
+                        <DefinitionList items={facts} />
+                    </div>
+                ) : null}
                 {/* The icon stands in the text, so it stays beside the first word where the line wraps. */}
                 {logged ? (
                     <LoggedNote className="block [&>svg]:me-1.5 [&>svg]:inline-block [&>svg]:align-text-bottom">
@@ -48,13 +63,33 @@ function StatusPage({
     );
 }
 
-/** No access (403): the role needed and held, that the refusal is logged, and a way back. */
-export function ForbiddenPage({ back, ...props }: Readonly<StatusPageProps & { back: StatusLink }>) {
+/**
+ * No access (403): what was refused, that the refusal is logged, and a way back.
+ *
+ * `facts` are what the console knows of the refusal, such as the role needed and the roles held, and
+ * `help` is a second way out beside `back`.
+ */
+export function ForbiddenPage({
+    back,
+    help,
+    ...props
+}: Readonly<
+    StatusPageProps & {
+        back: StatusLink;
+        help?: StatusLink;
+        facts?: readonly Definition[];
+    }
+>) {
     return (
         <StatusPage {...props} code={403} icon={<ShieldXIcon aria-hidden="true" />} logged>
             <AppLink href={back.href} className={buttonVariants({ variant: 'outline' })}>
                 {back.label}
             </AppLink>
+            {help ? (
+                <AppLink href={help.href} className={buttonVariants({ variant: 'ghost' })}>
+                    {help.label}
+                </AppLink>
+            ) : null}
         </StatusPage>
     );
 }

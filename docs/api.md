@@ -169,8 +169,11 @@ void createInertiaApp({
 
 ## Pages inside the shell
 
-- `ForbiddenPage({ title, description, back, requestId?, at? })`: 403, with
-  the line that the refusal is logged. `back` is `{ label, href }`.
+- `ForbiddenPage({ title, description, back, help?, facts?, requestId?, at? })`:
+  403, with the line that the refusal is logged. `back` and `help`, a second
+  way out beside it, are `{ label, href }`. `facts` are the items of a
+  `DefinitionList`, such as the role needed and the roles held, drawn between
+  the text and the links.
 - `OverviewPage({ description, primary, stats, attention, charts, details? })`:
   the first page of every console, top to bottom: the title "Overview"
   from the catalog with `description` and the one `primary` action;

@@ -487,6 +487,38 @@ describe('the status pages', () => {
         expect(screen.getByRole('note')).toBeVisible();
     });
 
+    it('draws the facts of a refusal between its text and its links, with a second way out', () => {
+        render(
+            <ForbiddenPage
+                title="You do not have access to this page"
+                description="This page needs a role your account does not hold."
+                facts={[
+                    {
+                        id: 'needed',
+                        label: 'Role needed',
+                        value: 'Records administrator',
+                    },
+                    { id: 'held', label: 'Your roles', value: 'CLINICIAN' },
+                ]}
+                back={{ label: 'Back', href: '/back' }}
+                help={{ label: 'Get help', href: '/help' }}
+            />,
+        );
+        const needed = screen.getByText('Records administrator');
+        const back = screen.getByRole('link', { name: 'Back' });
+        const after = Node.DOCUMENT_POSITION_FOLLOWING;
+        expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(['Role needed', 'Your roles']);
+        expect(screen.getByText(/needs a role/).compareDocumentPosition(needed) & after).toBe(after);
+        expect(needed.compareDocumentPosition(back) & after).toBe(after);
+        expect(screen.getByRole('link', { name: 'Get help' })).toHaveAttribute('href', '/help');
+    });
+
+    it('draws no list and one link for a refusal without facts and help', () => {
+        render(<ForbiddenPage title="No access" description="Ask." facts={[]} back={{ label: 'Back', href: '/b' }} />);
+        expect(screen.queryByRole('term')).not.toBeInTheDocument();
+        expect(screen.getAllByRole('link')).toHaveLength(1);
+    });
+
     it('offers the next places on a 404', () => {
         render(<NotFoundPage title="Nothing here" description="Gone." links={[{ label: 'Search', href: '/s' }]} />);
         expect(screen.getByText('Error 404')).toBeVisible();
