@@ -12,6 +12,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const teams = [
+    { value: 'radiology', label: 'Radiology desk' },
+    { value: 'registration', label: 'Registration desk' },
+];
 
 // The gallery has no server: a submit only shows the toast a console shows after its save.
 function submit(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
@@ -60,6 +66,21 @@ export function FormExample() {
                         <FieldLabel htmlFor="note">Note</FieldLabel>
                         <Input id="note" name="note" aria-describedby="note-help" />
                         <FieldDescription id="note-help">Shown to stewards beside the domain.</FieldDescription>
+                    </Field>
+                    <Field>
+                        <FieldLabel id="team-label">Steward team</FieldLabel>
+                        <Select items={teams} name="team">
+                            <SelectTrigger className="w-full" aria-labelledby="team-label">
+                                <SelectValue placeholder="Choose a team" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {teams.map((team) => (
+                                    <SelectItem key={team.value} value={team.value}>
+                                        {team.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </Field>
                     <ChoiceField
                         legend="Kind"

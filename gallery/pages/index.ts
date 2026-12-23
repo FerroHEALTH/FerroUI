@@ -48,6 +48,7 @@ import { RunExample } from './run';
 import {
     EmptyExample,
     ForbiddenExample,
+    ForbiddenFactsExample,
     LoadingExample,
     NotFoundExample,
     StatesExample,
@@ -147,6 +148,13 @@ export const pages: GalleryPage[] = [
         frame: 'shell',
         crumbs: [home, { title: 'No access' }],
         Page: ForbiddenExample,
+    },
+    {
+        slug: 'forbidden-facts',
+        title: 'No access (403) with its facts',
+        frame: 'shell',
+        crumbs: [home, { title: 'No access' }],
+        Page: ForbiddenFactsExample,
     },
     {
         slug: 'form',

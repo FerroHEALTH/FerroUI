@@ -18,6 +18,7 @@ export const slugs = [
     'flow-pipeline',
     'flow-plan',
     'forbidden',
+    'forbidden-facts',
     'form',
     'header',
     'help',
