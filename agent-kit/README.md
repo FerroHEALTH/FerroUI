@@ -18,7 +18,7 @@ No specification governs the kit: our own design.
 
 | Path | What it is | Where it goes in a product |
 |---|---|---|
-| `.agents/skills/` | The eight Agent Skills of the starter kit `laravel/rust` at the pinned version, verbatim, MIT, with `LICENSE.md` and `PROVENANCE.md` | `.agents/skills/`, each skill symlinked into `.claude/skills/` |
+| `.agents/skills/` | The nine Agent Skills of the starter kit `laravel/rust` at the pinned version, verbatim, MIT, with `LICENSE.md` and `PROVENANCE.md` | `.agents/skills/`, each skill symlinked into `.claude/skills/` |
 | `rules/console-laravel.md` | The playbook: the framework, the family's choices and their traps, with citations | `.claude/rules/console-laravel.md` |
 | `skills/` | The family skills: `console-components`, `console-i18n`, `console-props-privacy`, `console-sign-in`, `console-screens-in-ci` | `.claude/skills/` |
 | `agents/` | `ui-implementer` and `ui-reviewer`, on Opus | `.claude/agents/` |
@@ -36,7 +36,7 @@ mkdir -p .agents/skills .claude/skills .claude/agents .claude/hooks .claude/rule
 cp "$kit/.agents/skills/LICENSE.md" "$kit/.agents/skills/PROVENANCE.md" .agents/skills/
 for skill in "$kit"/.agents/skills/*/; do
   name="$(basename "$skill")"
-  case "$name" in database-and-models | queues-and-workflows) continue ;; esac
+  case "$name" in ai-sdk | database-and-models | queues-and-workflows) continue ;; esac
   cp -R "$skill" ".agents/skills/$name"
   ln -s "../../.agents/skills/$name" ".claude/skills/$name"
 done
@@ -46,7 +46,7 @@ cp "$kit"/hooks/*.sh .claude/hooks/
 cp "$kit/rules/console-laravel.md" .claude/rules/
 ```
 
-A console has no database, so the loop leaves out `database-and-models`
+A console has no database and calls no model, so the loop leaves out `ai-sdk`, `database-and-models`
 and `queues-and-workflows`; a console that gets a database copies them too.
 
 Then, in the same pull request:
