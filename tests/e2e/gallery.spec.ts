@@ -1084,3 +1084,27 @@ test('the title of a sheet wraps before the close button', async ({ page }) => {
     expect(rights.length).toBeGreaterThan(1);
     for (const right of rights) expect(right).toBeLessThanOrEqual(close.x);
 });
+
+test('a badge that wraps keeps the size of its icon', async ({ page }) => {
+    await open(page, 'header', 'light');
+    const badge = page.locator('[data-slot="page-header"] [data-slot="badge"]').last();
+    const usual = await placeOf(page.locator('[data-slot="page-header"] [data-slot="badge"]').first().locator('svg'));
+    const wrapped = await placeOf(badge.locator('svg'));
+    expect(wrapped.width).toBeCloseTo(usual.width, 0);
+});
+
+test('a long name in the outline of a flow wraps, and every word shows', async ({ page, isMobile }) => {
+    await open(page, 'flow-columns', 'light');
+    if (!isMobile) await page.getByRole('button', { name: 'List' }).click();
+    const item = page.getByRole('treeitem').nth(1);
+    const label = item.locator('span').last();
+    const before = await placeOf(item);
+    expect(before.height).toBeGreaterThanOrEqual(24);
+    await label.evaluate((node) => {
+        node.textContent = 'Caller: ' + 'A long name of the regional collaboration of invented hospitals '.repeat(5);
+    });
+    const after = await placeOf(item);
+    expect(after.height).toBeGreaterThan(before.height);
+    expect(await label.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await item.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+});

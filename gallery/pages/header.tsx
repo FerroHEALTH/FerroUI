@@ -25,6 +25,10 @@ export function HeaderExample() {
             ]}
         >
             <StatusBadge tone="ok">In use</StatusBadge>
+            <StatusBadge tone="warn" className="h-auto text-left whitespace-normal">
+                A later version of this template waits for the approval of a second reviewer in the regional
+                collaboration
+            </StatusBadge>
         </PageHeader>
     );
 }
