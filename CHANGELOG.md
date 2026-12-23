@@ -11,6 +11,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-23
+
+### Added
+
+- `ChartCard` has a kind for measured values, `line`. It draws straight lines
+  between the points and a mark at every point, a value axis that fits the
+  values and does not start at zero, and the limits of a `referenceRange` as
+  numbers. `valueText` writes those numbers. With `pointBound` a stated
+  bound, such as "< 5.0 mg/L", gets an open mark with a stroke towards the
+  real value, so it does not read as a measured 5.0. The distances on a
+  `timeAxis` are the time between the points, and pointing at a mark names
+  every point it covers. Keep `area` and `stacked-bars` for counts and rates
+  (#1066).
+
 ## [0.34.12] - 2026-12-23
 
 ### Changed
@@ -4017,7 +4031,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...v0.35.0
 [0.34.12]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...v0.34.12
 [0.34.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...v0.34.11
 [0.34.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...v0.34.10

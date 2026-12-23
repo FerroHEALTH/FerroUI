@@ -240,12 +240,29 @@ void createInertiaApp({
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange?, pointText? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange?, pointText?, pointBound?, valueText? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
-  alternative. `kind` is `area` (the default, a line over time) or
+  alternative. `kind` is `area` (the default, a count or a rate over time),
   `stacked-bars` (a bar per interval with a segment per series, in the
-  accent at falling strength). More than one series draws a legend, in the
+  accent at falling strength) or `line`. Use `line` for measured values,
+  such as laboratory results: straight lines between the points, a mark at
+  every point, one alone included, and no filled area. It draws a value
+  axis with two to five round values, fitted to the values, `reference` and
+  `referenceRange` and not started at zero, and writes a limit of
+  `referenceRange` beside the plot, at its edge of the band, where the axis
+  does not write it already. `pointBound` (`ChartPointBound`, given
+  `{ value, series, point }`) says that a value is only a bound: `under` for
+  "< 5.0 mg/L", `over` for "> 100 mg/L". It gets an open mark with a stroke
+  down or up, dashed lines and its meaning in the legend; without it the
+  chart draws the bound as a measured value. `valueText` writes the numbers of the
+  axis and the limits (language, decimals, unit); write every decimal it is
+  given, since a rounded tick names the wrong value. On a `timeAxis` the
+  distances are exactly proportional to the time, so results of one day
+  crowd beside an empty month: give the card `periods`, name in `summary`
+  how many older results a period leaves out, and keep the results in a
+  table on the page. Pointing at a mark names every point it covers, six at
+  most and the number of the rest. More than one series draws a legend, in the
   order of `series`. `failed` (`{ label, at }`, stacked-bars only) names the
   `xKey` values of the intervals that failed: each draws as a bar at full
   height in the destructive colour, a quarter above the tallest answered

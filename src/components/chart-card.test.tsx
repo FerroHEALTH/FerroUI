@@ -321,3 +321,147 @@ describe('ChartCard writes the value of a point', () => {
         expect(shownValue(container)).toBe('0.0004');
     });
 });
+
+function marks(container: HTMLElement) {
+    return [...container.querySelectorAll('.recharts-line-dot')].map((dot) => ({
+        x: Number(dot.getAttribute('cx')),
+        y: Number(dot.getAttribute('cy')),
+    }));
+}
+
+const axisTexts = (container: HTMLElement) =>
+    [...container.querySelectorAll('.recharts-yAxis-tick-labels text')].map((text) => text.textContent);
+
+const day = (at: number) => new Date(Date.UTC(2026, 10, 1) + at * 86_400_000).toISOString();
+
+describe('ChartCard of measured values', () => {
+    const results = [
+        { when: '2026-11-30T14:00:00Z', value: 133 },
+        { when: '2026-11-09T08:00:00Z', value: 139 },
+        { when: '2026-11-30T06:00:00Z', value: 128 },
+    ];
+    const range = { from: 135, to: 145, label: 'Normal range' };
+
+    function Measured(
+        props: Readonly<Partial<Pick<ChartCardProps, 'data' | 'pointBound' | 'referenceRange' | 'valueText'>>>,
+    ) {
+        return (
+            <ChartCard
+                title="Sodium"
+                kind="line"
+                data={results}
+                xKey="when"
+                series={[{ key: 'value', label: 'Sodium' }]}
+                timeAxis={{ tick: (at) => at.slice(5, 10), point: (at) => at }}
+                summary="Three results."
+                {...props}
+            />
+        );
+    }
+
+    it('draws straight lines through a mark at every point, in the order of time, and no area', () => {
+        const { container } = render(<Measured />);
+        const drawn = marks(container);
+        expect(drawn).toHaveLength(3);
+        expect(drawn.map((mark) => mark.x)).toEqual(drawn.map((mark) => mark.x).toSorted((a, b) => a - b));
+        const [first, second, third] = drawn;
+        expect(first?.y).toBeLessThan(third?.y ?? 0);
+        expect(third?.y).toBeLessThan(second?.y ?? 0);
+        const path = container.querySelector('[data-slot="chart-measured"]')?.getAttribute('d') ?? '';
+        expect(path).toMatch(/^M[^C]*L[^C]*L[^C]*$/);
+        expect(container.querySelector('.recharts-area')).toBeNull();
+    });
+
+    it('keeps the distances between the points proportional to the time between them', () => {
+        const { container } = render(
+            <Measured data={[0, 21, 21.25, 21.5].map((at) => ({ when: day(at), value: 130 + at }))} />,
+        );
+        const [first = 0, second = 0, third = 0, last = 0] = marks(container).map((mark) => mark.x);
+        const width = last - first;
+        expect((second - first) / width).toBeCloseTo(21 / 21.5, 5);
+        expect((third - second) / width).toBeCloseTo(0.25 / 21.5, 5);
+    });
+
+    it('names every point the pointed mark covers, in the order of time', () => {
+        const { container } = render(<Measured />);
+        const named = [...container.querySelectorAll('[data-slot="chart-point"]')];
+        expect(named.map((point) => point.textContent)).toEqual([
+            '2026-11-30T06:00:00ZSodium128',
+            '2026-11-30T14:00:00ZSodium133',
+        ]);
+    });
+
+    it('says how many more points a mark covers than it names', () => {
+        const crowd = Array.from({ length: 9 }, (_, index) => ({ when: '2026-11-30T06:00:00Z', value: 128 + index }));
+        const { container } = render(<Measured data={[...crowd, { when: '2026-12-30T06:00:00Z', value: 130 }]} />);
+        expect(container.querySelectorAll('[data-slot="chart-point"]')).toHaveLength(6);
+        expect(container.querySelector('.recharts-tooltip-wrapper')?.textContent).toMatch(/and 3 more here$/);
+    });
+
+    it('draws one result alone, in the middle', () => {
+        const { container } = render(<Measured data={results.slice(0, 1)} />);
+        expect(marks(container)).toHaveLength(1);
+        const lines = [...container.querySelectorAll('.recharts-cartesian-grid-horizontal line')];
+        const from = Number(lines[0]?.getAttribute('x1'));
+        const to = Number(lines[0]?.getAttribute('x2'));
+        expect(marks(container)[0]?.x).toBeCloseTo((from + to) / 2, 0);
+    });
+
+    it('writes round values on an axis that does not start at zero, as the page writes them', () => {
+        const { container } = render(<Measured referenceRange={range} valueText={(value) => `${value} mmol/L`} />);
+        expect(axisTexts(container)).toEqual(['130 mmol/L', '135 mmol/L', '140 mmol/L', '145 mmol/L']);
+    });
+
+    it('writes a limit the axis does not write at the edge of its band', () => {
+        const { container } = render(<Measured referenceRange={{ from: 134.5, to: 145, label: 'Normal range' }} />);
+        const shaded = band(container);
+        const limits = [...container.querySelectorAll('[data-slot="range-limit"]')];
+        expect(limits.map((limit) => limit.textContent)).toEqual(['134.5']);
+        expect(Number(limits[0]?.getAttribute('y'))).toBeCloseTo(shaded.y + shaded.height, 1);
+    });
+
+    it('keeps the two limits of a narrow band a line of text apart', () => {
+        const { container } = render(<Measured referenceRange={{ from: 134.1, to: 134.2, label: 'Normal range' }} />);
+        const [upper = 0, lower = 0] = [...container.querySelectorAll('[data-slot="range-limit"]')].map((limit) =>
+            Number(limit.getAttribute('y')),
+        );
+        expect(lower - upper).toBeCloseTo(14, 1);
+    });
+
+    it('draws a bound as an open mark with a stroke to its side, dashed lines and a legend', () => {
+        const { container } = render(
+            <Measured
+                data={[...results, { when: '2026-12-10T08:00:00Z', value: 150 }]}
+                pointBound={({ point, value }) => (value === 128 ? 'under' : point.value === 150 ? 'over' : undefined)}
+            />,
+        );
+        const drawn = [...container.querySelectorAll('.recharts-surface [data-slot="chart-bound"]')].map((mark) => ({
+            bound: mark.getAttribute('data-bound'),
+            fill: mark.querySelector('circle')?.getAttribute('fill'),
+            down:
+                Number(mark.querySelector('line')?.getAttribute('y2')) >
+                Number(mark.querySelector('circle')?.getAttribute('cy')),
+        }));
+        expect(drawn).toContainEqual({ bound: 'under', fill: 'var(--card)', down: true });
+        expect(drawn).toContainEqual({ bound: 'over', fill: 'var(--card)', down: false });
+        expect(marks(container)).toHaveLength(4);
+        expect(container.querySelector('[data-slot="chart-measured"]')).toBeNull();
+        const dashed = container.querySelector('[data-slot="chart-bounded"]');
+        expect(dashed?.getAttribute('d')).toMatch(/^M[^M]*L[^M]*L[^M]*L[^M]*$/);
+        expect(dashed?.getAttribute('stroke-dasharray')).toBe('4 4');
+        const legend = container.querySelector('.recharts-legend-wrapper');
+        expect(legend?.textContent).toBe('SodiumLower than the value shownHigher than the value shown');
+        expect(legend?.querySelectorAll('[data-slot="chart-bound"]')).toHaveLength(2);
+    });
+
+    it('names no bound in the legend when no value has one', () => {
+        const { container } = render(<Measured pointBound={() => undefined} />);
+        expect(container.querySelector('.recharts-legend-wrapper')).toBeNull();
+        expect(container.querySelector('[data-slot="chart-bounded"]')).toBeNull();
+    });
+
+    it('writes no limit without a range', () => {
+        const { container } = render(<Measured />);
+        expect(container.querySelector('[data-slot="range-limit"]')).toBeNull();
+    });
+});

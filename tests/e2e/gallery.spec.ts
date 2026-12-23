@@ -1059,6 +1059,78 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// Six results of one day after three empty weeks: the distances are the time between them, a crowded
+// mark names the ones it covers, and the period of seven days opens them up. A phone or a print reads
+// the limits of the range without a pointer.
+for (const theme of themes) {
+    test(`results of one day open up ${theme}`, async ({ page }, info) => {
+        const sizes = info.project.name === 'desktop' ? [{ width: 1280, height: 900 }] : [];
+        await open(page, 'results', theme);
+        for (const size of sizes) await page.setViewportSize(size);
+        const card = page
+            .locator('[data-slot="card"]')
+            .filter({ has: page.getByRole('heading', { name: 'Six results in one day' }) });
+        const marks = card.locator('.recharts-line-dot');
+        const places = () => marks.evaluateAll((all) => all.map((mark) => Number(mark.getAttribute('cx'))));
+        await expect(marks).toHaveCount(7);
+        const [first = 0, second = 0, ...rest] = await places();
+        const last = rest.at(-1) ?? 0;
+        expect((second - first) / (last - first), '502 of the 518 hours').toBeCloseTo(502 / 518, 2);
+        // The axis writes both limits of this range, so no second number stands beside the plot.
+        await expect(card.locator('[data-slot="range-limit"]')).toHaveCount(0);
+        await check(page, info, `${theme}/results-crowded-all`);
+        await marks.nth(3).hover({ force: true });
+        await expect(card.locator('[data-slot="chart-point"]').filter({ hasText: '129' })).toBeVisible();
+        expect(await card.locator('[data-slot="chart-point"]').count()).toBeGreaterThan(1);
+        await check(page, info, `${theme}/results-crowded-pointed`);
+        await card.getByRole('button', { name: '7 days' }).click();
+        await expect(marks).toHaveCount(6);
+        await expect(card).toContainText('1 older result is not shown.');
+        const opened = await places();
+        for (const [index, x] of opened.slice(1).entries()) {
+            expect(x - (opened[index] ?? 0), 'two marks of 6 px stand apart').toBeGreaterThan(6);
+        }
+        await check(page, info, `${theme}/results-crowded-7-days`);
+    });
+}
+
+// A number of the value axis with its first digit cut off is another number, and a mark at the edge
+// of the plot is a result as any other.
+test('every number and every mark of a line chart is drawn whole', async ({ page }) => {
+    await open(page, 'results', 'light');
+    const plots = page.locator('svg.recharts-surface', { has: page.locator('.recharts-line') });
+    await expect(plots).toHaveCount(5);
+    for (const plot of await plots.all()) {
+        const frame = await placeOf(plot);
+        const numbers = plot.locator('.recharts-yAxis-tick-labels text, [data-slot="range-limit"]');
+        expect(await numbers.count()).toBeGreaterThan(1);
+        for (const number of await numbers.all()) {
+            const text = await placeOf(number);
+            const name = await number.textContent();
+            expect(text.x, `${name} starts inside the chart`).toBeGreaterThanOrEqual(frame.x);
+            expect(text.x + text.width, `${name} ends inside the chart`).toBeLessThanOrEqual(frame.x + frame.width);
+        }
+        await expect(plot.locator('.recharts-line [clip-path], .recharts-line-dots[clip-path]')).toHaveCount(0);
+    }
+});
+
+// "< 5.0" is no measured 5.0: its mark is open, with a stroke down, and the legend says what it means.
+for (const theme of themes) {
+    test(`a result with a bound has a mark of its own ${theme}`, async ({ page }, info) => {
+        await open(page, 'results', theme);
+        const card = (title: string) =>
+            page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
+        const stated = card('Results as the laboratory stated them');
+        const bounds = stated.locator('.recharts-surface [data-slot="chart-bound"]');
+        await expect(bounds).toHaveCount(2);
+        await expect(bounds.first()).toHaveAttribute('data-bound', 'under');
+        await expect(stated).toContainText('Lower than the value shown');
+        await expect(stated).toContainText('Higher than the value shown');
+        await expect(card('Results over time').locator('[data-slot="range-limit"]')).toHaveText(['5.1', '3.6']);
+        await check(page, info, `${theme}/results-bounds`);
+    });
+}
+
 // A value the chart is pointed at reads as it was stated, or with every digit it has.
 for (const theme of themes) {
     test(`the values of a chart are written in full ${theme}`, async ({ page }, info) => {
@@ -1068,9 +1140,7 @@ for (const theme of themes) {
             ['Very small results', '0.0004', 'small'],
         ] as const) {
             const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
-            const plot = card.locator('.recharts-wrapper');
-            const height = (await placeOf(plot)).height;
-            await plot.hover({ position: { x: 24, y: height / 2 } });
+            await card.locator('.recharts-line-dot').first().hover();
             const tooltip = card.locator('.recharts-tooltip-wrapper');
             await expect(tooltip).toContainText(text);
             // Both in one frame, since the tooltip glides to the point.
