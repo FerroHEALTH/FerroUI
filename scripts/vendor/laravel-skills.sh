@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Cadasto B.V.
 # SPDX-License-Identifier: BUSL-1.1
-# scripts/vendor/laravel-skills.sh: copies the eight Agent Skills a new
+# scripts/vendor/laravel-skills.sh: copies the Agent Skills a new
 # Laravel for Rust application ships (`.agents/skills/` of the starter kit
 # `laravel/rust`) and its `LICENSE.md`, verbatim, into
 # agent-kit/.agents/skills/ with a PROVENANCE.md. The pin is the row

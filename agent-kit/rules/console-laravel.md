@@ -636,7 +636,7 @@ and Fluent goes, because every page string now renders in React.
 - Family rules: one issue and one PR per product per upgrade; pin `=0.5.0`
   (Judgement, stricter than `"0.5"` plus the lockfile); re-read the
   CHANGELOG and docs index for features that replace own code, filing a
-  Task for each one not adopted; copy the eight skills verbatim from the
+  Task for each one not adopted; copy the skills verbatim from the
   starter kit `laravel/rust` at the matching tag and record the commit (ref
   app rule).
 - 0.5.0 items for consoles: `Request::ip_network()` for an own rate limit
@@ -651,10 +651,11 @@ and Fluent goes, because every page string now renders in React.
 ## 11. Agents
 
 - **Shipped with the scaffold.** `AGENTS.md` (layout, commands,
-  conventions), `CLAUDE.md` importing `@AGENTS.md`, eight skills:
+  conventions), `CLAUDE.md` importing `@AGENTS.md`, nine skills:
   `writing-laravel-rust-apps` (with `scripts/docs-path.mjs`),
   `database-and-models`, `validation-and-input`, `auth-and-authorization`,
-  `queues-and-workflows`, `testing-laravel-rust-apps`, `inertia-frontend`,
+  `queues-and-workflows`, `ai-sdk`, `testing-laravel-rust-apps`,
+  `inertia-frontend`,
   `upgrading-laravel-rust` (FW development §Project instructions and
   skills). A console uses the first, the third, the fourth (pages and
   request guards only), the sixth, the seventh and the last.

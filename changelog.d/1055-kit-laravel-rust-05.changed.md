@@ -1,1 +1,1 @@
-- The agent kit is for laravel-rust 0.5.0: the eight framework skills of its starter kit, and the playbook with what the release changes for a console. A console copies both with its `laravel-rust` bump (#1055).
+- The agent kit is for laravel-rust 0.5.0: the nine framework skills of its starter kit, and the playbook with what the release changes for a console. A console copies both with its `laravel-rust` bump (#1055).
