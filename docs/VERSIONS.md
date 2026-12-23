@@ -22,7 +22,7 @@ were read from the npm registry on 2026-12-18.
 | Vite, Vitest | `8.4.4`, `5.1.2` |
 | oxlint, oxfmt | `1.98.0`, `0.83.0` |
 | Playwright, axe | `1.66.1`, `@axe-core/playwright` `4.14.1` (CI only) |
-| Laravel for Rust | `laravel-rust` `0.4.0`, the version every console pins (`=0.4.0`); the agent kit's skills come from the starter kit `laravel/rust` at tag `v0.4.0`, commit `7ea488936809e5f708c9a137fec987337a674cbc` |
+| Laravel for Rust | `laravel-rust` `0.5.0`, the version every console pins (`=0.5.0`); the agent kit's skills come from the starter kit `laravel/rust` at tag `v0.5.0`, commit `2b825621c61a6118256dcc3186a084f18ef2da4b` |
 
 ## CI tools
 
