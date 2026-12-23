@@ -220,7 +220,7 @@ function TableUnderLine({ values }: Readonly<{ values: readonly TableUnder[] }>)
             className="relative max-w-full ps-4 [&:has(>[data-slot=table-under-value]:empty)]:hidden"
           >
             {index > 0 ? (
-              <span aria-hidden="true" data-slot="table-under-dot" className="absolute start-0 hidden w-4 text-center [[data-slot=table-under-entry]:has(>[data-slot=table-under-value]:not(:empty))~*>&]:inline">
+              <span aria-hidden="true" data-slot="table-under-dot" className="absolute inset-y-0 start-0 hidden w-4 items-center justify-center [[data-slot=table-under-entry]:has(>[data-slot=table-under-value]:not(:empty))~*>&]:flex">
                 {" · "}
               </span>
             ) : null}
