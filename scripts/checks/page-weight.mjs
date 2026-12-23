@@ -15,7 +15,8 @@ import { build } from 'vite';
 const root = join(import.meta.dirname, '..', '..');
 const { exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
-// The gzip bytes of script a first visit to the sign-in page may load, React included.
+// The gzip bytes of script a first visit to the sign-in page may load, React included: the
+// 203,768 measured for 0.34.12 and a little room.
 const BUDGET = 208_000;
 
 // The libraries that draw charts, calendars, tables and graphs.
@@ -101,7 +102,14 @@ for (const page of ['sign-in', 'overview', 'list', 'graph']) {
         failures.push(`the ${page} page holds no library, so the check sees nothing`);
     if (page !== 'sign-in') continue;
     if (libraries.length) failures.push(`the sign-in page loads ${libraries.join(', ')}, which it does not draw with`);
-    if (bytes > BUDGET) failures.push(`the sign-in page loads ${bytes} bytes, more than its ${BUDGET}`);
+    if (bytes > BUDGET) {
+        failures.push(
+            `the sign-in page loads ${bytes} bytes, more than its ${BUDGET}. Find what came in: a dependency's ` +
+                'new version, or an import the shell or the sign-in page did not have. Move that import to the ' +
+                'page that draws with it. Raise the budget only for something the sign-in page itself needs, ' +
+                'and name it and its bytes in the pull request.',
+        );
+    }
 }
 for (const failure of failures) process.stderr.write(`page-weight: ${failure}\n`);
 process.exit(failures.length ? 1 : 0);

@@ -39,7 +39,7 @@
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build/finish.mjs",
     "gallery": "vite --config gallery/vite.config.ts",
-    "gallery:build": "vite build --config gallery/vite.config.ts",
+    "gallery:build": "npm run build && vite build --config gallery/vite.config.ts",
     "registry:build": "shadcn build --output build/r",
     "types:check": "tsc --noEmit",
     "lint": "oxlint --deny-warnings && oxfmt --check",
