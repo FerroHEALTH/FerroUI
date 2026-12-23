@@ -14,10 +14,12 @@ export default defineConfig({
     plugins: [react()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     build: {
-        lib: { entry: { index: 'src/index.ts', flow: 'src/flow/index.ts' }, formats: ['es'] },
+        lib: { entry: ['src/index.ts', 'src/flow/index.ts'], formats: ['es'] },
         sourcemap: true,
         rollupOptions: {
             external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),
+            // One file per source module, so a console's bundler gives a page only what it imports.
+            output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
         },
     },
     test: {

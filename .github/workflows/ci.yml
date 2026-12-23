@@ -183,6 +183,9 @@ jobs:
       - name: Build the package
         if: ${{ !cancelled() }}
         run: npm run build
+      - name: A sign-in page loads no chart, calendar, table or graph
+        if: ${{ !cancelled() }}
+        run: node scripts/checks/page-weight.mjs
       - name: Build the registry
         if: ${{ !cancelled() }}
         run: npm run registry:build
