@@ -23,6 +23,19 @@ const results = [
 ] as const;
 const data = results.map(([when, value]) => ({ when, value }));
 
+// Invented results of a second analyte as their laboratory stated them: under the lowest value it
+// measures, with the decimals it reports, and very small.
+const stated = [
+    { when: '2026-12-01T08:00:00Z', value: 5, text: '< 5.0 mg/L' },
+    { when: '2026-12-08T08:00:00Z', value: 12, text: '12.0 mg/L' },
+    { when: '2026-12-15T08:00:00Z', value: 7.25, text: '7.25 mg/L' },
+];
+const traces = [
+    { when: '2026-12-01T08:00:00Z', value: 0.0004 },
+    { when: '2026-12-08T08:00:00Z', value: 0.0000001 },
+    { when: '2026-12-15T08:00:00Z', value: 0.00125 },
+];
+
 /** A record's laboratory results after EHR-Results: one analyte over time on a time axis, with its normal range as a band. */
 export function ResultsExample() {
     const { dayMonth, moment } = useFormat();
@@ -37,6 +50,23 @@ export function ResultsExample() {
                 timeAxis={{ tick: dayMonth, point: moment }}
                 referenceRange={{ from: 3.5, to: 5, label: 'Normal range (3.5 to 5.0)' }}
                 summary="13 results from 2 Nov to 20 Dec 2026, four of them on 17 Dec; three above the 3.5 to 5.0 mmol/L range, the latest 4.3 mmol/L inside it."
+            />
+            <ChartCard
+                title="Results as the laboratory stated them"
+                data={stated}
+                xKey="when"
+                series={[{ key: 'value', label: 'C-reactive protein' }]}
+                timeAxis={{ tick: dayMonth, point: moment }}
+                pointText={({ point }) => String(point.text)}
+                summary="Three results from 1 to 15 Dec 2026: under 5.0, 12.0 and 7.25 mg/L."
+            />
+            <ChartCard
+                title="Very small results"
+                data={traces}
+                xKey="when"
+                series={[{ key: 'value', label: 'Tracer (mg/L)' }]}
+                timeAxis={{ tick: dayMonth, point: moment }}
+                summary="Three results from 1 to 15 Dec 2026: 0.0004, 0.0000001 and 0.00125 mg/L."
             />
         </>
     );

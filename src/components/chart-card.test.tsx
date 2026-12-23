@@ -5,7 +5,9 @@ import { render, screen, within } from '@testing-library/react';
 import { cloneElement, type ComponentProps, type ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ChartCard } from './chart-card';
+import { I18nProvider } from '@/i18n';
+
+import { ChartCard, type ChartCardProps } from './chart-card';
 
 // jsdom lays nothing out, so the chart gets a fixed size, and the tooltip opens on the second interval.
 vi.mock('recharts', async (original) => {
@@ -255,5 +257,67 @@ describe('ChartCard axis labels', () => {
         const labels = [...container.querySelectorAll('.recharts-xAxis-tick-labels text')];
         expect(labels.length).toBeGreaterThan(0);
         for (const label of labels) expect(label.getAttribute('fill')).toBe('var(--muted-foreground)');
+    });
+});
+
+// The tooltip stands on the second point, so the value under test is the second one's.
+function Results({
+    value,
+    locale = 'en',
+    ...more
+}: Readonly<{ value: number; locale?: string } & Partial<Pick<ChartCardProps, 'kind' | 'failed' | 'pointText'>>>) {
+    return (
+        <I18nProvider locale={locale} timeZone="UTC" dateFormat="medium">
+            <ChartCard
+                title="Troponin"
+                data={[
+                    { day: '1 Dec', result: 1, stated: '1.0 mg/L' },
+                    { day: '2 Dec', result: value, stated: '< 5.0 mg/L' },
+                    { day: '3 Dec', result: 2, stated: '2.0 mg/L' },
+                ]}
+                xKey="day"
+                series={[{ key: 'result', label: 'Result' }]}
+                summary="Three results."
+                {...more}
+            />
+        </I18nProvider>
+    );
+}
+
+function shownValue(container: HTMLElement) {
+    return container.querySelector('.recharts-tooltip-wrapper .font-mono')?.textContent;
+}
+
+describe('ChartCard writes the value of a point', () => {
+    it.each([
+        [0.0004, '0.0004', '0,0004'],
+        [0.0000001, '0.0000001', '0,0000001'],
+        [1234567.89, '1,234,567.89', '1.234.567,89'],
+        [1.23456, '1.23456', '1,23456'],
+    ])('%d with every digit it has, in the page language', (value, english, dutch) => {
+        expect(shownValue(render(<Results value={value} />).container)).toBe(english);
+        expect(shownValue(render(<Results value={value} locale="nl" />).container)).toBe(dutch);
+    });
+
+    it('exactly beside a failed interval too', () => {
+        const failed = { label: 'No answer', at: ['1 Dec'] };
+        const { container } = render(<Results value={0.0004} kind="stacked-bars" failed={failed} />);
+        expect(shownValue(container)).toBe('0.0004');
+    });
+
+    it.each(['area', 'stacked-bars'] as const)('as the page gives it on a chart of %s', (kind) => {
+        const { container } = render(<Results value={5} kind={kind} pointText={({ point }) => String(point.stated)} />);
+        expect(shownValue(container)).toBe('< 5.0 mg/L');
+    });
+
+    it('tells the page the value, its series and its point alone', () => {
+        const pointText = vi.fn<NonNullable<ChartCardProps['pointText']>>(() => undefined);
+        const { container } = render(<Results value={0.0004} pointText={pointText} />);
+        expect(pointText).toHaveBeenCalledWith({
+            value: 0.0004,
+            series: 'result',
+            point: { day: '2 Dec', result: 0.0004, stated: '< 5.0 mg/L' },
+        });
+        expect(shownValue(container)).toBe('0.0004');
     });
 });

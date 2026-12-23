@@ -240,7 +240,7 @@ void createInertiaApp({
   heading and the quiet line `empty`, or nothing without one.
 - `StatCards({ stats })`: at most four `{ id, label, value, trend?, line? }`;
   on a phone a compact list, each label with its `line` beside the value.
-- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange? })`:
+- `ChartCard({ title, data, xKey, series, summary, kind?, description?, periods?, period?, onPeriodChange?, formatX? | timeAxis?, failed?, max?, reference?, referenceRange?, pointText? })`:
   (`ChartCardProps`)
   a chart of an overview, up to five series; `summary` is its text
   alternative. `kind` is `area` (the default, a line over time) or
@@ -259,6 +259,13 @@ void createInertiaApp({
   `reference`, and names it with its swatch in the legend, after the
   series. The value axis reaches the band unless `max` fixes it. Say the
   range in `summary` (EHR-Results: a laboratory normal range).
+  The tooltip writes a value as the exact number in the page's language,
+  never rounded. `pointText` (`ChartPointText`) gives the text itself, from
+  `{ value, series, point }`: use it where a value has a bound, a unit or a
+  stated precision ("< 5.0 mg/L"), which a number cannot say. The chart is
+  hidden from a screen reader, so write the values that matter in `summary`
+  in the same words. The value axis draws no labels; a console's own
+  `Chart` passes `useFormat().number` as the `tickFormatter` of its axis.
   `formatX` writes a category axis's values. A series over time takes
   `timeAxis` (`ChartTimeAxis`, `{ tick, point }`, never beside `formatX`):
   every `xKey` value is an ISO 8601 instant, in time order. An area chart
@@ -427,7 +434,9 @@ void createInertiaApp({
 - Hooks: `useSessionWatch`, `useIsMobile`, `useModifierKey`, `useRecentRequests`,
   `useMessages`, `useFormat`, `useLocale` and `useTheme`. `useRecentRequests(requestId)`
   keeps the last five request ids of the tab in `sessionStorage`, newest first,
-  and returns the page's id alone when the storage refuses. `useFormat()` gives `number`, `date`,
+  and returns the page's id alone when the storage refuses. `useFormat()` gives `number`
+  (`numberWriter(locale)` outside React: every digit the number has, with no
+  rounding and no exponent, so round a figure you calculated yourself), `date`,
   `moment`, `time` (the time of day with seconds, `HH:MM:SS` under `iso`),
   `shortTime` (to the minute, `HH:MM` under `iso`, for a chart's `formatX` or
   "No answer since 09:41"), and `dayMonth`, a day of the month without its

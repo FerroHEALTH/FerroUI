@@ -27,6 +27,7 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useFormat } from '@/i18n';
 
 /** One series of the chart: the data key it reads and its name in the legend and tooltip. */
 export type ChartSeries = { key: string; label: string };
@@ -36,6 +37,12 @@ export type ChartPeriod = { value: string; label: string };
 
 /** One point in time with a value per series. */
 export type ChartPoint = Record<string, string | number>;
+
+/**
+ * Writes the text of one point's value: `value` is the number the chart draws, `series` its key and
+ * `point` the data it came from. `undefined` leaves the exact number in the page's language.
+ */
+export type ChartPointText = (drawn: { value: number; series: string; point: ChartPoint }) => string | undefined;
 
 /** How the chart draws: a line over time, or one bar per interval split by category. */
 export type ChartKind = 'area' | 'stacked-bars';
@@ -185,7 +192,7 @@ function markFailed(
     return { rows, top };
 }
 
-// One row of the tooltip of a chart with failed intervals, in the look of shadcn's ChartTooltipContent.
+// One row of a tooltip whose text the card writes, in the look of shadcn's ChartTooltipContent.
 function TooltipRow({ colour, label, value }: Readonly<{ colour?: string; label: ReactNode; value?: ReactNode }>) {
     return (
         <>
@@ -237,6 +244,7 @@ export type ChartCardProps = {
     max?: number;
     reference?: ChartReference;
     referenceRange?: ChartReferenceRange;
+    pointText?: ChartPointText;
 } & ChartXAxis;
 
 /**
@@ -247,6 +255,8 @@ export type ChartCardProps = {
  * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
  * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
+ * The tooltip writes a value as the exact number in the page's language, or as `pointText` gives it,
+ * since only the page knows a value's bound, unit and stated precision ("< 5.0 mg/L").
  */
 export function ChartCard({
     title,
@@ -265,7 +275,9 @@ export function ChartCard({
     max,
     reference,
     referenceRange,
+    pointText,
 }: Readonly<ChartCardProps>) {
+    const { number } = useFormat();
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
     const config: ChartConfig = Object.fromEntries(
@@ -325,6 +337,7 @@ export function ChartCard({
               }))
             : [...data];
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
+    const tooltip = marked || pointText ? pointTooltip(config, number, pointText) : undefined;
     // The legend keeps the order of `series`, with failed intervals and then the reference range last.
     const order = [...shown.map((one) => one.key), FAILED];
     const bandItem = referenceRange
@@ -379,11 +392,7 @@ export function ChartCard({
                             <ChartTooltip
                                 cursor={false}
                                 content={
-                                    <ChartTooltipContent
-                                        indicator="dot"
-                                        formatter={marked ? failedTooltip(config) : undefined}
-                                        labelFormatter={moment}
-                                    />
+                                    <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
                                 }
                             />
                             {legend}
@@ -414,7 +423,9 @@ export function ChartCard({
                             {scale}
                             <ChartTooltip
                                 cursor={false}
-                                content={<ChartTooltipContent indicator="dot" labelFormatter={moment} />}
+                                content={
+                                    <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
+                                }
                             />
                             {legend}
                             {shown.map((one) => (
@@ -441,15 +452,24 @@ export function ChartCard({
 
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
 
-// A failed interval's tooltip row names it without the height it is drawn at.
-function failedTooltip(config: ChartConfig): TooltipFormatter {
-    return (value, name, item) => (
-        <TooltipRow
-            colour={item.color}
-            label={config[String(name)]?.label ?? name}
-            value={name === FAILED || typeof value !== 'number' ? undefined : value.toLocaleString()}
-        />
-    );
+// The tooltip rows of a card with a point text or a failed interval, which is named without the height
+// it is drawn at.
+function pointTooltip(
+    config: ChartConfig,
+    write: (value: number) => string,
+    pointText: ChartPointText | undefined,
+): TooltipFormatter {
+    return (value, name, item) => {
+        const text = () => {
+            if (name === FAILED) return undefined;
+            if (typeof value !== 'number') return String(value);
+            // The drawn row is the page's point with the card's own keys beside it. Two points can
+            // share a moment, so the row is the one place that says which of them this is.
+            const { [TIME]: _time, [FAILED]: _failed, ...point } = item.payload as ChartPoint;
+            return pointText?.({ value, series: String(name), point }) ?? write(value);
+        };
+        return <TooltipRow colour={item.color} label={config[String(name)]?.label ?? name} value={text()} />;
+    };
 }
 
 type LabelFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['labelFormatter']>;

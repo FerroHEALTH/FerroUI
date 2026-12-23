@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     I18nProvider,
+    numberWriter,
     bytesWriter,
     dateWriter,
     dayRangeWriter,
@@ -269,6 +270,32 @@ describe('useFormat duration', () => {
             </I18nProvider>,
         );
         expect(screen.getByText('2 uur')).toBeVisible();
+    });
+});
+
+describe('numberWriter', () => {
+    it.each([
+        [0.0004, '0.0004', '0,0004'],
+        [0.0000001, '0.0000001', '0,0000001'],
+        [1234567.89, '1,234,567.89', '1.234.567,89'],
+        [1.23456, '1.23456', '1,23456'],
+        [-0.05, '-0.05', '-0,05'],
+        [5, '5', '5'],
+        [0, '0', '0'],
+        [1e21, '1,000,000,000,000,000,000,000', '1.000.000.000.000.000.000.000'],
+        [1.5e-10, '0.00000000015', '0,00000000015'],
+    ])('writes %d with every digit it has', (value, english, dutch) => {
+        expect(numberWriter('en')(value)).toBe(english);
+        expect(numberWriter('nl')(value)).toBe(dutch);
+    });
+
+    it('never writes a number that is not zero as zero', () => {
+        expect(numberWriter('en')(Number.MIN_VALUE)).toBe('5E-324');
+    });
+
+    it('keeps the digits of each number, whichever came before it', () => {
+        const write = numberWriter('en');
+        expect([0.25, 0.0004, 7, 0.25].map(write)).toEqual(['0.25', '0.0004', '7', '0.25']);
     });
 });
 
