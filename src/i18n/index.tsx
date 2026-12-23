@@ -195,6 +195,36 @@ export function recentWriter(locale: string, timeZone: string, dateFormat: DateF
     };
 }
 
+// The most decimals `Intl.NumberFormat` writes (ECMA-402, SetNumberFormatDigitOptions).
+const MOST_DECIMALS = 100;
+
+// The decimals of the shortest text that reads back as `value`, which is the number a page handed in.
+function decimalsOf(value: number): number {
+    const [mantissa = '', exponent = '0'] = String(value).split('e');
+    return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent));
+}
+
+/**
+ * Writes a number exactly in a language: every digit it has, with no rounding, no exponent and the
+ * language's own separators ("0.0000001", "1.234.567,89"). A number does not say which decimals its
+ * source stated, so a page that knows "5.0" writes that text itself.
+ */
+export function numberWriter(locale: string) {
+    const writers = new Map<number, Intl.NumberFormat>();
+    // A number too small for the decimals `Intl` writes keeps its digits in the scientific form, never "0".
+    const tiny = new Intl.NumberFormat(locale, { notation: 'scientific', maximumFractionDigits: 20 });
+    return (value: number) => {
+        const decimals = decimalsOf(value);
+        if (decimals > MOST_DECIMALS) return tiny.format(value);
+        let writer = writers.get(decimals);
+        if (!writer) {
+            writer = new Intl.NumberFormat(locale, { maximumFractionDigits: decimals });
+            writers.set(decimals, writer);
+        }
+        return writer.format(value);
+    };
+}
+
 const largerUnits = [
     ['day', 86_400],
     ['hour', 3_600],
@@ -253,20 +283,20 @@ export function bytesWriter(locale: string) {
 }
 
 /**
- * Formatters for numbers, durations, sizes in bytes, dates, days of the month, moments, recent
+ * Formatters for numbers (exact, as `numberWriter` writes them), durations, sizes in bytes, dates, days of the month, moments, recent
  * moments, times of day and ranges of days in the page's language, time zone and date format.
  */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
     return useMemo(() => {
-        const number = new Intl.NumberFormat(locale);
+        const number = numberWriter(locale);
         const duration = durationWriter(locale);
         const bytes = bytesWriter(locale);
         const writer = dateWriter(locale, timeZone, dateFormat);
         const dayRange = dayRangeWriter(locale, dateFormat);
         const recent = recentWriter(locale, timeZone, dateFormat);
         return {
-            number: (value: number) => number.format(value),
+            number,
             duration,
             bytes,
             date: (iso: string) => writer.date(new Date(iso)),

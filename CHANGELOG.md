@@ -11,6 +11,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.34.11] - 2026-12-23
+
+### Added
+
+- `ChartCard` takes `pointText`, with which a page gives the text of a point
+  itself. Use it where a value has a bound, a unit or a stated precision, such
+  as "< 5.0 mg/L", which a number cannot say (#1062).
+
+### Fixed
+
+- A chart writes the value it is pointed at with every digit it has, in the
+  page's language (#1062). It rounded to three decimals in the browser's
+  language, so a laboratory result of 0.0004 read "0". The value stands apart
+  from its label, which it touched.
+- `useFormat().number` writes the exact number too, and `numberWriter(locale)`
+  does the same outside React. Round a figure you calculated yourself before
+  you pass it on (#1062).
+
 ## [0.34.10] - 2026-12-23
 
 ### Added
@@ -3990,7 +4008,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.11...HEAD
+[0.34.11]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.10...v0.34.11
 [0.34.10]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.9...v0.34.10
 [0.34.9]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.8...v0.34.9
 [0.34.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.7...v0.34.8

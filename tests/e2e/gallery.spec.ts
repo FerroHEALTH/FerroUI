@@ -1059,6 +1059,33 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// A value the chart is pointed at reads as it was stated, or with every digit it has.
+for (const theme of themes) {
+    test(`the values of a chart are written in full ${theme}`, async ({ page }, info) => {
+        await open(page, 'results', theme);
+        for (const [title, text, name] of [
+            ['Results as the laboratory stated them', '< 5.0 mg/L', 'stated'],
+            ['Very small results', '0.0004', 'small'],
+        ] as const) {
+            const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
+            const plot = card.locator('.recharts-wrapper');
+            const height = (await placeOf(plot)).height;
+            await plot.hover({ position: { x: 24, y: height / 2 } });
+            const tooltip = card.locator('.recharts-tooltip-wrapper');
+            await expect(tooltip).toContainText(text);
+            // Both in one frame, since the tooltip glides to the point.
+            const gap = await tooltip.evaluate((shown) => {
+                const label = shown.querySelector('span.text-muted-foreground');
+                const value = shown.querySelector('span.font-mono');
+                if (!label || !value) return Number.NaN;
+                return value.getBoundingClientRect().left - label.getBoundingClientRect().right;
+            });
+            expect(gap, 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
+            await check(page, info, `${theme}/results-pointed-${name}`);
+        }
+    });
+}
+
 // An entry that does not fit starts a line of its own, and its dot is clipped away with it.
 test('no line under the first cell opens or ends on a dot when it wraps', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'a desktop shows each value in its column');
