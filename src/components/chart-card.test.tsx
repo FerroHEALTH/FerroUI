@@ -321,3 +321,73 @@ describe('ChartCard writes the value of a point', () => {
         expect(shownValue(container)).toBe('0.0004');
     });
 });
+
+function marks(container: HTMLElement) {
+    return [...container.querySelectorAll('.recharts-line-dot')].map((dot) => ({
+        x: Number(dot.getAttribute('cx')),
+        y: Number(dot.getAttribute('cy')),
+    }));
+}
+
+const axisTexts = (container: HTMLElement) =>
+    [...container.querySelectorAll('.recharts-yAxis-tick-labels text')].map((text) => text.textContent);
+
+describe('ChartCard of measured values', () => {
+    const results = [
+        { when: '2026-11-30T14:00:00Z', value: 133 },
+        { when: '2026-11-09T08:00:00Z', value: 139 },
+        { when: '2026-11-30T06:00:00Z', value: 128 },
+    ];
+    const range = { from: 135, to: 145, label: 'Normal range' };
+
+    function Measured(props: Readonly<Partial<Pick<ChartCardProps, 'data' | 'referenceRange' | 'valueText'>>>) {
+        return (
+            <ChartCard
+                title="Sodium"
+                kind="line"
+                data={results}
+                xKey="when"
+                series={[{ key: 'value', label: 'Sodium' }]}
+                timeAxis={{ tick: (at) => at.slice(5, 10), point: (at) => at }}
+                summary="Three results."
+                {...props}
+            />
+        );
+    }
+
+    it('draws straight lines through a mark at every point, in the order of time, and no area', () => {
+        const { container } = render(<Measured />);
+        const drawn = marks(container);
+        expect(drawn).toHaveLength(3);
+        expect(drawn.map((mark) => mark.x)).toEqual(drawn.map((mark) => mark.x).toSorted((a, b) => a - b));
+        const [first, second, third] = drawn;
+        expect(first?.y).toBeLessThan(third?.y ?? 0);
+        expect(third?.y).toBeLessThan(second?.y ?? 0);
+        const path = container.querySelector('.recharts-line-curve')?.getAttribute('d') ?? '';
+        expect(path).toMatch(/^M[^C]*L[^C]*L[^C]*$/);
+        expect(container.querySelector('.recharts-area')).toBeNull();
+    });
+
+    it('draws one result alone', () => {
+        const { container } = render(<Measured data={results.slice(0, 1)} />);
+        expect(marks(container)).toHaveLength(1);
+    });
+
+    it('writes round values on an axis that does not start at zero, as the page writes them', () => {
+        const { container } = render(<Measured referenceRange={range} valueText={(value) => `${value} mmol/L`} />);
+        expect(axisTexts(container)).toEqual(['130 mmol/L', '135 mmol/L', '140 mmol/L', '145 mmol/L']);
+    });
+
+    it('writes the two limits of the range at the edges of its band', () => {
+        const { container } = render(<Measured referenceRange={range} />);
+        const limits = [...container.querySelectorAll('[data-slot="range-limit"]')];
+        expect(limits.map((limit) => limit.textContent)).toEqual(['145', '135']);
+        const [upper, lower] = limits.map((limit) => Number(limit.getAttribute('y')));
+        expect(upper).toBeLessThan(lower ?? 0);
+    });
+
+    it('writes no limit without a range', () => {
+        const { container } = render(<Measured />);
+        expect(container.querySelector('[data-slot="range-limit"]')).toBeNull();
+    });
+});

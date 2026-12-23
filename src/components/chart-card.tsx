@@ -10,13 +10,17 @@ import {
     BarChart,
     CartesianGrid,
     DefaultZIndexes,
+    Line,
+    LineChart,
     ReferenceArea,
     ReferenceLine,
     usePlotArea,
+    useYAxisScale,
     XAxis,
     YAxis,
 } from 'recharts';
 
+import { timePlaces, valueScale } from '@/components/chart-scale';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
     ChartContainer,
@@ -44,8 +48,11 @@ export type ChartPoint = Record<string, string | number>;
  */
 export type ChartPointText = (drawn: { value: number; series: string; point: ChartPoint }) => string | undefined;
 
-/** How the chart draws: a line over time, or one bar per interval split by category. */
-export type ChartKind = 'area' | 'stacked-bars';
+/**
+ * How the chart draws: `area` for a count or a rate over time and `stacked-bars` for one bar per
+ * interval split by category, both from zero, or `line` for measured values, such as results.
+ */
+export type ChartKind = 'area' | 'stacked-bars' | 'line';
 
 /** The intervals of a stacked-bars chart that failed, by their `xKey` value, and the word for them. */
 export type ChartFailed = { label: string; at: readonly string[] };
@@ -82,13 +89,28 @@ const AXIS_INK = { fill: 'var(--muted-foreground)' };
 // A tick candidate: its axis value, its label and its place across the plot, from 0 to 1.
 type Tick = { value: string | number; label: string; place: number };
 
-// The candidates of a time axis: each point whose label differs from the point before it.
-function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: ChartTimeAxis, numeric: boolean): Tick[] {
-    const times = data.map((point, index) => {
+// The time of each point, which a time axis needs of every one.
+function moments(data: readonly ChartPoint[], xKey: string): number[] {
+    return data.map((point, index) => {
         const at = Date.parse(String(point[xKey]));
         if (Number.isNaN(at)) throw new RangeError(`ChartCard: point ${index} has no ISO 8601 instant in ${xKey}`);
         return at;
     });
+}
+
+// A line joins each point to the next in time, in whatever order the page has them.
+function inTimeOrder(data: readonly ChartPoint[], xKey: string): ChartPoint[] {
+    const times = moments(data, xKey);
+    return data
+        .map((point, index) => ({ point, at: times[index] ?? 0 }))
+        .toSorted((left, right) => left.at - right.at)
+        .map(({ point }) => point);
+}
+
+// The candidates of a time axis: each point whose label differs from the point before it.
+function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: ChartTimeAxis, kind: ChartKind): Tick[] {
+    const times = moments(data, xKey);
+    const places = kind === 'line' ? timePlaces(times) : [];
     const low = Math.min(...times);
     const span = Math.max(...times) - low;
     const candidates: Tick[] = [];
@@ -100,9 +122,11 @@ function tickCandidates(data: readonly ChartPoint[], xKey: string, timeAxis: Cha
         previous = label;
         const time = times[index] ?? low;
         candidates.push(
-            numeric
-                ? { value: time, label, place: span > 0 ? (time - low) / span : 0 }
-                : { value: at, label, place: (index + 0.5) / data.length },
+            kind === 'stacked-bars'
+                ? { value: at, label, place: (index + 0.5) / data.length }
+                : kind === 'line'
+                  ? { value: places[index] ?? 0, label, place: places[index] ?? 0 }
+                  : { value: time, label, place: span > 0 ? (time - low) / span : 0 },
         );
     });
     return candidates;
@@ -128,8 +152,8 @@ function fitTicks(candidates: readonly Tick[], width: number): Tick[] {
 function TimeXAxis({
     xKey,
     candidates,
-    numeric,
-}: Readonly<{ xKey: string; candidates: readonly Tick[]; numeric: boolean }>) {
+    kind,
+}: Readonly<{ xKey: string; candidates: readonly Tick[]; kind: ChartKind }>) {
     const longest = Math.max(candidates[0]?.label.length ?? 0, candidates.at(-1)?.label.length ?? 0);
     const inset = Math.max(0, Math.ceil((longest * GLYPH) / 2) - 4);
     const width = Math.max(0, (usePlotArea()?.width ?? 0) - 2 * inset);
@@ -145,11 +169,35 @@ function TimeXAxis({
         ticks: ticks.map((tick) => tick.value),
         tickFormatter: (value: string | number) => labels.get(value) ?? '',
     } as const;
-    return numeric ? (
-        <XAxis dataKey={TIME} type="number" scale="time" domain={['dataMin', 'dataMax']} {...shared} />
-    ) : (
-        <XAxis dataKey={xKey} {...shared} />
-    );
+    if (kind === 'stacked-bars') return <XAxis dataKey={xKey} {...shared} />;
+    if (kind === 'line') return <XAxis dataKey={TIME} type="number" domain={[0, 1]} {...shared} />;
+    return <XAxis dataKey={TIME} type="number" scale="time" domain={['dataMin', 'dataMax']} {...shared} />;
+}
+
+// The two limits of a range as numbers beside the plot, at the edges of the band. The upper one stands
+// over its edge and the lower one under it, so the numbers of a narrow range stay apart.
+function RangeLimits({ range, write }: Readonly<{ range: ChartReferenceRange; write: (value: number) => string }>) {
+    const plot = usePlotArea();
+    const place = useYAxisScale();
+    if (!plot || !place) return null;
+    return [
+        { value: range.to, shift: -3 },
+        { value: range.from, shift: 11 },
+    ].map(({ value, shift }) => {
+        const y = place(value);
+        return y === undefined ? null : (
+            <text
+                key={shift}
+                data-slot="range-limit"
+                x={plot.x + plot.width + 6}
+                y={y + shift}
+                fontSize={12}
+                fill="var(--muted-foreground)"
+            >
+                {write(value)}
+            </text>
+        );
+    });
 }
 
 type LegendContentProps = ComponentProps<typeof ChartLegendContent>;
@@ -217,7 +265,7 @@ const STACK_STRENGTH: Readonly<Record<number, readonly number[]>> = {
 };
 
 function seriesColours(kind: ChartKind, count: number): string[] {
-    if (kind === 'area') return Array.from({ length: count }, (_, index) => `var(--chart-${index + 1})`);
+    if (kind !== 'stacked-bars') return Array.from({ length: count }, (_, index) => `var(--chart-${index + 1})`);
     return (STACK_STRENGTH[count] ?? []).map((strength) =>
         strength === 100 ? 'var(--chart-1)' : `color-mix(in oklab, var(--chart-1) ${strength}%, var(--card))`,
     );
@@ -245,6 +293,7 @@ export type ChartCardProps = {
     reference?: ChartReference;
     referenceRange?: ChartReferenceRange;
     pointText?: ChartPointText;
+    valueText?: (value: number) => string;
 } & ChartXAxis;
 
 /**
@@ -254,6 +303,9 @@ export type ChartCardProps = {
  * stacked-bars chart draws each `failed` interval as a bar at full height in the destructive colour.
  * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
  * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
+ * A `line` chart draws what was measured and nothing between: straight lines, a mark at every point, a
+ * value axis fitted to the values and the range, and the range's two limits as numbers. `valueText`
+ * writes the numbers of that axis and of the limits; results of one day keep a small gap.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
  * The tooltip writes a value as the exact number in the page's language, or as `pointText` gives it,
  * since only the page knows a value's bound, unit and stated precision ("< 5.0 mg/L").
@@ -262,7 +314,7 @@ export function ChartCard({
     title,
     description,
     kind = 'area',
-    data,
+    data: given,
     xKey,
     series,
     summary,
@@ -276,8 +328,11 @@ export function ChartCard({
     reference,
     referenceRange,
     pointText,
+    valueText,
 }: Readonly<ChartCardProps>) {
     const { number } = useFormat();
+    const write = valueText ?? number;
+    const data = kind === 'line' && timeAxis ? inTimeOrder(given, xKey) : given;
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
     const config: ChartConfig = Object.fromEntries(
@@ -288,7 +343,25 @@ export function ChartCard({
     if (failed && marked) config[FAILED] = { label: failed.label, color: 'var(--destructive)' };
     // The value axis is fixed at `max`, or at the top a failed interval needs, and hidden either way.
     const top = max ?? marked?.top;
-    const scale = top === undefined ? null : <YAxis hide domain={[0, top]} allowDataOverflow />;
+    const measured = kind === 'line' ? valueScale(measuredValues(data, shown, reference, referenceRange)) : null;
+    const hidden = top === undefined ? null : <YAxis hide domain={[0, top]} allowDataOverflow />;
+    const scale = measured ? (
+        <YAxis
+            type="number"
+            domain={[measured.low, measured.high]}
+            allowDataOverflow
+            ticks={measured.ticks}
+            tickFormatter={write}
+            interval={0}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tick={AXIS_INK}
+            width={Math.max(...measured.ticks.map((tick) => write(tick).length)) * GLYPH + 12}
+        />
+    ) : (
+        hidden
+    );
     const line = reference ? (
         <ReferenceLine
             y={reference.value}
@@ -314,10 +387,10 @@ export function ChartCard({
             zIndex={DefaultZIndexes.barBackground}
         />
     ) : null;
-    // On a time axis an area chart places each point at its time; bars keep one slot per interval.
-    const numeric = kind === 'area';
+    // On a time axis an area or a line places each point by its time; bars keep one slot per interval.
+    const numeric = kind !== 'stacked-bars';
     const axis = timeAxis ? (
-        <TimeXAxis xKey={xKey} candidates={tickCandidates(data, xKey, timeAxis, numeric)} numeric={numeric} />
+        <TimeXAxis xKey={xKey} candidates={tickCandidates(data, xKey, timeAxis, kind)} kind={kind} />
     ) : (
         <XAxis
             dataKey={xKey}
@@ -329,13 +402,14 @@ export function ChartCard({
             tickFormatter={formatX}
         />
     );
-    const rows =
-        timeAxis && numeric
-            ? data.map((point) => ({
-                  ...point,
-                  [TIME]: Date.parse(String(point[xKey])),
-              }))
-            : [...data];
+    const times = timeAxis && numeric ? moments(data, xKey) : null;
+    const places = times && kind === 'line' ? timePlaces(times) : times;
+    const rows = places ? data.map((point, index) => ({ ...point, [TIME]: places[index] ?? 0 })) : [...data];
+    // The numbers of the limits stand in the margin beside the plot.
+    const beside =
+        kind === 'line' && referenceRange
+            ? Math.max(write(referenceRange.from).length, write(referenceRange.to).length) * GLYPH + 8
+            : 4;
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
     const tooltip = marked || pointText ? pointTooltip(config, number, pointText) : undefined;
     // The legend keeps the order of `series`, with failed intervals and then the reference range last.
@@ -415,6 +489,34 @@ export function ChartCard({
                             ) : null}
                             {line}
                         </BarChart>
+                    ) : kind === 'line' ? (
+                        <LineChart data={rows} margin={{ left: 0, right: beside, top: 8 }} accessibilityLayer={false}>
+                            <CartesianGrid vertical={false} />
+                            {band}
+                            {axis}
+                            {scale}
+                            <ChartTooltip
+                                cursor={false}
+                                content={
+                                    <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
+                                }
+                            />
+                            {legend}
+                            {shown.map((one) => (
+                                <Line
+                                    key={one.key}
+                                    dataKey={one.key}
+                                    type="linear"
+                                    stroke={`var(--color-${one.key})`}
+                                    strokeWidth={2}
+                                    dot={{ r: 3, fill: `var(--color-${one.key})`, strokeWidth: 0 }}
+                                    activeDot={{ r: 5 }}
+                                    isAnimationActive={false}
+                                />
+                            ))}
+                            {line}
+                            {referenceRange ? <RangeLimits range={referenceRange} write={write} /> : null}
+                        </LineChart>
                     ) : (
                         <AreaChart data={rows} margin={{ left: 4, right: 4 }} accessibilityLayer={false}>
                             <CartesianGrid vertical={false} />
@@ -448,6 +550,17 @@ export function ChartCard({
             <CardFooter className="text-sm text-muted-foreground">{summary}</CardFooter>
         </Card>
     );
+}
+
+// Every number the scale of a line chart has to reach.
+function measuredValues(
+    data: readonly ChartPoint[],
+    series: readonly ChartSeries[],
+    reference: ChartReference | undefined,
+    range: ChartReferenceRange | undefined,
+): number[] {
+    const drawn = data.flatMap((point) => series.map((one) => point[one.key]));
+    return [...drawn, reference?.value, range?.from, range?.to].filter((value) => typeof value === 'number');
 }
 
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;

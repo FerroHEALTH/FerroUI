@@ -11,6 +11,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `ChartCard` has a kind for measured values, `line`. It draws straight lines
+  between the points and a mark at every point, a value axis that fits the
+  values and does not start at zero, and the two limits of a
+  `referenceRange` as numbers. `valueText` writes those numbers. Keep `area`
+  and `stacked-bars` for counts and rates (#1066).
+
 ## [0.34.12] - 2026-12-23
 
 ### Changed

@@ -1059,6 +1059,36 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// Six results of one day beside three empty weeks stay six marks, and a phone or a print reads the
+// limits of the range without a pointer.
+for (const theme of themes) {
+    test(`results of one day stand apart ${theme}`, async ({ page }, info) => {
+        await open(page, 'results', theme);
+        const card = page
+            .locator('[data-slot="card"]')
+            .filter({ has: page.getByRole('heading', { name: 'Six results in one day' }) });
+        await card.scrollIntoViewIfNeeded();
+        const marks = await card
+            .locator('.recharts-line-dot')
+            .evaluateAll((all) => all.map((mark) => Number(mark.getAttribute('cx'))));
+        expect(marks).toHaveLength(7);
+        for (const [index, x] of marks.slice(1).entries()) {
+            expect(x - (marks[index] ?? 0), 'a mark is 6 px wide').toBeGreaterThan(6);
+        }
+        await expect(card.locator('[data-slot="range-limit"]')).toHaveText(['145', '135']);
+        for (const limit of await card.locator('[data-slot="range-limit"]').all()) {
+            const text = await placeOf(limit);
+            const frame = await placeOf(card);
+            expect(text.x + text.width, 'the limit stays inside the card').toBeLessThanOrEqual(frame.x + frame.width);
+        }
+        await check(page, info, `${theme}/results-one-day`);
+        if (info.project.name === 'desktop') {
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await check(page, info, `${theme}/results-one-day-1280`);
+        }
+    });
+}
+
 // A value the chart is pointed at reads as it was stated, or with every digit it has.
 for (const theme of themes) {
     test(`the values of a chart are written in full ${theme}`, async ({ page }, info) => {
@@ -1068,9 +1098,7 @@ for (const theme of themes) {
             ['Very small results', '0.0004', 'small'],
         ] as const) {
             const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole('heading', { name: title }) });
-            const plot = card.locator('.recharts-wrapper');
-            const height = (await placeOf(plot)).height;
-            await plot.hover({ position: { x: 24, y: height / 2 } });
+            await card.locator('.recharts-line-dot').first().hover();
             const tooltip = card.locator('.recharts-tooltip-wrapper');
             await expect(tooltip).toContainText(text);
             // Both in one frame, since the tooltip glides to the point.
