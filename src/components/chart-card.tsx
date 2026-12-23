@@ -362,6 +362,7 @@ export function ChartCard({
             axisLine={false}
             tickMargin={8}
             tick={AXIS_INK}
+            tickSize={0}
             width={longest(measured.ticks) * FIGURE + 12}
         />
     ) : (
