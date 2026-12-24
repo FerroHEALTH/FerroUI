@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { en, type Messages } from './en';
 import { nl } from './nl';
+import { readStated } from './stated';
 
 /** A language the package ships its own words in. */
 export type Locale = 'en' | 'nl';
@@ -205,6 +206,47 @@ function decimalsOf(value: number): number {
 }
 
 /**
+ * Writes what an ISO 8601 text states, and nothing it does not. A moment with its offset is written in
+ * the time zone. A day alone is that day in every time zone, a month or a year alone is written as a
+ * month or a year, and a moment with no offset stands as it was written, since nothing says where. A
+ * text that names no time of day gets none. A text that is no ISO date, or names one that does not
+ * exist, is given back as it stands. No specification governs how a page writes one: our own design.
+ */
+export function dateTextWriter(locale: string, timeZone: string, dateFormat: DateFormat) {
+    const there = dateWriter(locale, timeZone, dateFormat);
+    // What names no offset is read as UTC and written in UTC, so no zone moves it.
+    const stated = dateWriter(locale, 'UTC', dateFormat);
+    const month = new Intl.DateTimeFormat(dateLocale(locale), {
+        timeZone: 'UTC',
+        year: 'numeric',
+        month: dateFormat === 'short' ? '2-digit' : 'short',
+    });
+    const recent = recentWriter(locale, timeZone, dateFormat);
+    const writer = (written: Written) => (text: string) => {
+        const read = readStated(text);
+        if (!read) return text;
+        const { precision, at, zoned } = read;
+        if (precision === 'year') return text;
+        if (precision === 'month') return dateFormat === 'iso' ? at.toISOString().slice(0, 7) : month.format(at);
+        if (precision === 'moment') return (zoned ? there : stated)[written](at);
+        return written === 'dayMonth' ? stated.dayMonth(at) : stated.date(at);
+    };
+    const moment = writer('moment');
+    return {
+        date: writer('date'),
+        dayMonth: writer('dayMonth'),
+        moment,
+        time: writer('time'),
+        shortTime: writer('shortTime'),
+        recent: (text: string, now: string) => {
+            const then = readStated(text);
+            const present = readStated(now);
+            return then?.zoned && present?.zoned ? recent(then.at, present.at) : moment(text);
+        },
+    };
+}
+
+/**
  * Writes a number exactly in a language: every digit it has, with no rounding, no exponent and the
  * language's own separators ("0.0000001", "1.234.567,89"). A number does not say which decimals its
  * source stated, so a page that knows "5.0" writes that text itself.
@@ -283,8 +325,9 @@ export function bytesWriter(locale: string) {
 }
 
 /**
- * Formatters for numbers (exact, as `numberWriter` writes them), durations, sizes in bytes, dates, days of the month, moments, recent
- * moments, times of day and ranges of days in the page's language, time zone and date format.
+ * Formatters for numbers (exact, as `numberWriter` writes them), durations, sizes in bytes, dates, days
+ * of the month, moments, recent moments, times of day and ranges of days in the page's language, time
+ * zone and date format. A date is given as its ISO 8601 text and written as `dateTextWriter` says.
  */
 export function useFormat() {
     const { locale, timeZone, dateFormat } = useContext(RegionalContext);
@@ -292,20 +335,19 @@ export function useFormat() {
         const number = numberWriter(locale);
         const duration = durationWriter(locale);
         const bytes = bytesWriter(locale);
-        const writer = dateWriter(locale, timeZone, dateFormat);
+        const { date, dayMonth, moment, time, shortTime, recent } = dateTextWriter(locale, timeZone, dateFormat);
         const dayRange = dayRangeWriter(locale, dateFormat);
-        const recent = recentWriter(locale, timeZone, dateFormat);
         return {
             number,
             duration,
             bytes,
-            date: (iso: string) => writer.date(new Date(iso)),
-            dayMonth: (iso: string) => writer.dayMonth(new Date(iso)),
-            moment: (iso: string) => writer.moment(new Date(iso)),
-            time: (iso: string) => writer.time(new Date(iso)),
-            shortTime: (iso: string) => writer.shortTime(new Date(iso)),
+            date,
+            dayMonth,
+            moment,
+            time,
+            shortTime,
             dayRange,
-            recent: (iso: string, now: string) => recent(new Date(iso), new Date(now)),
+            recent,
         };
     }, [locale, timeZone, dateFormat]);
 }

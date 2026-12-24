@@ -11,6 +11,23 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.3] - 2026-12-24
+
+### Fixed
+
+- `useFormat()` writes what a date's text states (#1072). A day alone, such as
+  a birth date, is that day in every time zone; west of Greenwich it was
+  written one day early. A month or a year alone is written as such, where
+  "2027-03" read "1 Mar 2027". A moment with no offset stands as it was
+  written. A text that is no date, or names a day that does not exist, is
+  shown as it stands, where it could throw or become another day. Hand over
+  the text the server sent, and take out a workaround of your own.
+
+### Added
+
+- `dateTextWriter(locale, timeZone, dateFormat)` does the same outside React
+  (#1072).
+
 ## [0.35.2] - 2026-12-24
 
 ### Fixed
@@ -4058,7 +4075,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...HEAD
+[0.35.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...v0.35.3
 [0.35.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...v0.35.2
 [0.35.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...v0.35.1
 [0.35.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.34.12...v0.35.0
