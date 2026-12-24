@@ -641,9 +641,10 @@ test('the stacked bar chart draws every segment and its legend', async ({ page }
 // its toggle beside the first line, and a short one keeps the row's height.
 test('a long name in the tree wraps, and every word shows', async ({ page }) => {
     await open(page, 'tree', 'light');
-    const item = page
-        .getByRole('tree', { name: 'Hierarchy' })
-        .getByRole('treeitem', { name: 'Diabetes mellitus 5', exact: true });
+    const tree = page.getByRole('tree', { name: 'Hierarchy' });
+    // The row by its id, because its name changes below.
+    const id = await tree.getByRole('treeitem', { name: 'Diabetes mellitus 5', exact: true }).getAttribute('id');
+    const item = tree.locator(`[id="${id}"]`);
     const [toggle, name] = [item.locator('> span').nth(0), item.locator('> span').nth(1)];
     const before = await placeOf(item);
     expect(before.height).toBeCloseTo(30, 0);
