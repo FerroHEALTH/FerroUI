@@ -463,6 +463,14 @@ void createInertiaApp({
   in the provider's language, time zone and date format, every English
   tag day, month, year on a 24-hour clock ("18 Dec 2026, 10:42");
   `dateWriter(locale, timeZone, dateFormat)` does the same outside React.
+  A date is given as its ISO 8601 text, and written as what it states
+  (`dateTextWriter(locale, timeZone, dateFormat)` outside React). A moment
+  with its offset is written in the reader's time zone. A day alone
+  (`2026-12-18`, a birth date) is that day in every zone, and has no time of
+  day under `moment` or `recent`. A month (`2027-03`) reads "Mar 2027" and a
+  year "2027". A moment with no offset stands as it was written. A text that
+  is no ISO date, or names a day that does not exist, comes back as it stands;
+  none of them throws. So hand over the text the server sent, never a `Date`.
   `useFormat().bytes(n)` (and `bytesWriter(locale)`) writes a size in the
   largest decimal unit it reaches, one decimal under ten, rounded down
   ("612 MB", "3.1 GB"); a negative or non-finite value throws a `RangeError`.
