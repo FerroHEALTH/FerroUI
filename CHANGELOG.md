@@ -11,6 +11,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.36.2] - 2026-12-24
+
+### Added
+
+- **`@ferrohealth/site`: a table shows that it goes on.** On a phone a wide table
+  showed its first columns and nothing said that more follow. The edge past which
+  more lies is now shaded, and a table that fits has no shade (#1104).
+
+### Fixed
+
+- **The sidebar shows that it scrolls.** The edge past which more entries lie is
+  shaded, and there is no shade when all of them fit. A console changes nothing (#1102).
+- **`StatCards` lines its figures up on a phone.** The values stand at the right, so
+  their last digits are under each other. A console changes nothing (#1102).
+
 ## [0.36.1] - 2026-12-24
 
 ### Added
@@ -4162,7 +4177,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.1...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.2...HEAD
+[0.36.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.1...v0.36.2
 [0.36.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...v0.36.0
 [0.35.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...v0.35.8
