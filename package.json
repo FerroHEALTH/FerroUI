@@ -38,6 +38,8 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build/finish.mjs",
+    "site:build": "node scripts/build/site.mjs",
+    "site:example": "node scripts/build/site-example.mjs",
     "gallery": "vite --config gallery/vite.config.ts",
     "gallery:build": "npm run build && vite build --config gallery/vite.config.ts",
     "registry:build": "shadcn build --output build/r",
@@ -69,6 +71,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@inertiajs/react": "3.12.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",

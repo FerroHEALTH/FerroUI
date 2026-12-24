@@ -1,0 +1,231 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: BUSL-1.1 */
+/* The style sheet of the public sites. The build writes the colours of a site above it (tokens.ts)
+   and the width at which its links go behind the menu button below it (page.ts). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: var(--ink0);
+  --soft: var(--soft0);
+  --line: var(--line0);
+  --link: var(--link0);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 19px/1.5 "Bricolage Grotesque", system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+h1, h2, h3, p, dl, dd, ul, figure, pre { margin: 0; }
+ul { list-style: none; padding: 0; }
+b, strong, dt { font-weight: 650; }
+img, svg { display: block; }
+code { font: 0.94em var(--mono); overflow-wrap: anywhere; }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+
+/* The two surfaces: the deep band, and the white sheet that may lie on either. */
+.deep {
+  --ink: #ffffff;
+  --soft: var(--deep-soft);
+  --line: var(--deep-line);
+  --link: #ffffff;
+  background: var(--block);
+  color: var(--ink);
+}
+.sheet {
+  --ink: var(--ink0);
+  --soft: var(--soft0);
+  --line: var(--rule);
+  --link: var(--link0);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+}
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
+.skip { position: absolute; left: 20px; top: -80px; z-index: 1; padding: 12px 18px; background: var(--act); color: var(--on); }
+.skip:focus { top: 12px; color: var(--on); }
+
+/* The bar. */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 32px; padding-block: 18px; }
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.name i { color: var(--tint); font-style: normal; }
+.bar a { color: inherit; text-decoration: none; }
+.bar a:hover { text-decoration: underline; }
+.nav {
+  display: flex;
+  position: static;
+  inset: auto;
+  gap: 0 26px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  font-size: 17px;
+}
+.nav a { display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.nav [aria-current] { font-weight: 700; }
+.menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: -2px -10px -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.menu svg, .to, .tick { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The opening. */
+.opening { display: flex; flex-direction: column; gap: 24px; padding-block: clamp(36px, 5vw, 72px) clamp(36px, 3.9vw, 56px); }
+h1 {
+  max-width: 1200px;
+  font-size: clamp(2.5rem, 1.375rem + 3.7vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lead { max-width: 800px; font-size: clamp(1.1875rem, 1.0625rem + 0.5vw, 1.5rem); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.actions a { display: flex; align-items: center; min-height: 44px; }
+.actions a:first-child {
+  min-height: 52px;
+  padding-inline: 24px;
+  border-radius: 3px;
+  background: var(--act);
+  color: var(--on);
+  font-weight: 600;
+  text-decoration: none;
+}
+.actions a:first-child:hover { background: #ffffff; text-decoration: underline; }
+.picture { padding-bottom: clamp(36px, 4.6vw, 68px); }
+
+/* A section: its heading on the left, its content on the right. */
+.section { display: flex; flex-wrap: wrap; gap: 20px 48px; padding-block: clamp(40px, 5vw, 68px); border-top: 1px solid var(--line); }
+.deep + .wrap > .section, .deep > .wrap > .section { border-top: 0; }
+.section > h2, .section > .about { flex: 1 1 260px; }
+.section > .body { flex: 999 1 min(620px, 100%); min-width: 0; }
+h2 { font-size: 28px; font-weight: 650; line-height: 1.18; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { margin: 30px 0 12px; font-size: 20px; font-weight: 650; line-height: 1.3; }
+.body > h3:first-child { margin-top: 0; }
+.text { max-width: 760px; text-wrap: pretty; }
+.say + .text { margin-top: 12px; }
+.text + .text, .text + .sheet, .text + .scroll { margin-top: 16px; }
+.say { max-width: 800px; font-size: clamp(1.375rem, 1.1875rem + 0.7vw, 1.75rem); line-height: 1.35; font-weight: 500; text-wrap: pretty; }
+.note { max-width: 760px; margin-top: 12px; font-size: 16px; color: var(--soft); }
+
+/* Rows: a subject and what holds for it. `.sheet` puts them on white. */
+.rows > div { display: flex; flex-wrap: wrap; gap: 2px 28px; padding-block: 16px; }
+.rows > div + div { border-top: 1px solid var(--line); }
+.rows dt { flex: 1 1 230px; font-size: 21px; line-height: 1.35; }
+.rows dd { flex: 999 1 min(400px, 100%); }
+.body > .rows:first-child:not(.sheet) { margin-top: -16px; }
+.rows.sheet { padding: 4px 22px; font-size: 17px; line-height: 1.45; }
+.rows.sheet > div { gap: 2px 24px; padding-block: 12px; }
+.rows.sheet dt { flex-basis: 170px; font-size: inherit; line-height: inherit; }
+.rows.sheet dd { flex-basis: min(420px, 100%); }
+.rows.lines { margin-top: 18px; font-size: 17px; line-height: 1.45; }
+.rows.lines > div { gap: 0 20px; padding-block: 9px; border-top: 1px solid var(--line); }
+.rows.lines dt { flex-basis: 140px; font-size: inherit; line-height: inherit; }
+.rows.lines dd { flex-basis: min(380px, 100%); }
+
+/* Figures, tables, lists and commands. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 44px; padding: 6px 22px; font-size: 17px; line-height: 1.4; }
+.figures li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--line); }
+.figures b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; border-radius: 8px; }
+table { width: 100%; border-spacing: 0; font-size: 17px; line-height: 1.4; }
+.scroll > table { min-width: 620px; }
+.scroll > .wide { min-width: 860px; }
+th, td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; font-variant-numeric: tabular-nums; }
+th:first-child { padding-left: 22px; }
+tr > :last-child { padding-right: 22px; }
+tbody tr:last-child > * { border-bottom: 0; }
+thead th { font-weight: 500; color: var(--soft); }
+tbody th { font-weight: 650; }
+td code { overflow-wrap: normal; white-space: nowrap; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px 24px; }
+.pair > div { padding: 24px 26px 12px; line-height: 1.45; }
+.pair h3 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; }
+.pair li { padding-block: 11px; border-top: 1px solid var(--line); }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr)); gap: 26px 24px; }
+.doors h3 { margin: 0; }
+.doors p { margin-top: 4px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+.doors ul { margin-top: 8px; font-size: 17px; line-height: 1.35; }
+.doors li { padding-block: 5px; }
+.code { padding: 22px 26px; font: 500 16px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A drawing: rows of boxes with arrows between them, made in the page. */
+.drawing { display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2.6vw, 32px); border-radius: 8px; background: var(--quiet); font-size: 15px; line-height: 1.38; }
+.deep .drawing { padding: 0; background: none; }
+.drawing > div { display: flex; align-items: center; gap: 12px; }
+.drawing > div > * { flex: 1 1 0; min-width: 0; }
+.drawing .w2 { flex-grow: 1.35; }
+.drawing .w3 { flex-grow: 1.7; }
+.drawing .w4 { flex-grow: 2.2; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.box { padding: 14px 16px; }
+.box.own { border: 2px solid var(--own); }
+.box p + p { margin-top: 3px; }
+.box .main { font-size: 20px; font-weight: 650; line-height: 1.22; text-wrap: balance; }
+.box .small { font-size: 18px; }
+.box .huge { font-size: 52px; font-weight: 720; line-height: 1.05; letter-spacing: -0.02em; }
+.box .faint, .box .label { color: var(--soft); }
+.box .faint { font-size: 20px; line-height: 1.22; }
+.box hr { height: 0; margin: 12px 0; border: 0; border-top: 1px solid var(--line); }
+.box .answer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 7px; font-size: 17px; }
+.box .answer > span { display: flex; align-items: center; gap: 7px; }
+.box .answer b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tick { width: 20px; height: 20px; }
+.tick.yes { color: var(--own); }
+.drawing .to { flex: 0 0 40px; color: var(--own); }
+.deep .drawing .to { color: var(--tint); }
+.is-ferroehr { --own: var(--ferroehr); }
+.is-ferroterm { --own: var(--ferroterm); }
+.is-ferrobridge { --own: var(--ferrobridge); }
+.is-ferrofed { --own: var(--ferrofed); }
+.is-ferropix { --own: var(--ferropix); }
+.is-ferrosmart { --own: var(--ferrosmart); }
+.is-ferrotask { --own: var(--ferrotask); }
+@media (min-width: 1001px) { .deep .drawing { zoom: 1.22; } }
+
+.foot { display: flex; flex-direction: column; gap: 18px; padding-block: 32px 48px; font-size: 16px; color: var(--soft); }
+.foot div { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.foot p { max-width: 980px; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .drawing > div { flex-direction: column; align-items: stretch; }
+  .drawing .to { flex: none; align-self: center; margin-block: 8px; transform: rotate(90deg); }
+  .code { padding: 18px 16px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (forced-colors: active) { .sheet, .actions a:first-child { border: 1px solid; } }
+@media print { .deep { background: none; color: #000000; --ink: #000000; --soft: #000000; --link: #000000; } .nav, .menu { display: none; } }

@@ -165,7 +165,9 @@ jobs:
             printf '%s\n' "$assets" | grep -Fxq "ferrohealth-ui-${VERSION}${suffix}" \
               || missing="$missing ferrohealth-ui-${VERSION}${suffix}"
           done
-          printf '%s\n' "$assets" | grep -Fxq registry.json || missing="$missing registry.json"
+          for name in registry.json "ferrohealth-site-${VERSION}.tgz" "ferrohealth-site-${VERSION}.tgz.sha256sum"; do
+            printf '%s\n' "$assets" | grep -Fxq "$name" || missing="$missing $name"
+          done
           if [ -n "$missing" ]; then
             echo "::error::the draft is missing assets, so it will not be published:$missing" >&2
             exit 1

@@ -17,3 +17,7 @@
 
 # Finder metadata.
 .DS_Store
+
+# The package of the public sites, built (scripts/build/site.mjs)
+site/dist/
+site/LICENSE

@@ -59,11 +59,19 @@ jobs:
           tarball="ferrohealth-ui-${VERSION}.tgz"
           test -s "$tarball"
           sha256sum "$tarball" > "${tarball}.sha256sum"
+          # The public sites' package has the version of the release it ships with.
+          npm run site:build
+          npm pkg set version="$VERSION" --prefix site
+          npm pack ./site --ignore-scripts
+          site="ferrohealth-site-${VERSION}.tgz"
+          test -s "$site"
+          sha256sum "$site" > "${site}.sha256sum"
       - id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             ferrohealth-ui-${{ inputs.version }}.tgz
+            ferrohealth-site-${{ inputs.version }}.tgz
             build/r/*.json
             ferrohealth-ui-${{ inputs.version }}.spdx.json
       - name: Attach the tarball, its checksum, the registry items, the SBOM and the attestation
@@ -78,6 +86,8 @@ jobs:
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "ferrohealth-ui-${VERSION}.tgz" \
             "ferrohealth-ui-${VERSION}.tgz.sha256sum" \
+            "ferrohealth-site-${VERSION}.tgz" \
+            "ferrohealth-site-${VERSION}.tgz.sha256sum" \
             build/r/*.json \
             "ferrohealth-ui-${VERSION}.spdx.json" \
             "ferrohealth-ui-${VERSION}.sigstore.json"

@@ -1,0 +1,5 @@
+# What answered before, one address to a line.
+/
+/#ehds
+/products/
+/404.html

@@ -89,6 +89,9 @@ git tag -s vX.Y.Z -m vX.Y.Z <merge-commit>
 git push origin vX.Y.Z
 ```
 
+The release also carries `ferrohealth-site-X.Y.Z.tgz`, the package of the
+public sites, packed under the release's version (`release-package.yml`).
+
 `release.yml` runs the preflight's list at the tag, takes the notes from
 the `[X.Y.Z]` section with the support period appended, publishes the
 release, and its `npm` leg waits on the `npm` environment's reviewer,

@@ -24,7 +24,7 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
-        include: ['src/**/*.test.{ts,tsx}', 'gallery/**/*.test.{ts,tsx}'],
+        include: ['src/**/*.test.{ts,tsx}', 'gallery/**/*.test.{ts,tsx}', 'site/src/**/*.test.ts'],
         setupFiles: ['src/test-setup.ts'],
     },
 });

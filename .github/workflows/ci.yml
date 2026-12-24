@@ -137,6 +137,7 @@ jobs:
           bash scripts/checks/spdx.sh src/components/*.tsx src/hooks/use-session-watch.ts src/i18n src/styles/*.css
           src/styles/*.ts src/styles/themes src/index.ts src/test-setup.ts gallery registry tests scripts .claude/hooks
           agent-kit ':(exclude)agent-kit/.agents'
+          site/src site/example/site.config.js site/example/pages site/example/public
           .github vite.config.ts playwright.config.ts
       - name: The Laravel for Rust skills of the agent kit are the pinned starter kit's
         if: ${{ !cancelled() }}
@@ -186,6 +187,14 @@ jobs:
       - name: A sign-in page loads no chart, calendar, table or graph
         if: ${{ !cancelled() }}
         run: node scripts/checks/page-weight.mjs
+      # The public sites' package (site/README.md): what it packs, and its example
+      # site in every brand, held to its own check.
+      - name: Build the public sites' package and its example
+        if: ${{ !cancelled() }}
+        run: |
+          npm run site:build
+          npm run site:example -- build/site
+          npm pack ./site --dry-run --ignore-scripts
       - name: Build the registry
         if: ${{ !cancelled() }}
         run: npm run registry:build
@@ -218,7 +227,10 @@ jobs:
       - name: Install Chromium for the pinned Playwright
         run: npx --no-install playwright install --with-deps chromium
       - name: Build the gallery
-        run: npm run gallery:build
+        run: |
+          npm run gallery:build
+          npm run site:build
+          npm run site:example
       - name: Playwright with axe over every page
         run: npm run test:e2e
       - if: ${{ !cancelled() }}
