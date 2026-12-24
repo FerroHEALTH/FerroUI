@@ -412,6 +412,22 @@ describe('ChartCard of measured values', () => {
         expect(axisTexts(container)).toEqual(['130 mmol/L', '135 mmol/L', '140 mmol/L', '145 mmol/L']);
     });
 
+    it('writes every number of one axis with the same decimals', () => {
+        const weights = [73.2, 74.1, 73.4].map((value, index) => ({ when: day(index), value }));
+        const { container } = render(<Measured data={weights} />);
+        const texts = axisTexts(container);
+        expect(texts.length).toBeGreaterThan(2);
+        expect(new Set(texts.map((text) => text?.split('.')[1]?.length))).toEqual(new Set([1]));
+    });
+
+    it('gives the decimals of the axis to a page that writes its numbers', () => {
+        const weights = [73.2, 74.1, 73.4].map((value, index) => ({ when: day(index), value }));
+        const { container } = render(
+            <Measured data={weights} valueText={(value, decimals) => `${value.toFixed(decimals)} kg`} />,
+        );
+        for (const text of axisTexts(container)) expect(text).toMatch(/^7\d\.\d kg$/);
+    });
+
     it('writes a limit the axis does not write at the edge of its band', () => {
         const { container } = render(<Measured referenceRange={{ from: 134.5, to: 145, label: 'Normal range' }} />);
         const shaded = band(container);
@@ -474,5 +490,46 @@ describe('ChartCard of measured values', () => {
     it('writes no limit without a range', () => {
         const { container } = render(<Measured />);
         expect(container.querySelector('[data-slot="range-limit"]')).toBeNull();
+    });
+});
+
+const december = (date: number) => `2026-12-${String(date).padStart(2, '0')}T08:00:00Z`;
+
+// The colours of the marks an area chart of two series draws.
+function loneMarks(readings: ChartCardProps['data']) {
+    const { container } = render(
+        <ChartCard
+            title="Vitals"
+            data={readings}
+            xKey="when"
+            series={[
+                { key: 'rate', label: 'Heart rate' },
+                { key: 'saturation', label: 'Saturation' },
+            ]}
+            timeAxis={{ tick: (when) => when.slice(5, 10), point: (when) => when }}
+            summary="Readings."
+        />,
+    );
+    return [...container.querySelectorAll('circle.recharts-line-dot')].map((mark) => mark.getAttribute('fill'));
+}
+
+describe('an area chart with readings apart', () => {
+    it('marks a value with no neighbour in its own series, at the ends too', () => {
+        const marked = loneMarks([
+            { when: december(1), rate: 70 },
+            { when: december(2), saturation: 97 },
+            { when: december(3), saturation: 96, rate: 118 },
+            { when: december(4), saturation: 95 },
+            { when: december(5), rate: 80 },
+        ]);
+        expect(marked).toEqual(Array.from({ length: 3 }, () => 'var(--color-rate)'));
+    });
+
+    it('marks no value that has a neighbour', () => {
+        const marked = loneMarks([
+            { when: december(1), rate: 70, saturation: 97 },
+            { when: december(2), rate: 71, saturation: 96 },
+        ]);
+        expect(marked).toEqual([]);
     });
 });
