@@ -16,5 +16,5 @@
     "unicorn/require-post-message-target-origin": "off"
   },
   // shadcn's components and hooks, and the vendored Laravel for Rust skills, stay as shipped.
-  "ignorePatterns": ["dist/**", "gallery/dist/**", "node_modules/**", "agent-kit/.agents/**", "src/components/ui/**", "src/hooks/use-mobile.ts"]
+  "ignorePatterns": ["dist/**", "gallery/dist/**", "site/dist/**", "node_modules/**", "agent-kit/.agents/**", "src/components/ui/**", "src/hooks/use-mobile.ts"]
 }

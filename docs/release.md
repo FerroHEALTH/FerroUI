@@ -89,6 +89,9 @@ git tag -s vX.Y.Z -m vX.Y.Z <merge-commit>
 git push origin vX.Y.Z
 ```
 
+The release also carries `ferrohealth-site-X.Y.Z.tgz`, the package of the
+public sites, packed under the release's version (`release-package.yml`).
+
 `release.yml` runs the preflight's list at the tag, takes the notes from
 the `[X.Y.Z]` section with the support period appended, publishes the
 release, and its `npm` leg waits on the `npm` environment's reviewer,
@@ -122,3 +125,22 @@ its patched version, in the same hour as the release.
 - [ ] The pull request body says per screen and state what was checked.
 - [ ] CI is green on the release pull request.
 - [ ] The tag is signed, on the merge commit.
+
+## How a site learns of a new version
+
+A public site pins `ferrohealth-site-X.Y.Z.tgz` by its address
+(`site/README.md`), and Dependabot opens no pull request for such a pin. The
+`pin-freshness` workflow of the site's repository therefore compares it, once a
+week, with the newest FerroUI release that carries the file, and files one issue
+while the pin is behind:
+
+```sh
+pinned="$(jq -r '.devDependencies["@ferrohealth/site"]' website/package.json)"
+newest="$(gh api repos/FerroHEALTH/FerroUI/releases/latest \
+  --jq '.assets[].browser_download_url | select(test("/ferrohealth-site-[0-9.]+\\.tgz$"))')"
+[ "$pinned" = "$newest" ] || echo "@ferrohealth/site is behind: $newest"
+```
+
+A release that changes nothing under `site/` says so in its notes, and a site may
+stay where it is. To move, change the address, run `npm install
+--package-lock-only --ignore-scripts` in `website/`, build the site and look at it.

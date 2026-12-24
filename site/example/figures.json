@@ -1,0 +1,15 @@
+{
+  "badges": {
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/pixm.json": {
+      "label": "PIXm 3.1.0 examples",
+      "message": "13 / 13"
+    }
+  },
+  "releases": {
+    "FerroUI": {
+      "tag": "v0.35.8",
+      "published": "2026-12-24",
+      "pushed": "2026-12-24"
+    }
+  }
+}

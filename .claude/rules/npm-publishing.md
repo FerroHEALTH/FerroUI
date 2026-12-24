@@ -16,6 +16,12 @@ release tag `vX.Y.Z`, so the tag, the package and the changelog section
 agree. The release pull request bumps `package.json`, `package-lock.json`
 (`npm install --package-lock-only`) and the changelog section together.
 
+`@ferrohealth/site`, the package of the public sites, is not on npm. The
+release packs `site/` under its own version and attaches the tarball, attested
+with the rest; a site's repository pins that file by its address, and its lock
+file holds the checksum (`site/README.md`). `site/package.json` says `0.0.0`,
+because the version is set when it is packed.
+
 ## Pins
 
 - **Every dependency is pinned exactly** in `package.json` (`"react":
@@ -39,8 +45,10 @@ agree. The release pull request bumps `package.json`, `package-lock.json`
 Every package `package-lock.json` resolves, development tools included,
 carries a licence this list admits: MIT, ISC, 0BSD, BSD-2-Clause,
 BSD-3-Clause, Apache-2.0, BlueOak-1.0.0, MPL-2.0, CC-BY-4.0 (data only) and
-the combinations of these the lockfile names. One exception is recorded by
-package: `elkjs`, the layout engine of the flow layer, is
+the combinations of these the lockfile names. Two exceptions are recorded by
+package. `@fontsource-variable/bricolage-grotesque`, the typeface of the public
+sites, is `OFL-1.1`: `@ferrohealth/site` ships the font file unmodified with its
+licence text (FerroHEALTH/FerroUI#1096). `elkjs`, the layout engine of the flow layer, is
 `EPL-2.0 OR GPL-3.0-or-later`, and FerroUI takes it under EPL-2.0, unmodified,
 as a separate module the package imports and does not bundle
 (FerroHEALTH/FerroUI#778). `scripts/checks/licences.sh` holds the lockfile

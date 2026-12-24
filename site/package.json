@@ -1,0 +1,29 @@
+{
+  "name": "@ferrohealth/site",
+  "version": "0.0.0",
+  "description": "The public sites of the FerroHEALTH family: tokens, style sheet, typeface, page parts, the build command and the book's theme.",
+  "license": "BUSL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FerroHEALTH/FerroUI.git",
+    "directory": "site"
+  },
+  "homepage": "https://github.com/FerroHEALTH/FerroUI/tree/main/site#readme",
+  "type": "module",
+  "bin": {
+    "ferrohealth-site": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}

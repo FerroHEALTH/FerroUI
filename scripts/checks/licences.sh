@@ -24,8 +24,11 @@ allowed='[
 
 # elkjs: the layout engine of the flow layer. FerroUI takes it under EPL-2.0,
 # unmodified, as a separate module the package imports (FerroHEALTH/FerroUI#778).
+# Bricolage Grotesque: the typeface of the public sites, which site/ ships
+# unmodified with its licence text (FerroHEALTH/FerroUI#1096).
 exceptions='{
-  "elkjs": "EPL-2.0 OR GPL-3.0-or-later"
+  "elkjs": "EPL-2.0 OR GPL-3.0-or-later",
+  "@fontsource-variable/bricolage-grotesque": "OFL-1.1"
 }'
 
 check() {
