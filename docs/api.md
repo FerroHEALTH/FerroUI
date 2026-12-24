@@ -352,7 +352,8 @@ void createInertiaApp({
   navigation treeview. `rows` are the visible rows in order,
   `{ id, label, href, depth, open?, current?, count? }`, with `open` absent
   on a leaf; Right and Left (or a click on the arrow) call `onToggle(id)`
-  and the console sends the new rows. `LinkProps` carries the treeitem
+  and the console sends the new rows. A name longer than its row wraps.
+  `LinkProps` carries the treeitem
   attributes, which Inertia's `Link` passes to its `<a>`.
 - `SegmentedChoice({ label, name, choices, value, onChange })`: a compact
   one-of choice beside a search field, a radio group named by `label` and
