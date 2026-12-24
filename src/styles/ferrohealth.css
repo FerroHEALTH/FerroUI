@@ -347,7 +347,8 @@ html[data-density="compact"] [data-slot="item"] {
 
 [data-pin-footer] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="sheet-footer"]) {
   position: sticky;
-  bottom: 0;
+  /* The popup can end on a fraction of a pixel, whose row the footer would leave open at 0. */
+  bottom: -1px;
   z-index: 10;
   margin: -12px calc(var(--overlay-padding) * -1) 0;
   padding: var(--pinned-padding);

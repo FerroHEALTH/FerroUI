@@ -3,6 +3,8 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { photograph } from './photograph';
+
 // The table of the `patients` page holds content of real size: names of 71 and 200 characters, an
 // unbroken identifier of 60, empty cells, buttons, nine columns and fifty rows.
 const desktops = [1024, 1280, 1440, 1508, 1920];
@@ -77,9 +79,9 @@ for (const theme of ['light', 'dark']) {
         for (const width of isMobile ? [390] : desktops) {
             await page.setViewportSize({ width, height: isMobile ? 844 : 900 });
             await openTable(page, theme);
-            await page.screenshot({ path: `screenshots/${info.project.name}/${theme}/patients-${width}-top.png` });
+            await photograph(page, info, `${theme}/patients-${width}-top`);
             await toFarCorner(page);
-            await page.screenshot({ path: `screenshots/${info.project.name}/${theme}/patients-${width}-corner.png` });
+            await photograph(page, info, `${theme}/patients-${width}-corner`);
             await test.step(`${width} px`, () => readable(page, isMobile));
         }
     });
@@ -141,7 +143,7 @@ for (const theme of ['light', 'dark']) {
         await show.click();
         await expect(row.getByRole('button', { name: 'Hide subject' })).toBeVisible();
         await page.mouse.move(0, 0);
-        await page.screenshot({ path: `screenshots/${info.project.name}/${theme}/patients-revealed.png` });
+        await photograph(page, info, `${theme}/patients-revealed`);
     });
 }
 

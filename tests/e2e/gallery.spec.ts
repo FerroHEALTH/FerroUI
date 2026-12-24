@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Locator, type Page, type TestInfo } fr
 
 import { brands, defaultBrand } from '../../gallery/brands';
 import { slugs } from '../../gallery/pages/slugs';
+import { photograph } from './photograph';
 
 // WCAG 2.2 Level A and AA, as axe tags them.
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -24,11 +25,7 @@ async function check(page: Page, info: TestInfo, name: string) {
     const stretch =
         screen !== null && tall > screen.height && (await page.locator('[data-slot="page-actions"]').isVisible());
     if (stretch && screen) await page.setViewportSize({ width: screen.width, height: tall });
-    await page.screenshot({
-        path: `screenshots/${info.project.name}/${name}.png`,
-        fullPage: true,
-        animations: 'disabled',
-    });
+    await photograph(page, info, name, true);
     if (stretch && screen) await page.setViewportSize(screen);
     // No page scrolls sideways (WCAG 2.2 SC 1.4.10).
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -877,11 +874,7 @@ async function still(page: Page, info: TestInfo, html: string, name: string, act
     await page.route('**/still.html', (route) => route.fulfill({ contentType: 'text/html', body: html }));
     await page.goto('/still.html');
     await act();
-    await page.screenshot({
-        path: `screenshots/${info.project.name}/${name}.png`,
-        fullPage: true,
-        animations: 'disabled',
-    });
+    await photograph(page, info, name, true);
 }
 
 // The scripted gallery's markup of a page, with each native input's state written as its
@@ -1160,7 +1153,7 @@ for (const [size, width, height] of [
                 await expect(heading).toBeInViewport({ ratio: 1 });
                 await expect(button).toBeInViewport({ ratio: 1 });
             }
-            await page.screenshot({ path: `screenshots/${info.project.name}/long-${name}-${size}.png` });
+            await photograph(page, info, `long-${name}-${size}`);
             // It opens at its start: the reader sees what is asked before the first field.
             expect(await dialog.evaluate((popup) => popup.scrollTop)).toBe(0);
             // Nothing shows past a pinned part: the corner points of the popup belong to it.
@@ -1170,7 +1163,7 @@ for (const [size, width, height] of [
                     document.elementFromPoint(left + wide / 2, y)?.closest(`[data-slot$="${slot}"]`) !== null;
                 return {
                     header: !('pinHeader' in popup.dataset) || at(top + 4, 'dialog-header'),
-                    footer: !('pinFooter' in popup.dataset) || at(bottom - 4, 'dialog-footer'),
+                    footer: !('pinFooter' in popup.dataset) || at(bottom - 0.25, 'dialog-footer'),
                 };
             });
             expect(edges).toEqual({ header: true, footer: true });
@@ -1358,7 +1351,7 @@ for (const width of [1024, 1280, 1440, 1508]) {
         const beside = buttons.every((button) => button.x >= title.x + title.width);
         const under = buttons.every((button) => button.y >= title.y + title.height);
         expect(beside || under, 'one group, beside the title or under it').toBe(true);
-        await page.screenshot({ path: `screenshots/${info.project.name}/widths/header-${width}.png` });
+        await photograph(page, info, `widths/header-${width}`);
     });
 }
 
