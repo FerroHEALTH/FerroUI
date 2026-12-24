@@ -11,6 +11,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.8] - 2026-12-24
+
+### Fixed
+
+- **`FlowView` opens a tall graph whole.** The graph's box is as high as the graph
+  needs at the readable zoom, from 32 rem up to what the window leaves under
+  the top bar, so FerroFED's topology shows every organisation when it opens.
+  A console changes nothing. In `edit` mode the box keeps its 32 rem (#1092).
+- **`TreeNav` wraps a long name.** A name longer than its row was cut off with no
+  way to read the rest, so names that start alike looked the same. It now shows
+  every word, with the toggle and the count beside its first line. A short name
+  keeps its row of 30 px. A console changes nothing (#1094).
+
 ## [0.35.7] - 2026-12-24
 
 ### Fixed
@@ -4119,7 +4132,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...HEAD
+[0.35.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...v0.35.8
 [0.35.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...v0.35.7
 [0.35.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...v0.35.6
 [0.35.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...v0.35.5
