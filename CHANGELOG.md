@@ -11,6 +11,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.6] - 2026-12-24
+
+### Fixed
+
+- For a person who asks for less motion every text takes the colour of a new
+  theme at once. It could come down the page level by level (#1079).
+- The pinned footer of a long sheet or dialog covers the last row of pixels at a
+  screen ratio that is not whole (#1080).
+- The menu of a phone stays closed when the device is turned and turned back.
+  It opened again over the page (#1082).
+
 ## [0.35.5] - 2026-12-24
 
 ### Fixed
@@ -4095,7 +4106,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...HEAD
+[0.35.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...v0.35.6
 [0.35.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...v0.35.5
 [0.35.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...v0.35.4
 [0.35.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...v0.35.3
