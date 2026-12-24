@@ -45,17 +45,23 @@ async function overlays(page: Page): Promise<string[]> {
  * `whole` shows the page past the screen, in a window as tall as the page. Playwright's own picture of
  * the full page is not used: for it Chromium lays the page out in a sliver for a moment, the sidebar
  * takes that for a phone, and an open menu of the desktop goes (FerroUI #1079). Under an open menu or
- * dialog, which stands against the screen, it is the screen alone.
+ * dialog, which stands against the screen, it is the screen alone. A page whose table grows with the
+ * window never fits one, so its picture is Playwright's.
+ *
+ * A page that runs no script never says that its animations ended, so `scripts` is false for it.
  */
-export async function photograph(page: Page, info: TestInfo, name: string, whole = false) {
-    await settled(page);
+export async function photograph(page: Page, info: TestInfo, name: string, whole = false, scripts = true) {
+    if (scripts) await settled(page);
     const open = await overlays(page);
     const screen = page.viewportSize();
-    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+    const tall = await height();
     const stretch = whole && open.length === 0 && screen !== null && tall > screen.height;
     if (stretch) await page.setViewportSize({ width: screen.width, height: tall });
-    await settled(page);
-    const shoot = () => page.screenshot({ animations: 'disabled' });
+    const fullPage = stretch && (await height()) > tall;
+    if (fullPage) await page.setViewportSize(screen);
+    if (scripts) await settled(page);
+    const shoot = () => page.screenshot({ fullPage, animations: 'disabled' });
     let last = await shoot();
     let taken = 1;
     for (let same = false; !same; taken += 1) {

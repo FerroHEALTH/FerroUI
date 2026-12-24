@@ -867,7 +867,7 @@ async function still(page: Page, info: TestInfo, html: string, name: string, act
     await page.route('**/still.html', (route) => route.fulfill({ contentType: 'text/html', body: html }));
     await page.goto('/still.html');
     await act();
-    await photograph(page, info, name, true);
+    await photograph(page, info, name, true, false);
 }
 
 // The scripted gallery's markup of a page, with each native input's state written as its
