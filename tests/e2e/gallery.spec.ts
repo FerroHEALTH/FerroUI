@@ -1059,6 +1059,27 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// The phone's menu is a sheet with the product switcher in the corner of a sheet's close button, so it
+// has none: nothing lies over the switcher, and the menu closes on Escape.
+test('nothing lies over the product switcher in the menu of a phone', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a desktop shows the sidebar beside the page');
+    await open(page, 'overview', 'light');
+    await page.getByRole('button', { name: 'Open the menu' }).click();
+    const menu = page.getByRole('dialog');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Close' })).toHaveCount(0);
+    const covered = await menu.getByRole('button', { name: /FerroPIX/ }).evaluate((switcher) => {
+        const { left, right, top, height } = switcher.getBoundingClientRect();
+        return [0.05, 0.5, 0.95].filter((share) => {
+            const hit = document.elementFromPoint(left + (right - left) * share, top + height / 2);
+            return !switcher.contains(hit);
+        });
+    });
+    expect(covered, 'the switcher can be tapped along its whole width').toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+});
+
 // A page that scrolls a region of its own inside a sheet keeps the sheet as it is: the sheet does not
 // scroll, pins nothing, and the first control has the focus. The hidden inputs of the radios and the
 // switches in the region are placed against the sheet and lie far below it.
@@ -1207,6 +1228,21 @@ for (const theme of themes) {
         await marks.nth(3).hover({ force: true });
         await expect(card.locator('[data-slot="chart-point"]').filter({ hasText: '129' })).toBeVisible();
         expect(await card.locator('[data-slot="chart-point"]').count()).toBeGreaterThan(1);
+        // The legend stands under the tooltip, which takes no pointer of its own.
+        const covered = await card.locator('.recharts-tooltip-wrapper').evaluate((tooltip) => {
+            tooltip.style.pointerEvents = 'auto';
+            const rows = [...tooltip.querySelectorAll('[data-slot="chart-point"]')];
+            const hidden = rows.filter((row) => {
+                const { left, right, bottom } = row.getBoundingClientRect();
+                return [0.1, 0.5, 0.9].some((share) => {
+                    const hit = document.elementFromPoint(left + (right - left) * share, bottom - 4);
+                    return !tooltip.contains(hit);
+                });
+            });
+            tooltip.style.pointerEvents = '';
+            return hidden.map((row) => row.textContent);
+        });
+        expect(covered, 'nothing lies over a result of the tooltip').toEqual([]);
         await check(page, info, `${theme}/results-crowded-pointed`);
         await card.getByRole('button', { name: '7 days' }).click();
         await expect(marks).toHaveCount(6);
