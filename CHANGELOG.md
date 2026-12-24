@@ -18,6 +18,8 @@ and this project adheres to
 - The menu of a phone draws no close button over the product switcher (#1076).
   It did since 0.35.2. A console takes this release in place of 0.35.2 to
   0.35.4.
+- The tooltip of a chart stands over the legend (#1078). On a phone the legend
+  lay over the last result of a tooltip that names several, since 0.35.0.
 
 ## [0.35.4] - 2026-12-24
 

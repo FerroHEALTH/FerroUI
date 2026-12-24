@@ -99,6 +99,8 @@ const FIGURE = 8;
 // The width of the mark of a measured value (chart-marks.tsx), and the most points one tooltip names.
 const MARK = 6;
 const MOST_NAMED = 6;
+// recharts draws the legend after the tooltip, and a tooltip of several results reaches down to it.
+const OVER_LEGEND = { zIndex: 1 };
 // shadcn's ChartContainer colours `.recharts-cartesian-axis-tick text`, which recharts 3.11 no longer draws labels in.
 const AXIS_INK = { fill: 'var(--muted-foreground)' };
 
@@ -493,6 +495,7 @@ export function ChartCard({
                             {scale}
                             <ChartTooltip
                                 cursor={false}
+                                wrapperStyle={OVER_LEGEND}
                                 content={
                                     <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
                                 }
@@ -525,6 +528,7 @@ export function ChartCard({
                             {scale}
                             <ChartTooltip
                                 cursor={false}
+                                wrapperStyle={OVER_LEGEND}
                                 content={
                                     timeAxis ? (
                                         <CoveredPoints
@@ -575,6 +579,7 @@ export function ChartCard({
                             {scale}
                             <ChartTooltip
                                 cursor={false}
+                                wrapperStyle={OVER_LEGEND}
                                 content={
                                     <ChartTooltipContent indicator="dot" formatter={tooltip} labelFormatter={moment} />
                                 }

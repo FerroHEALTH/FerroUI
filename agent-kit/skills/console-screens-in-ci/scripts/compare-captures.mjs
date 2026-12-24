@@ -18,46 +18,55 @@ if (!before || !after) {
     process.exit(2);
 }
 
-/** The pixels of a PNG as Playwright writes it: eight bits a channel, not interlaced (PNG 3, section 9). */
-function decode(file) {
+/** The size, the channels and the packed rows of a PNG as Playwright writes it. */
+function open(file) {
     const bytes = readFileSync(file);
     const data = [];
-    let width = 0;
-    let height = 0;
-    let channels = 0;
+    let head = Buffer.alloc(13);
     for (let at = 8; at < bytes.length;) {
         const length = bytes.readUInt32BE(at);
         const type = bytes.toString('latin1', at + 4, at + 8);
         const chunk = bytes.subarray(at + 8, at + 8 + length);
-        if (type === 'IHDR') {
-            width = chunk.readUInt32BE(0);
-            height = chunk.readUInt32BE(4);
-            channels = { 2: 3, 6: 4 }[chunk[9]] ?? 0;
-            if (chunk[8] !== 8 || channels === 0 || chunk[12] !== 0) throw new Error(`${file}: not a screenshot's PNG`);
-        }
+        if (type === 'IHDR') head = chunk;
         if (type === 'IDAT') data.push(chunk);
         at += 12 + length;
     }
-    const raw = inflateSync(Buffer.concat(data));
+    const channels = { 2: 3, 6: 4 }[head[9]];
+    // Eight bits a channel, and not interlaced.
+    if (head[8] !== 8 || !channels || head[12] !== 0) throw new Error(`${file}: not a screenshot's PNG`);
+    return {
+        width: head.readUInt32BE(0),
+        height: head.readUInt32BE(4),
+        channels,
+        raw: inflateSync(Buffer.concat(data)),
+    };
+}
+
+/** What a row's filter took from a byte, given its neighbours (PNG 3, section 9). */
+function guess(filter, left, up, corner) {
+    if (filter === 1) return left;
+    if (filter === 2) return up;
+    if (filter === 3) return (left + up) >> 1;
+    if (filter !== 4) return 0;
+    const near = left + up - corner;
+    const [byLeft, byUp, byCorner] = [left, up, corner].map((one) => Math.abs(near - one));
+    if (byLeft <= byUp && byLeft <= byCorner) return left;
+    return byUp <= byCorner ? up : corner;
+}
+
+/** The pixels of a screenshot. */
+function decode(file) {
+    const { width, height, channels, raw } = open(file);
     const stride = width * channels;
     const pixels = Buffer.alloc(stride * height);
     for (let y = 0; y < height; y += 1) {
-        const filter = raw[y * (stride + 1)];
+        const packed = y * (stride + 1);
+        const row = y * stride;
         for (let x = 0; x < stride; x += 1) {
-            const left = x >= channels ? pixels[y * stride + x - channels] : 0;
-            const up = y > 0 ? pixels[(y - 1) * stride + x] : 0;
-            const corner = x >= channels && y > 0 ? pixels[(y - 1) * stride + x - channels] : 0;
-            let guess = 0;
-            if (filter === 1) guess = left;
-            else if (filter === 2) guess = up;
-            else if (filter === 3) guess = (left + up) >> 1;
-            else if (filter === 4) {
-                const near = left + up - corner;
-                const [byLeft, byUp, byCorner] = [left, up, corner].map((one) => Math.abs(near - one));
-                if (byLeft <= byUp && byLeft <= byCorner) guess = left;
-                else guess = byUp <= byCorner ? up : corner;
-            }
-            pixels[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + guess) & 255;
+            const left = x >= channels ? pixels[row + x - channels] : 0;
+            const up = y > 0 ? pixels[row - stride + x] : 0;
+            const corner = x >= channels && y > 0 ? pixels[row - stride + x - channels] : 0;
+            pixels[row + x] = (raw[packed + 1 + x] + guess(raw[packed], left, up, corner)) & 255;
         }
     }
     return { width, height, channels, pixels };
@@ -88,7 +97,7 @@ function difference(old, now) {
 }
 
 const screens = (dir) => readdirSync(dir, { recursive: true }).filter((name) => name.endsWith('.png'));
-const now = screens(after).toSorted();
+const now = screens(after).toSorted((one, other) => one.localeCompare(other));
 const groups = new Map();
 const add = (place, area, screen) => {
     const group = groups.get(place) ?? { area, screens: [] };
@@ -123,5 +132,6 @@ for (const name of screens(before)) if (!existsSync(join(after, name))) add('gon
 
 process.stdout.write(`${now.length} screens, ${same} the same, ${groups.size} differences to explain\n`);
 for (const [place, group] of [...groups].toSorted(([, one], [, other]) => one.area - other.area)) {
-    process.stdout.write(`\n${place}\n${group.screens.map((screen) => `    ${screen}\n`).join('')}`);
+    const lines = [place, ...group.screens.map((screen) => `    ${screen}`)];
+    process.stdout.write(`\n${lines.join('\n')}\n`);
 }

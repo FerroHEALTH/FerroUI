@@ -1228,6 +1228,21 @@ for (const theme of themes) {
         await marks.nth(3).hover({ force: true });
         await expect(card.locator('[data-slot="chart-point"]').filter({ hasText: '129' })).toBeVisible();
         expect(await card.locator('[data-slot="chart-point"]').count()).toBeGreaterThan(1);
+        // The legend stands under the tooltip, which takes no pointer of its own.
+        const covered = await card.locator('.recharts-tooltip-wrapper').evaluate((tooltip) => {
+            tooltip.style.pointerEvents = 'auto';
+            const rows = [...tooltip.querySelectorAll('[data-slot="chart-point"]')];
+            const hidden = rows.filter((row) => {
+                const { left, right, bottom } = row.getBoundingClientRect();
+                return [0.1, 0.5, 0.9].some((share) => {
+                    const hit = document.elementFromPoint(left + (right - left) * share, bottom - 4);
+                    return !tooltip.contains(hit);
+                });
+            });
+            tooltip.style.pointerEvents = '';
+            return hidden.map((row) => row.textContent);
+        });
+        expect(covered, 'nothing lies over a result of the tooltip').toEqual([]);
         await check(page, info, `${theme}/results-crowded-pointed`);
         await card.getByRole('button', { name: '7 days' }).click();
         await expect(marks).toHaveCount(6);
