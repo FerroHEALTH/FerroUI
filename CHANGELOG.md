@@ -11,6 +11,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.7] - 2026-12-24
+
+### Fixed
+
+- An area chart draws a mark at a value that has none before it and none after
+  it. With several series such a reading did not show (#1087).
+- On a phone a page header keeps a button that is an icon alone beside the
+  title. It took a line of its own (#1085).
+- The sidebar brings the item of the page in view into sight, in the menu of a
+  phone too (#1088).
+- Every number of a value axis has the same number of decimals, the limits of a
+  range beside it included. `valueText` gets that number as its second argument (#1089).
+
 ## [0.35.6] - 2026-12-24
 
 ### Fixed
@@ -4106,7 +4119,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...HEAD
+[0.35.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...v0.35.7
 [0.35.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...v0.35.6
 [0.35.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...v0.35.5
 [0.35.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...v0.35.4
