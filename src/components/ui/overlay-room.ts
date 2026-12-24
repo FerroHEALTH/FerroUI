@@ -12,6 +12,23 @@ const FOOTER_SHARE = 0.4;
 const PINNED_SHARE = 0.6;
 
 /**
+ * How tall the content of `popup` is, as its children stand in it. Its own `scrollHeight` would also
+ * count what stands beside them: the hidden input behind a radio or a switch is placed against the
+ * popup, and lies outside it when the page scrolls that part in a region of its own.
+ */
+function contentHeight(popup: HTMLElement): number {
+    const ends = [...popup.children].map((child) => {
+        if (!(child instanceof HTMLElement)) return 0;
+        const { position, overflowY } = getComputedStyle(child);
+        if (position === 'absolute' || position === 'fixed') return 0;
+        // A child that scrolls holds its content itself.
+        const height = overflowY === 'visible' ? Math.max(child.offsetHeight, child.scrollHeight) : child.offsetHeight;
+        return child.offsetTop + height;
+    });
+    return Math.max(0, ...ends) + Number.parseFloat(getComputedStyle(popup).paddingBottom || '0');
+}
+
+/**
  * The element that has the focus when a dialog or a sheet opens: the popup itself when it is longer than
  * the screen, so it opens at its title and the reader starts there, and the default, the first field or
  * button, when all of it shows.
@@ -46,8 +63,10 @@ export function overlayRoom(popup: HTMLElement | null): (() => void) | undefined
         popup.style.removeProperty('--content-height');
         popup.style.removeProperty('scroll-padding-block');
         const room = popup.clientHeight;
-        if (popup.scrollHeight <= room) return;
-        popup.style.setProperty('--content-height', `${popup.scrollHeight}px`);
+        const content = contentHeight(popup);
+        // A box ends on a fraction of a pixel, and its two ends are rounded apart.
+        if (content <= room + 1) return;
+        popup.style.setProperty('--content-height', `${content}px`);
         const { paddingTop, paddingBottom, paddingLeft } = getComputedStyle(popup);
         popup.style.setProperty('--overlay-padding', paddingLeft);
         popup.dataset.long = '';
