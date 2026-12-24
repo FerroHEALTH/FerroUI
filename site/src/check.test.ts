@@ -64,6 +64,12 @@ it.each([
     expect(found.some((line) => line.startsWith(message))).toBe(true);
 });
 
+it('a file a style sheet names has to be there', async () => {
+    const out = assembled('');
+    writeFileSync(join(out, 'docs/book.css'), '@font-face{src:url("font.woff2")}a{background:url(../mark.svg)}');
+    expect(await wrong(out)).toEqual(['docs/book.css names font.woff2, which is not there']);
+});
+
 it('a page without the policy is refused', async () => {
     const out = assembled('', (html) => html.replace("script-src 'none'", "script-src 'self'"));
     expect(await wrong(out)).toEqual(['/ does not carry the content security policy']);

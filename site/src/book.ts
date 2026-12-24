@@ -45,10 +45,11 @@ html { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-optical-s
 `;
 }
 
+// mdBook writes a checksum into each file's name and puts that name where `resource` asks for it.
 const fontCss = `/* Written by \`ferrohealth-site book\`. It stands in for mdBook's bundled Open Sans. */
 @font-face {
   font-family: "Bricolage Grotesque";
-  src: url("bricolage-grotesque.woff2") format("woff2");
+  src: url("{{ resource "fonts/bricolage-grotesque.woff2" }}") format("woff2");
   font-weight: 200 800;
   font-display: swap;
 }

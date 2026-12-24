@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { existsSync, statSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 import { policy, type Site } from './page.ts';
 
@@ -19,7 +19,8 @@ function answers(out: string, address: string): string | undefined {
 
 /**
  * What is wrong with an assembled site: a page of the package that runs a script, carries an inline
- * style or loads from another host; a link inside the site that nothing answers; and an address of
+ * style or loads from another host; a link inside the site that nothing answers; a file a style sheet
+ * names that is not there, the book's among them; and an address of
  * `addresses` (one to a line, `#` starts a comment, an anchor may follow) that is gone.
  */
 export async function check(site: Site, out: string, pages: string[], addresses = ''): Promise<string[]> {
@@ -57,6 +58,17 @@ export async function check(site: Site, out: string, pages: string[], addresses 
         for (const href of new Set([...loaded, ...find(html, /\shref="([^"]*)"/g)])) {
             const address = href.startsWith('#') ? `${page}${href}` : inSite(href);
             if (address) await holds(page, address);
+        }
+    }
+    for (const sheet of (await readdir(out, { recursive: true })).filter((file) => file.endsWith('.css'))) {
+        const css = await readFile(join(out, sheet), 'utf8');
+        for (const file of new Set(find(css, /url\(\s*["']?([^"')]+)["']?\s*\)/g))) {
+            if (/^(?:data:|#)/.test(file)) continue;
+            if (/^(?:https?:)?\/\//.test(file)) wrong.push(`${sheet} loads ${file} from another host`);
+            else if (
+                !existsSync(join(file.startsWith('/') ? out : join(out, dirname(sheet)), file.replace(/[?#].*$/, '')))
+            )
+                wrong.push(`${sheet} names ${file}, which is not there`);
         }
     }
     for (const line of addresses.split('\n').map((l) => l.replace(/\s*(?:^|\s)#\s.*$/, '').trim()))
