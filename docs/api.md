@@ -542,6 +542,7 @@ const layout = useElkLayout(graph, 'nested');
   - It takes `FlowCanvas`'s props plus `selected?`, `ready?` and `outline?`.
   - `outline` gives the outline's items in the order the page reads the graph. Without it the outline lists the graph's nodes by place, column by column.
   - Nothing is picked at first and the whole graph is in view. `legend?` sits above the graph.
+  - In `read` mode the graph's box is as high as the graph needs at `readableZoom` (`readableHeight(nodes)`), never lower than 32 rem and never higher than the window less 5 rem, so the whole box fits under a console's top bar. A graph that needs more opens at its top row. In `edit` mode the box is 32 rem high.
   - `detail?` shows for the `selected` node in React Flow's top right panel, over the graph. It takes focus when it opens; its Close button, Escape or a click on the pane clears the pick through `onSelect(null)`, returns the canvas to its starting view and gives focus back to the node. In the outline, and below 40 rem, it follows below the outline.
 - **`FlowCanvas({ label, nodes, edges, mode, nodeTypes?, edgeTypes?, onSelect?, onNodesChange?, onEdgesChange?, onConnect?, children? })`:**
   - In `read` mode nothing moves.

@@ -5,7 +5,15 @@ import { getViewportForBounds, Position, ReactFlowProvider, type Node } from '@x
 import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FlowCanvas, fitInside, flowFit, overlayInsets, readableZoom, startingViewport } from './flow-canvas';
+import {
+    FlowCanvas,
+    fitInside,
+    flowFit,
+    overlayInsets,
+    readableHeight,
+    readableZoom,
+    startingViewport,
+} from './flow-canvas';
 import { BranchEdge, StateEdge, edgeStyle, type StateEdgeData } from './edges';
 import { FlowDetailClose, FlowDetailPanel } from './flow-detail-panel';
 import { FlowLegend } from './flow-legend';
@@ -242,6 +250,22 @@ describe('the canvas', () => {
         expect(view.zoom).toBe(readableZoom);
         expect(view.x + (anchor.x + anchor.width / 2) * view.zoom).toBe(400);
         expect(view.y + graph.y * view.zoom).toBe(24);
+    });
+
+    it('opens a graph whole at the readable zoom in the height it asks for', () => {
+        const tall = [
+            { id: 'top', position: { x: 0, y: -40 }, width: 200, height: 72, data: {} },
+            { id: 'group', position: { x: 0, y: 400 }, width: 200, height: 472, data: {} },
+            { id: 'inner', parentId: 'group', position: { x: 0, y: 900 }, width: 200, height: 72, data: {} },
+        ];
+        const graph = { x: 0, y: -40, width: 200, height: 912 };
+        const height = readableHeight(tall);
+        expect(height).toBe(Math.ceil(912 * readableZoom) + 48);
+        const view = startingViewport(graph, graph, 800, height);
+        expect(view.zoom).toBeGreaterThanOrEqual(readableZoom);
+        expect(view.y + graph.y * view.zoom).toBeGreaterThanOrEqual(24 - 0.001);
+        expect(view.y + (graph.y + graph.height) * view.zoom).toBeLessThanOrEqual(height - 24 + 0.001);
+        expect(readableHeight([])).toBe(0);
     });
 
     it('measures the room the controls take on the left and the minimap on the right', () => {
