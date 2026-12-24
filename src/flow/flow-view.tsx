@@ -71,8 +71,8 @@ function GraphDetail({
 
 /**
  * A flow as a graph or as its outline, the reader's choice, with its legend above. Nothing is
- * picked at first and the whole graph is in view, in a box as high as a graph to read needs, from
- * 32 rem up to what the window leaves under a console's top bar; picking a node opens its details
+ * picked at first and the whole graph is in view, in a box as high as the graph needs, from 32 rem
+ * up to what the window leaves under a console's top bar; picking a node opens its details
  * over the graph's top right corner, and the pane, their Close button or Escape closes them. Below 40 rem
  * only the outline shows, since a graph that narrow cannot be read, and the details follow below
  * it. The outline lists the same nodes as the graph, in the console's order when it gives one.
