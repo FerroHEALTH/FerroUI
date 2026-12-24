@@ -11,6 +11,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-24
+
+### Added
+
+- **`@ferrohealth/site`: `stands`,** the lines under "Where it stands", a rule above
+  each, and the class `whole` for words that stay on one line. A site that drew
+  either itself removes that rule (#1100).
+
+### Fixed
+
+- **`@ferrohealth/site`: a product's mark stands on a white tile,** in the bar of
+  its site and in its book. The marks are drawn for a light ground, so
+  FerroSMART's bronze shield nearly vanished on its bar. A site that drew the
+  tile itself removes that rule (#1100).
+- **`@ferrohealth/site`: a book shows its whole name on a narrow screen.** mdBook
+  cut it, as in "FerroS…" at 390 px. The name is now smaller there, and a long one
+  takes two lines (#1100).
+
 ## [0.36.0] - 2026-12-24
 
 ### Added
@@ -4144,7 +4162,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.1...HEAD
+[0.36.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...v0.36.0
 [0.35.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...v0.35.8
 [0.35.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...v0.35.7
