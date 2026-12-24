@@ -3,6 +3,7 @@
 
 import { PlayIcon } from 'lucide-react';
 
+import { CopyButton } from '@/components/copy-button';
 import { PageHeader } from '@/components/page-header';
 import { RunResult } from '@/components/run-result';
 import type { Tone } from '@/components/status-badge';
@@ -134,7 +135,11 @@ function Run({ operation }: Readonly<{ operation: Operation }>) {
 export function OperationExample() {
     return (
         <>
-            <PageHeader title="Operations" description="Run a FHIR terminology operation." />
+            <PageHeader
+                title="Operations"
+                description="Run a FHIR terminology operation."
+                secondary={<CopyButton text="https://tx.example.org/r4" label="Copy the server's address" iconOnly />}
+            />
             <Tabs defaultValue="$validate-code" className="gap-6">
                 <TabsList>
                     {operations.map((operation) => (

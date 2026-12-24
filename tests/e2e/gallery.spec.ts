@@ -1361,6 +1361,27 @@ test('on a phone the header gives its line the width of the page', async ({ page
     expect(more.y).toBeLessThan(title.y + title.height);
 });
 
+// A button that is an icon alone stands beside the title, with More after it.
+test('on a phone an icon stands beside the title, and a word below the line', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the wide screens have their own test');
+    const header = page.locator('[data-slot="page-header"]');
+    for (const slug of ['operation', 'release']) {
+        await open(page, slug, 'light');
+        const title = await placeOf(header.getByRole('heading'));
+        const icon = await placeOf(header.getByRole('button', { name: /^Copy/ }));
+        expect(icon.y, slug).toBeLessThan(title.y + title.height);
+        expect(icon.x, slug).toBeGreaterThanOrEqual(title.x + title.width);
+        if (slug === 'operation') continue;
+        const more = await placeOf(header.getByRole('button', { name: 'More' }));
+        expect(more.x).toBeGreaterThanOrEqual(icon.x + icon.width);
+        expect(more.y).toBeLessThan(title.y + title.height);
+    }
+    await open(page, 'header', 'light');
+    const line = await placeOf(header.locator('p'));
+    const word = await placeOf(header.getByRole('button', { name: 'Download OPT' }));
+    expect(word.y).toBeGreaterThanOrEqual(line.y + line.height);
+});
+
 test('the title of a sheet wraps before the close button', async ({ page }) => {
     await open(page, 'detail', 'light');
     await page.getByRole('button', { name: 'Merge into…' }).click();
