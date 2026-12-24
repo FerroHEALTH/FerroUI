@@ -69,6 +69,23 @@ export function PointMark({
     );
 }
 
+/**
+ * The mark of a value that stands alone, with none before and none after it, for an area. An area is
+ * drawn between two points, so without a mark such a value would not show at all.
+ */
+export function LoneMark({
+    cx,
+    cy,
+    index = 0,
+    points = [],
+    colour,
+}: Readonly<{ colour: string } & Partial<Pick<DotItemDotProps, 'cx' | 'cy' | 'index' | 'points'>>>) {
+    if (typeof cx !== 'number' || typeof cy !== 'number') return null;
+    const drawn = (at: number) => typeof points[at]?.y === 'number';
+    if (drawn(index - 1) || drawn(index + 1)) return null;
+    return <circle className={MARK} cx={cx} cy={cy} r={RADIUS} fill={colour} stroke="var(--card)" />;
+}
+
 type LinePoint = { x?: number | null; y?: number | null; payload?: unknown };
 
 /** The straight lines between measured values, dashed where one of the two is only a bound. */

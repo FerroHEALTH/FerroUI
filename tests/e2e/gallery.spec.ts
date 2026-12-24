@@ -1361,6 +1361,51 @@ test('on a phone the header gives its line the width of the page', async ({ page
     expect(more.y).toBeLessThan(title.y + title.height);
 });
 
+// A reading with none before and none after it in its series is drawn as a mark, since an area needs two.
+test('a reading that stands alone shows in a chart of two series', async ({ page }) => {
+    await open(page, 'results', 'light');
+    const heading = page.getByRole('heading', { name: 'Two series with readings apart' });
+    const card = page.locator('[data-slot="card"]').filter({ has: heading });
+    const marks = card.locator('circle.recharts-line-dot');
+    // The heart rates of 8 and 12 December.
+    await expect(marks).toHaveCount(2);
+    const plot = await placeOf(card.locator('.recharts-surface').first());
+    for (const mark of await marks.all()) {
+        await mark.scrollIntoViewIfNeeded();
+        const place = await placeOf(mark);
+        expect(place.width).toBeGreaterThanOrEqual(6);
+        expect(place.x + place.width).toBeLessThanOrEqual(plot.x + plot.width);
+    }
+});
+
+test('the numbers of one axis and its limits have the same decimals', async ({ page }) => {
+    await open(page, 'results', 'light');
+    const heading = page.getByRole('heading', { name: 'Weight', exact: true });
+    const card = page.locator('[data-slot="card"]').filter({ has: heading });
+    const axis = card.locator('.recharts-yAxis text, [data-slot="range-limit"]');
+    await expect(axis.first()).toBeVisible();
+    const numbers = await axis.allTextContents();
+    expect(numbers.length).toBeGreaterThan(3);
+    expect(new Set(numbers.map((text) => text.split('.')[1]?.length))).toEqual(new Set([2]));
+});
+
+// A low screen, on which the last pages of the sidebar lie under the edge of the list.
+test('the sidebar shows the item of the page in view, and moves neither page nor focus', async ({ page, isMobile }) => {
+    await page.setViewportSize(isMobile ? { width: 390, height: 420 } : { width: 1280, height: 480 });
+    await open(page, 'states', 'light');
+    if (isMobile) await page.getByRole('button', { name: 'Open the menu' }).click();
+    const list = page.locator('[data-slot="sidebar-content"]');
+    const item = list.locator('[aria-current="page"]');
+    await expect(item).toHaveText('Matching');
+    await expect(item).toBeInViewport({ ratio: 1 });
+    expect(await list.evaluate((one) => one.scrollTop), 'the list had to scroll').toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(item).not.toBeFocused();
+    // It stays where the reader scrolls it.
+    await list.evaluate((one) => one.scrollTo(0, 0));
+    await expect(item).not.toBeInViewport({ ratio: 1 });
+});
+
 // A button that is an icon alone stands beside the title, with More after it.
 test('on a phone an icon stands beside the title, and a word below the line', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the wide screens have their own test');

@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { en, type Messages } from './en';
 import { nl } from './nl';
+import { decimalsOf, MOST_DECIMALS } from './decimals';
 import { readStated } from './stated';
 
 /** A language the package ships its own words in. */
@@ -194,15 +195,6 @@ export function recentWriter(locale: string, timeZone: string, dateFormat: DateF
         if (on === yesterday) return words.yesterday(writer.shortTime(value));
         return writer.moment(value);
     };
-}
-
-// The most decimals `Intl.NumberFormat` writes (ECMA-402, SetNumberFormatDigitOptions).
-const MOST_DECIMALS = 100;
-
-// The decimals of the shortest text that reads back as `value`, which is the number a page handed in.
-function decimalsOf(value: number): number {
-    const [mantissa = '', exponent = '0'] = String(value).split('e');
-    return Math.max(0, (mantissa.split('.')[1]?.length ?? 0) - Number(exponent));
 }
 
 /**

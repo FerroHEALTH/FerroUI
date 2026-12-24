@@ -21,7 +21,14 @@ import {
     YAxis,
 } from 'recharts';
 
-import { BOUND_ICONS, MeasuredLine, PointMark, type BoundOf, type PointBound } from '@/components/chart-marks';
+import {
+    BOUND_ICONS,
+    LoneMark,
+    MeasuredLine,
+    PointMark,
+    type BoundOf,
+    type PointBound,
+} from '@/components/chart-marks';
 import { valueScale } from '@/components/chart-scale';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import {
@@ -33,7 +40,8 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useFormat, useMessages } from '@/i18n';
+import { useFormat, useLocale, useMessages } from '@/i18n';
+import { decimalsOf, MOST_DECIMALS } from '@/i18n/decimals';
 
 /** One series of the chart: the data key it reads and its name in the legend and tooltip. */
 export type ChartSeries = { key: string; label: string };
@@ -79,6 +87,12 @@ export type ChartTimeAxis = {
     tick: (at: string) => string;
     point: (at: string) => string;
 };
+
+// Writes every number with the same decimals, so the figures of one axis read as one scale.
+function evenWriter(locale: string, decimals: number): (value: number) => string {
+    const writer = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    return (value) => writer.format(value);
+}
 
 type ChartRow = Record<string, string | number | null>;
 
@@ -306,7 +320,7 @@ export type ChartCardProps = {
     referenceRange?: ChartReferenceRange;
     pointText?: ChartPointText;
     pointBound?: ChartPointBound;
-    valueText?: (value: number) => string;
+    valueText?: (value: number, decimals: number) => string;
 } & ChartXAxis;
 
 /**
@@ -317,8 +331,8 @@ export type ChartCardProps = {
  * `max` fixes the top of the value axis, and `reference` draws a dashed line at a value with its label.
  * `referenceRange` shades a band from one value to another behind the series and names it in the legend.
  * A `line` chart draws what was measured and nothing between: straight lines, a mark at every point, a
- * value axis fitted to the values and the range, and the range's two limits as numbers. `valueText`
- * writes the numbers of that axis and of the limits. A value `pointBound` calls a bound gets an open mark
+ * value axis fitted to the values and the range, and the range's two limits as numbers. They all have
+ * the same number of decimals. `valueText` writes them, and gets that number as its second argument. A value `pointBound` calls a bound gets an open mark
  * with a stroke towards the real value, dashed lines and its meaning in the legend. On a `timeAxis` its distances are proportional to
  * the time, and pointing at a mark names every point the mark covers.
  * A `timeAxis` places each point at its time and writes one tick per label change, thinned to fit.
@@ -347,8 +361,8 @@ export function ChartCard({
     valueText,
 }: Readonly<ChartCardProps>) {
     const { number } = useFormat();
+    const locale = useLocale();
     const messages = useMessages();
-    const write = valueText ?? number;
     const data = kind === 'line' && timeAxis ? inTimeOrder(given, xKey) : given;
     const shown = series.slice(0, 5);
     const colours = seriesColours(kind, shown.length);
@@ -360,8 +374,17 @@ export function ChartCard({
     if (failed && marked) config[FAILED] = { label: failed.label, color: 'var(--destructive)' };
     // The value axis is fixed at `max`, or at the top a failed interval needs, and hidden either way.
     const top = max ?? marked?.top;
-    const longest = (values: readonly number[]) => Math.max(...values.map((value) => write(value).length));
     const measured = kind === 'line' ? valueScale(measuredValues(data, shown, reference, referenceRange)) : null;
+    // The numbers of the limits stand in the margin beside the plot.
+    const limits =
+        measured && referenceRange
+            ? [referenceRange.to, referenceRange.from].filter((limit) => !measured.ticks.includes(limit))
+            : [];
+    // One axis has one number of decimals: "73.0" under "73.5".
+    const decimals = Math.max(0, ...[...(measured?.ticks ?? []), ...limits].map(decimalsOf));
+    const even = decimals > MOST_DECIMALS ? number : evenWriter(locale, decimals);
+    const write = (value: number) => (valueText ?? even)(value, decimals);
+    const longest = (values: readonly number[]) => Math.max(...values.map((value) => write(value).length));
     const hidden = top === undefined ? null : <YAxis hide domain={[0, top]} allowDataOverflow />;
     const scale = measured ? (
         <YAxis
@@ -422,11 +445,6 @@ export function ChartCard({
     );
     const times = timeAxis && numeric ? moments(data, xKey) : null;
     const rows = times ? data.map((point, index) => ({ ...point, [TIME]: times[index] ?? 0 })) : [...data];
-    // The numbers of the limits stand in the margin beside the plot.
-    const limits =
-        measured && referenceRange
-            ? [referenceRange.to, referenceRange.from].filter((limit) => !measured.ticks.includes(limit))
-            : [];
     const beside = limits.length > 0 ? longest(limits) * FIGURE + 8 : 4;
     const moment = timeAxis ? pointLabel(xKey, timeAxis) : undefined;
     const tooltip = marked || pointText ? pointTooltip(config, number, pointText) : undefined;
@@ -594,6 +612,7 @@ export function ChartCard({
                                     fillOpacity={0.15}
                                     stroke={`var(--color-${one.key})`}
                                     strokeWidth={2}
+                                    dot={<LoneMark colour={`var(--color-${one.key})`} />}
                                     isAnimationActive={false}
                                 />
                             ))}

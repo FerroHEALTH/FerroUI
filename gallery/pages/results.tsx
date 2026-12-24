@@ -51,6 +51,24 @@ const traces = [
     { when: '2026-12-15T08:00:00Z', value: 0.00125 },
 ];
 
+// Invented readings of two series over one time axis. Heart rate is measured apart from the others, so
+// its readings of 8 and 12 December stand alone.
+const vitals: readonly ChartPoint[] = [
+    { when: '2026-12-01T08:00:00Z', rate: 72, saturation: 97 },
+    { when: '2026-12-02T08:00:00Z', rate: 75, saturation: 96 },
+    { when: '2026-12-05T08:00:00Z', saturation: 95 },
+    { when: '2026-12-08T08:00:00Z', rate: 118 },
+    { when: '2026-12-09T08:00:00Z', saturation: 96 },
+    { when: '2026-12-10T08:00:00Z', saturation: 97 },
+    { when: '2026-12-12T08:00:00Z', rate: 80 },
+];
+// Invented weights half a kilogram apart, whose axis has whole and half numbers.
+const weights = [
+    { when: '2026-12-01T08:00:00Z', value: 73.2 },
+    { when: '2026-12-08T08:00:00Z', value: 74.1 },
+    { when: '2026-12-15T08:00:00Z', value: 73.4 },
+];
+
 const periods = [
     { value: '7', label: '7 days' },
     { value: '30', label: '30 days' },
@@ -136,6 +154,27 @@ export function ResultsExample() {
                 series={[{ key: 'value', label: 'Tracer (mg/L)' }]}
                 timeAxis={{ tick: dayMonth, point: moment }}
                 summary="Three results from 1 to 15 Dec 2026: 0.0004, 0.0000001 and 0.00125 mg/L."
+            />
+            <ChartCard
+                title="Two series with readings apart"
+                data={vitals}
+                xKey="when"
+                series={[
+                    { key: 'rate', label: 'Heart rate (/min)' },
+                    { key: 'saturation', label: 'Oxygen saturation (%)' },
+                ]}
+                timeAxis={{ tick: dayMonth, point: moment }}
+                summary="Four heart rates from 72 to 118 a minute and five saturations from 95 to 97 percent, 1 to 12 Dec 2026."
+            />
+            <ChartCard
+                title="Weight"
+                kind="line"
+                data={weights}
+                xKey="when"
+                series={[{ key: 'value', label: 'Weight (kg)' }]}
+                timeAxis={{ tick: dayMonth, point: moment }}
+                referenceRange={{ from: 72.75, to: 74, label: 'Aim (72.75 to 74)' }}
+                summary="Three weights from 1 to 15 Dec 2026: 73.2, 74.1 and 73.4 kg."
             />
         </>
     );
