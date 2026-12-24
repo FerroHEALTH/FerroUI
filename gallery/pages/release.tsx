@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { DefinitionList, KeyText } from '@/components/definition-list';
+import { CopyButton } from '@/components/copy-button';
 import { PageHeader } from '@/components/page-header';
 import { StatusBadge } from '@/components/status-badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -15,6 +16,7 @@ export function ReleaseExample() {
             <PageHeader
                 title={url}
                 description="Version 2026-12 · stopped"
+                secondary={<CopyButton text={url} label="Copy canonical URL" iconOnly />}
                 more={[
                     { id: 'start', label: 'Start serving', onSelect: () => undefined },
                     { id: 'drop', label: 'Delete release…', destructive: true, onSelect: () => undefined },
