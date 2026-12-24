@@ -6,30 +6,20 @@ import { expect, test, type Browser, type Locator, type Page, type TestInfo } fr
 
 import { brands, defaultBrand } from '../../gallery/brands';
 import { slugs } from '../../gallery/pages/slugs';
+import { photograph } from './photograph';
 
 // WCAG 2.2 Level A and AA, as axe tags them.
 const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const themes = ['light', 'dark'] as const;
 
 // Photographs the page as it stands and holds it to axe.
-async function check(page: Page, info: TestInfo, name: string) {
+async function check(page: Page, info: TestInfo, name: string, whole = true) {
     // The photograph waits for the fonts and shows every transition at its end, as a reader sees it.
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
-    // A capture photographs past the screen at scroll 0, where a sticky foot sits on the first
-    // screen's edge, so a page with the phone action bar is laid out in a screen as tall as itself.
+    await photograph(page, info, name, whole);
     const screen = page.viewportSize();
-    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-    const stretch =
-        screen !== null && tall > screen.height && (await page.locator('[data-slot="page-actions"]').isVisible());
-    if (stretch && screen) await page.setViewportSize({ width: screen.width, height: tall });
-    await page.screenshot({
-        path: `screenshots/${info.project.name}/${name}.png`,
-        fullPage: true,
-        animations: 'disabled',
-    });
-    if (stretch && screen) await page.setViewportSize(screen);
     // No page scrolls sideways (WCAG 2.2 SC 1.4.10).
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(wide, 'the page is as wide as the screen').toBeLessThanOrEqual(screen?.width ?? 0);
@@ -877,11 +867,7 @@ async function still(page: Page, info: TestInfo, html: string, name: string, act
     await page.route('**/still.html', (route) => route.fulfill({ contentType: 'text/html', body: html }));
     await page.goto('/still.html');
     await act();
-    await page.screenshot({
-        path: `screenshots/${info.project.name}/${name}.png`,
-        fullPage: true,
-        animations: 'disabled',
-    });
+    await photograph(page, info, name, true, false);
 }
 
 // The scripted gallery's markup of a page, with each native input's state written as its
@@ -1160,7 +1146,7 @@ for (const [size, width, height] of [
                 await expect(heading).toBeInViewport({ ratio: 1 });
                 await expect(button).toBeInViewport({ ratio: 1 });
             }
-            await page.screenshot({ path: `screenshots/${info.project.name}/long-${name}-${size}.png` });
+            await photograph(page, info, `long-${name}-${size}`);
             // It opens at its start: the reader sees what is asked before the first field.
             expect(await dialog.evaluate((popup) => popup.scrollTop)).toBe(0);
             // Nothing shows past a pinned part: the corner points of the popup belong to it.
@@ -1170,7 +1156,7 @@ for (const [size, width, height] of [
                     document.elementFromPoint(left + wide / 2, y)?.closest(`[data-slot$="${slot}"]`) !== null;
                 return {
                     header: !('pinHeader' in popup.dataset) || at(top + 4, 'dialog-header'),
-                    footer: !('pinFooter' in popup.dataset) || at(bottom - 4, 'dialog-footer'),
+                    footer: !('pinFooter' in popup.dataset) || at(bottom - 0.25, 'dialog-footer'),
                 };
             });
             expect(edges).toEqual({ header: true, footer: true });
@@ -1243,7 +1229,8 @@ for (const theme of themes) {
             return hidden.map((row) => row.textContent);
         });
         expect(covered, 'nothing lies over a result of the tooltip').toEqual([]);
-        await check(page, info, `${theme}/results-crowded-pointed`);
+        // The pointer stands at a place of the screen, so the screen is what it shows.
+        await check(page, info, `${theme}/results-crowded-pointed`, false);
         await card.getByRole('button', { name: '7 days' }).click();
         await expect(marks).toHaveCount(6);
         await expect(card).toContainText('1 older result is not shown.');
@@ -1313,7 +1300,7 @@ for (const theme of themes) {
                 return value.getBoundingClientRect().left - label.getBoundingClientRect().right;
             });
             expect(gap, 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
-            await check(page, info, `${theme}/results-pointed-${name}`);
+            await check(page, info, `${theme}/results-pointed-${name}`, false);
         }
     });
 }
@@ -1358,7 +1345,7 @@ for (const width of [1024, 1280, 1440, 1508]) {
         const beside = buttons.every((button) => button.x >= title.x + title.width);
         const under = buttons.every((button) => button.y >= title.y + title.height);
         expect(beside || under, 'one group, beside the title or under it').toBe(true);
-        await page.screenshot({ path: `screenshots/${info.project.name}/widths/header-${width}.png` });
+        await photograph(page, info, `widths/header-${width}`);
     });
 }
 

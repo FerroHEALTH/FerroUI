@@ -86,6 +86,11 @@ function SidebarProvider({
     [setOpenProp, open]
   )
 
+  // A device that is turned leaves the phone's menu behind, so it is closed when it is turned back.
+  React.useEffect(() => {
+    if (!isMobile) setOpenMobile(false)
+  }, [isMobile])
+
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
