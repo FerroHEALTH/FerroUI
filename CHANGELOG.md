@@ -11,6 +11,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.5] - 2026-12-24
+
+### Fixed
+
+- The menu of a phone draws no close button over the product switcher (#1076).
+  It did since 0.35.2. A console takes this release in place of 0.35.2 to
+  0.35.4.
+
 ## [0.35.4] - 2026-12-24
 
 ### Fixed
@@ -4085,7 +4093,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...HEAD
+[0.35.5]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...v0.35.5
 [0.35.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...v0.35.4
 [0.35.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...v0.35.3
 [0.35.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...v0.35.2
