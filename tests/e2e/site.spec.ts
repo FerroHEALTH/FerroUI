@@ -130,6 +130,37 @@ test.describe('the menu of a narrow bar', () => {
     });
 });
 
+// A shade says that a table goes on. With the table itself out of sight, its place is one colour but for the shade.
+test('a table shades the edge past which more columns lie, and none when it fits', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, 'ferroterm');
+    const place = page.locator('.scroll').first();
+    const goesOn = () => place.evaluate((one) => one.scrollWidth > one.clientWidth);
+    // A band across the middle, clear of the round corners.
+    const picture = async () => {
+        await place.scrollIntoViewIfNeeded();
+        const box = await place.boundingBox();
+        if (!box) throw new Error('the table has no place');
+        return page.screenshot({ clip: { x: box.x, y: box.y + box.height / 2 - 10, width: box.width, height: 20 } });
+    };
+    await place.locator('table').evaluate((table) => {
+        table.style.visibility = 'hidden';
+    });
+    expect(await goesOn()).toBe(true);
+    const start = await picture();
+    await place.evaluate((one) => one.scrollTo(one.scrollWidth, 0));
+    expect((await picture()).equals(start), 'the shade is at the other edge').toBe(false);
+    await place.evaluate((one) => one.scrollTo(0, 0));
+    expect((await picture()).equals(start), 'the shade is back').toBe(true);
+    await page.setViewportSize({ width: 1440, height: 844 });
+    expect(await goesOn()).toBe(false);
+    const fits = await picture();
+    await place.evaluate((one) => {
+        one.style.background = 'var(--paper)';
+    });
+    expect((await picture()).equals(fits), 'plain paper').toBe(true);
+});
+
 // At twice the size of text the page still fits its width (WCAG 2.2 SC 1.4.4 and 1.4.10).
 test('a page zoomed to 200 % holds', async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 400 });

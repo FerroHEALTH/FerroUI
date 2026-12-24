@@ -1461,6 +1461,53 @@ test('the sidebar shows the item of the page in view, and moves neither page nor
     await expect(item).not.toBeInViewport({ ratio: 1 });
 });
 
+// With its entries out of sight, the list is one colour but for the shade that says it goes on.
+test('the sidebar shades the edge past which it goes on, and none when all of it fits', async ({
+    page,
+    isMobile,
+}, info) => {
+    test.skip(isMobile, 'the same list, in the phone’s menu');
+    const list = page.locator('[data-slot="sidebar-content"]');
+    const edges = async () => {
+        const place = await placeOf(list);
+        const strip = (y: number) => page.screenshot({ clip: { x: place.x + 20, y, width: 160, height: 12 } });
+        return [await strip(place.y), await strip(place.y + place.height - 12)] as const;
+    };
+    for (const scheme of ['light', 'dark'] as const) {
+        await page.setViewportSize({ width: 1280, height: 480 });
+        await open(page, 'states', scheme);
+        await list.evaluate((one) => one.scrollTo(0, 0));
+        await photograph(page, info, `sidebar-goes-on-${scheme}`, false, false);
+        await list.evaluate((one) => {
+            for (const entry of one.children) (entry as HTMLElement).style.visibility = 'hidden';
+        });
+        const [top, foot] = await edges();
+        expect(foot.equals(top), 'a shade at the foot alone').toBe(false);
+        await list.evaluate((one) => one.scrollTo(0, one.scrollHeight));
+        const [above, below] = await edges();
+        expect(below.equals(top), 'nothing follows').toBe(true);
+        expect(above.equals(top), 'more lies above').toBe(false);
+        await page.setViewportSize({ width: 1280, height: 2400 });
+        const [first, last] = await edges();
+        expect(first.equals(top) && last.equals(top), 'all of it fits').toBe(true);
+    }
+});
+
+test('on a phone the figures of an overview stand in line at the right', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a wide screen shows a card for each');
+    await open(page, 'overview', 'light');
+    const values = page.locator('#main dl').first().locator('dd');
+    const ends = await values.evaluateAll((all) =>
+        all.map((one) => {
+            const text = document.createRange();
+            text.selectNodeContents(one);
+            return Math.round(text.getBoundingClientRect().right);
+        }),
+    );
+    expect(ends.length).toBeGreaterThan(1);
+    expect(new Set(ends).size, 'one right edge').toBe(1);
+});
+
 // A button that is an icon alone stands beside the title, with More after it.
 test('on a phone an icon stands beside the title, and a word below the line', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the wide screens have their own test');
