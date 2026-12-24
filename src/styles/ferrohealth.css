@@ -321,12 +321,21 @@ html[data-density="compact"] [data-slot="item"] {
   --table-fade-end: transparent;
 }
 
-/* Without scroll timelines the fade of the sidebar would stand at both edges always, so a thin scrollbar says it there. */
-@supports not (animation-timeline: scroll()) {
-  [data-slot="sidebar-content"].scroll-fade {
-    --scroll-fade-mask: none;
-    scrollbar-width: thin;
-  }
+/*
+ * The sidebar shows at which edge more of it lies: two shades stay at its edges, and two strips of its own
+ * colour, which move with the list, lie over a shade where nothing more follows.
+ */
+[data-slot="sidebar-content"] {
+  background:
+    linear-gradient(to bottom, var(--sidebar) 50%, transparent) 0 0 / 100% 40px no-repeat local,
+    linear-gradient(to top, var(--sidebar) 50%, transparent) 0 100% / 100% 40px no-repeat local,
+    linear-gradient(to bottom, var(--more-shade), transparent) 0 0 / 100% 14px no-repeat scroll,
+    linear-gradient(to top, var(--more-shade), transparent) 0 100% / 100% 14px no-repeat scroll;
+  --more-shade: color-mix(in oklab, black 16%, transparent);
+}
+
+.dark [data-slot="sidebar-content"] {
+  --more-shade: color-mix(in oklab, black 55%, transparent);
 }
 
 /*

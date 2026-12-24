@@ -1461,34 +1461,36 @@ test('the sidebar shows the item of the page in view, and moves neither page nor
     await expect(item).not.toBeInViewport({ ratio: 1 });
 });
 
-// How far the list fades at its top and at its foot, in pixels.
-const fades = (list: Locator) =>
-    list.evaluate((one) => {
-        const style = getComputedStyle(one);
-        return [style.getPropertyValue('--scroll-fade-t'), style.getPropertyValue('--scroll-fade-b')].map(parseFloat);
-    });
-
-test('the sidebar fades at the edge past which it goes on, and not when all of it fits', async ({
+// With its entries out of sight, the list is one colour but for the shade that says it goes on.
+test('the sidebar shades the edge past which it goes on, and none when all of it fits', async ({
     page,
     isMobile,
 }, info) => {
     test.skip(isMobile, 'the same list, in the phone’s menu');
-    await page.setViewportSize({ width: 1280, height: 480 });
-    for (const scheme of ['light', 'dark'] as const) {
-        await open(page, 'states', scheme);
-        const list = page.locator('[data-slot="sidebar-content"]');
-        await list.evaluate((one) => one.scrollTo(0, 0));
-        await expect.poll(async () => (await fades(list))[0], 'nothing lies above').toBe(0);
-        await expect.poll(async () => (await fades(list))[1], 'more follows').toBeGreaterThan(8);
-        await photograph(page, info, `sidebar-goes-on-${scheme}`, false, false);
-        await list.evaluate((one) => one.scrollTo(0, one.scrollHeight));
-        await expect.poll(async () => (await fades(list))[0], 'more lies above').toBeGreaterThan(8);
-        await expect.poll(async () => (await fades(list))[1], 'nothing follows').toBe(0);
-    }
-    await page.setViewportSize({ width: 1280, height: 2400 });
     const list = page.locator('[data-slot="sidebar-content"]');
-    expect(await list.evaluate((one) => one.scrollHeight <= one.clientHeight), 'all of it fits').toBe(true);
-    await expect.poll(() => fades(list)).toEqual([0, 0]);
+    const edges = async () => {
+        const place = await placeOf(list);
+        const strip = (y: number) => page.screenshot({ clip: { x: place.x + 20, y, width: 160, height: 12 } });
+        return [await strip(place.y), await strip(place.y + place.height - 12)] as const;
+    };
+    for (const scheme of ['light', 'dark'] as const) {
+        await page.setViewportSize({ width: 1280, height: 480 });
+        await open(page, 'states', scheme);
+        await list.evaluate((one) => one.scrollTo(0, 0));
+        await photograph(page, info, `sidebar-goes-on-${scheme}`, false, false);
+        await list.evaluate((one) => {
+            for (const entry of one.children) (entry as HTMLElement).style.visibility = 'hidden';
+        });
+        const [top, foot] = await edges();
+        expect(foot.equals(top), 'a shade at the foot alone').toBe(false);
+        await list.evaluate((one) => one.scrollTo(0, one.scrollHeight));
+        const [above, below] = await edges();
+        expect(below.equals(top), 'nothing follows').toBe(true);
+        expect(above.equals(top), 'more lies above').toBe(false);
+        await page.setViewportSize({ width: 1280, height: 2400 });
+        const [first, last] = await edges();
+        expect(first.equals(top) && last.equals(top), 'all of it fits').toBe(true);
+    }
 });
 
 test('on a phone the figures of an overview stand in line at the right', async ({ page, isMobile }) => {

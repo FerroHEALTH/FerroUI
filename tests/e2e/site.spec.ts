@@ -136,7 +136,13 @@ test('a table shades the edge past which more columns lie, and none when it fits
     await open(page, 'ferroterm');
     const place = page.locator('.scroll').first();
     const goesOn = () => place.evaluate((one) => one.scrollWidth > one.clientWidth);
-    const picture = () => place.screenshot({ animations: 'disabled' });
+    // A band across the middle, clear of the round corners.
+    const picture = async () => {
+        await place.scrollIntoViewIfNeeded();
+        const box = await place.boundingBox();
+        if (!box) throw new Error('the table has no place');
+        return page.screenshot({ clip: { x: box.x, y: box.y + box.height / 2 - 10, width: box.width, height: 20 } });
+    };
     await place.locator('table').evaluate((table) => {
         table.style.visibility = 'hidden';
     });
