@@ -1247,7 +1247,7 @@ for (const theme of themes) {
 test('every number and every mark of a line chart is drawn whole', async ({ page }) => {
     await open(page, 'results', 'light');
     const plots = page.locator('svg.recharts-surface', { has: page.locator('.recharts-line') });
-    await expect(plots).toHaveCount(5);
+    await expect(plots).toHaveCount(6);
     for (const plot of await plots.all()) {
         const frame = await placeOf(plot);
         const numbers = plot.locator('.recharts-yAxis-tick-labels text, [data-slot="range-limit"]');
@@ -1382,7 +1382,7 @@ test('the numbers of one axis and its limits have the same decimals', async ({ p
     await open(page, 'results', 'light');
     const heading = page.getByRole('heading', { name: 'Weight', exact: true });
     const card = page.locator('[data-slot="card"]').filter({ has: heading });
-    const axis = card.locator('.recharts-yAxis text, [data-slot="range-limit"]');
+    const axis = card.locator('.recharts-yAxis-tick-labels text, [data-slot="range-limit"]');
     await expect(axis.first()).toBeVisible();
     const numbers = await axis.allTextContents();
     expect(numbers.length).toBeGreaterThan(3);
