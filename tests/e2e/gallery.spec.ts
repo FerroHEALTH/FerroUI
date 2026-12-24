@@ -637,6 +637,30 @@ test('the stacked bar chart draws every segment and its legend', async ({ page }
     }
 });
 
+// Names that start alike read apart only when each shows every word, so a long one wraps in its row,
+// its toggle beside the first line, and a short one keeps the row's height.
+test('a long name in the tree wraps, and every word shows', async ({ page }) => {
+    await open(page, 'tree', 'light');
+    const tree = page.getByRole('tree', { name: 'Hierarchy' });
+    // The row by its id, because its name changes below.
+    const id = await tree.getByRole('treeitem', { name: 'Diabetes mellitus 5', exact: true }).getAttribute('id');
+    const item = tree.locator(`[id="${id}"]`);
+    const [toggle, name] = [item.locator('> span').nth(0), item.locator('> span').nth(1)];
+    const before = await placeOf(item);
+    expect(before.height).toBeCloseTo(30, 0);
+    const beside = (await placeOf(toggle)).y - before.y;
+    await name.evaluate((node) => {
+        node.textContent = 'Type 2 diabetes mellitus with other specified complications, an invented long name '.repeat(
+            4,
+        );
+    });
+    const after = await placeOf(item);
+    expect(after.height).toBeGreaterThan(before.height + 15);
+    expect((await placeOf(toggle)).y - after.y).toBeCloseTo(beside, 0);
+    expect(await name.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await item.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 // The tree takes one tab stop on the current page, then moves and opens with the arrow keys.
 test('the tree moves, opens and closes with the keyboard', async ({ page }) => {
     await open(page, 'tree', 'light');

@@ -42,7 +42,8 @@ function place(rows: readonly TreeRow[]): Placed[] {
  * A tree of links after the WAI-ARIA Authoring Practices' navigation treeview: one tab stop, Up
  * and Down to move, Right to open or enter, Left to close or reach the parent, Home, End, a
  * letter to jump, and Enter to follow the link. Opening and closing call `onToggle`, and the
- * console sends the rows that are visible then.
+ * console sends the rows that are visible then. A name longer than its row wraps, so names that
+ * start alike still read apart, with the toggle and the count beside its first line.
  */
 export function TreeNav({
     label,
@@ -111,11 +112,11 @@ export function TreeNav({
                         aria-posinset={row.position}
                         aria-current={row.current ? 'page' : undefined}
                         style={{ paddingLeft: `${8 + row.depth * 12}px` }}
-                        className="flex h-[30px] items-center gap-1.5 rounded-md pr-2 text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:font-medium"
+                        className="flex min-h-[30px] items-start gap-1.5 rounded-md py-[5px] pr-2 text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-muted aria-[current=page]:font-medium"
                     >
                         <span
                             aria-hidden="true"
-                            className="flex size-4 shrink-0 items-center justify-center text-muted-foreground"
+                            className="flex h-5 w-4 shrink-0 items-center justify-center text-muted-foreground"
                             onClick={row.open === undefined ? undefined : (event) => toggle(event, row.id)}
                         >
                             {row.open === undefined ? null : row.open ? (
@@ -124,9 +125,11 @@ export function TreeNav({
                                 <ChevronRightIcon className="size-3.5" />
                             )}
                         </span>
-                        <span className="truncate">{row.label}</span>
+                        <span className="min-w-0 wrap-anywhere">{row.label}</span>
                         {row.count === undefined ? null : (
-                            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{row.count}</span>
+                            <span className="ml-auto shrink-0 text-xs/5 text-muted-foreground tabular-nums">
+                                {row.count}
+                            </span>
                         )}
                     </AppLink>
                 </li>
