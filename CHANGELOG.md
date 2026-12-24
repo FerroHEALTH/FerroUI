@@ -11,6 +11,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-24
+
+### Added
+
+- **`@ferrohealth/site`, the package of the public sites.** It holds what
+  ferrohealth.eu and the product sites share: the colours of each brand by one
+  rule, a style sheet, the typeface (Bricolage Grotesque, SIL Open Font License
+  1.1), the parts of a page and of a drawing, the theme of the books, and the
+  `ferrohealth-site` command that builds and checks a site. On a narrow screen the
+  links stand behind a menu button, with no script. Every release carries it as
+  `ferrohealth-site-X.Y.Z.tgz`; `site/README.md` says how a repository takes it in (#1096).
+
 ## [0.35.8] - 2026-12-24
 
 ### Fixed
@@ -4132,7 +4144,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...v0.36.0
 [0.35.8]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.7...v0.35.8
 [0.35.7]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.6...v0.35.7
 [0.35.6]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.5...v0.35.6
