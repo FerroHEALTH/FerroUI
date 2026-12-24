@@ -76,7 +76,7 @@ export function AppSidebar({
             <SidebarHeader>
                 <ProductSwitcher current={product} products={products ?? [product]} organisation={organisation} />
             </SidebarHeader>
-            <SidebarContent>
+            <SidebarContent className="scroll-fade">
                 <CurrentInView page={currentPage(nav, links)} />
                 <NavMain groups={nav} />
                 <NavSecondary links={links} />

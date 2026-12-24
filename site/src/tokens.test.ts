@@ -15,6 +15,8 @@ describe.each(brands)('the colours of %s', (brand) => {
             'soft text on the page': [t.soft, t.ground],
             'soft text on a drawing': [t.soft, t.quiet],
             'a link on the page': [t.link, t.ground],
+            'text at the shaded edge of a table': [t.ink, t.quiet],
+            'a link at the shaded edge of a table': [t.link, t.quiet],
             'text on white': [t.ink, t.paper],
             'soft text on white': [t.soft, t.paper],
             'a link on white': [t.link, t.paper],

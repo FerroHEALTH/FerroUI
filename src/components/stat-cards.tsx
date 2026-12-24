@@ -33,7 +33,7 @@ export function StatCards({ stats }: Readonly<{ stats: readonly Stat[] }>) {
                                 {stat.label}
                                 {stat.line ? <span className="text-xs">{stat.line}</span> : null}
                             </dt>
-                            <dd className="self-center font-semibold tabular-nums">{stat.value}</dd>
+                            <dd className="self-center text-right font-semibold tabular-nums">{stat.value}</dd>
                         </div>
                     ))}
                 </dl>

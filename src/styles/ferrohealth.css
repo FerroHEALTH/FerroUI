@@ -321,6 +321,14 @@ html[data-density="compact"] [data-slot="item"] {
   --table-fade-end: transparent;
 }
 
+/* Without scroll timelines the fade of the sidebar would stand at both edges always, so a thin scrollbar says it there. */
+@supports not (animation-timeline: scroll()) {
+  [data-slot="sidebar-content"].scroll-fade {
+    --scroll-fade-mask: none;
+    scrollbar-width: thin;
+  }
+}
+
 /*
  * The parts of a dialog or a sheet that stay in sight while the rest scrolls (overlay-room.ts). A
  * sticky part stops at the padding of what scrolls, so a long popup hands its padding to its parts.
