@@ -1059,6 +1059,100 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// The close button stands 16 px from the corner, in a dialog that fits as in one that scrolls.
+for (const height of [900, 320]) {
+    test(`the close button stands in its corner at ${height} px`, async ({ page }, info) => {
+        test.skip(info.project.name === 'phone', 'the sizes are set here, once');
+        await page.setViewportSize({ width: 1280, height });
+        await page.goto('/?page=detail&dialog=save');
+        const dialog = page.getByRole('dialog', { name: 'Save this query' });
+        const corner = async () => {
+            const box = await placeOf(dialog);
+            const close = await placeOf(dialog.getByRole('button', { name: 'Close' }));
+            return [Math.round(close.y - box.y), Math.round(box.x + box.width - close.x - close.width)];
+        };
+        await expect.poll(corner).toEqual([16, 16]);
+        await dialog.evaluate((popup) => popup.scrollTo(0, popup.scrollHeight));
+        await expect.poll(corner).toEqual([16, 16]);
+    });
+}
+
+// A dialog that is longer than the screen scrolls inside it, and by keyboard alone every field and
+// button comes into view and lies under nothing (WCAG 2.2 SC 1.4.10 and 2.4.11): on a small phone,
+// on its side, at 200% zoom of 1440 by 900 and at 400% zoom of 1280 by 1024.
+for (const [size, width, height] of [
+    ['small-phone', 320, 480],
+    ['landscape', 667, 320],
+    ['zoom-200', 720, 450],
+    ['zoom-400', 320, 256],
+] as const) {
+    for (const [name, role, title, last] of [
+        ['erase', 'alertdialog', 'Erase this entry of the access log?', 'Erase the entry'],
+        ['save', 'dialog', 'Save this query', 'Save the query'],
+    ] as const) {
+        test(`the long ${name} dialog on ${size} can be read and reached`, async ({ page }, info) => {
+            test.skip(info.project.name === 'phone', 'the sizes are set here, once');
+            await page.setViewportSize({ width, height });
+            await page.goto(`/?page=detail&dialog=${name}`);
+            const dialog = page.getByRole(role, { name: title });
+            await expect(dialog).toBeVisible();
+            await expect(dialog.getByLabel('Reference')).toBeAttached();
+            const box = await placeOf(dialog);
+            expect(box.y, 'the top edge is on the screen').toBeGreaterThanOrEqual(0);
+            expect(box.x, 'the left edge is on the screen').toBeGreaterThanOrEqual(0);
+            expect(box.y + box.height, 'the bottom edge is on the screen').toBeLessThanOrEqual(height);
+            expect(box.x + box.width, 'the right edge is on the screen').toBeLessThanOrEqual(width);
+            const button = dialog.getByRole('button', { name: last });
+            const heading = dialog.getByRole('heading', { name: title });
+            if (height >= 450) {
+                await expect(heading).toBeInViewport({ ratio: 1 });
+                await expect(button).toBeInViewport({ ratio: 1 });
+            }
+            await page.screenshot({ path: `screenshots/${info.project.name}/long-${name}-${size}.png` });
+            // It opens at its start: the reader sees what is asked before the first field.
+            expect(await dialog.evaluate((popup) => popup.scrollTop)).toBe(0);
+            // Nothing shows past a pinned part: the corner points of the popup belong to it.
+            const edges = await dialog.evaluate((popup) => {
+                const { left, top, bottom, width: wide } = popup.getBoundingClientRect();
+                const at = (y: number, slot: string) =>
+                    document.elementFromPoint(left + wide / 2, y)?.closest(`[data-slot$="${slot}"]`) !== null;
+                return {
+                    header: !('pinHeader' in popup.dataset) || at(top + 4, 'dialog-header'),
+                    footer: !('pinFooter' in popup.dataset) || at(bottom - 4, 'dialog-footer'),
+                };
+            });
+            expect(edges).toEqual({ header: true, footer: true });
+            const reached = new Set<string>();
+            for (let step = 0; step < 8; step += 1) {
+                await page.keyboard.press('Tab');
+                const focus = await page.evaluate(() => {
+                    const at = document.activeElement;
+                    // Beside the popup stand the guards that keep the focus in it.
+                    const popup = at?.closest('[role=dialog], [role=alertdialog]');
+                    if (!at || !popup || at === popup) return null;
+                    const { left, top, width: wide, height: tall } = at.getBoundingClientRect();
+                    const seen = [0.1, 0.5, 0.9].map((share) =>
+                        document.elementFromPoint(left + wide / 2, top + tall * share),
+                    );
+                    return {
+                        name: at.id || (at.textContent ?? ''),
+                        clear: seen.every((hit) => hit !== null && at.contains(hit)),
+                    };
+                });
+                if (focus === null) continue;
+                expect(focus.clear, `${focus.name} lies clear when it has the focus`).toBe(true);
+                reached.add(focus.name);
+            }
+            for (const field of ['name', 'ground', 'reference']) expect([...reached]).toContain(`${name}-${field}`);
+            expect([...reached]).toContain(last);
+            await button.focus();
+            await expect(button).toBeInViewport({ ratio: 1 });
+            await dialog.evaluate((popup) => popup.scrollTo(0, 0));
+            await expect(heading).toBeInViewport({ ratio: 1 });
+        });
+    }
+}
+
 // Six results of one day after three empty weeks: the distances are the time between them, a crowded
 // mark names the ones it covers, and the period of seven days opens them up. A phone or a print reads
 // the limits of the range without a pointer.

@@ -60,10 +60,13 @@ export function ConfirmDialog({
     return (
         <AlertDialog open={open} onOpenChange={change}>
             <AlertDialogContent>
-                <AlertDialogHeader>
+                <AlertDialogHeader className="gap-0">
                     <AlertDialogTitle>{title}</AlertDialogTitle>
-                    <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
+                {/* Beside the header, 6 px under the title: a long description scrolls and the title stays. */}
+                <AlertDialogDescription className="-mt-4.5 text-center sm:text-left">
+                    {description}
+                </AlertDialogDescription>
                 {typeToConfirm === undefined ? null : (
                     <Field>
                         <FieldLabel htmlFor={id}>

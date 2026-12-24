@@ -15,7 +15,15 @@ import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -38,6 +46,30 @@ const reasons = [
 // The page's now, as a server would send it, so the captures stay the same.
 const now = '2026-12-20T14:00:00Z';
 
+// Three fields the server refused, so each carries its message: more than a small screen holds.
+function LongFields({ id }: Readonly<{ id: string }>) {
+    return (
+        <FieldGroup className="gap-4">
+            {[
+                ['name', 'Your name', 'Write the name the decision is known by.'],
+                ['ground', 'Ground', 'Name the article or the decision this rests on.'],
+                ['reference', 'Reference', 'Write the number of the case, as your organisation files it.'],
+            ].map(([name, label, message]) => (
+                <Field key={name} data-invalid>
+                    <FieldLabel htmlFor={`${id}-${name}`}>{label}</FieldLabel>
+                    <Input
+                        id={`${id}-${name}`}
+                        autoComplete="off"
+                        aria-invalid
+                        aria-describedby={`${id}-${name}-error`}
+                    />
+                    <FieldError id={`${id}-${name}-error`}>{message}</FieldError>
+                </Field>
+            ))}
+        </FieldGroup>
+    );
+}
+
 /** A detail page: the header with actions and More, the logged line, page tabs, a masked identifier, a side sheet and a type-to-confirm dialog. */
 export function DetailExample() {
     const [sheet, setSheet] = useState(false);
@@ -45,6 +77,8 @@ export function DetailExample() {
     const [restrict, setRestrict] = useState(false);
     const [reason, setReason] = useState('request');
     const { recent } = useFormat();
+    // The two long dialogs open by the address (`dialog=erase`, `dialog=save`), with no button on the page.
+    const [long, setLong] = useState(new URLSearchParams(window.location.search).get('dialog'));
     // The tab the address names with `view` is the current one, so a phone can show one past the edge.
     const view = new URLSearchParams(window.location.search).get('view');
     const current = view === null ? '?page=detail' : `?page=detail&view=${view}`;
@@ -233,6 +267,34 @@ export function DetailExample() {
                     </Field>
                 </FieldGroup>
             </ConfirmDialog>
+            <ConfirmDialog
+                open={long === 'erase'}
+                onOpenChange={() => setLong(null)}
+                title="Erase this entry of the access log?"
+                description="The entry is erased for good and the erasure itself is logged. The person can no longer see who read the record on this day. This cannot be undone."
+                confirmLabel="Erase the entry"
+                destructive
+                onConfirm={() => setLong(null)}
+            >
+                <LongFields id="erase" />
+            </ConfirmDialog>
+            <Dialog open={long === 'save'} onOpenChange={() => setLong(null)}>
+                <DialogContent>
+                    <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+                        <DialogHeader>
+                            <DialogTitle>Save this query</DialogTitle>
+                            <DialogDescription>Everyone who may query can run it by its name.</DialogDescription>
+                        </DialogHeader>
+                        <LongFields id="save" />
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setLong(null)}>
+                                Cancel
+                            </Button>
+                            <Button type="submit">Save the query</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
