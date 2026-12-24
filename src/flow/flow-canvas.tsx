@@ -106,6 +106,18 @@ export function startingViewport(
 }
 
 /**
+ * The height a canvas needs to open with the whole of a laid-out graph in view at `readableZoom`,
+ * its margins included, where its width allows that zoom.
+ */
+export function readableHeight(nodes: readonly Node[]): number {
+    const laid = nodes.filter((node) => !node.parentId);
+    if (laid.length === 0) return 0;
+    const top = Math.min(...laid.map((node) => node.position.y));
+    const foot = Math.max(...laid.map((node) => node.position.y + (node.height ?? 0)));
+    return Math.ceil((foot - top) * readableZoom) + 2 * startMargin;
+}
+
+/**
  * Moves a canvas to its starting view: the graph's top-level nodes fitted, or at the readable zoom
  * from the graph's top, centred across on the node nearest its middle, such as the `columns` gateway.
  */

@@ -459,6 +459,37 @@ for (const slug of ['flow-plan', 'flow-execution', 'flow-pipeline', 'flow-hub', 
     });
 }
 
+// The box is as high as the graph needs at the readable zoom, so a federation opens whole from its
+// callers to the last node, and the window still holds the whole box under a console's top bar.
+for (const width of [1440, 1280]) {
+    test(`flow-columns: the whole height of the graph is in view when it opens at ${width} px`, async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(isMobile, 'a phone draws the outline, not the graph');
+        await page.setViewportSize({ width, height: 900 });
+        await openCanvas(page, 'flow-columns');
+        const { cut, height, zoom } = await page.locator('.react-flow').evaluate((canvas) => {
+            const box = canvas.getBoundingClientRect();
+            const viewport = canvas.querySelector('.react-flow__viewport');
+            return {
+                cut: [...canvas.querySelectorAll<HTMLElement>('.react-flow__node')]
+                    .filter((node) => {
+                        const card = node.getBoundingClientRect();
+                        return card.top < box.top || card.bottom > box.bottom;
+                    })
+                    .map((node) => node.dataset.id ?? ''),
+                height: box.height,
+                zoom: viewport ? new DOMMatrix(getComputedStyle(viewport).transform).a : 0,
+            };
+        });
+        expect(cut).toEqual([]);
+        expect(zoom).toBeGreaterThanOrEqual(0.849);
+        expect(height).toBeGreaterThan(512);
+        expect(height).toBeLessThanOrEqual(900 - 80);
+    });
+}
+
 // The outline keeps the page's order (callers, gateway, services, organisations), never the places.
 for (const theme of themes) {
     test(`flow-columns: the outline in the page's order ${theme} passes axe`, async ({ page, isMobile }, info) => {

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { FlowCanvas, showStart, type FlowCanvasProps } from '@/flow/flow-canvas';
+import { FlowCanvas, readableHeight, showStart, type FlowCanvasProps } from '@/flow/flow-canvas';
 import { FlowDetailClose } from '@/flow/flow-detail-panel';
 import { FlowOutline, outlineFrom, type OutlineItem } from '@/flow/flow-outline';
 import { useMessages } from '@/i18n';
@@ -71,8 +71,9 @@ function GraphDetail({
 
 /**
  * A flow as a graph or as its outline, the reader's choice, with its legend above. Nothing is
- * picked at first and the whole graph is in view; picking a node opens its details over the
- * graph's top right corner, and the pane, their Close button or Escape closes them. Below 40 rem
+ * picked at first and the whole graph is in view, in a box as high as a graph to read needs, from
+ * 32 rem up to what the window leaves under a console's top bar; picking a node opens its details
+ * over the graph's top right corner, and the pane, their Close button or Escape closes them. Below 40 rem
  * only the outline shows, since a graph that narrow cannot be read, and the details follow below
  * it. The outline lists the same nodes as the graph, in the console's order when it gives one.
  */
@@ -92,6 +93,10 @@ export function FlowView({ selected, ready = true, outline, legend, detail, ...c
                   ),
         [canvas.nodes, selected],
     );
+    // The box's own border stands outside the canvas. An edited flow keeps one height, so the box does
+    // not change size under a step the author moves.
+    const height =
+        canvas.mode === 'read' ? `max(32rem, min(${readableHeight(canvas.nodes) + 2}px, 100dvh - 5rem))` : undefined;
     const onSelect = canvas.onSelect;
     const closeListed = useCallback(() => onSelect?.(null), [onSelect]);
     if (!ready) return <Skeleton aria-label={t.flow.laying} className="h-80 w-full" />;
@@ -119,7 +124,11 @@ export function FlowView({ selected, ready = true, outline, legend, detail, ...c
                 </ToggleGroup>
             </div>
             {view === 'graph' ? (
-                <div className="hidden h-[32rem] overflow-hidden rounded-xl border bg-card shadow-xs sm:block">
+                <div
+                    data-slot="flow-graph"
+                    className="hidden h-[32rem] overflow-hidden rounded-xl border bg-card shadow-xs sm:block"
+                    style={{ height }}
+                >
                     <ReactFlowProvider>
                         <FlowCanvas {...canvas} nodes={nodes}>
                             {canvas.children}
