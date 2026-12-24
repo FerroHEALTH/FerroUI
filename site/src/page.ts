@@ -53,13 +53,16 @@ export function barWidth(site: Pick<Site, 'name' | 'nav'>): number {
     return Math.ceil((40 + 60 + site.name.length * 15.5 + 32 + links) / 16);
 }
 
-/** The menu of a narrow bar: a popover, which Escape and a tap outside close without a script. */
+/**
+ * The menu of a narrow bar: a popover, which Escape and a tap outside close without a script. Its
+ * backdrop leaves the bar clear, where the button shows a cross while the menu is open.
+ */
 export const menuCss = (site: Pick<Site, 'name' | 'nav'>) => `@media (max-width:${barWidth(site)}rem){
 .menu{display:inline-flex}
 .nav{position:absolute;inset:80px 0 auto;flex-direction:column;gap:0;padding:4px 20px 22px;background:var(--block);color:#fff;box-shadow:0 18px 40px rgb(0 0 0/.35)}
 .nav a{min-height:52px;border-top:1px solid var(--deep-line);font-size:19px}
 .nav:not(:popover-open){display:none}
-.nav::backdrop{background:rgb(0 0 0/.45)}
+.nav::backdrop{inset:80px 0 0;background:rgb(0 0 0/.45)}
 }
 `;
 
@@ -70,7 +73,7 @@ function bar(site: Site, address: string): string {
     });
     return `<header class="deep"><div class="wrap bar">
 <a class="name" href="/" aria-label="${site.name}, home"><img src="${site.mark}" alt="" width="38" height="38"><span>Ferro<i>${site.name.slice(5)}</i></span></a>
-<button type="button" class="menu" popovertarget="menu" aria-label="Menu"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path d="M2 2h22M2 10h22M2 18h22"/></svg></button>
+<button type="button" class="menu" popovertarget="menu" aria-label="Menu"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path class="lines" d="M2 2h22M2 10h22M2 18h22"/><path class="cross" d="M4 1l18 18M22 1 4 19"/></svg></button>
 <nav id="menu" class="nav" popover aria-label="Main">${items.join('\n')}</nav>
 </div></header>`;
 }

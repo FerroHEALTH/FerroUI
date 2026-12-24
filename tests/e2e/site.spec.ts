@@ -85,7 +85,12 @@ test.describe('the menu of a narrow bar', () => {
         const target = await button.boundingBox();
         expect(Math.min(target?.width ?? 0, target?.height ?? 0)).toBeGreaterThanOrEqual(44);
         await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+        await expect(button.locator('.lines')).toBeVisible();
+        await expect(button.locator('.cross')).toBeHidden();
         await button.click();
+        await expect(button.locator('.lines'), 'the button shows how to close the menu').toBeHidden();
+        await expect(button.locator('.cross')).toBeVisible();
+        await expect(button).toHaveAccessibleName('Menu');
         const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
         await expect(links).toHaveCount(7);
         const tops = await links.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));

@@ -101,6 +101,8 @@ a:hover { color: var(--ink); text-decoration-thickness: 2px; }
   color: inherit;
   cursor: pointer;
 }
+.menu .cross, .bar:has(:popover-open) .lines { display: none; }
+.bar:has(:popover-open) .cross { display: inline; }
 .menu svg, .to, .tick { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The opening. */
