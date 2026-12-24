@@ -13,20 +13,13 @@ const wcag = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const themes = ['light', 'dark'] as const;
 
 // Photographs the page as it stands and holds it to axe.
-async function check(page: Page, info: TestInfo, name: string) {
+async function check(page: Page, info: TestInfo, name: string, whole = true) {
     // The photograph waits for the fonts and shows every transition at its end, as a reader sees it.
     await page.evaluate(async () => {
         await document.fonts.ready;
     });
-    // A capture photographs past the screen at scroll 0, where a sticky foot sits on the first
-    // screen's edge, so a page with the phone action bar is laid out in a screen as tall as itself.
+    await photograph(page, info, name, whole);
     const screen = page.viewportSize();
-    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-    const stretch =
-        screen !== null && tall > screen.height && (await page.locator('[data-slot="page-actions"]').isVisible());
-    if (stretch && screen) await page.setViewportSize({ width: screen.width, height: tall });
-    await photograph(page, info, name, true);
-    if (stretch && screen) await page.setViewportSize(screen);
     // No page scrolls sideways (WCAG 2.2 SC 1.4.10).
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(wide, 'the page is as wide as the screen').toBeLessThanOrEqual(screen?.width ?? 0);
@@ -1236,7 +1229,8 @@ for (const theme of themes) {
             return hidden.map((row) => row.textContent);
         });
         expect(covered, 'nothing lies over a result of the tooltip').toEqual([]);
-        await check(page, info, `${theme}/results-crowded-pointed`);
+        // The pointer stands at a place of the screen, so the screen is what it shows.
+        await check(page, info, `${theme}/results-crowded-pointed`, false);
         await card.getByRole('button', { name: '7 days' }).click();
         await expect(marks).toHaveCount(6);
         await expect(card).toContainText('1 older result is not shown.');
@@ -1306,7 +1300,7 @@ for (const theme of themes) {
                 return value.getBoundingClientRect().left - label.getBoundingClientRect().right;
             });
             expect(gap, 'the label and its value stand apart').toBeGreaterThanOrEqual(8);
-            await check(page, info, `${theme}/results-pointed-${name}`);
+            await check(page, info, `${theme}/results-pointed-${name}`, false);
         }
     });
 }

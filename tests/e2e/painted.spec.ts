@@ -31,6 +31,22 @@ async function colours(page: Page, target: Locator): Promise<number> {
     }, picture);
 }
 
+// A person who asks for less motion turns the theme over, and every text has its new colour at once.
+test('without motion a text takes the colour of a new theme at once', async ({ page }) => {
+    await page.goto('/?page=patients&theme=light');
+    await expect(page.getByRole('row').nth(1)).toBeVisible();
+    await settled(page);
+    const ink = await page.evaluate(() => {
+        const cell = document.querySelector('tbody td span, tbody td') ?? document.body;
+        const now = () => [document.body, cell].map((one) => getComputedStyle(one).color);
+        const light = now();
+        document.documentElement.classList.add('dark');
+        return { light, dark: now() };
+    });
+    expect(ink.dark[0], 'the page has another ink').not.toBe(ink.light[0]);
+    expect(ink.dark[1], 'the text of a cell has it too').toBe(ink.dark[0]);
+});
+
 for (const theme of ['light', 'dark']) {
     for (const [name, trigger, item] of [
         ['account', /Sam Example/, 'Log out'],

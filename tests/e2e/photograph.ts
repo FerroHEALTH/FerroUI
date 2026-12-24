@@ -9,15 +9,25 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 // A page that is still changing after this many photographs is a fault of the page.
 const MOST = 6;
 
-/** Waits until no overlay is opening or closing and nothing that ends is still moving. */
+/**
+ * Waits until no overlay is opening or closing and nothing that ends is still moving. The test asks, and
+ * not the page, whose own timers stand still when it runs no script.
+ */
 export async function settled(page: Page) {
-    await page.waitForFunction(
-        () =>
-            document.querySelector('[data-starting-style], [data-ending-style]') === null &&
-            document
-                .getAnimations()
-                .every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity),
-    );
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () =>
+                    document.querySelector('[data-starting-style], [data-ending-style]') === null &&
+                    document
+                        .getAnimations()
+                        .every(
+                            (one) =>
+                                one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity,
+                        ),
+            ),
+        )
+        .toBe(true);
 }
 
 /** The menus, lists and dialogs that are open, by their role and id. */
@@ -32,15 +42,20 @@ async function overlays(page: Page): Promise<string[]> {
 /**
  * Photographs the page as a reader sees it, until two photographs in a row are the same.
  *
- * Under an open menu or dialog it takes the screen alone. For a picture of the full page Chromium
- * lays the page out in a sliver for a moment, the sidebar takes that for a phone, and the menu of the
- * desktop goes (FerroUI #1079).
+ * `whole` shows the page past the screen, in a window as tall as the page. Playwright's own picture of
+ * the full page is not used: for it Chromium lays the page out in a sliver for a moment, the sidebar
+ * takes that for a phone, and an open menu of the desktop goes (FerroUI #1079). Under an open menu or
+ * dialog, which stands against the screen, it is the screen alone.
  */
 export async function photograph(page: Page, info: TestInfo, name: string, whole = false) {
     await settled(page);
     const open = await overlays(page);
-    const fullPage = whole && open.length === 0;
-    const shoot = () => page.screenshot({ fullPage, animations: 'disabled' });
+    const screen = page.viewportSize();
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    const stretch = whole && open.length === 0 && screen !== null && tall > screen.height;
+    if (stretch) await page.setViewportSize({ width: screen.width, height: tall });
+    await settled(page);
+    const shoot = () => page.screenshot({ animations: 'disabled' });
     let last = await shoot();
     let taken = 1;
     for (let same = false; !same; taken += 1) {
@@ -50,6 +65,7 @@ export async function photograph(page: Page, info: TestInfo, name: string, whole
         last = next;
     }
     if (taken > 2) process.stdout.write(`photographs of ${info.project.name}/${name}: ${taken}\n`);
+    if (stretch) await page.setViewportSize(screen);
     expect(await overlays(page), 'what was open before the photograph is open after it').toEqual(open);
     const file = `screenshots/${info.project.name}/${name}.png`;
     await mkdir(dirname(file), { recursive: true });

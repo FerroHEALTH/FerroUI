@@ -11,13 +11,6 @@ and this project adheres to
 
 ## [Unreleased]
 
-### Fixed
-
-- The pinned footer of a long sheet or dialog covers the last row of pixels at a
-  screen ratio that is not whole (#1080).
-- The menu of a phone stays closed when the device is turned and turned back
-  (#1082). It opened again over the page.
-
 ## [0.35.5] - 2026-12-24
 
 ### Fixed

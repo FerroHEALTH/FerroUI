@@ -191,7 +191,10 @@
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      /* None at all: with a short one on every element a new colour of the page comes down to its text one
+         level a frame, and stands unreadable until then. */
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
     }
   }
 }
