@@ -36,6 +36,10 @@ for (const brand of brands) {
                 await page.evaluate(() => document.fonts.check('700 40px "Bricolage Grotesque"')),
                 'the typeface loads',
             ).toBe(true);
+            await expect(page.locator('.name img'), 'a product mark stands on white').toHaveCSS(
+                'background-color',
+                brand === 'ferrohealth' ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 255, 255)',
+            );
             const { violations } = await new AxeBuilder({ page }).withTags(wcag).analyze();
             expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
             expect(refused, 'the browser refuses nothing under the policy').toEqual([]);

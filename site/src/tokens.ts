@@ -19,6 +19,9 @@ export const brands = [
 export type Brand = (typeof brands)[number];
 type Product = Exclude<Brand, 'ferrohealth'>;
 
+/** Whether a brand's mark brings its own ground. A product's mark is drawn for a light one. */
+export const bringsGround = (brand: Brand): boolean => brand === 'ferrohealth';
+
 /** The colours of one theme: the page, its white surfaces, and the deep opening. */
 export interface Theme {
     ground: string;

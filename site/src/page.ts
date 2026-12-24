@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { attribute, link, type Link } from './parts.ts';
-import type { Brand } from './tokens.ts';
+import { bringsGround, type Brand } from './tokens.ts';
 
 /** What a repository says of its site in `site.config.js`. */
 export interface Site {
@@ -72,7 +72,7 @@ function bar(site: Site, address: string): string {
         return `<a href="${attribute(href)}"${here}>${text}</a>`;
     });
     return `<header class="deep"><div class="wrap bar">
-<a class="name" href="/" aria-label="${site.name}, home"><img src="${site.mark}" alt="" width="38" height="38"><span>Ferro<i>${site.name.slice(5)}</i></span></a>
+<a class="name" href="/" aria-label="${site.name}, home"><img src="${site.mark}" alt="" width="38" height="38"${bringsGround(site.brand) ? '' : ' class="on-white"'}><span>Ferro<i>${site.name.slice(5)}</i></span></a>
 <button type="button" class="menu" popovertarget="menu" aria-label="Menu"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path class="lines" d="M2 2h22M2 10h22M2 18h22"/><path class="cross" d="M4 1l18 18M22 1 4 19"/></svg></button>
 <nav id="menu" class="nav" popover aria-label="Main">${items.join('\n')}</nav>
 </div></header>`;

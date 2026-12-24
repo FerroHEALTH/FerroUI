@@ -13,7 +13,7 @@ export default {
     name,
     url: `https://${brand}.eu`,
     base: process.env.FERRO_BASE ?? '/',
-    mark: '/mark.svg',
+    mark: brand === 'ferrohealth' ? '/mark.svg' : '/product.svg',
     favicon: '/mark.svg',
     nav:
         brand === 'ferrohealth'
