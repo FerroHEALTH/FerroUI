@@ -1059,6 +1059,37 @@ test('the line under the first cell opens and ends on a value', async ({ page, i
     for (const dots of shown) expect(dots).toEqual(dots.map((_, index) => index > 0));
 });
 
+// A page that scrolls a region of its own inside a sheet keeps the sheet as it is: the sheet does not
+// scroll, pins nothing, and the first control has the focus. The hidden inputs of the radios and the
+// switches in the region are placed against the sheet and lie far below it.
+for (const theme of themes) {
+    test(`a region that scrolls inside a sheet stays the one that scrolls ${theme}`, async ({ page }, info) => {
+        if (info.project.name === 'desktop') await page.setViewportSize({ width: 1280, height: 600 });
+        await page.goto(`/?page=detail&dialog=region&theme=${theme}`);
+        const sheet = page.getByRole('dialog', { name: 'Credentials of laboratory-1' });
+        await expect(sheet.getByRole('radio', { name: /OAuth 2\.0/ })).toBeFocused();
+        const region = sheet.getByTestId('region');
+        expect(
+            await region.evaluate((one) => one.scrollHeight - one.clientHeight),
+            'the region scrolls',
+        ).toBeGreaterThan(50);
+        const state = await sheet.evaluate((popup) => {
+            popup.scrollTo(0, popup.scrollHeight);
+            return { ...popup.dataset, scrolled: popup.scrollTop };
+        });
+        expect(state).not.toHaveProperty('long');
+        expect(state.scrolled, 'the sheet does not scroll').toBe(0);
+        const heading = sheet.getByRole('heading', { name: 'Credentials of laboratory-1' });
+        const save = sheet.getByRole('button', { name: 'Save as revision' });
+        await region.evaluate((one) => one.scrollTo(0, one.scrollHeight));
+        await expect(sheet.getByText('Check the rotation')).toBeInViewport({ ratio: 1 });
+        await expect(heading).toBeInViewport({ ratio: 1 });
+        await expect(save).toBeInViewport({ ratio: 1 });
+        await region.evaluate((one) => one.scrollTo(0, 0));
+        await check(page, info, `${theme}/open-sheet-region`);
+    });
+}
+
 // The close button stands 16 px from the corner, in a dialog that fits as in one that scrolls.
 for (const height of [900, 320]) {
     test(`the close button stands in its corner at ${height} px`, async ({ page }, info) => {

@@ -12,9 +12,12 @@ function popup({ room, content, header, footer }: Record<'room' | 'content' | 'h
     element.style.padding = '24px';
     element.innerHTML = '<div data-slot="alert-dialog-header"></div><div data-slot="alert-dialog-footer"></div>';
     const [first, second] = element.children;
-    Object.defineProperties(element, { clientHeight: { value: room }, scrollHeight: { value: content } });
+    Object.defineProperties(element, { clientHeight: { value: room } });
     if (first) Object.defineProperty(first, 'offsetHeight', { value: header });
-    if (second) Object.defineProperty(second, 'offsetHeight', { value: footer });
+    if (second) {
+        const offsetTop = content - footer - 24;
+        Object.defineProperties(second, { offsetHeight: { value: footer }, offsetTop: { value: offsetTop } });
+    }
     document.body.append(element);
     return element;
 }
@@ -48,6 +51,39 @@ describe('overlayRoom', () => {
         expect(element.style.scrollPaddingBlock).toBe('58px 116px');
         expect(element.style.getPropertyValue('--content-height')).toBe('700px');
         expect(overlayFocus(element)).toBe(element);
+    });
+
+    it('leaves a popup alone whose page scrolls a region of its own', () => {
+        const element = popup({ room: 600, content: 600, header: 28, footer: 36 });
+        // The hidden input of a radio in that region, placed against the popup and far below it.
+        const input = document.createElement('input');
+        input.style.position = 'absolute';
+        Object.defineProperties(input, { offsetHeight: { value: 1 }, offsetTop: { value: 1_400 } });
+        Object.defineProperty(element, 'scrollHeight', { value: 1_401 });
+        const region = document.createElement('div');
+        region.style.overflowY = 'auto';
+        Object.defineProperties(region, {
+            offsetHeight: { value: 400 },
+            offsetTop: { value: 60 },
+            scrollHeight: { value: 1_340 },
+        });
+        element.append(input, region);
+        overlayRoom(element);
+        expect('long' in element.dataset).toBe(false);
+        expect(overlayFocus(element)).toBe(true);
+    });
+
+    it('counts what spills out of a child that does not scroll', () => {
+        const element = popup({ room: 600, content: 600, header: 28, footer: 36 });
+        const form = document.createElement('form');
+        Object.defineProperties(form, {
+            offsetHeight: { value: 600 },
+            offsetTop: { value: 0 },
+            scrollHeight: { value: 900 },
+        });
+        element.append(form);
+        overlayRoom(element);
+        expect('long' in element.dataset).toBe(true);
     });
 
     it('pins only what leaves enough to read', () => {

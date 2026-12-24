@@ -59,7 +59,7 @@ function AlertDialogContent({
         data-size={size}
         className={cn(
           // A flex column, since a sticky child of a grid stays inside its own row.
-          "group/alert-dialog-content fixed top-[calc(var(--visible-top,0px)+var(--visible-height,100dvh)/2)] left-1/2 z-50 flex max-h-[calc(var(--visible-height,100dvh)-2rem)] overflow-y-auto overscroll-contain w-full -translate-x-1/2 -translate-y-1/2 flex-col gap-6 *:shrink-0 rounded-xl bg-popover p-6 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-[min(20rem,calc(100%-2rem))] data-[size=sm]:max-w-[min(20rem,calc(100%-2rem))] data-[size=default]:sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "group/alert-dialog-content fixed top-[calc(var(--visible-top,0px)+var(--visible-height,100dvh)/2)] left-1/2 z-50 flex max-h-[calc(var(--visible-height,100dvh)-2rem)] overscroll-contain data-long:overflow-y-auto w-full -translate-x-1/2 -translate-y-1/2 flex-col gap-6 *:shrink-0 rounded-xl bg-popover p-6 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-[min(20rem,calc(100%-2rem))] data-[size=sm]:max-w-[min(20rem,calc(100%-2rem))] data-[size=default]:sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}

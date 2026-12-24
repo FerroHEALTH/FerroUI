@@ -11,6 +11,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.35.4] - 2026-12-24
+
+### Fixed
+
+- A side sheet or a dialog whose page scrolls a region of its own stays as it
+  was before 0.35.2 (#1074). It was taken for one that is too long when the
+  region holds a radio or a switch: the sheet scrolled as well, its header cut
+  the first line, and a focus line ran down its sides. A console takes this
+  release in place of 0.35.2 and 0.35.3.
+
 ## [0.35.3] - 2026-12-24
 
 ### Fixed
@@ -4075,7 +4085,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.4...HEAD
+[0.35.4]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.3...v0.35.4
 [0.35.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.2...v0.35.3
 [0.35.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.1...v0.35.2
 [0.35.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.0...v0.35.1

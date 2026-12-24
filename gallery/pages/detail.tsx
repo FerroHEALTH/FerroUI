@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CopyButton } from '@/components/copy-button';
 import { DefinitionList } from '@/components/definition-list';
+import { ChoiceField, SwitchField } from '@/components/form-fields';
 import { LoggedNote } from '@/components/logged-note';
 import { MaskedIdentifier } from '@/components/masked-identifier';
 import { PageHeader } from '@/components/page-header';
@@ -70,6 +71,35 @@ function LongFields({ id }: Readonly<{ id: string }>) {
     );
 }
 
+// A region that scrolls inside the sheet, as a console's own forms have, with the controls that keep a
+// hidden input beside them.
+function RegionFields() {
+    const [method, setMethod] = useState('oauth');
+    const [bound, setBound] = useState<readonly string[]>(['certificate']);
+    const choices = [
+        { value: 'oauth', title: 'OAuth 2.0 client credentials', description: 'A token for each call.' },
+        { value: 'mutual', title: 'Mutual TLS', description: "The gateway's client certificate alone." },
+        { value: 'basic', title: 'Basic authentication', description: 'A user and a password on each call.' },
+        { value: 'none', title: 'None', description: 'The gateway does not sign in.' },
+    ];
+    const rules = ['certificate', 'audience', 'expiry', 'refresh', 'revocation', 'rotation'];
+    return (
+        <div data-testid="region" className="flex flex-1 flex-col gap-5 overflow-y-auto px-4">
+            <ChoiceField legend="Method" name="region-method" choices={choices} value={method} onChange={setMethod} />
+            {rules.map((rule) => (
+                <SwitchField
+                    key={rule}
+                    label={`Check the ${rule}`}
+                    description="Refuses an answer that fails the check."
+                    name={`region-${rule}`}
+                    checked={bound.includes(rule)}
+                    onChange={(on) => setBound((was) => (on ? [...was, rule] : was.filter((one) => one !== rule)))}
+                />
+            ))}
+        </div>
+    );
+}
+
 /** A detail page: the header with actions and More, the logged line, page tabs, a masked identifier, a side sheet and a type-to-confirm dialog. */
 export function DetailExample() {
     const [sheet, setSheet] = useState(false);
@@ -77,7 +107,8 @@ export function DetailExample() {
     const [restrict, setRestrict] = useState(false);
     const [reason, setReason] = useState('request');
     const { recent } = useFormat();
-    // The two long dialogs open by the address (`dialog=erase`, `dialog=save`), with no button on the page.
+    // The long dialogs and the sheet with a region of its own open by the address (`dialog=erase`, `save`
+    // or `region`), with no button on the page.
     const [long, setLong] = useState(new URLSearchParams(window.location.search).get('dialog'));
     // The tab the address names with `view` is the current one, so a phone can show one past the edge.
     const view = new URLSearchParams(window.location.search).get('view');
@@ -278,6 +309,20 @@ export function DetailExample() {
             >
                 <LongFields id="erase" />
             </ConfirmDialog>
+            <Sheet open={long === 'region'} onOpenChange={() => setLong(null)}>
+                <SheetContent>
+                    <form className="flex h-full flex-col" onSubmit={(event) => event.preventDefault()}>
+                        <SheetHeader>
+                            <SheetTitle>Credentials of laboratory-1</SheetTitle>
+                            <SheetDescription>How the gateway signs in to this endpoint.</SheetDescription>
+                        </SheetHeader>
+                        <RegionFields />
+                        <SheetFooter>
+                            <Button type="submit">Save as revision</Button>
+                        </SheetFooter>
+                    </form>
+                </SheetContent>
+            </Sheet>
             <Dialog open={long === 'save'} onOpenChange={() => setLong(null)}>
                 <DialogContent>
                     <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
