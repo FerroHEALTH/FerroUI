@@ -90,6 +90,10 @@ export const pair = (lists: readonly { title: string; items: string[] }[]) =>
         )
         .join('\n')}</div>`;
 
+/** Lines under a statement, a rule above each, such as what holds beside a release. */
+export const stands = (items: readonly string[]) =>
+    `<ul class="stands">${items.map((item) => `<li>${item}</li>`).join('\n')}</ul>`;
+
 /** The ways into the documentation, a column each. */
 export const doors = (columns: readonly { title: string; about?: string; links: Link[] }[]) =>
     `<div class="doors">${columns

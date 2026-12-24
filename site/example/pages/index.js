@@ -24,6 +24,7 @@ import {
     say,
     section,
     stack,
+    stands,
     table,
     text,
     verdict,
@@ -129,7 +130,10 @@ export default ({ site, figures }) => {
             deep: true,
             body:
                 say('Nothing is certified, and no product has a CE marking.') +
-                text('The rest is on <a href="/products/">another page</a>.'),
+                stands([
+                    'Released <span class="whole">24 December 2026</span>, and free to test.',
+                    'The rest is on <a href="/products/">another page</a>.',
+                ]),
         }),
     ];
     return {
