@@ -40,7 +40,15 @@ describe.each(zones)('dateTextWriter in %s', (zone) => {
     });
 
     it('gives a text back that names no date, or one that does not exist', () => {
-        for (const text of ['18-12-2026', '2026-02-30', '2026-13', '2026-12-18T25:00', 'unknown', '']) {
+        for (const text of [
+            '18-12-2026',
+            '2026-02-30',
+            '2026-13',
+            '2026-12-18T25:00',
+            '2026-12-18T10:00+99:00',
+            'unknown',
+            '',
+        ]) {
             const { date, dayMonth, moment, time, shortTime, recent } = write('en');
             expect([date, dayMonth, moment, time, shortTime].map((one) => one(text))).toEqual(
                 Array.from({ length: 5 }, () => text),
@@ -59,6 +67,16 @@ describe('dateTextWriter', () => {
         const { moment } = dateTextWriter('en', zone, 'medium');
         const same = ['2026-12-18T23:30:00Z', '2026-12-19T00:30+01:00', '2026-12-18T13:30:00,123456789-1000'];
         for (const text of [...same, '2026-12-19T00:30:00+01']) expect(moment(text)).toBe(written);
+    });
+
+    it('reads the compact form as the extended one', () => {
+        const { date, moment } = dateTextWriter('en', 'Europe/Amsterdam', 'medium');
+        expect([date('20261218'), date('202703'), moment('20261218T233000Z')]).toEqual([
+            '18 Dec 2026',
+            'Mar 2027',
+            '19 Dec 2026, 00:30',
+        ]);
+        expect(dateTextWriter('en', 'UTC', 'iso').date('202703')).toBe('2027-03');
     });
 
     it('knows the leap day of its year', () => {

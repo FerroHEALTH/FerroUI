@@ -7,8 +7,9 @@ export type Precision = 'year' | 'month' | 'day' | 'moment';
 /** What an ISO 8601 text states, and whether it names its offset from UTC. `at` counts from UTC. */
 export type Stated = { precision: Precision; at: Date; zoned: boolean };
 
+// The extended form (`2026-12-18T10:42`) and the compact one (`20261218T1042`), whole or cut off.
 const iso =
-    /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?(Z|[+-]\d{2}(?::?\d{2})?)?)?)?)?$/;
+    /^(\d{4})(?:-?(\d{2})(?:-?(\d{2})(?:T(\d{2}):?(\d{2})(?::?(\d{2})(?:[.,](\d+))?)?(Z|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)?)?)?)?$/;
 
 // The minutes an offset such as `+01:00`, `+0100` or `-10` lies from UTC.
 function minutesOf(offset: string): number {

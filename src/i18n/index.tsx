@@ -227,7 +227,7 @@ export function dateTextWriter(locale: string, timeZone: string, dateFormat: Dat
         if (!read) return text;
         const { precision, at, zoned } = read;
         if (precision === 'year') return text;
-        if (precision === 'month') return dateFormat === 'iso' ? text : month.format(at);
+        if (precision === 'month') return dateFormat === 'iso' ? at.toISOString().slice(0, 7) : month.format(at);
         if (precision === 'moment') return (zoned ? there : stated)[written](at);
         return written === 'dayMonth' ? stated.dayMonth(at) : stated.date(at);
     };
