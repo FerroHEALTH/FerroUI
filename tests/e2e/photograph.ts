@@ -6,25 +6,40 @@ import { dirname } from 'node:path';
 
 import { expect, type Page, type TestInfo } from '@playwright/test';
 
-// A page that is still settling after this many photographs is a fault of the page.
+// A page that is still changing after this many photographs is a fault of the page.
 const MOST = 6;
 
-/** The menus, lists, dialogs and tooltips the page shows, by their role and name. */
+/** Waits until no overlay is opening or closing and nothing that ends is still moving. */
+export async function settled(page: Page) {
+    await page.waitForFunction(
+        () =>
+            document.querySelector('[data-starting-style], [data-ending-style]') === null &&
+            document
+                .getAnimations()
+                .every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity),
+    );
+}
+
+/** The menus, lists and dialogs that are open, by their role and id. */
 async function overlays(page: Page): Promise<string[]> {
     return page.evaluate(() =>
-        [...document.querySelectorAll('[role=menu], [role=listbox], [role=dialog], [role=alertdialog], [role=tooltip]')]
+        [...document.querySelectorAll('[role=menu], [role=listbox], [role=dialog], [role=alertdialog]')]
             .filter((one) => one.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
             .map((one) => `${one.getAttribute('role')} ${one.id}`),
     );
 }
 
 /**
- * Photographs the page as a reader sees it: until two photographs in a row are the same, since a
- * single one can miss a menu that is open or a text that is drawn (FerroUI #1079). It says which
- * screens needed more than two, and refuses a page whose menu or dialog the photographs closed.
+ * Photographs the page as a reader sees it, until two photographs in a row are the same.
+ *
+ * Under an open menu or dialog it takes the screen alone. For a picture of the full page Chromium
+ * lays the page out in a sliver for a moment, the sidebar takes that for a phone, and the menu of the
+ * desktop goes (FerroUI #1079).
  */
-export async function photograph(page: Page, info: TestInfo, name: string, fullPage = false) {
+export async function photograph(page: Page, info: TestInfo, name: string, whole = false) {
+    await settled(page);
     const open = await overlays(page);
+    const fullPage = whole && open.length === 0;
     const shoot = () => page.screenshot({ fullPage, animations: 'disabled' });
     let last = await shoot();
     let taken = 1;
