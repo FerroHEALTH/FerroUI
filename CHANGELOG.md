@@ -11,6 +11,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.36.3] - 2026-12-26
+
+### Fixed
+
+- **A `Dialog` or `ConfirmDialog` a little taller than the screen stands still.** Its
+  title and buttons kept moving by a few pixels, because the change of its padding
+  ran as a transition while the dialog measured itself. A console changes nothing (#1108).
+
 ## [0.36.2] - 2026-12-24
 
 ### Added
@@ -4177,7 +4185,8 @@ FerroHEALTH consoles.
   component in every product theme, light and dark, with browser journeys,
   a painted-colour check and the screenshots under `docs/screenshots/`.
 
-[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.2...HEAD
+[Unreleased]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.3...HEAD
+[0.36.3]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.2...v0.36.3
 [0.36.2]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.1...v0.36.2
 [0.36.1]: https://github.com/FerroHEALTH/FerroUI/compare/v0.36.0...v0.36.1
 [0.36.0]: https://github.com/FerroHEALTH/FerroUI/compare/v0.35.8...v0.36.0
