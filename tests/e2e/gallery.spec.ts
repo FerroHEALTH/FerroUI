@@ -1152,6 +1152,44 @@ for (const theme of themes) {
     });
 }
 
+// A content that exceeds the screen by less than the dialog's padding, which pinning the title and the
+// buttons takes away, is long and stays so: nothing in the dialog moves.
+for (const [name, role, title] of [
+    ['erase', 'alertdialog', 'Erase this entry of the access log?'],
+    ['save', 'dialog', 'Save this query'],
+] as const) {
+    test(`the ${name} dialog a little taller than the screen stands still`, async ({ page }, info) => {
+        test.skip(info.project.name === 'phone', 'the sizes are set here, once');
+        await page.setViewportSize({ width: 412, height: 1400 });
+        await page.goto(`/?page=detail&dialog=${name}`);
+        const dialog = page.getByRole(role, { name: title });
+        await expect(dialog.getByLabel('Reference')).toBeVisible();
+        await page.evaluate(async () => {
+            await document.fonts.ready;
+        });
+        await expect(dialog).not.toHaveAttribute('data-long');
+        const whole = await dialog.evaluate(async (popup) => {
+            // The opening scales the dialog, which moves its parts.
+            await Promise.all(popup.getAnimations().map((opening) => opening.finished));
+            return popup.clientHeight;
+        });
+        // The dialog keeps 16 px free above and below it, so 24 px of its content have no room.
+        await page.setViewportSize({ width: 412, height: whole + 32 - 24 });
+        await expect(dialog).toHaveAttribute('data-long');
+        const places = await dialog.evaluate(async (popup) => {
+            const seen = new Set<string>();
+            for (let frame = 0; frame < 30; frame += 1) {
+                await new Promise(requestAnimationFrame);
+                const parts = popup.querySelectorAll('[data-slot$="dialog-header"], [data-slot$="dialog-footer"]');
+                const tops = [popup, ...parts].map((part) => part.getBoundingClientRect().top);
+                seen.add([...tops, 'long' in popup.dataset].join(' '));
+            }
+            return [...seen];
+        });
+        expect(places, 'one place for each part in every frame').toHaveLength(1);
+    });
+}
+
 // The close button stands 16 px from the corner, in a dialog that fits as in one that scrolls.
 for (const height of [900, 320]) {
     test(`the close button stands in its corner at ${height} px`, async ({ page }, info) => {
