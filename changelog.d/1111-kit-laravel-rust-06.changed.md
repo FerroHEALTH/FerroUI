@@ -1,0 +1,1 @@
+- The agent kit is for laravel-rust 0.6.0: the framework skills of its starter kit, and the playbook with what the release changes for a console, which now names the two forwarded headers it believes from its proxy. A console copies both with its `laravel-rust` bump (#1111).
