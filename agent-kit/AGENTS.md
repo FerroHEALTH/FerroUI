@@ -19,7 +19,7 @@ only over the product's published API. The playbook is
   and read `<docs>/documentation.md` and the guide for the feature before
   writing code. Never guess an API from Laravel PHP or another Rust
   framework.
-- **Skills.** The eight Laravel for Rust skills live in `.agents/skills/`,
+- **Skills.** The Laravel for Rust skills live in `.agents/skills/`,
   verbatim at the pinned version and symlinked into `.claude/skills/`; a
   console uses `writing-laravel-rust-apps`, `validation-and-input`,
   `auth-and-authorization` (pages and request guards),
